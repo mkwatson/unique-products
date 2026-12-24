@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GroupProducts.virtually_abelian",
+    "GroupProducts.metabelian",
+    "GroupProducts.finite_test",
+    "GroupProducts.two_generators",
+    "GroupProducts.min88"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

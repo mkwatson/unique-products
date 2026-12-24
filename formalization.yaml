@@ -1,0 +1,113 @@
+version: "v0.4"
+project:
+  name: "Unique products in virtually abelian and metabelian groups"
+  description: >-
+    PROVED in Lean. In either class the unique product property is
+    equivalent to diffuseness, left-orderability and local indicability.
+    A rational derived series test takes at most 1 + floor(log2 q) steps
+    for an abelian kernel over a finite group of order q. Two further
+    results bound one factor of a witness to failure of unique products.
+  authors: ["Mark Watson"]
+  responsible_maintainers: ["Mark Watson"]
+  license: MIT
+classification:
+  arxiv: [math.GR]
+  msc2020: [20F60, 20H15, 20F16]
+sources:
+  - title: "Unique products in virtually abelian and metabelian groups"
+    type: original-proof
+    relationship: other
+    location: "PAPER.pdf, Theorems 1, 2, 7, 9 and 10"
+    note: "Theorem 2 is in the library. The five comparison statements cover the other four theorems."
+  - title: "On geometric aspects of diffuse groups"
+    authors: ["Steffen Kionke", "Jean Raimbault"]
+    id: "https://doi.org/10.4171/DM/548"
+    type: article
+    relationship: background
+    location: "Section 2.2, Question 1, p. 878 and Theorem 3.3"
+    note: "The result answers the crystallographic case of the question."
+  - title: "A variation on the unique product property"
+    authors: ["B. H. Bowditch"]
+    id: "https://doi.org/10.1112/S0024610700001307"
+    type: article
+    relationship: background
+    location: "Proposition 1.1"
+  - title: "Amenable groups with a locally invariant order are locally indicable"
+    authors: ["Peter Linnell", "Dave Witte Morris"]
+    id: "https://arxiv.org/abs/1202.4716"
+    type: article
+    relationship: background
+    location: "Theorem 1.1, Proposition 6.2 and Theorem 6.4"
+  - title: "A short note about diffuse Bieberbach groups"
+    authors: ["Anna Gąsior", "Rafał Lutowski", "Andrzej Szczepański"]
+    id: "https://doi.org/10.1016/j.jalgebra.2017.08.033"
+    type: article
+    relationship: background
+    location: "Section 2, Theorem 1 and Proposition 1 in arXiv:1703.04972v3"
+    note: "The affine model uses the published generators in quarter units."
+  - title: "Structure groups of solutions to the Yang-Baxter equation without the unique product property"
+    authors: ["Carsten Dietzel"]
+    id: "https://arxiv.org/abs/2611.36590"
+    type: article
+    relationship: background
+    location: "Problem on p. 2 and Theorem 3.6"
+    note: "The application to solution theory in Corollary 11 uses external work."
+status:
+  scope: >-
+    Five compared theorems. Challenge has five intentional placeholders.
+    The solution and library have none. The finite criterion is an
+    equivalence. The algorithm using Smith normal form, the published
+    census and the absence of a Promislow subgroup are outside the proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Developed the argument and Lean proofs with Mathlib and prepared the paper and comparison files."
+    - method: agent
+      framework: Anthropic Claude
+      tool_setup: "Coordinated the research and verification tasks."
+  notes: "Mark Watson directed the work."
+fidelity:
+  divergences: >-
+    Groups are in Lean's base universe. Local indicability uses infinite
+    abelianization of every nontrivial finitely generated subgroup.
+    Diffuseness uses right neighbours and two distinct extreme points
+    for sets of size greater than one. Theorem 7 uses a separate affine
+    construction in Lean. Both witness estimates bound only the left set.
+review:
+  status: agent-reviewed
+  notes: >-
+    Checked the five signatures and 24 shared declarations under separate
+    imports. The Lean kernel replayed Solution and the export. Nanoda 0.4.19
+    checked 33,017 declarations without error. All 26 audited declarations
+    use only the three stated axioms. No human review is claimed.
+alignment:
+  namespace: GroupProducts
+  statements:
+    - source: "PAPER.pdf, Theorem 1, virtually abelian case"
+      lean: GroupProducts.virtually_abelian
+      module: Solution
+      status: proved
+      note: "Any abelian subgroup of finite index suffices."
+    - source: "PAPER.pdf, Theorem 1, metabelian case"
+      lean: GroupProducts.metabelian
+      module: Solution
+      status: proved
+    - source: "PAPER.pdf, Theorem 9, logarithmic bound"
+      lean: GroupProducts.finite_test
+      module: Solution
+      status: proved
+      note: "Fibres.bounded_series proves the general statement for 2^k > q."
+    - source: "PAPER.pdf, Theorem 7"
+      lean: GroupProducts.two_generators
+      module: Solution
+      status: proved
+      note: "Any positive common period of the finite abelianization works."
+    - source: "PAPER.pdf, Theorem 10"
+      lean: GroupProducts.min88
+      module: Solution
+      status: proved
+      note: "Includes generation, torsion-freeness, failure of UP and the bound of 32."
