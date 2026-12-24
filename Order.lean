@@ -1,3 +1,5 @@
-import Order.Compress
-import Order.Descent
-import Order.Min88
+module
+
+public import Order.Compress
+public import Order.Descent
+public import Order.Min88

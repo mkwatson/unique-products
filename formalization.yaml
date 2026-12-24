@@ -2,7 +2,7 @@ version: "v0.4"
 project:
   name: "Unique products in virtually abelian and metabelian groups"
   description: >-
-    PROVED in Lean. In either class the unique product property is
+    For virtually abelian or metabelian groups, unique products are
     equivalent to diffuseness, left-orderability and local indicability.
     A rational derived series test takes at most 1 + floor(log2 q) steps
     for an abelian kernel over a finite group of order q. Two further
@@ -80,8 +80,8 @@ fidelity:
 review:
   status: agent-reviewed
   notes: >-
-    Checked the five signatures and 24 shared declarations under separate
-    imports. The Lean kernel replayed Solution and the export. Nanoda 0.4.19
+    In the original release audit the five signatures and 24 shared
+    declarations matched across separate imports. The Lean kernel replayed Solution and the export. Nanoda 0.4.19
     checked 33,017 declarations without error. All 26 audited declarations
     use only the three stated axioms. No human review is claimed.
 alignment:
