@@ -33,6 +33,7 @@ We use the conventions of \cite[\S1]{watson}. An element $x$ of a finite set is 
 two extreme points in each finite set of size at least two. Local indicability
 means that every nontrivial finitely generated subgroup maps onto $\Z$.
 
+\noindent\textsc{First part.}\quad
 Theorem A gives the geometric input to the classification in \cite{watson}.
 We then construct witnesses in two settings where the finite quotient
 argument alone does not suffice. For Sol groups we thicken a finite set
@@ -572,6 +573,648 @@ $8(k+8)+2$. Conversely a word ball of radius $r$ contains at most
 $4(r+1)^3$ elements, giving the lower bound.
 
 \clearpage
+\noindent\textsc{Second part.}\quad We extend the order criterion to
+seven geometries, give two families of gluings and construct units from
+relations between powers. The last section returns to Bieberbach groups.
+
+\section{Closed geometric three-manifolds}
+\begin{theorem}\label{geometries}
+Let $M$ be a closed connected geometric three-manifold and put $G=\pi_1 M$.
+In each geometry other than $\mathbb H^3$,
+\[
+ G\text{ has UP}\quad\Longleftrightarrow\quad G\text{ is diffuse}
+ \quad\Longleftrightarrow\quad G\text{ admits a left order}.
+\]
+Among manifolds with torsion-free fundamental group, failure of UP occurs
+in exactly the six aspherical geometries.
+\end{theorem}
+
+An order gives diffuseness by taking the two ends of a finite set, and
+diffuseness gives UP \cite[Proposition 1.1]{bowditch}. A nontrivial finite
+cyclic subgroup multiplied by itself rules out UP. This explains the
+restriction in the count. With torsion allowed both $\mathbb{RP}^3$ and
+$\mathbb{RP}^2\times S^1$ give further failures. In the torsion-free case
+the spherical group is trivial. For $S^2\times\R$ the projection to the
+line isometries has finite kernel and discrete cocompact image by compactness
+of the other factor. The kernel is trivial and reflections are excluded,
+so the group is infinite cyclic.
+
+The six remaining universal covers are contractible, so the groups have
+finite cohomological dimension and are torsion-free. The manifolds are
+$P^2$-irreducible. Indeed a sphere lifts to spheres bounding balls, and
+proper discontinuity excludes strictly nested translates of such a ball.
+A two-sided projective plane would inject its fundamental group by the
+orientation character. For $b_1>0$ a map onto $\Z$ gives a left order
+by Boyer, Rolfsen and Wiest \cite[Theorems 3.1 and 3.2, Lemma 3.3]{boyer}.
+This includes every nonorientable total space since then $b_1=1+b_2$.
+
+Here are the cases with $b_1=0$ outside $\mathbb H^3$. We write $E$ for
+the rational Euler number up to sign.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Geometry & Remaining case & UP\\
+\midrule
+$\mathbb E^3$ & Hantzsche--Wendt & No\\
+Nil & Sphere or projective plane, $E\ne0$ & No\\
+Sol & Two twisted interval bundles & No\\
+$\mathbb H^2\times\R$ & Projective plane, $E=0$ & No\\
+$\widetilde{\mathrm{SL}}_2$ & Projective plane, $E\ne0$ & No\\
+ & Sphere, $E\ne0$ & Middle range or \eqref{many} after normalization\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows also follow from Theorem B, since the groups are
+virtually polycyclic of Hirsch length three. Kionke and Raimbault
+\cite[\S3.4 and Proposition 5.5]{kionke} treat the flat groups and
+non-diffuseness in Sol. See also \cite[\S9]{boyer} for orders in Sol.
+The amenable result of Linnell and Witte Morris
+\cite[Proposition 6.2 and Theorem 6.4]{linnell} identifies diffuseness
+with local indicability in these rows. The implication from UP requires
+a further argument.
+
+For the Seifert geometries use Scott \cite[Table 4.1]{scott} and
+\cite[\S4]{boyer}. Killing the regular fibre and the cone generators
+leaves the surface group. At $b_1=0$ the underlying surface is therefore
+$S^2$ or $\mathbb{RP}^2$. Subtract $\sum(1-1/p_i)$ from its Euler
+characteristic to obtain the orbifold characteristic. At zero this gives
+flat or Nil geometry according as $E=0$ or $E\ne0$. At negative
+characteristic the alternatives are $\mathbb H^2\times\R$ and
+$\widetilde{\mathrm{SL}}_2$ in the same order. The fibre is infinite by
+pullback to the plane. On the sphere, $E=0$ gives a rational character
+nonzero on the fibre. On the projective plane the crosscap reverses the
+fibre, killing it in rational homology. The cone classes then vanish,
+and the surface relation kills twice the crosscap. We treat these bases
+separately.
+
+\para{Any number of exceptional fibres on the sphere}
+Write $x_i^{p_i}=h^{a_i}$, $x_1\cdots x_n=h^d$, with central $h$ and
+reduced fractions $a_i/p_i$ in $(0,1)$. Here $n\ge3$ and
+$E=\sum a_i/p_i-d$. As in Theorem C we can permute the cone data,
+complement all fractions while sending $d$ to $n-d$, and write
+$x_i=s_i^{a_i}$ with $s_i^{p_i}=h$. The first and last cone generators
+in any such presentation do not commute. Modulo the fibre they are
+rotations at distinct vertices of the Euclidean or hyperbolic polygon
+of angles $\pi/p_i$ whose double gives the base.
+
+For $2\le d\le n-2$ there is a left order. Else complement if needed
+so that $d\le1$. At $d=1$ let $\alpha\ge\beta\ge\gamma$ be the three
+largest fractions. The sufficient condition for a left order is
+\begin{equation}\label{many}
+  \alpha<j/m<1-\beta,\qquad m\gamma<1,\qquad 0<j<m .
+\end{equation}
+These positive cases use the Jankins--Neumann--Naimi criterion
+\cite{naimi} in the form of Lisca and Stipsicz \cite[Theorem 2.1]{stipsicz}
+with $e_0=-d$, and \cite[Theorems 1.3 and 5.4]{boyer}. The bounds for
+the remaining cones are all $1/m$. We prove that UP forces $d=1$ and
+\eqref{many} in the normalized range $d\le1$.
+
+Use the bi-invariant partial order of Theorem C, restricting roots to
+degrees at least two. For $d\le0$ the cone word followed by $h^{-d}$,
+spelled in these roots, is a forbidden positive relation. At $d=1$ write
+$x Z y=h$ with $x,y$ corresponding to $\alpha,\beta$. Then
+$x\preceq hy^{-1}$ strictly by noncommutation. Positive powers preserve
+strict inequalities by successive replacement of factors. Taking a
+common multiple of the cone orders shows $\alpha+\beta<1$.
+
+If \eqref{many} fails, start with $0/1,1/1$ and insert mediants,
+keeping the interval containing $(\alpha,1-\beta)$ until the denominator
+sum is at least $1/\gamma$. A mediant of smaller denominator cannot
+lie strictly inside. The sum increases and the determinant stays one,
+giving
+\[
+ a/b\le\alpha<1-\beta\le c/D,\qquad bc-Da=1,\qquad (b+D)\gamma\ge1 .
+\]
+If one denominator is one, the other, say $m$, exceeds one. The interval
+is $[0,1/m]$ or $[1-1/m,1]$. One fraction is at least $1-1/m$ and
+two others are at least $1/(m+1)$. Put the large cone last and split the
+others into $U,V$, with $U$ a single one of the latter two cones and $V$
+containing the other. Deleting positive factors gives
+\[
+ (UV)^m\preceq h\preceq U^{m+1},\qquad h\preceq V^{m+1}.
+\]
+Retaining $U^mV$ or $UV^m$ gives $V\preceq U$ and $U\preceq V$.
+Equality would make $U$ commute with the last cone.
+
+For $b,D>1$ put $A=x^{-1}$ and $B=hy^{-1}$. Comparing powers of the
+individual roots and retaining the third cone in each copy of $Z$ gives
+\[
+ A^b\preceq h^{-a},\quad B^D\preceq h^c,\quad
+ 1\preceq AB=Z,\quad h\preceq(AB)^{b+D}.
+\]
+Partition $[0,bD]$ into intervals of length $b$ and again into intervals
+of length $D$. Call them vertices of type $A$ and $B$ respectively.
+Join intersecting intervals of unlike types when the overlap has positive
+length, giving the edge that length as weight. The partitions have no
+common internal cut, so each new overlap introduces one vertex. This is
+a tree. Cut its first edge, of weight $k=\min(b,D)$.
+
+Root each half at the cut. For a branch with incoming weight $r$, root
+type $X$, opposite type $Y$ and $i$ internal edges, let $e$ sum $-a$
+per vertex of type $A$ and $c$ per vertex of type $B$. Then
+\[
+ (XY)^i X\preceq h^e X^{1-r}.
+\]
+Indeed write $X$ followed by each child's alternating word and another
+$X$. A child of incoming weight $s$ contributes, apart from its central
+power, at most $Y^{1-s}\preceq X^{s-1}$. The resulting exponent is one
+plus the sum of the child weights, hence $1-r$ plus the interval length.
+The corresponding cone bound proves the induction, including a leaf.
+
+Multiply the two bounds, $A$ side first, and append $AB$. There are
+$b+D-2$ internal edges in the two branches, and $bc-Da=1$. Thus for
+$j=k-1\ge1$,
+\[
+ h\preceq(AB)^{b+D}\preceq h A^{-j}B^{-j}AB,\qquad
+ BA\preceq B^j A^j\preceq AB .
+\]
+The first comparison in the second chain inserts copies of $BA\succeq1$.
+Moving $B$ past a central power of $A$ closes a chain of inequalities
+from $BA^p$ to $A^pB=BA^p$. Hence $BA=AB$, a contradiction.
+
+\para{Padding a multiplication table}
+Write an embedded torus group $H$ additively. Suppose all uniquely
+represented outputs of a finite nonempty table $A\times B$ lie in the
+rational convex hull of repeated outputs in $H$. For each such singleton
+$y$ write $y$ as an average of repeated outputs $r_i$, allowing repetitions.
+The partial sums of $y-r_i$ form a closed walk. Let $P$ be the sum of
+the vertex sets of these walks, taking $\{0\}$ for the empty sum.
+At any $p\in P$ advance the walk for $y$ one step. Then $p+y=p'+r_i$
+for some $p'\in P$. The two pairs for $r_i$ stay distinct after left
+translation. Thus $(PA)B$ has no unique product.
+
+\para{A twisted interval bundle}
+Let $b$ be a glide in the Klein bottle group with $b^2=w$, acting on
+$H=\langle x,w\rangle$ by $\sigma x=-x$, $\sigma w=w$. Suppose $Y\subset H$
+is a finite set of attained outputs containing all possible singletons of
+an inner table. For $u=Nx$ set
+\[
+ E_0=\{u+w,-u\},\quad E_1=\{u,-u\},\qquad
+ D_0=\sigma(Y+E_0),\quad D_1=Y+E_1 .
+\]
+Multiply the left set on the left by $D_0\cup D_1 b$ and the right set
+on the right by $E_0\cup E_1 b$. In each application the character to
+$C_2$ detecting $b$ kills $H$ and the inner piece. Changing the left
+parity therefore changes the pair. Repetition in the inner table persists.
+For inner outputs in $Y$, both odd strips give translation parts
+$Y+\sigma Y+E_1+\sigma E_0$. The even strips give $Y+\sigma Y$ plus,
+respectively,
+\[
+ \{0,2w,w+2u,w-2u\},\qquad \{w,w+2u,w-2u\}.
+\]
+This leaves only $Y+\sigma Y+\{0,w,2w\}$, all attained.
+
+Cut a M\"obius band without cones from a projective-plane base. The other
+piece is a disk with at least two cone points. Its boundary coordinates
+are the fibre $h$ and the product $l$ of the normalized cone generators.
+Indeed modulo the fibre this product has infinite order in the free
+product of the cone groups, giving boundary injectivity. On the twisted
+bundle side $x=\pm h$. Let $\pi(x)=0,\ \pi(w)=1$. Then $\pi(l)=\pm1$.
+
+More generally take a nonempty word of length $n$ in cone roots with
+boundary value $r$. For a letter $s^p=h$ use $1,s,\ldots,s^{p-1}$ on
+the left and $1,s$ on the right. Multiply the left sets in word order
+and the right sets in reverse order. Only the endpoints of a letter
+can be singletons, by transfer of one power. These endpoints are central
+in the disk piece, so induction leaves only $0,h,\ldots,nh$, all attained.
+The word value repeats by transfer at the innermost letter. Taking
+exponents $p-1$ instead gives a repeat at $h^n s_1^{-1}\cdots s_n^{-1}$.
+Surround this table by the one for the reversed word. We now have
+candidates $Y=\{ih:0\le i\le2n\}$ and repeats at $r,2nh-r$.
+
+Suppose $\pi(r)$ lies strictly outside the interval with endpoints
+$0,n\pi(h)$. After the glide construction each candidate
+$\sigma t+y+jw$, $t,y\in Y$, $0\le j\le2$, lies in the rational convex
+hull of the repeated outputs
+\[
+ \sigma t+w+\{r,2nh-r\}+\{2Nx,-2Nx\}
+\]
+for large $N$. Indeed the strict integral gap absorbs $j-1$ in projection,
+and $N$ handles the finitely many remaining coordinates. Padding finishes
+the proof. The word for $l$ works on the projective plane, including
+$E=0$.
+
+\para{Counting the geometries}
+The projective plane with two cones of orders $(2,2)$ gives flat and
+Nil failures by taking the two fractions $1/2,1/2$ and $d=1,2$ in the
+relation $x_1x_2 b^2=h^d$. Orders $(3,3)$ and $(3,2)$ with fractions
+$2/3,1/3$ and $2/3,1/2$ respectively and $d=1$ give the two
+hyperbolic-base Seifert geometries.
+
+In Sol take two twisted interval bundles with gluing matrix
+$\left(\begin{smallmatrix}1&2\\1&1\end{smallmatrix}\right)$ in their
+$(x,w)$ bases \cite[discussion preceding Theorem 5]{bgw}. In fact for
+any Sol semi-bundle the inverted slopes $x_1,x_2$ are independent,
+since parallel slopes give a common Seifert fibration. Apply the glide
+construction twice, starting with the one-cell identity table. The
+second step uses $Y=\{0,w_1,2w_1\}$. Its possible singletons are
+independent of $N$, while its even outer factors carry the repeated
+inner outputs to $w_1+w_2\pm2Nx_1\pm2Nx_2$ with independent signs.
+For large $N$ these enclose all candidates. Padding gives a direct
+witness for every such gluing.
+
+For $\mathbb H^3$ take the Weeks manifold. Use the SnapPy 3.3.2
+presentation of the filling \term{m003(-3,1)}, with uppercase letters
+for inverses and relators
+\[
+ \term{aabbaaBaB},\qquad \term{aabbAbAbb}.
+\]
+See Dunfield \cite[\S1.3 and Theorem 1.6]{dunfield} for the census and
+\cite{census} for the surgery data. Kionke and Raimbault
+\cite[Theorem 2.3 and Appendix A]{kionke} proved non-diffuseness for
+Weeks. To obstruct UP we use the $24$ by $55$ table in
+\term{Order.Weeks.Data}. The permutations in \term{Order.Weeks.Basic}
+satisfy both relators and distinguish the words within each input list
+by the images of $0,1,2$. Each entry gives a target word and a nonzero
+integer weight. Inserting cyclic conjugates of the relators or their
+inverses at the indicated cuts and freely reducing proves equality to
+the target. The weights sum to zero at each target, so each cell has
+a second representation. This completes the count.
+The exception to
+the order equivalence is essential by Dunfield's closed hyperbolic
+example \cite[Appendix B, Theorem B.1]{kionke}, which is diffuse and
+has UP but admits no left order.
+
+\section{Two families of graph manifolds}
+\begin{theorem}\label{graph}
+Take orientable Seifert pieces over hyperbolic disk orbifolds with boundary
+coordinates $l,h$ as above. Each of the following gluings gives a closed
+nongeometric graph manifold whose group fails UP.
+\begin{enumerate}
+\item Attach a twisted interval bundle by $x=l+mh$, $w=h+2x$, $m\ge1$.
+\item Join two disk pieces by $l_2=-l_1$, $h_2=h_1+k l_1$, $k\ge1$.
+\end{enumerate}
+In the second family two fixed pieces give infinitely many distinct groups.
+\end{theorem}
+
+Both maps are unimodular. The disk piece has only the fibre slope since
+a normal cyclic subgroup projects trivially in the nonelementary free
+product of cone groups. Neither possible fibre slope $x,w$ of the twisted
+bundle is parallel to $h$, and in the second family the two fibres are
+distinct. Thus the common incompressible torus is a JSJ torus
+\cite[Proposition 1.9]{afw}. The piece with hyperbolic base excludes Sol.
+In the first family $\pi(l)=-m$, $\pi(h)=1$, so the preceding proof applies.
+
+In the second family put $v=h_1$, $r=l_1$, $z=h_2$. Take a word of length
+$b$ for $r$ in roots of $v$. Use the full interval $1,s,\ldots,s^p$ on
+both sides of each letter, with the same reversal on the right. Now
+$N=2b$ and the candidates are $0,v,\ldots,Nv$, all attained.
+The bottom and top pairs are $(0,0)$ and $(bv,bv)$. We have repeats at
+$r,Nv-r$ by using the letters on the left at the bottom or subtracting
+one exponent in each slot on the right at the top.
+
+Enlarge both sets on the outside by $0,v,\ldots,Nv$. Only $0,3Nv$ can
+remain singletons. Indeed for $0<i<3N$ choose outer indices
+$\min(N,i)$ and $\max(0,i-2N)$, leaving an inner index between $0$ and
+$N$. Swap the unequal outer indices, using the infinite order of $v$.
+We still have repeats at $r,3Nv-r$.
+
+For endpoints $0,d$ and repeats $r,d-r$, prepend $\{0,r\}$ to the left
+set. The old top and shifted bottom repeat, leaving endpoints $0,d+r$
+and repeats $r,d$. After $3Nk$ such steps the top is $3Nz$.
+Surround this table by the full intervals for a word of length $c$ for
+$-r$ in roots of $z$. The two inner endpoints are central in the second
+piece. Thus the candidates lie between $0$ and $T=(3N+2c)z$. The outer
+bottom and top pairs preserve inner repeats at $r,T-r$, and the inner
+endpoints give outer repeats at $-r,T+r$. Padding applies since the
+midpoints give $0,T$.
+
+Finally put $a_i=\sum_j a_{ij}/p_{ij}$ on each side. Eliminating the
+cone rows in the abelianized presentation substitutes $l_i=a_i h_i$,
+with pivots $p_{ij}$. The remaining determinant gives
+\[
+ |H_1(M;\Z)|=\left(\prod_{i,j}p_{ij}\right)(a_1+a_2+k a_1a_2).
+\]
+This increases strictly with $k$. Two disks of type $(2,3)$ with unit
+numerators give $60+25k$.
+
+\section{Units in four geometries}
+\begin{theorem}\label{four}
+In each of $\mathbb E^3$, Nil, $\mathbb H^2\times\R$ and
+$\widetilde{\mathrm{SL}}_2$ there are closed manifolds whose groups have
+nonmonomial units over every field. This holds for every orientable
+Seifert manifold over $\mathbb{RP}^2(p,q)$ with $p,q\ge2$.
+\end{theorem}
+
+For the flat example see Gardam \cite[Theorem A]{gardam} over
+$\mathbb F_2$ and Bartholdi and Mikhailov \cite[Theorem and \S1]{bartholdi}
+over $\Z$. Gardam \cite[Theorem B and \S4]{heis} also gives a binary
+unit in a virtually Heisenberg group. We use the conjugation argument
+of Theorem D. In the notation below the even terms centralize the fibre,
+the odd terms invert it. If
+\[
+ XY=YX=P,\qquad HP=PH=t-t^{-1}
+\]
+for a nonzero power $t$ of the fibre, take
+$u=t+X_oHY$, $v=t^{-1}-X_oHY$. Then $uX=Xt$, $vX=Xt^{-1}$,
+and $X$ cancels on the right since $XYH=t-t^{-1}$ is regular by finite
+support. Both products are one. If $u$ were monomial, the trace
+$u+v=t+t^{-1}$ forces $u=t$ or $u=t^{-1}$. Either equality kills
+one part of $X$ by the same regularity. It suffices to keep both parts
+nonzero.
+
+\para{Two squares}
+For $p=q=2$ write $d_1^2=b^2=h$, $d_1 b c^2=h^d$,
+$chc^{-1}=h^{-1}$. Complementing both cone fractions if necessary gives
+$d\ge1$. The case $d=1$ is Hantzsche--Wendt. For $d>1$ put
+$y=h$, $z=c^2$, $p'=2d-1$, $T=y^{p'}$. Then $(bz)^2=T$.
+Both $y,z$ have infinite order and commute.
+Put $f=1-c$, $F=1+yc$, $U=T^{-1}\sum_{i=0}^{p'-1}y^i$ and
+\[
+ K=1-y+F(y-b)(1+c),\qquad
+ L=U(1-T)+fU(b-Tz^{-1})(1-yc).
+\]
+For $R=(1-b)(1+bz)$ and $S_0=(1-bz)(1+b)$ one has
+\[
+ Kf=FR,\quad LF=fUS_0,\quad RS_0=S_0R=(1-y)(1-T).
+\]
+Here $bzb=Tz^{-1}$ gives $S_0=1-T+(b-Tz^{-1})(1-z)$.
+For the second identity use $F(1-y)=(1-y)f$ to obtain
+$U(1-T)F=fU(1-T)$ by right multiplication by $1-y$ and cancellation.
+Here $U(1-y)(1-T)=T+T^{-1}-2$. Both $f,F$ divide $1-z$ on either
+side. Thus $KLF=FRUS_0=F(T+T^{-1}-2)$ and $LKf=fUS_0 R$.
+Cancelling gives
+$KL=LK=T+T^{-1}-2$.
+
+Set $a=p'-1$, $v_0=z^2y^{-a}$ and $B=(1+T^{-1})bz$. Conjugation by
+$b,c$ on the coordinates $z^i y^j$ acts respectively by
+$(-i,ai+j)$ and $(i,-j)$. These coordinates are independent, since
+conjugating a relation by $c$ and multiplying recovers $z^{2i}=1$.
+Thus $bz$ inverts $v_0$, and $(v_0^n B)^2=T+T^{-1}+2$.
+
+Some $Q=K v_0^n B L$, $n\ge0$, has nonzero odd part. Indeed
+\[
+ K_e=1-b+z-ycbc,\qquad K_o=yc-bc+c-ycb.
+\]
+The coefficient at $c$ in $K_o$ is one, since $b=1$ or $b=y$ would
+force $y=1$. If every odd part vanished we would have
+$K_e v_0^n B L_o+K_o v_0^n B L_e=0$ for every $n$.
+Of the eight words displayed only $1,z$ fix $(2,-a)$ under conjugation.
+For any other word $w$ the values $(wv_0^n)^{-1}v_0^n$ are distinct.
+Read the coefficient at $v_0^n g$ for fixed $g$ and large $n$. Finite
+support leaves just the coefficient at $g$ of $(1+z)B L_o$. Hence
+$L_o=0$ by regularity, and $KL=T+T^{-1}-2$ forces $K_o=0$, a contradiction.
+
+With $\theta=T+T^{-1}$ put $S=\theta^2+\theta-3$, $X=S+Q$, $Y=S-Q$.
+Then $Q^2=(\theta-2)^2(\theta+2)$, so as in Theorem D we obtain
+$P=\sum_{i=-4}^4T^i$, $t=T^9$, $H=(1+t^{-1})(T-1)T^4$.
+If $X$ were odd, $XY=P$ and cancellation would make $Y$ odd too.
+Then $2S=0$, which forces characteristic two at $T^2$. There both
+parts of $K$ have augmentation zero, so $Q_e$ has augmentation zero
+while $S$ has augmentation one. Thus $X_e\ne0$ as required.
+
+\para{Two cones over a hyperbolic base}
+Assume $1/p+1/q<1$. Write
+\[
+ d_1^q=h^a,\qquad d_2^p=h^b,\qquad d_1d_2c^2=h^d,
+ \qquad chc^{-1}=h^{-1}
+\]
+with $d_i$ commuting with $h$. Put $x=d_2 h^j$ and
+$y=xc^2=d_1^{-1}h^{d+j}$. Take $j$ large and $k$ a positive common
+multiple of $b+pj$ and $q(d+j)-a$. Then
+$x^m=y^n=T=h^k$ for positive $m,n$. In the disk quotient $C_q*C_p$
+the image of $c^2$ does not commute with that of $x$.
+Write
+\[
+\begin{aligned}
+ \delta&=(1-T)(1-T^{-1}),& N&=\delta^2,\\
+ M&=(1-T^{-1})\sum_{i=0}^{m-1}x^i,&
+ L&=(1-T^{-1})\sum_{i=0}^{n-1}y^i,\\
+ K&=\delta+(1-c)Mx(1+c),& J&=\delta-(1-c)Lx(1+c).
+\end{aligned}
+\]
+Multiplying $K,J$ on the right by $1-c$ gives
+$(1-c)M(1-y)$ and $(1-c)L(1-x)$ respectively.
+Since $M(1-x)=L(1-y)=\delta$ in both orders and $\delta$ is central,
+cancellation gives $KJ=JK=N$.
+
+Both parts $K_e=M-cMxc$, $K_o=Mxc-cMx$ survive over every field.
+If $K_o=0$, both $Mx$ and $M=\delta+Mx$ commute with $c$, forcing
+$x$ to commute with $c$ by regularity of $M$. If $M=cMxc$, then
+$c(1-x)cxMc=c\delta=(1-x)Mc$. Cancel $Mc$. The coefficient at $x$
+in $c(1-x)cx$ is zero, since $c^2\ne1$ and $cxc=1$ would give
+$x=c^{-2}$. In $1-x$ it is $-1$. In characteristic two take
+$X=K$, $Y=J$, $H=1$ and $t=T^2$, since then $N=t-t^{-1}$.
+
+\para{An integral factorization}
+We give a single integral pair for this hyperbolic base whose two
+reductions are nonmonomial over every field. We first need a Laurent
+polynomial observation. For any $r\ge2$ there are an odd $l>1$ and
+$A,B\in\Z[z,z^{-1}]$ such that, writing $T=z^r$,
+\[
+ AB=F(T)=T^{-(l-1)/2}(1+T+\cdots+T^{l-1}).
+\]
+Modulo $(1-T)^4$ each factor is a symmetric Laurent polynomial in $T$.
+Some coefficient of $A$ at an exponent prime to $r$ is $\pm1$.
+
+Choose distinct odd primes $p_1,p_2$ prime to $r$ and $D>0$ with
+$p_i^D\equiv1\pmod r$. Put $b_0=p_1p_2$. Among
+$s=p_1^{Di}p_2^{Dj}$, $1\le i,j\le n_0$, take two disjoint nonempty
+sets with equal sums of powers of degrees zero through three. Indeed
+the $2^{n_0^2}$ subsets give at most
+$\prod_{j=0}^3(1+n_0^2 b_0^{Dn_0 j})$ tuples. Take $n_0$ large
+and discard the common elements of two subsets with the same tuple.
+
+Let $V,W$ be the products for the two sets of the centred polynomials
+$z^{-s\varphi(b_0)/2}\Phi_{b_0}(z^s)$. The uncentred factors are
+$\Phi_{b_0s}(z)$. At $z=\zeta e^t$ with $\zeta^r=1$ every centred factor
+is the same nonvanishing germ evaluated at $st$, since $s\equiv1\pmod r$.
+Taking a local logarithm gives $V/W=1+O(t^4)$. Thus $(1-T)^4$ divides
+$V-W$ integrally by monic division. Take $l$ the least common multiple
+of the orders $b_0s$ and put
+\[
+ A=W(T)V(z)/W(z),\qquad B=\frac{F(T)}{V(T)}\frac{V(T)}{V(z)}W(z).
+\]
+Raising to the $r$th power permutes the primitive roots of each order,
+so these quotients are integral Laurent polynomials. The congruences to
+$W(T),F(T)/W(T)$ follow by cancellation over $\mathbb Q$ and monic
+division. The centring shifts agree. Since $\Phi_{b_0}(z)=1-z+O(z^2)$,
+the first correction to $1$ in $V/W$ is $\pm z^{s_0}$ for the smallest
+selected $s_0$. Multiplication by $W(T)$ gives the required coefficient,
+as its lowest exponent is a multiple of $r$ and $s_0$ is prime to $r$.
+
+Choose $g_0$ with $g_0^p=h$ above the second cone by B\'ezout, set $r=pk$,
+and let $g$ be a conjugate by a fibre-preserving element. Then $g^r=T$.
+Since $N=T^{-2}(1-T)^4$, write $A(g)=S+W_1N$, $B(g)=S'+W_2N$
+with $S,S'$ central. Put
+\[
+ X=S+KW_1J,\qquad Y=S'+KW_2J .
+\]
+Then $XN=KA(g)J$ and $YN=KB(g)J$. Cancelling $N^2$ gives
+$XY=YX=F(T)$. Take $t=T^l$, $H=(1+t^{-1})(T-1)T^{(l-1)/2}$.
+
+Group coefficients by projection to the base orbifold, retaining Laurent
+polynomials in $h$. In $A(g)=\sum_{i=0}^{p-1}g^i a_i(h)$ some fixed
+$i\ne0$ survives in all characteristics. We can arrange that all triples
+$d\bar g^i e$ for $0<i<p$ and $d,e$ in the projected integral supports of
+$K,J$ are distinct and avoid all $de$. Indeed choose a hyperbolic element
+of the orientation-preserving base group whose attracting point $\xi$
+makes the $d\xi$ distinct. Only finitely many points are forbidden, and
+the nonelementary group has infinitely many such endpoints by conjugation.
+Conjugate $g_0$ by high powers of a lift. For a fixed interior point $o$
+each $\bar g^i o$ tends to $\xi$, since the nonidentity cone rotations
+fix no boundary point. Distances between these images tend to infinity
+by applying the inverse of one power. Right factors change distances
+by bounded amounts. Distinct left factors give distinct limits, and for
+equal left factors and powers cancellation separates the right factors.
+
+Over any field choose a surviving position of $J$ and one of each parity
+of $K$. At the two separated triples the coefficients are products of
+nonzero Laurent polynomials up to shifts and inversion of $h$. Thus
+$XN$ has both parities, hence so does $X$. This proves the theorem.
+The argument leaves the unit question in Sol and closed hyperbolic
+three-manifold groups open here.
+
+\section{Two commuting holonomy generators}
+\begin{theorem}\label{binary}
+Let $\Gamma$ be a Bieberbach group in any dimension whose holonomy is
+abelian and generated by at most two elements. Then
+\[
+ \Gamma\text{ has UP}\quad\Longleftrightarrow\quad
+ \Gamma\text{ is diffuse}\quad\Longleftrightarrow\quad
+ \mathbb F_2[\Gamma]^\times=\Gamma .
+\]
+\end{theorem}
+The first equivalence is Theorem A. By Strojnowski \cite{strojnowski}
+a UP group has at least two uniquely represented products whenever
+the table has more than one cell. Both coefficients survive over a field,
+so inverse elements must have singleton supports. For the converse we
+give a binary unit whenever UP fails. The construction works also for
+odd holonomy.
+
+\clearpage
+\para{Two pairs of equal powers}
+Suppose in a group that
+\[
+ a^m=(z^2a)^m=y,\qquad b^n=(y^2b)^n=z
+\]
+where $y,z$ commute and have infinite order. In the binary group ring put
+$Y=1-y$, $Z=1-z$, $P_m(x)=\sum_{i=0}^{m-1}x^i$, and
+\[
+\begin{aligned}
+ K&=aP_m(a),& k&=Y+KZ^2,& \alpha&=Y+ZKZ,\\
+ I&=-aP_m(z^2a),& k'&=Y+IZ^2,& \alpha'&=Y+ZIZ .
+\end{aligned}
+\]
+Interchanging $(a,m,y)$ and $(b,n,z)$ gives $L,l,\beta$ and
+$J,l',\beta'$ respectively. The pair is
+\[
+ \boxed{U=1-ZKJY+\alpha L I\beta',\qquad
+ V=1-YLI Z+\beta K J\alpha'.}
+\]
+Indeed $Z^2=1-z^2$ gives
+$Y+Z^2 K=(1-z^2a)P_m(a)$ and
+$Y+Z^2 I=(1-a)P_m(z^2a)$. Thus
+$I(Y+Z^2 K)=-YK$, $K(Y+Z^2 I)=-YI$. Expanding gives
+\[
+ k'k=kk'=\alpha'\alpha=\alpha\alpha'=Y^2,\qquad Zk=\alpha Z .
+\]
+For instance $IZ\alpha=I(Y+Z^2K)Z=-YKZ$, which gives
+$\alpha'\alpha=Y^2$ on expanding the first factor.
+In particular $JY\beta=-ZLY$. Substitution in $U\beta$ gives
+$U\beta=Z+\alpha Lk'$, hence $U\beta k=\alpha l$.
+By symmetry $V\alpha l=\beta k$. All four factors cancel on the right
+by the displayed identities and regularity of $Y,Z$. This gives both
+inverse laws.
+
+\para{Detecting a nonmonomial}
+Suppose $yz^2,zy^2$ have infinite order. Take subgroups $S,T$ containing
+$y,z$, with $a\in S$, $b^j\notin S$ for $0<j<n$ and $a^i\notin T$
+for $0<i<m$. Projection onto a subgroup ring respects multiplication
+on either side by that ring. Both projections of $U$ have augmentation
+one since every term of $U-1$ in the expanded formula begins with $Y$
+or $Z$. Thus if $U$ were monomial it would belong to both subgroup rings.
+
+Project $U\beta k=\alpha l$ first to $S$. The projection of $L$ is $z$,
+so $U(1-zy^2)k=\alpha(1-zy^2)$. Project to $T$ next. Both $k$ and
+$\alpha$ become $1-yz^2$. The two binomials commute and are regular,
+so $U=1$. In the first equation substitute $1-zy^2=Z+zY^2$ and cancel
+the terms $Zk=\alpha Z$. Cancelling $Y^2$ gives $zk=\alpha z$, whence
+$zKZ=ZKz$ by cancellation of $Z$. Thus $z$ commutes with $K$ and with
+$P_m(a)=Y+K$. Since $(1-a)P_m(a)=Y$ is regular, $a$ commutes with $z$.
+Now $z^{2m}=1$, a contradiction.
+
+\para{Finding the powers}
+If UP fails, Theorem A gives a nontrivial finitely generated subgroup
+$H$ with finite abelianization. Its translation subgroup $D$ is abelian
+of finite index. A central translation is trivial, since transfer
+$H\to D$ kills $H$ and takes that translation to its index power.
+
+Every subgroup of a product of two finite cyclic groups has two generators
+by projection onto one factor and cyclicity of the kernel. By the finite
+abelian structure theorem the point image of $H$ therefore splits into
+at most two cyclic factors. It cannot be cyclic. A lift of a generator
+raised to its order would be a central translation, forcing the lift to
+be trivial by torsion-freeness, and then $H$ itself would be abelian.
+
+Take lifts $a,b$ of independent cyclic generators of orders $m,n$ and
+set $y=a^m$, $z=b^n$. The product of the conjugates of $z^2$ by
+$1,a,\ldots,a^{m-1}$ is fixed by $a$ and by $b$, since their actions
+on $D$ commute. It is a central translation, hence trivial. This gives
+$(z^2a)^m=y$ and similarly $(y^2b)^n=z$. If $yz^2=1$ then $a$ fixes
+$z^2$, contradicting the first identity. Likewise $zy^2\ne1$. The two
+cyclic preimages supply $S,T$. The unit in $\mathbb F_2[H]$ retains its
+support in $\mathbb F_2[\Gamma]$, completing the proof.
+
+\para{Holonomy $C_5\times C_5$}
+Let $O=\Z[\zeta_5]$ and use six copies of the lattice $(1-\zeta_5)O$,
+of total rank 24. For a point label $(i,j)\in\mathbb F_5^2$ give the
+rotation exponent and the shift modulo the lattice on each summand by
+\[
+ (i+sj,j)\quad(0\le s<5),\qquad (j,i).
+\]
+The linear part multiplies by the indicated power of $\zeta_5$.
+Take all lifts, using an invariant Euclidean metric. The offsets add
+modulo the lattice since rotation acts trivially on the quotient of $O$.
+Each nonzero label has a fixed summand with nonzero offset, excluding
+torsion. The action is faithful with no common fixed vector. Take
+$a,b$ over $(1,0),(0,1)$ with the displayed integer shifts. Their
+fifth powers are supported on the last and first summands respectively,
+and the other generator sums each orbit to zero. With $m=n=5$ the
+formula gives $7{,}813$ terms in each factor.
+
+\para{Holonomy $A_4\times S_3$}
+The same identity applies to a nonabelian point group. Use the lattice
+$\Z^3\oplus\Z[\omega]\oplus\Z[\omega]\oplus\Z$ with
+$\omega^2+\omega+1=0$. Write the point label as
+$(D C^i,r^j s^k)$, where $D$ is an even sign change, $C$ cycles the
+three coordinates forward, and $r,s$ generate $S_3$ with orders three
+and two. The linear actions are $DC^i$, multiplication by $\omega^i$,
+multiplication by $\omega^j$ after $k$ applications of negative complex
+conjugation, and $(-1)^k$. The offset is
+\[
+ \left(\tfrac k2(1,1,1),\ \tfrac12 u_D,\
+          i(2+\omega)/3,\ j/3\right),
+\]
+where $u_1=0$ and $u_D=\omega^t$ for the unique positive position
+$t=0,1,2$ of a nonidentity $D$. These offsets satisfy the affine product
+law modulo the lattice, as one can check on the $72^2$ pairs.
+
+For torsion-freeness, a nonidentity sign change with $i=0$ has nonzero
+offset on the fixed first plane. If $k=1$ and the first component is
+trivial or a three-cycle, a fixed signed sum of the three coordinates
+has half-integral offset. For $k=0$, $j\ne0$ use the last line.
+A remaining three-cycle has nonzero offset on the fixed second plane.
+Thus every nonidentity point label forces infinite order. The linear
+action is faithful, and averaging a metric makes it orthogonal.
+
+Take $a,b$ with labels $(C,r)$ and $(D C,s)$, $D=\operatorname{diag}(-1,-1,1)$,
+using the offsets above. Then $y=a^3$ translates the last line by one
+and $z=b^2$ retains a rotation of order three. Since $b$ inverts $y$,
+$(y^2b)^2=z$. The displacement of $b^4$ on the three-space is $(0,1,1)$,
+so $ab^4$ has displacement $(1,0,1)$ perpendicular to its axis
+$(1,1,-1)$. Both plane rotations have order three, and the last shift
+is $1/3$. Hence $(ab^4)^3=y=(b^4a)^3$, the last equality by conjugation.
+Use the preimages of $A_3$ and of the identity under projection to $S_3$
+for $S,T$. Both $yz^2$ and $zy^2$ have nonzero displacement on the
+fixed last line. The pair for $m=3,n=2$ has 217 terms on each side.
+
+Run \term{python3 -B binary.py} to expand both pairs and multiply in
+both orders. An argument of 24 or 8 prints the corresponding supports.
+The shifts use the power basis in each cyclotomic summand, in the
+coordinates above in dimension 24 and multiplied by six in dimension 8.
+
+\clearpage
 \section*{Formal proofs}
 \term{Bieberbach.geometric} proves Theorem A from discreteness and compactness
 of the coset space. For Theorem B, the reduction to the models is a paper proof. It supplies
@@ -586,8 +1229,25 @@ For Theorem E, \term{Promislow.result} proves the cardinality, repetitions
 and doubled coordinate bound in the affine model. The presentation and
 word-length estimates are on paper.
 
+For Theorems F through H the geometric reductions are on paper, including
+the presentations and the identification of the Weeks filling. Lean checks
+the table constructions, the order inequalities for the two weighted
+branches and the gluing obstructions in \term{Order.Manifold}.
+\term{Weeks.nonUP} proves failure for the displayed presentation.
+\term{Nil.Glide.allRings} proves the two-square result.
+\term{Geo.TwoCones.binary} gives the binary pair and \term{Geo.liftUnit}
+the lifting identity. The Laurent polynomials and the separation of the
+projected supports are supplied above. For Theorem I,
+\term{Bieberbach.rank\_two\_units} starts with the Euclidean group and
+two commuting generators of its point image. \term{Cross.double}
+proves the general construction. The two concrete affine examples
+and their support counts are checked by \term{binary.py}.
+
 \begin{thebibliography}{99}
 \small
+\bibitem{afw} M. Aschenbrenner, S. Friedl and H. Wilton,
+\href{https://www.math.ucla.edu/~matthias/pdf/3-manifold-groups.pdf}{\emph{3-Manifold Groups}},
+Proposition 1.9 in the linked version.
 \bibitem{bartholdi} L. Bartholdi and R. Mikhailov,
 \emph{Twisted-unitary units in the integral group ring of the Promislow group},
 \arx{2612.05945v1} (2026).
@@ -597,6 +1257,8 @@ Math. Ann. \textbf{70} (1911), 297--336.
 \bibitem{bowditch} B. H. Bowditch,
 \href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
 J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{bgw} S. Boyer, C. McA. Gordon and L. Watson,
+\emph{On L-spaces and left-orderable fundamental groups}, \arx{1107.5016}.
 \bibitem{boyer} S. Boyer, D. Rolfsen and B. Wiest,
 \emph{Orderable 3-manifold groups}, Ann. Inst. Fourier \textbf{55} (2005),
 243--288. Numbering follows \arx{math/0211110}.
@@ -608,9 +1270,17 @@ and almost-Bieberbach groups}, \arx{1603.07654} (2016).
 \bibitem{dietzel} C. Dietzel, \emph{Structure groups of solutions to the
 Yang--Baxter equation without the unique product property},
 \arx{2611.36590v1} (2026).
+\bibitem{dunfield} N. M. Dunfield,
+\emph{Floer homology, group orderability, and taut foliations of hyperbolic
+3-manifolds}, \arx{1904.04628}.
+\bibitem{census} N. M. Dunfield,
+\href{https://github.com/NathanDunfield/closed_census/tree/ad32778e4be5f9cf25646ddf275e50ecdf5183f4}{\emph{Closed census data}},
+revision \term{ad32778}.
 \bibitem{gardam} G. Gardam,
 \href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
 Ann. of Math. (2) \textbf{194} (2021), 967--979.
+\bibitem{heis} G. Gardam, \emph{Non-trivial units of complex group rings},
+\arx{2312.05240}.
 \bibitem{hillman} J. A. Hillman,
 \href{https://webhomes.maths.ed.ac.uk/~v1ranick/papers/hillman.pdf}{\emph{Four-Manifolds, Geometries and Knots}},
 Geom. Topol. Monogr. \textbf{5} (2002).
@@ -622,11 +1292,19 @@ with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915.
 Groups Geom. Dyn. \textbf{8} (2014), 467--478.
 \bibitem{lisca} P. Lisca and G. Mati\'c, \emph{Transverse contact structures
 on Seifert 3-manifolds}, \arx{math/0405329} (2004).
+\bibitem{stipsicz} P. Lisca and A. I. Stipsicz,
+\arx{math/0505493}, Theorem 2.1.
 \bibitem{martelli} B. Martelli,
 \href{https://people.dm.unipi.it/martelli/Geometric_topology.pdf}{\emph{An introduction to geometric topology}}, Chapter 10.
 \bibitem{naimi} R. Naimi,
 \href{https://doi.org/10.1007/BF02564479}{\emph{Foliations transverse to fibers of Seifert manifolds}},
 Comment. Math. Helv. \textbf{69} (1994), 155--162.
+\bibitem{scott} P. Scott,
+\href{https://courses.mai.liu.se/GU/TA1022/Scott.pdf}{\emph{The geometries of 3-manifolds}},
+Bull. London Math. Soc. \textbf{15} (1983), 401--487.
+\bibitem{strojnowski} A. Strojnowski,
+\href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p. groups}},
+Comm. Algebra \textbf{8} (1980), 231--234.
 \bibitem{tabei} M. Tabei, \emph{Least sizes of non-unique-product sets:
 the Promislow group and a Heisenberg-type candidate},
 \arx{2607.18346v2} (2026).

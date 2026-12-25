@@ -22,15 +22,43 @@ sources:
   - title: "Unique products, orders and units"
     type: original-proof
     relationship: other
-    location: "Companion.pdf, Theorems A through E"
+    location: "Companion.pdf, Theorems A through I"
     note: "The final section records the hypotheses discharged on paper."
   - title: "On geometric aspects of diffuse groups"
     authors: ["Steffen Kionke", "Jean Raimbault"]
     id: "https://doi.org/10.4171/DM/548"
     type: article
     relationship: background
-    location: "Section 2.2, Question 1, p. 878 and Theorem 3.3"
-    note: "The result answers the crystallographic case of the question."
+    location: "Section 2.2, Question 1, p. 878, Theorems 2.3 and 3.3, Section 3.4, Proposition 5.5 and Appendices A and B"
+    note: >-
+      The result answers the crystallographic case of the question.
+      Appendix A concerns non-diffuseness for Weeks. Nathan Dunfield's
+      Theorem B.1 gives a diffuse closed hyperbolic group without a left order.
+  - title: "Orderable 3-manifold groups"
+    authors: ["Steven Boyer", "Dale Rolfsen", "Bert Wiest"]
+    id: "https://arxiv.org/abs/math/0211110"
+    type: article
+    relationship: background
+    location: "Theorems 1.3, 3.1, 3.2 and 5.4, Lemma 3.3 and Sections 4 and 9"
+  - title: "Floer homology, group orderability, and taut foliations of hyperbolic 3-manifolds"
+    authors: ["Nathan M. Dunfield"]
+    id: "https://arxiv.org/abs/1904.04628"
+    type: article
+    relationship: background
+    location: "Section 1.3 and Theorem 1.6"
+    note: "Census context. The Weeks certificate uses the two-relator presentation of m003(-3,1)."
+  - title: "A counterexample to the unit conjecture for group rings"
+    authors: ["Giles Gardam"]
+    id: "https://doi.org/10.4007/annals.2021.194.3.9"
+    type: article
+    relationship: background
+    location: "Theorem A"
+  - title: "Twisted-unitary units in the integral group ring of the Promislow group"
+    authors: ["Laurent Bartholdi", "Roman Mikhailov"]
+    id: "https://arxiv.org/abs/2612.05945v1"
+    type: article
+    relationship: background
+    location: "Theorem and Section 1"
   - title: "A variation on the unique product property"
     authors: ["B. H. Bowditch"]
     id: "https://doi.org/10.1112/S0024610700001307"
@@ -143,3 +171,93 @@ alignment:
       module: Order.Promislow.Promislow
       status: proved
       note: "The identification with the presentation and word length estimates are on paper."
+    - source: "Companion.pdf, Theorem F, positive relations in roots"
+      lean: Geo.closed
+      module: Order.Manifold.Roots
+      status: proved
+      note: "A nonempty positive word equal to one obstructs UP. Geo.Below.anti gives antisymmetry."
+    - source: "Companion.pdf, Theorem F, overlapping cone fractions"
+      lean: Geo.overlap
+      module: Order.Manifold.Farey
+      status: proved
+    - source: "Companion.pdf, Theorem F, an end interval"
+      lean: Geo.endpoint
+      module: Order.Manifold.Farey
+      status: proved
+    - source: "Companion.pdf, Theorem F, interior Farey intervals"
+      lean: Geo.farey
+      module: Order.Manifold.Farey
+      status: proved
+      note: >-
+        Geo.Stem.bound handles the two weighted branches. The interval
+        partitions, cone comparisons and positive orderability criterion
+        are supplied by the paper.
+    - source: "Companion.pdf, Theorem F, padding by a finite set of translations"
+      lean: Geo.padded
+      module: Order.Manifold.Rect
+      status: proved
+    - source: "Companion.pdf, Theorem F, Sol semi-bundles"
+      lean: Geo.Glide.semiBundle
+      module: Order.Manifold.Torus
+      status: proved
+      note: "The inverted slopes give the quadrilateral and the amalgam gives the two parity conditions."
+    - source: "Companion.pdf, Theorem F, the hyperbolic example in the count"
+      lean: Weeks.nonUP
+      module: Order.Weeks.Weeks
+      status: proved
+      note: >-
+        Weeks.cardA, Weeks.cardB and Weeks.location give the 24 by 55
+        witness of radius at most six. The presentation is from SnapPy 3.3.2.
+        The identification with the manifold is external.
+    - source: "Companion.pdf, Theorems F and G, a twisted interval bundle attached to a disk piece"
+      lean: Geo.cap
+      module: Order.Manifold.Cap
+      status: proved
+      note: "The projected gap supplies the quadrilateral condition in both applications."
+    - source: "Companion.pdf, Theorem G, two disk pieces"
+      lean: Geo.twoDisks
+      module: Order.Manifold.Splice
+      status: proved
+      note: "Geo.splice permits a sequence of marked subwords. The JSJ and homology calculations are on paper."
+    - source: "Companion.pdf, Theorem H, two squares in Nil"
+      lean: Nil.Glide.allRings
+      module: Order.Nil.Direction
+      status: proved
+      note: "Under the two-square relations with exponent greater than one, over every nonzero unital ring."
+    - source: "Companion.pdf, Theorem H, two cones"
+      lean: Geo.TwoCones.binary
+      module: Order.Manifold.TwoCones
+      status: proved
+      note: "Geo.TwoCones.product gives both factorizations over a ring. The short unit uses characteristic two."
+    - source: "Companion.pdf, Theorem H, lifting complementary factors"
+      lean: Geo.liftUnit
+      module: Order.Manifold.Integral
+      status: proved
+      note: >-
+        The Laurent polynomials and separation of projected supports
+        supply the hypotheses. The flat unit is cited.
+    - source: "Companion.pdf, Theorem I, singleton supports under UP"
+      lean: Cross.trivial
+      module: Order.Binary.Trivial
+      status: proved
+    - source: "Companion.pdf, Theorem I, two pairs of equal powers"
+      lean: Cross.double
+      module: Order.Binary.Detect
+      status: proved
+      note: >-
+        Cross.Side.pair proves the inverse law. The subgroup projections
+        detect nonmonomial support. The affine examples with holonomy
+        C5 x C5 and A4 x S3 are expanded and checked by binary.py.
+    - source: "Companion.pdf, Theorem I, reduction to a finite quotient"
+      lean: Cross.coincidence
+      module: Order.Binary.Plane
+      status: proved
+      note: "Cross.two_generators supplies a cyclic basis for each point subgroup."
+    - source: "Companion.pdf, Theorem I"
+      lean: Bieberbach.rank_two_units
+      module: Order.Euclidean.BinaryUnits
+      status: proved
+      note: >-
+        All dimensions. The generating pair belongs to the actual point
+        image. Cross.Trivial tests both inverse laws over ZMod 2 and
+        requires singleton support. Identity generators are allowed.

@@ -8,3 +8,9 @@ public import Order.Polycyclic
 public import Order.Seifert.Seifert
 public import Order.Units.Eight
 public import Order.Promislow.Promislow
+public import Order.Manifold.Farey
+public import Order.Manifold.Splice
+public import Order.Manifold.Integral
+public import Order.Nil.Direction
+public import Order.Weeks.Weeks
+public import Order.Euclidean.BinaryUnits
