@@ -19,6 +19,11 @@ sources:
     relationship: other
     location: "PAPER.pdf, Theorems 1, 2, 7, 9 and 10"
     note: "Theorem 2 is in the library. The five comparison statements cover the other four theorems."
+  - title: "Unique products, orders and units"
+    type: original-proof
+    relationship: other
+    location: "Companion.pdf, Theorems A through E"
+    note: "The final section records the hypotheses discharged on paper."
   - title: "On geometric aspects of diffuse groups"
     authors: ["Steffen Kionke", "Jean Raimbault"]
     id: "https://doi.org/10.4171/DM/548"
@@ -50,13 +55,14 @@ sources:
     id: "https://arxiv.org/abs/2611.36590"
     type: article
     relationship: background
-    location: "Problem on p. 2 and Theorem 3.6"
+    location: "Problem on p. 2, Table 3.1, Theorems 3.5 and 3.6, and Problem 3.9"
     note: "The application to solution theory in Corollary 11 uses external work."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
-    The solution and library have none. The finite criterion is an
-    equivalence. The algorithm using Smith normal form, the published
+    The solution and library have none. The companion results are in
+    Order. The finite criterion is an equivalence. The algorithm using
+    Smith normal form, the published
     census and the absence of a Promislow subgroup are outside the proofs.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -83,7 +89,8 @@ review:
     In the original release audit the five signatures and 24 shared
     declarations matched across separate imports. The Lean kernel replayed Solution and the export. Nanoda 0.4.19
     checked 33,017 declarations without error. All 26 audited declarations
-    use only the three stated axioms. No human review is claimed.
+    use only the three stated axioms. The original comparison audit
+    predates the companion. No human review is claimed.
 alignment:
   namespace: GroupProducts
   statements:
@@ -111,3 +118,28 @@ alignment:
       module: Solution
       status: proved
       note: "Includes generation, torsion-freeness, failure of UP and the bound of 32."
+    - source: "Companion.pdf, Theorem A"
+      lean: Bieberbach.geometric
+      module: Order.Euclidean.Bieberbach
+      status: proved
+      note: "Bieberbach.first gives the finite index, full lattice and rank."
+    - source: "Companion.pdf, Theorem B under the model reduction"
+      lean: Retreat.equivalences
+      module: Order.Polycyclic
+      status: proved
+      note: "The reduction from the Hirsch length bound to Retreat.Reduction is on paper."
+    - source: "Companion.pdf, Theorem C, algebraic obstruction"
+      lean: Seifert.Fibres.allEuler
+      module: Order.Seifert.Seifert
+      status: proved
+      note: "The Seifert geometry and left-orderability criterion are cited inputs."
+    - source: "Companion.pdf, Theorem D, existence in the eight affine groups"
+      lean: Dietzel.all_eight
+      module: Order.Units.Eight
+      status: proved
+      note: "The presentation argument and the fixed choice of unit in units.py are separate."
+    - source: "Companion.pdf, Theorem E, exact sizes and doubled coordinate bound"
+      lean: Promislow.result
+      module: Order.Promislow.Promislow
+      status: proved
+      note: "The identification with the presentation and word length estimates are on paper."

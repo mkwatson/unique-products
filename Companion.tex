@@ -1,0 +1,636 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,pdftitle={Unique products, orders and units},
+  pdfauthor={Mark Watson}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\up}{\mathrm{UP}}
+\newcommand{\term}[1]{\texttt{#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\para}[1]{\par\smallskip\noindent\textit{#1.}\ }
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\begin{document}
+\begin{center}
+{\LARGE Unique products, orders and units}\\[6pt]
+Mark Watson\\[3pt]
+{\small A companion to \emph{Unique products in virtually abelian and metabelian groups}}
+\end{center}
+
+\noindent A group has unique products (UP) if for any finite nonempty subsets $A,B$
+some element of $AB$ has just one representation in $A\times B$.
+A \emph{witness} to failure of UP is a pair for which every product repeats.
+We use the conventions of \cite[\S1]{watson}. An element $x$ of a finite set is extreme if $xg$ and $xg^{-1}$ both belong to the set only for $g=1$. Diffuseness requires
+two extreme points in each finite set of size at least two. Local indicability
+means that every nontrivial finitely generated subgroup maps onto $\Z$.
+
+Theorem A gives the geometric input to the classification in \cite{watson}.
+We then construct witnesses in two settings where the finite quotient
+argument alone does not suffice. For Sol groups we thicken a finite set
+in a dihedral extension, and for three exceptional fibres we use an order
+on words in roots. The final two sections give units for Dietzel's groups
+and witnesses of prescribed size in the Promislow group.
+
+\section{From Euclidean motions to Theorem 1}
+\begin{theorem}
+Let $\Gamma$ be a discrete cocompact subgroup of $\operatorname{Isom}(\R^n)$.
+Its translations have finite index and their vectors form a full lattice of rank $n$.
+For $\Gamma$, unique products, diffuseness, left-orderability and local
+indicability are equivalent.
+\end{theorem}
+The first assertion is Bieberbach's first theorem \cite{bieberbach}.
+The second is \cite[Theorem 1]{watson} applied to the translation subgroup.
+Here we give the geometric argument used in Lean, following the small-rotation
+method of Buser \cite[Theorem I]{buser}. It allows torsion and $n=0$.
+
+Write $g(v)=A_gv+b_g$, with $A_g$ orthogonal. The maximum of the distances
+in the two coordinates, using operator norm on the first, is left invariant.
+Thus $\Gamma$ is uniformly separated, and bounded $b_g$ gives only finitely
+many elements. The orbit of zero is a net of bounded radius. Indeed the images
+of $\{\|b_g\|<R\}$ cover the compact coset space as $R$ increases. Apply a
+single sufficient $R$ to the coset of translation by $-v$.
+
+Put $a_g=\|A_g-I\|$ and $s_g=Ra_g+\|b_g\|$ for $R>0$. For $c=xy(yx)^{-1}$,
+expanding the linear commutator and using $c(yx)=xy$ gives
+\[
+ a_c\le 2a_xa_y,\qquad
+ \|b_c\|\le a_x\|b_y\|+a_y\|b_x\|+a_c\|b_{yx}\|.
+\]
+If $s_x,s_y\le R/8$ then $s_c\le s_y/2$. Among noncommuting pairs in this
+finite ball minimize $s_y$. Then $c$ commutes with the ball, so
+$c^j=[x^j,y]$ and $a_{c^j}\le 2a_y\le1/4$ for all $j>0$.
+Since $\|2D+D^2\|\ge3\|D\|/2$ for $\|D\|\le1/2$, repeated squaring
+forces $A_c=I$. Now $b_c$ is fixed by $A_x,A_y$ and also equals
+$(A_x-I)b_y-(A_y-I)b_x$, perpendicular to their common fixed space.
+This contradiction proves commutativity. Increasing $R$ covers any pair
+with $a_x,a_y\le1/16$.
+
+Take a finite $1/16$-net of linear parts with representatives $k\in\Gamma$.
+Replacing $g$ by $gk^{-1}$ makes $a_{gk^{-1}}\le1/16$ at bounded cost in
+displacement. Thus the small motions still give a net. For any two of them
+$\|(A_x-I)b_y\|=\|(A_y-I)b_x\|\le2\|b_x\|$. A linear map bounded on a net
+of bounded radius vanishes by scaling. Hence all small motions are translations.
+The linear image is finite and the translation vectors are discrete and span
+$\R^n$, as required.
+
+\clearpage
+\section{Hirsch length at most four}
+\begin{theorem}
+In a virtually polycyclic group of Hirsch length at most four, unique products,
+diffuseness and local indicability are equivalent.
+\end{theorem}
+
+Diffuseness implies UP by Bowditch \cite[Proposition 1.1]{bowditch}.
+Linnell and Witte Morris \cite[Proposition 6.2 and Theorem 6.4]{linnell}
+identify diffuseness with local indicability for amenable groups.
+See Kionke and Raimbault \cite[Question 1, Proposition 3.2 and \S5.3,
+especially Proposition 5.5]{kionke} for the question, the structural criterion
+and the Sol examples. We prove the implication from UP to local indicability.
+
+UP passes to subgroups and excludes torsion. Intersecting a subgroup with a
+finite-index polycyclic subgroup and its cyclic series shows that the subgroup
+is finitely generated and has no larger Hirsch length. We need only rule out UP
+for a nontrivial torsion-free group $G$ in this class with finite abelianization,
+equivalently with no nonzero real character. We reduce to the six alternatives of \term{Retreat.Models}. The finite quotient case
+follows from \cite[Corollary 8]{watson}. In each other case we exhibit the
+coordinates required by a checked obstruction. Passing to a subgroup that
+fails UP always suffices.
+
+\para{Nilpotent lattices}
+Use Hillman \cite[Theorem 1.5]{hillman} and the rational affine realization
+of almost-crystallographic groups \cite[\S\S2, 4, Theorem 4.2]{dekimpe}.
+For virtually nilpotent $G$ we work with a lattice of translations and finite
+linear holonomy in the rational completion. We can split invariant subspaces
+by averaging, move the origin rationally and put exponentials of rational
+vectors in the lattice by clearing denominators. The abelian lattice gives
+the finite quotient case. In class two the Lie algebra is Heisenberg, possibly
+with one extra central line. In class three it is Engel.
+
+In class two let $V$ be the horizontal plane, $W$ the bracket line and $S$
+the optional extra line. The action has the form $(R,\det R,\chi)$, with
+$\chi$ a sign. A fixed covector on $V\oplus S$ would give a character by
+projection of the displacement. Thus a nonidentity planar rotation occurs,
+of order $2,3,4$ or $6$ by its integral trace. Suppose a lift reverses $S$,
+has zero shift there, or $S$ is absent. Centre it on $V$ and on any reversed
+line. Take a power $b$ with planar order $m=2$ or $3$ and $b^m=\exp w_0$
+on $W$. Square a third-turn reversing $S$. Torsion-freeness gives $w_0\ne0$.
+
+For a third-turn choose $e_2=Re_1$ for the resulting rotation, and for a
+half-turn take any rational basis. Translating $b$ along $W$ to choose the
+sign and dilating the basis gives $[e_1,e_2]/2=d w_0$, integral $d\ge2$.
+Then $(x,h)\mapsto\exp(x_1e_1+x_2e_2)b^h$ on $\Z^2\times\Z$ takes values
+in $G$ since the bracket correction is a power of $b^m$. It is injective
+by horizontal displacement and the infinite order of $b$. Its law is
+\[
+ (x,h)(y,j)=(x+R^h y,\ h+j+md\det(x,R^h y)).
+\]
+These are the two rotation models. The certificates in \term{Order.Nil.Plates}
+use intervals of central heights. For each product the sign of its final
+height index selects a second column. Comparing endpoints coefficientwise
+in $d-2$ proves that the replacement lies in the required interval.
+
+\para{A compulsory extra shift}
+Suppose every nonidentity rotation preserves $S$ and every lift has nonzero
+shift there. An element acting trivially on $V$ cannot reverse $S$, by
+multiplication with a rotation. Some reflection must reverse $S$, hence all
+reflections do. For a reflection $D$ on the horizontal lattice $\Lambda$
+choose a primitive integral fixed covector $u$. For a lift of shift $t$,
+$ut$ cannot be integral. Otherwise a lattice correction leaves only a
+negated horizontal component, and both central signs reverse, giving an
+involution. Thus $(I+D)t\in\Lambda$ has odd $u$-value. The fixed lattice
+also realizes two, by applying $I+D$ to a vector of value one. A fixed vector
+of value one splits $\Lambda$ into its two eigenlattices. Every reflection
+is therefore the identity modulo two, as is every rotation. Now
+$4\mid\det(I-R)$ leaves only the half-turn.
+
+Centre a half-turn lift $b$ horizontally and a reflection lift $c$ centrally.
+Both horizontal components of $c$ in the reflection axes are nonzero, since
+otherwise $c$ or $bc$ squares to one. Use them as units and take half their
+bracket and the displacement of $b$ as central basis, independent by the
+extra shift. In the order horizontal, central, signs, the two letters become
+\[
+ b=(0,0,0,1,-1,-1),\qquad c=(1,1,0,0,1,-1).
+\]
+Signs $i,j$ act on both central coordinates by $ij$. The first central
+coordinate also gains the determinant of the first horizontal vector and
+the transformed second vector. This is the word law of
+\term{Nil.Extension.Model}. The lists in \term{Order.Nil.Double} give a
+different right word with equal product for each entry.
+
+\para{Class three}
+Choose rational horizontal generators $X,Y$ with $Z=[X,Y]$,
+$[Y,Z]=0$ and $W=[X,Z]$. The distinguished line of $Y$ modulo the derived
+algebra is invariant. Splitting gives signs $(s,t,st,t)$. Both $s,t$ are
+nontrivial, so some $J$ has both negative. Centre a lift first horizontally,
+then on $W$, obtaining $g=\exp(Z_0)J$ with $0\ne Z_0$ on the $Z$-line.
+Scale to $[X_0,Y_0]=2kZ_0$ with $k=8+2n$, $n\ge0$, and integral
+exponentials of $X_0,Y_0,W_0=[X_0,Z_0]$. The coordinates
+\[
+ F(x,y,z,w)=\exp\big(yY_0+(z+kxy)Z_0+wW_0\big)\exp(xX_0)J^z
+\]
+are unique by the abelian ideal and the $X_0$-coordinate. Replacing $J^z$
+by $g^z$ changes the first exponential's last two coefficients to
+$kxy,w-xz$, proving membership since $g^2=\exp(2Z_0)$. With
+$\epsilon=(-1)^z$, right multiplication by $F(u,v,h,0)$ gives
+\[
+ (x+\epsilon u,\ y+\epsilon v,\ z+h+k\epsilon(xv-yu),\
+ w+xh+k(xuv+x^2\epsilon v)).
+\]
+On the abelian ideal $\exp(xX_0)$ sends $(v,h,r)$ to
+$(v,h+2kxv,r+xh+kx^2v)$. This is precisely the law required by
+\term{Nil.Engel.Model}. The strips in \term{Order.Nil.Engel} bound $w$
+by affine functions of the height index. Comparison at both endpoints suffices by linearity.
+
+\para{The infinite quotient}
+Suppose $G$ is not virtually nilpotent. Let $N$ be its Hirsch--Plotkin
+radical and write $h=h(G)$ for the Hirsch length of $G$. Hillman
+\cite[Theorem 1.6]{hillman} gives $h(N)\ge h-1$ by applying the rank-four
+case to $G\times\Z^{4-h}$ and projecting radicals. The virtually poly-$\Z$
+hypothesis follows by induction on a cyclic series. A finite quotient costs
+only finite index. For an infinite cyclic quotient intersect all automorphic
+images of the finite-index poly-$\Z$ subgroup of the kernel before adjoining
+a lift. There are finitely many images by finite generation.
+The radical is finitely generated locally nilpotent, hence nilpotent.
+Equality of Hirsch lengths would give finite index. Thus $Q=G/N$ is
+virtually cyclic with a normal infinite cyclic subgroup $\langle u\rangle$
+of finite index.
+
+The action $\rho$ of $Q$ on $V=N_{\rm ab}\otimes\R$ preserves a lattice.
+Here $N$ is abelian of rank at most three or a Heisenberg lattice.
+No positive power of $\rho(u)$ is unipotent. Otherwise successive
+commutators with a lift vanish on the abelian fibre, or modulo the centre
+in the Heisenberg case, where the determinant then fixes the centre.
+The preimage of that cyclic subgroup would be nilpotent.
+
+The kernel of $\rho$ is finite since it misses $\langle u\rangle$.
+Write $K$ for its preimage. Then $C_G(N)\subset K$ has $Z(N)$ central of
+finite index, so its derived group is finite by Schur and trivial by
+torsion-freeness. Normality gives $C_G(N)=Z(N)$. For abelian $N$ this gives
+$K=N$. Otherwise $K$ acts by commuting central shears fixing the centre,
+so $[K,K]\subseteq Z(N)$ and again $K=N$ by maximality. Thus $\rho$ is faithful.
+
+Some element inverts $u$. Otherwise the exponent character transfers to $G$.
+Indeed for coset representatives $s_i$ of a normal finite-index subgroup
+and a character $f$ on it, the sum of $f(s_{gi}^{-1}gs_i)$ is additive
+and restricts to the sum of conjugates. Hence the spectrum is reciprocal.
+After replacing $u$ by a power it is $\lambda,\lambda^{-1}$, possibly
+with $1$, where $\lambda>1$. A nonreal reciprocal pair would have modulus
+one and integral sum, hence finite order, and a remaining eigenvalue is a sign.
+In rank three the rational $1$-line and its complementary plane are preserved.
+The sign on this line is nontrivial, since a fixed covector extends over the
+cyclic preimage by assigning zero to a lift of $u$ and transfers nontrivially on $N$.
+
+Choose $r$ reversing $u$ and also this line when present. Two nontrivial signs
+have a common negative element. Some even power of $r$ lies in $\langle u\rangle$
+and is both inverted and fixed, hence trivial. Interchanging the eigenlines
+gives square $\pm I$ on the plane. For $-I$ and abelian $N$, the fourth
+power of a lift is a fixed vector in $N$, necessarily zero, a contradiction.
+For Heisenberg $N$ the preimage of $\langle r^2\rangle$ gives the half-turn
+model above. Otherwise $r^2=1$ and we take the preimage of $\langle u,r\rangle
+\cong D_\infty$.
+
+\para{Realizing the dihedral extension}
+Use eigenvectors exchanged by $r$. In the real completion $U$ of $N$ write
+\[
+ (x,y,z)(a,b,d)=(x+a,y+b,z+d+c(xb-ya)),
+\]
+where $c=1$ for Heisenberg and $0$ otherwise. Omit $z$ if absent. The
+linear actions $A_u,A_r$ scale the plane by $(\lambda,\lambda^{-1})$ and
+swap the axes respectively. On the last axis they act by $+1,-1$.
+
+We embed the extension into $U\rtimes D_\infty$. For either reflection
+$j=r,ur$ choose a lift $s$, put $n=s^2$, and let $\alpha$ be conjugation
+by $s$. For abelian $U$ take $s\mapsto(n/2,j)$. Otherwise
+$\alpha=\operatorname{Inn}(v)A_j$ since every central shear is inner by
+nondegeneracy of the bracket. Then $vA_j(v)$ and $n$ induce the same
+inner automorphism $\alpha^2$. Both are fixed by $\alpha$, so their central
+ratio, inverted by $\alpha$, is trivial. Take $s\mapsto(v,j)$. This suffices
+since $D_\infty=C_2*C_2$ has no further relations, and the map is injective
+on kernel and quotient.
+
+Write $g^{-1}=((x,y,z),u^t r^i)$ and use $(-1)^i$ as sign.
+For $(ag)^{-1}=g^{-1}a^{-1}$ the time increment is $(-1)^i t(a)$
+and the spatial increment is given by the displayed law after applying
+$A_{u^t r^i}$ to the coordinates of $a$. Bounded boxes meet finitely many
+elements since time is integral and each layer is a lattice coset.
+At each fixed reversing height the coordinates approximate every spatial
+point to bounded error. In the Heisenberg case approximate the plane first
+and adjust by the central lattice. This verifies every hypothesis of
+\term{Retreat.Affine.nonUP}, completing the reduction.
+
+\para{How the Sol witness works}
+Here is the construction behind that last lemma. Assume UP. Let $H$ be
+the positive-sign subgroup and $S$ a finite set containing $1$. There is
+a finite $C$ containing $1$ with every uniquely represented element of
+$SC$ in $H$. Indeed, for $r_0\notin H$ take a F{\o}lner set $F$ with
+$|(S\cup r_0S)F|<2|F|$. The elements of $SF$ outside $H$ and their
+$r_0$-translates are disjoint, so there are fewer than $|F|$ such elements.
+Delete the right factor of any unique outside product until none remain.
+Each deletion removes a different output. Some survivor lies in $H$, since
+otherwise UP applied to $S\cap H$ and the survivors gives a unique outside
+product. Normalize by right translation.
+
+Replace $S$ by $\{1,k\}S$ with $k,k^{-1}\notin S$. For each $h=sc\in H$
+in the old table, change the prefix and use $1\in S$ in the other copy,
+with new right factor $k^{-1}h$ or $kh$. Doubled entries remain doubled.
+These replacements survive further prefixes. The errors $h$ are fixed
+before choosing $k$.
+
+At reversing height $t$, inversion acts by
+$(x,y,z)\mapsto(-\lambda^t y,-\lambda^{-t}x,z)$.
+Thus at large positive $t$ one can make both $k$ and $k^{-1}$ point
+along $(s\lambda^t,-s)$ for either sign $s$, by approximating a sufficiently
+large multiple. Choose the last coordinate with either sign and large
+enough to dominate the linear errors. Right multiplication by the finitely
+many $h$ scales the two axes positively and adds bounded shifts.
+Consequently all new right factors can be made to satisfy
+\[
+ t>0,\quad sx\ge4,\quad -sy\ge4,\quad sx\ge L(1+|y|),\quad jz\ge1
+\]
+for prescribed $L>0$ and signs $s,j$. Drop the last condition when absent.
+Use all signs with $L=1$, bound the resulting $|x|$ by $R$, then repeat
+with $L=R+2$. For any covector $(u,v,w)$ take $j$ against $w$. If
+$(R+1)|u|\le |v|$, choose the first round with $s$ of the sign of $v$.
+Otherwise use the second with $s$ against $u$. In either case all replacement
+vectors have pairing at most $-(|u|+|v|+|w|)$. Interchanging axes handles
+negative time.
+
+Bound the time of a centre by the largest absolute replacement time and
+choose the direction inward. Only finitely many linear frames occur.
+For $E=e(x^2+y^2)+(ez)^2$ put $w=ez$ and pull the covector
+$(x-cyw,y+cxw,w)$ back by the centre's frame. Its original $\ell^1$ norm
+$q$ satisfies $q^2\ge x^2+y^2+w^2$ by skew symmetry.
+Expansion with the chosen replacement gives, for fixed $J,m>0$,
+\[
+ E'\le E+e[J(1+e(x^2+y^2))-2mq].
+\]
+Here every frame pullback multiplies the norm by at least $m$, and $J$ is four times
+a bound on squared frame images of replacements. Take $M=(J/m)^2+J$
+and $e=\min(1,m^2/(J^2M))$. On $E\le M$ we have
+$Je(x^2+y^2)\le mq$. Thus $E'\le M$, since either $mq\ge J$ or
+$E\le q^2<(J/m)^2$. The resulting finite set of centres contains $1$.
+At each centre $g$ use the selected $C_g g$ and take their union on the
+right. Each product repeats within that set or by a replacement at another
+centre, which belongs to the union since $1\in C_g$. This contradicts UP.
+
+\section{Three exceptional fibres}
+\begin{theorem}
+Let $G$ be the torsion-free fundamental group of a closed orientable Seifert
+manifold over $S^2(p,q,r)$ with three genuine cone points. Then $G$ has UP
+if and only if it admits a left order.
+\end{theorem}
+
+Use the presentation and geometry of \cite[\S5]{boyer} and
+\cite[Ch.~10]{martelli}. With central fibre $h$ write
+\[
+ x^p=h^a,\quad y^q=h^b,\quad z^r=h^c,\quad xyz=h^d,
+ \qquad A=a/p,\quad B=b/q,\quad C=c/r,
+\]
+where the fractions are reduced in $(0,1)$ and $d\in\Z$. In the convention
+of \cite[p.~23]{boyer} the fibre is $h^{-1}$ and the integer is $-d$.
+For spherical base, transfer to the finite-index central cyclic subgroup
+is injective by torsion-freeness, since on it transfer is an index power
+and every element has a power there. This contradicts the noncyclic
+triangle quotient. Otherwise the orbifold universal cover is a contractible
+plane, so the pulled-back circle bundle gives $h$ infinite order. The
+triangle rotations at distinct vertices cannot commute, hence neither can
+$x,y$. Replacing $h$ by $h^{-1}$ and each lift $x$ by $xh^{-1}$ complements
+the fractions and sends $d$ to $3-d$. Take $d\le1$. The swap
+$(x,y)\mapsto(y,y^{-1}xy)$ lets us arrange $A\ge B\ge C$.
+A commuting first pair would make $G$ abelian.
+
+At $d=1$ a left order exists if there are integers $0<j<k$ with
+\begin{equation}\label{strict}
+ B<j/k<1-A,\qquad C<1/k .
+\end{equation}
+This is the sufficient direction of Jankins--Neumann realizability,
+completed by Naimi \cite{naimi}, in the form of Lisca and Mati\'c
+\cite[Definition 1.1 and Theorem 1.2]{lisca}, with Boyer, Rolfsen and
+Wiest \cite[Theorems 1.3 and 5.4]{boyer}. Reducing $j/k$ only helps.
+If $A+B+C=d$, rational abelianization gives first Betti number one and
+the positive Betti number case applies directly. A left order gives UP by
+taking the least of the distinct row minima. We prove the converse.
+
+\para{An order forced by unique products}
+Call $g$ a root if $g^n=h$ for some $n>0$. A nonempty word in roots equal
+to $1$ rules out UP. Let $X$ be its prefix values, let $g_i^{n_i}=h$ list
+the letters, and put $I_i=\{1,g_i,\ldots,g_i^{n_i}\}$. Use
+\[
+ L=XI_l\cdots I_1,\qquad R=I_1\cdots I_l .
+\]
+For a unique product the two inner exponents are both zero or both maximal,
+since otherwise a letter transfers between factors. Their product is central,
+so continue outwards. A full layer and an empty layer allow transfer of $h$.
+At the all-zero endpoint use an incoming edge $x=yg_i$ to replace $(x,1)$
+by $(y,g_i)$. At the all-full endpoint use an outgoing edge to replace
+$(xh^l,h^l)$ by $(xg_i h^l,h^l g_i^{-1})$. Every pair changes.
+
+Under UP write $v\preceq w$ if $v^{-1}w$ is a possibly empty product of roots.
+This is a partial order by the preceding argument and is invariant on both
+sides by conjugation invariance of roots. If $aj+pk=1$ then $x^jh^k$ has
+$p$th power $h$ and $a$th power $x$. Thus $d\le0$ gives the forbidden word
+$xyz h^{-d}=1$.
+
+\para{Neighbouring fractions}
+Suppose $d=1$ and \eqref{strict} fails. Then $A\ge1/2$, since otherwise
+$1/2$ works. Find $u/m,v/n$ with
+\[
+ m,n\ge2,\quad vm-un=1,\quad u/m\le B,\quad 1-A\le v/n,\quad C(m+n)\ge1 .
+\]
+Start at $0/1,1/2$. While $C(m+n)<1$, replace the lower endpoint by the
+mediant if it is at most $B$, and the upper endpoint otherwise.
+Failure of \eqref{strict} allows the latter move. The determinant stays one
+and $m+n$ increases. If $m=1$ at termination, $u=0,v=1$, so a last lower
+move is possible since $1/(1+n)\le C\le B$.
+
+Set $P=x^{-1}h$, $Q=y^{-1}$, $W=QP=z$, $H=h^v$, $K=h^{-u}$.
+Comparing powers of the individual roots gives
+\[
+ 1\preceq W,\quad P^n\preceq H,\quad Q^m\preceq K,\quad
+ H^mK^n=h\preceq W^{m+n}.
+\]
+Put $T(k)=Q^k$ for $k\ge0$ and $P^{-k}$ otherwise. We claim
+\[
+ W^{i+j}\preceq H^i K^j T(ni-mj)\qquad (0\le i<m,\ 0\le j<n).
+\]
+Only the origin gives $ni-mj=0$ by coprimality. For positive difference
+decrease $i$ and prepend $W$ to the induction hypothesis. For negative
+difference decrease $j$ and append $W$. The two steps follow from
+\[
+\begin{aligned}
+ WP^l&=QP^n(P^{-1})^{n-l-1}\preceq H Q^{n-l} &&(0\le l<n),\\
+ Q^lW&=(Q^{-1})^{m-l-1}Q^mP\preceq K P^{m-l} &&(0\le l<m),
+\end{aligned}
+\]
+using $P^{-1}\preceq Q$, $Q^{-1}\preceq P$ and taking $l=0$ if the sign
+does not change.
+
+At $(m-1,n-1)$ multiply on both sides by $W$ and cancel central factors
+to obtain $HK\preceq WT(m-n)W$. For $m\ge n$ use
+$T(m-n)\preceq KQ^{-n}$ to get $P^n\preceq WQ^{-n}W$ and multiply on the
+right by $W^{-1}Q^n$. For $m<n$ use $T(m-n)\preceq HP^{-m}$ and multiply
+$Q^m\preceq WP^{-m}W$ on the left by $P^mW^{-1}$.
+Thus $P^{l-1}Q^{l-1}\preceq W$ for $l=\min(m,n)$.
+Since $1\preceq PQ$ by conjugacy, inserting $PQ$ between powers gives $PQ\preceq W=QP$. Conjugating around the
+finite orbit under $Q$ gives equality, since $Q^q$ is central. This
+contradicts noncommutation of $x,y$ and proves the theorem.
+
+\section{Units for eight structure groups}
+\begin{theorem}
+For each of the eight solutions of Dietzel \cite[Table 3.1]{dietzel}
+there is a pair of inverse elements of the integral group ring whose
+images are nonmonomial over every nonzero unital coefficient ring.
+\end{theorem}
+
+This answers Dietzel's Problem 3.9 \cite[p.~8]{dietzel}.
+Gardam \cite[Theorem A]{gardam} constructed a binary unit on the Promislow
+group. Bartholdi and Mikhailov \cite[Theorem and \S1]{bartholdi}
+give an integral unit there surviving every such change of coefficients.
+We use their polynomial and conjugation argument. Dietzel's examples
+contain no Promislow subgroup \cite[Theorems 3.5 and 3.6]{dietzel}.
+
+Let $x_i$ be the generators, numbered from one. For the left permutations
+$\sigma_i$ use $x_i=(e_i,\sigma_i)$ in $\Z^8\rtimes S_8$, with
+$p e_j=e_{p(j)}$. This action is faithful. In the relation
+$x_i x_j=x_k x_l$ one has $k=\sigma_i(j)$, $l=\sigma_k^{-1}(i)$
+and $\sigma_i\sigma_j=\sigma_k\sigma_l$ by involutivity and the braid
+equation. Thus applying the relation exchanges two adjacent translation
+increments and leaves all others unchanged. Conversely any sequence of
+unit increments determines a positive word by undoing each prefix permutation.
+Equal positive translations therefore give equal words modulo the relations.
+Extending translations to their coordinatewise maximum gives common right
+multiples. Hence every group element is a right fraction of positive words,
+and a fraction acting trivially is the identity.
+
+Read the pairs in the table across, then down. Set $a=x_1 x_i^{-1}$,
+$c=x_1 x_j^{-1}$, $b=a^2$, $y=a^4$, $z=c^2$, $t=y^9$ and
+$P(s)=1+s+s^2+s^3$. Form
+\[
+\begin{aligned}
+ K&=1-y+(1+yc)P(a)a(1+c),\\
+ L&=1-y^{-1}+(1-c)y^{-1}P(az)a(1-yc),\\
+ \theta&=y+y^{-1},\qquad S=\theta^2+\theta-3,\qquad Q=K(b+b^{-1})L,\\
+ X&=S+Q,\qquad Y=S-Q,\qquad H=(1+t^{-1})(y-1)y^4.
+\end{aligned}
+\]
+Keep in $X_o$ just the terms whose group element $g$ satisfies $gy=y^{-1}g$.
+Our pair is
+\[
+ \boxed{U=t+X_o H Y,\qquad V=t^{-1}-X_o H Y.}
+\]
+\begin{center}
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+Position in Table 3.1 & $i$ & $j$ & Terms & Coefficients $\pm1$\\
+\midrule
+First left   &3&5&41,813&22,689\\
+First right  &5&3&47,699&26,379\\
+Second left  &3&5&47,699&26,379\\
+Second right &7&3&41,813&22,689\\
+Third left   &2&3&47,699&26,379\\
+Third right  &2&3&47,699&26,379\\
+Fourth left  &3&2&41,813&22,689\\
+Fourth right &3&2&41,813&22,689\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are details of the finite verification. In each row $y$ is a nonzero
+translation, $a$ centralizes $y$ and $c$ inverts it. Thus every term
+centralizes or inverts $y$. Multiplying in affine coordinates and collecting
+equal terms gives
+\[
+ KL=LK=2-\theta,\qquad
+ XY=YX=S^2-(2-\theta)^2(\theta+2)=N=\sum_{i=-4}^{4}y^i,\qquad
+ HN=t-t^{-1}.
+\]
+For the middle equality use $(b+b^{-1})^2=\theta+2$ and centrality of
+$\theta$ in the subgroup ring. Since $X-X_o$ commutes with $t$,
+\[
+ (X_o H Y)X=X_o(t-t^{-1})=Xt-tX=t^{-1}X-Xt^{-1}.
+\]
+Hence $UX=Xt$ and $VX=Xt^{-1}$. Right multiplication by $X$ is
+injective, since multiplying further by $YH$ gives multiplication by
+$t-t^{-1}$ and no nonempty finite support is invariant under $t^2$.
+This proves $UV=VU=1$. The last two columns count terms in \emph{each}
+element. The entries of absolute value one survive in every nonzero ring.
+
+To reproduce the calculation, \term{python3 -B units.py} reads the eight
+permutation lists, multiplies $(v,p)(w,q)=(v+pw,pq)$ and sums coefficients
+at each resulting pair over $\Z$. It checks the displayed identities and
+counts the surviving terms. A row number from 1 to 8 prints both coefficient
+columns in full.
+
+\clearpage
+\section{The radius of a square in the Promislow group}
+Let $\rho(n)$ be the least radius of an identity-centred word ball in
+the Promislow group containing an $n$-element set $B$ for which every
+product in $B^2$ has two distinct ordered representations, with value
+$\infty$ if no such set exists.
+
+\begin{theorem}
+For $k=\lfloor n^{1/3}\rfloor\ge1441$,
+\[
+ (n/4)^{1/3}-1\le\rho(n)\le8k+66 .
+\]
+\end{theorem}
+In particular every sufficiently large size occurs. This proves the
+asymptotic part of Tabei's Conjecture 6.4 \cite[p.~13]{tabei}. The separate
+radius-six assertion for $8\le n\le13$ remains open here.
+
+Use Tabei's generators \cite[\S2]{tabei} and measure words in
+$x^{\pm1},y^{\pm1}$. The relations are $x^{-1}y^2x=y^{-2}$ and
+$y^{-1}x^2y=x^{-2}$. The affine maps have diagonal signs $(+,-,-)$ and
+$(-,+,-)$ and doubled shifts $(1,1,0)$ and $(0,1,1)$ respectively.
+To see faithfulness put $a=x^2,b=y^2,c=(xy)^2$. The relations give
+$(xy)^2(yx)^2=xyxy^2xyx=1$, so $x$ and $y$ invert $c$.
+Thus $\langle a,b,c\rangle$ is normal abelian with quotient of order
+at most four. The images translate by $e_1,e_2,-e_3$ and $1,x,y,xy$
+have distinct linear parts, proving the assertion.
+
+Doubled translation vectors fill exactly the four parity classes
+$000,110,011,101$. Write $d$ for their sup norm. It is subadditive,
+inversion invariant and at most word length. Take the fourteen elements
+$A$ of \cite[Table 1]{tabei}, with $d\le3$. Their 196 ordered products
+give 71 outputs, all repeated. Fix $p\in A$ and put
+\[
+ T=\{2k-2\le d\le2k+2\},\qquad R=Ap^{-1}Tp^{-1}A,\qquad I=\{d\le k\}.
+\]
+Taking both outside letters equal to $p$ gives $T\subseteq R$. For a product in $R^2$ replace the adjacent letters
+from $A$ at the join by a different pair with the same product. The first
+factor changes by cancellation, so every product repeats.
+
+In fact $\{d\le4k\}\subset T^2$. Given doubled coordinates $(u,v,w)$,
+put $s(q)=2k$ for $q\ge0$ and $-2k$ otherwise. Use the pure translation
+of doubled vector
+\[
+ (s(u),\ v-(v\bmod 2)-s(v),\ s(w)).
+\]
+It belongs to $T$, and subtracting it leaves a vector in $T$ by its
+second coordinate. Since $2k-14\le d\le2k+14$ on $R$, all products in
+$(R\cup I)^2$ involving $I$ have $d\le3k+14\le4k$. Thus every set between
+$R$ and $R\cup I$ has the same square, with all products repeated.
+
+Each coordinate in each class takes every second integer. Therefore
+\[
+ |R|\le4\big((2k+15)^3-(2k-15)^3\big)=1440k^2+27000\le k^3,\qquad
+ |I|\ge4k^3\ge(k+1)^3 .
+\]
+Choose exactly $n-|R|$ additional elements. Removing a representative
+$1,x,y,xy$ on the right leaves an integral translation with coordinates
+bounded by $k+8$. The costs per unit are $2,2,4$ by $a,b,c$. This gives
+$8(k+8)+2$. Conversely a word ball of radius $r$ contains at most
+$4(r+1)^3$ elements, giving the lower bound.
+
+\clearpage
+\section*{Formal proofs}
+\term{Bieberbach.geometric} proves Theorem A from discreteness and compactness
+of the coset space. For Theorem B, the reduction to the models is a paper proof. It supplies
+the hypothesis of \term{Retreat.equivalences}. Lean checks the model obstructions, including
+the Sol construction. For Theorem C, \term{Seifert.Fibres.allEuler} proves
+the algebraic obstruction for arbitrary integer twist. The geometry and
+orderability criterion are cited inputs. For Theorem D, \term{Dietzel.all\_eight}
+proves existence over every nonzero ring in the eight affine subgroups.
+Its proof allows two choices of middle factor. The identification with the
+presentations and the fixed choice and counts above are separate.
+For Theorem E, \term{Promislow.result} proves the cardinality, repetitions
+and doubled coordinate bound in the affine model. The presentation and
+word-length estimates are on paper.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{bartholdi} L. Bartholdi and R. Mikhailov,
+\emph{Twisted-unitary units in the integral group ring of the Promislow group},
+\arx{2612.05945v1} (2026).
+\bibitem{bieberbach} L. Bieberbach,
+\href{https://doi.org/10.1007/BF01564500}{\emph{\"Uber die Bewegungsgruppen der Euklidischen R\"aume I}},
+Math. Ann. \textbf{70} (1911), 297--336.
+\bibitem{bowditch} B. H. Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{boyer} S. Boyer, D. Rolfsen and B. Wiest,
+\emph{Orderable 3-manifold groups}, Ann. Inst. Fourier \textbf{55} (2005),
+243--288. Numbering follows \arx{math/0211110}.
+\bibitem{buser} P. Buser,
+\href{https://www.unige.ch/math/folks/bucher/Affine/pdfAffine/BuserBieberbach.pdf}{\emph{A geometric proof of Bieberbach's theorems on crystallographic groups}},
+Enseign. Math. (2) \textbf{31} (1985), 137--145.
+\bibitem{dekimpe} K. Dekimpe, \emph{A user's guide to infra-nilmanifolds
+and almost-Bieberbach groups}, \arx{1603.07654} (2016).
+\bibitem{dietzel} C. Dietzel, \emph{Structure groups of solutions to the
+Yang--Baxter equation without the unique product property},
+\arx{2611.36590v1} (2026).
+\bibitem{gardam} G. Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann. of Math. (2) \textbf{194} (2021), 967--979.
+\bibitem{hillman} J. A. Hillman,
+\href{https://webhomes.maths.ed.ac.uk/~v1ranick/papers/hillman.pdf}{\emph{Four-Manifolds, Geometries and Knots}},
+Geom. Topol. Monogr. \textbf{5} (2002).
+\bibitem{kionke} S. Kionke and J. Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915.
+\bibitem{linnell} P. Linnell and D. Witte Morris,
+\href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
+Groups Geom. Dyn. \textbf{8} (2014), 467--478.
+\bibitem{lisca} P. Lisca and G. Mati\'c, \emph{Transverse contact structures
+on Seifert 3-manifolds}, \arx{math/0405329} (2004).
+\bibitem{martelli} B. Martelli,
+\href{https://people.dm.unipi.it/martelli/Geometric_topology.pdf}{\emph{An introduction to geometric topology}}, Chapter 10.
+\bibitem{naimi} R. Naimi,
+\href{https://doi.org/10.1007/BF02564479}{\emph{Foliations transverse to fibers of Seifert manifolds}},
+Comment. Math. Helv. \textbf{69} (1994), 155--162.
+\bibitem{tabei} M. Tabei, \emph{Least sizes of non-unique-product sets:
+the Promislow group and a Heisenberg-type candidate},
+\arx{2607.18346v2} (2026).
+\bibitem{watson} M. Watson, \emph{Unique products in virtually abelian
+and metabelian groups}, 24 December 2026, \href{https://github.com/mkwatson/unique-products/blob/364e1d12db74712afa93405687ce71121dbf22b4/PAPER.pdf}{original paper}.
+\end{thebibliography}
+\end{document}

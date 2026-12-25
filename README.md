@@ -16,6 +16,16 @@ If $G$ maps to a finite group of order $q$ with abelian kernel, it has unique pr
 
 The witness bounds control $|X|$ alone. For CARAT min.88.1.1.15 we obtain $|X|\le32$. Lean checks the affine model, its generators and torsion-freeness. The identification, the absence of a Promislow subgroup and the census in §10 come from Gąsior, Lutowski and Szczepański. We neither reran GAP nor formalized the census. The application to Dietzel's question uses the external theorem of Bachiller, Cedó and Vendramin.
 
+## Further results
+
+The [companion note](Companion.pdf) ([LaTeX](Companion.tex)) gives five applications and extensions.
+
+* Lean proves Bieberbach's first theorem in all dimensions and applies Theorem 1 to discrete cocompact groups of Euclidean isometries.
+* For virtually polycyclic groups of Hirsch length at most four, unique products, diffuseness and local indicability are equivalent. The reduction to the Lean models is a paper proof.
+* For torsion-free groups of closed orientable Seifert manifolds over $S^2(p,q,r)$, unique products are equivalent to left-orderability. Lean proves the obstruction using the fibre relations. The geometry and orderability criterion are cited.
+* Explicit integral units for [Dietzel's eight structure groups](https://arxiv.org/abs/2611.36590) remain nontrivial over every nonzero unital ring, answering Problem 3.9. Run `python3 -B units.py 1` for the two coefficient lists of the first group.
+* In the Promislow group, every sufficiently large $n$ occurs as the size of a set whose square has no unique product, with radius $O(n^{1/3})$. This proves the asymptotic part of [Tabei's Conjecture 6.4](https://arxiv.org/abs/2607.18346v2).
+
 ## Verification
 
 With Lean and Mathlib 4.35.0, run
