@@ -24,6 +24,14 @@ sources:
     relationship: other
     location: "Companion.pdf, Theorems A through I"
     note: "The final section records the hypotheses discharged on paper."
+  - title: "A torsion-free group without unique products and with only trivial units"
+    type: original-proof
+    relationship: other
+    location: "Gardam.pdf, Theorems 1 and 2"
+    note: >-
+      Answers Gardam's Question 2 over every field and commutative integral
+      domain. The coordinate theorem is proved in Cuts.Coordinates.only_trivial;
+      the abstract extension reduction and the remark on H_4 are on paper.
   - title: "On geometric aspects of diffuse groups"
     authors: ["Steffen Kionke", "Jean Raimbault"]
     id: "https://doi.org/10.4171/DM/548"
@@ -52,7 +60,14 @@ sources:
     id: "https://doi.org/10.4007/annals.2021.194.3.9"
     type: article
     relationship: background
-    location: "Theorem A"
+    location: "Theorem A and Question 2"
+  - title: "On the trivial units property and the unique product property"
+    authors: ["Heiko Dietrich", "Melissa Lee", "André Nies", "Marc Vinyals"]
+    id: "https://arxiv.org/abs/2603.22640"
+    type: article
+    relationship: background
+    location: "Sections 5 through 7 and Proposition 7.1"
+    note: "Candidate group H_4 settled on paper in Gardam.pdf, Remark 7."
   - title: "Twisted-unitary units in the integral group ring of the Promislow group"
     authors: ["Laurent Bartholdi", "Roman Mikhailov"]
     id: "https://arxiv.org/abs/2612.05945v1"
@@ -261,3 +276,49 @@ alignment:
         All dimensions. The generating pair belongs to the actual point
         image. Cross.Trivial tests both inverse laws over ZMod 2 and
         requires singleton support. Identity generators are allowed.
+    - source: "Gardam.pdf, Theorem 1, field separation"
+      lean: Sol.Affine.separation
+      module: Order.Gardam.Separation
+      status: proved
+      note: >-
+        For every field k, the affine group Gamma is torsion-free, fails
+        unique products, and has only monomial units in k[Gamma].
+    - source: "Gardam.pdf, Theorem 1, commutative domains"
+      lean: Sol.Affine.units
+      module: Order.Gardam.Separation
+      status: proved
+      note: "Every two-sided unit of R[Gamma] is a unit scalar times a group element."
+    - source: "Gardam.pdf, Theorem 1, all subgroups"
+      lean: Sol.Affine.all_subgroups
+      module: Order.Gardam.Separation
+      status: proved
+      note: "Descends to every group embedding into Gamma over every commutative integral domain."
+    - source: "Gardam.pdf, Proposition 3, torsion-freeness"
+      lean: Sol.Affine.torsionFree
+      module: Order.Gardam.Torsion
+      status: proved
+    - source: "Gardam.pdf, Section 1, failure of unique products"
+      lean: Sol.Affine.nonUP
+      module: Order.Gardam.Affine
+      status: proved
+      note: "Uses the two-glide padding in Order.Manifold.Torus."
+    - source: "Gardam.pdf, Proposition 3, polycyclic series"
+      lean: Sol.Affine.series
+      module: Order.Gardam.Structure
+      status: proved
+    - source: "Gardam.pdf, Proposition 3, vanishing integer characters"
+      lean: Sol.Affine.character
+      module: Order.Gardam.Structure
+      status: proved
+    - source: "Gardam.pdf, Proposition 3, no finite-index abelian subgroup"
+      lean: Sol.Affine.nonAbelian
+      module: Order.Gardam.Structure
+      status: proved
+    - source: "Gardam.pdf, Theorem 2, coordinate form"
+      lean: Cuts.Coordinates.only_trivial
+      module: Order.Gardam.Growth
+      status: proved
+      note: >-
+        Proved over every field under Cuts.Coordinates and Cuts.Transverse.
+        Constructing Cuts.Coordinates for an abstract extension is on paper;
+        Sol.Affine.coord supplies it for Gamma.

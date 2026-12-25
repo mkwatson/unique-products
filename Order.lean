@@ -14,3 +14,5 @@ public import Order.Manifold.Integral
 public import Order.Nil.Direction
 public import Order.Weeks.Weeks
 public import Order.Euclidean.BinaryUnits
+public import Order.Gardam.Separation
+public import Order.Gardam.Structure
