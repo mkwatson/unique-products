@@ -109,6 +109,37 @@ sources:
     relationship: background
     location: "Problem on p. 2, Table 3.1, Theorems 3.5 and 3.6, and Problem 3.9"
     note: "The application to solution theory in Corollary 11 uses external work."
+  - title: "Heisenberg hexagons and diffuse groups"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Theorem 2, Lemma 3 and Corollaries 5 and 6"
+    note: >-
+      The hexagon criterion, the bending lemma and the corollaries for
+      SL_n(Z) are proved in Order.HigherRank. For Corollary 6, finite index
+      and torsion-freeness of Gamma(3) are proved; finite presentation,
+      residual finiteness and the passage to finite-index subgroups of
+      Gamma(3) are on paper.
+  - title: "Virtual first Betti number of GGS groups"
+    authors: ["Andrew Ng"]
+    id: "https://arxiv.org/abs/2505.23269"
+    type: article
+    relationship: background
+    location: "Main results"
+    note: "Answers the finitely generated case of Kionke and Raimbault's Question 2."
+  - title: "Residually finite groups that do not virtually have the unique product property"
+    authors: ["Naomi Bengi", "Daniel T. Wise"]
+    id: "https://arxiv.org/abs/2602.11819"
+    type: article
+    relationship: background
+    location: "Main theorem and Remark 5.1"
+    note: "A finitely generated answer to Question 2 by nonlinear groups."
+  - title: "Arithmetic groups of higher Q-rank cannot act on 1-manifolds"
+    authors: ["Dave Witte"]
+    id: "https://doi.org/10.2307/2161021"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "The Heisenberg argument for non-orderability that the hexagon criterion adapts."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -357,3 +388,55 @@ alignment:
       module: Order.Polycyclic.Obstruction
       status: proved
       note: "States the four equivalences under Poly.Reduction G."
+    - source: "HigherRank.pdf, Theorem 2(a)"
+      lean: HigherRank.Proved.heisenbergHexagon_exists_ravel
+      module: Order.HigherRank.RavelWhy
+      status: proved
+      note: "A ravel of size at most 920 * Nat.log 2 M + 1610 when the six elements have infinite order."
+    - source: "HigherRank.pdf, Theorem 2(b)"
+      lean: HigherRank.Proved.heisenbergHexagon_not_diffuse
+      module: Order.HigherRank.RavelWhy
+      status: proved
+    - source: "HigherRank.pdf, Theorem 2(c)"
+      lean: HigherRank.Proved.hexagonGroup_hom_not_diffuse
+      module: Order.HigherRank.RavelWhy
+      status: proved
+      note: "HexagonGroup m is Mathlib's PresentedGroup on twelve relators."
+    - source: "HigherRank.pdf, Theorem 2(c), embeddings"
+      lean: HigherRank.Proved.hexagonGroup_embed_not_diffuse
+      module: Order.HigherRank.RavelWhy
+      status: proved
+    - source: "HigherRank.pdf, Lemma 3"
+      lean: HigherRank.Proof.heisenberg_bending
+      module: Order.HigherRank.Bending
+      status: proved
+    - source: "HigherRank.pdf, Corollary 5, congruence subgroups"
+      lean: HigherRank.Proved.gamma_exists_ravel
+      module: Order.HigherRank.RavelWhy
+      status: proved
+    - source: "HigherRank.pdf, Corollary 5, finite-index subgroups"
+      lean: HigherRank.Proved.sl_finiteIndex_exists_ravel
+      module: Order.HigherRank.RavelWhy
+      status: proved
+    - source: "HigherRank.pdf, Corollary 5, not diffuse"
+      lean: HigherRank.Proved.sl_finiteIndex_not_diffuse
+      module: Order.HigherRank.RavelWhy
+      status: proved
+      note: >-
+        Diffuse here is Bowditch's one-point definition with left neighbours.
+        HigherRank.Proved.sl_finiteIndex_not_fibres_diffuse in
+        Order.HigherRank.Convention gives the same for Fibres.Diffuse.
+    - source: "HigherRank.pdf, Corollary 6, finite index"
+      lean: HigherRank.Proved.gamma3_finiteIndex
+      module: Order.HigherRank.Gamma3Props
+      status: proved
+    - source: "HigherRank.pdf, Corollary 6, torsion-freeness"
+      lean: HigherRank.Proved.gamma3_torsionFree
+      module: Order.HigherRank.Gamma3Props
+      status: proved
+      note: "Minkowski's theorem for Gamma(3)."
+    - source: "HigherRank.pdf, Section 3, the explicit ravel"
+      lean: HigherRank.Proved.gamma3_not_diffuse
+      module: Order.HigherRank.NotDiffuse
+      status: proved
+      note: "352 matrices checked by decide +kernel. HigherRank.gamma3_eq_gamma identifies Gamma3 with Gamma 3 3."

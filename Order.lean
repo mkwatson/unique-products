@@ -17,3 +17,6 @@ public import Order.Weeks.Weeks
 public import Order.Euclidean.BinaryUnits
 public import Order.Gardam.Separation
 public import Order.Gardam.Structure
+public import Order.HigherRank.RavelWhy
+public import Order.HigherRank.Convention
+public import Order.HigherRank.NotDiffuse
