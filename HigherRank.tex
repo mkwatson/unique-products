@@ -1304,6 +1304,352 @@ deduction of trivial pro-$\ell$ completion from the congruence subgroup
 property~\cite{bls,mennicke,bms}, and the strong Atiyah deduction
 from~\cite{fl,jz} are on paper.
 
+\section{The \texorpdfstring{$G_2$}{G2} dodecagon, \texorpdfstring{$G_2(\Z)$}{G2(Z)}, and the uniform rank-two Chevalley criterion}\label{sec:chevalley}
+
+Remark~\ref{rem:roots} observed on paper that the $A_2$ hexagon and $B_2$
+octagon criteria already reach every split Chevalley lattice of rank at least
+$2$. In this section we turn that classification into a uniform kernel-checked
+theorem over an arbitrary finite reduced crystallographic root pairing, supply
+the intrinsic $G_2$ dodecagon criterion and the concrete realization of
+$G_2(\Z)$, and extend the distortion barrier to the whole uniform class.
+
+The key idea is simple and breaks into three pieces. First, one symmetric
+step-$3$ zero-drift bending identity governs the local unipotent relations in
+all three irreducible rank-$2$ root systems $A_2$, $B_2$, and $G_2$: whenever
+two generators $u,v$ satisfy $[u,w]=z_1^{\gamma_1}$, $[v,w]=z_2^{\gamma_2}$,
+and $[u,v]=w^{2k}z_1^{\beta_1}z_2^{\beta_2}$ with central $z_1,z_2$ and zero
+drift $2\beta_i=(2k)\gamma_i$, removing $w^{\varepsilon k}$ bends $(u^p,v^q)$
+to $(u^{p\pm 1},v^{q\pm\varepsilon})$ while leaving both central coordinates
+$z_1^{c_1}$ and $z_2^{c_2}$ unchanged. Setting $\gamma_1=\gamma_2=0$ recovers
+Heisenberg bending (Lemma~\ref{lem:bend}), setting $\gamma_1=0$ recovers $B_2$
+Borel bending (Lemma~\ref{lem:step3}), and keeping both central terms nonzero
+covers the $120^\circ$ short-root triples of $G_2$. Second, every irreducible
+reduced crystallographic root system of rank at least $2$ contains two roots
+$\alpha,\beta$ with $\alpha+\beta\in\Phi$, and their closed rank-$2$ span is
+isomorphic to $A_2$, $B_2$, or $G_2$; any Chevalley root-subgroup system
+nontrivial on that span therefore produces an explicit $O(\log M)$ ravel and
+rules out diffuseness. Third, scaling handles finite index: in any subgroup $K$
+of finite index $d$, pigeonhole on cosets produces a common positive multiple
+$D\le d^8$ placing every rank-$2$ root generator $x_r(D)$ inside $K$ while
+preserving all Chevalley commutator axioms and zero-drift laws, so $K$ inherits
+a scaled ravel of size $O(\log(M d^8))$ and cannot be diffuse.
+
+Every finite-index subgroup of a split Chevalley group over $\Z$ of rank at
+least $2$ is therefore not diffuse, so these lattices are not virtually diffuse.
+This places the entire split higher-rank family in the setting of Kionke and
+Raimbault's Question~2~\cite{kr}, whose finitely generated case was answered by
+Ng~\cite{ng} (\arx{2505.23269}) and by Bengi and Wise~\cite{bw}
+(\arx{2602.11819}). Because diffuseness does not imply left-orderability (by
+Dunfield's appendix to~\cite{kr}), this failure of virtual diffuseness does not
+follow from Witte's theorem on non-left-orderability of higher-rank arithmetic
+groups~\cite{witte}. The argument concerns diffuseness alone and does not
+address the unique product property.
+
+\begin{lemma}[Symmetric step-$3$ zero-drift bending and power-commutator law]\label{lem:sym-step3}
+Let $u,v,w,z_1,z_2$ be elements of a group $H$ such that $z_1$ and $z_2$
+commute with $u,v,w,z_1,z_2$, and suppose
+\[
+[u,w]=z_1^{\gamma_1},\qquad
+[v,w]=z_2^{\gamma_2},\qquad
+[u,v]=w^\alpha z_1^{\beta_1}z_2^{\beta_2}
+\]
+with $2\beta_1=\alpha\gamma_1$ and $2\beta_2=\alpha\gamma_2$.
+\begin{enumerate}
+\item[(a)] If $\alpha=2k$ and $w^{4k}\ne1$, then for all $p,q,c_1,c_2\in\Z$
+and $\varepsilon\in\{1,-1\}$, the elements
+$x=u^pw^{\varepsilon k}v^qz_1^{c_1}z_2^{c_2}$,
+$y=u^{p+1}v^{q+\varepsilon}z_1^{c_1}z_2^{c_2}$, and
+$z=u^{p-1}v^{q-\varepsilon}z_1^{c_1}z_2^{c_2}$
+satisfy $y\ne x$ and $xy^{-1}x=z$.
+\item[(b)] For all $p,q\in\mathbb N$,
+\[
+[u^p,v^q]=w^{\alpha pq}\,z_1^{\beta_1 p^2 q}\,z_2^{\beta_2 p q^2}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), the central factor $z_1^{c_1}z_2^{c_2}$ cancels from $xy^{-1}x$ and
+reduces the midpoint identity to
+$uw^{\varepsilon k}v^{-\varepsilon}u^{-1}w^{\varepsilon k}v^\varepsilon=1$.
+Moving $w^{\varepsilon k}$ past $u$ on the left and past $v^\varepsilon$ on the
+right introduces $z_1^{\varepsilon k\gamma_1}$ and
+$z_2^{-\varepsilon k\gamma_2}$, while $[u,v^{-\varepsilon}]$ supplies
+$w^{-2\varepsilon k}z_1^{-\varepsilon\beta_1}z_2^{\varepsilon\beta_2}$ (for
+$\varepsilon=1$, after conjugating $w^{-2k}$ by $v^{-1}$ and using
+$2k\gamma_2-\beta_2=\beta_2$) or
+$w^{2k}z_1^{\beta_1}z_2^{\beta_2}$ (for $\varepsilon=-1$). Because
+$\beta_i=k\gamma_i$, all three exponents in $w$, $z_1$, and $z_2$ cancel
+identically. If $y=x$, then $u=w^{\varepsilon k}v^{-\varepsilon}$; substituting
+into $[u,w]=z_1^{\gamma_1}$ and $[u,v]=w^{2k}z_1^{\beta_1}z_2^{\beta_2}$ forces
+$w^{2k}=z_2^{-k\gamma_2}$, which commutes with $v$, yielding
+$z_2^{2k\gamma_2}=1$ and hence $w^{4k}=(z_2^{-k\gamma_2})^2=1$, a
+contradiction.
+
+For (b), fixing $q=1$ and inducting on $p$ via
+$[u^{p+1},v]=u[u^p,v]u^{-1}[u,v]$ increments the $z_1$-exponent by
+$\alpha p\gamma_1+\beta_1=(2p+1)\beta_1$, turning $\beta_1 p^2$ into
+$\beta_1(p+1)^2$. Fixing $U=u^p$ and inducting on $q$ via
+$[U,v^{q+1}]=[U,v^q]\,v^q[U,v]v^{-q}$ similarly increments the $z_2$-exponent
+by $q\alpha p\gamma_2+\beta_2 p=(2q+1)\beta_2 p$, turning $\beta_2 pq^2$ into
+$\beta_2 p(q+1)^2$.
+\end{proof}
+
+In $G_2$, six long roots and six short roots alternate around a twelve-cycle.
+The long roots form a closed $A_2$ subsystem, while pairs of short roots at
+$60^\circ$ satisfy step-$2$ Heisenberg relations with structure constants
+$\pm 3$ and pairs of short roots at $120^\circ$ satisfy the symmetric step-$3$
+relations of Lemma~\ref{lem:sym-step3} with structure constants
+$(\pm 2,\pm 3,\mp 3)$.
+
+\begin{definition}\label{def:g2dod}
+A \emph{$G_2$ dodecagon} in a group $H$ consists of twelve elements
+$s_0,\dots,s_{11}\in H$ (indexed by $i\in\Z/12$, with even indices long roots
+and odd indices short roots) and integer parameters
+$\lambda_j,\alpha_j,\beta_{1,j},\beta_{2,j},\gamma_j$ ($j\in\Z/6$) with
+$\lambda_j,\alpha_j,\gamma_j\ne0$, at least one $s_i\ne1$, commuting pairs
+$[s_i,s_{i+1}]=[s_{2j},s_{2j+2}]=[s_i,s_{i+3}]=1$, zero-drift laws
+$2\beta_{1,j}=\alpha_j\gamma_j$ and $2\beta_{2,j}=-\alpha_j\gamma_{j+1}$, and
+commutators
+\[
+[s_{2j-1},s_{2j+1}]=s_{2j}^{\gamma_j},\qquad
+[s_{2j-2},s_{2j+2}]=s_{2j}^{\lambda_j},\qquad
+[s_{2j-1},s_{2j+3}]=s_{2j+1}^{\alpha_j}s_{2j}^{\beta_{1,j}}s_{2j+2}^{\beta_{2,j}}.
+\]
+Let $W_{G_2}(\lambda,\alpha,\beta_1,\beta_2,\gamma)$ be the finitely presented
+group on twelve generators with these relations, and put
+$W_{G_2}^{\mathrm{Chev}}(N)=W_{G_2}(N,-2N,3N^2,-3N^2,-3N)$.
+\end{definition}
+
+\begin{theorem}[The $G_2$ dodecagon criterion and distortion barrier]\label{thm:g2dod}
+Let $(s_i,\lambda,\alpha,\beta_1,\beta_2,\gamma)$ be a $G_2$ dodecagon in $H$
+and put $M=\max_j|\lambda_j|$.
+\begin{enumerate}
+\item[(a)] If every $s_i$ has infinite order, $H$ contains a ravel of
+cardinality at most $920\lfloor\log_2 M\rfloor+1610$.
+\item[(b)] $H$ is not diffuse.
+\item[(c)] Any group receiving a homomorphism from
+$W_{G_2}(\lambda,\alpha,\beta_1,\beta_2,\gamma)$ nontrivial on some generator,
+or containing a copy of $W_{G_2}^{\mathrm{Chev}}(N)$ ($N\ne0$), is not diffuse.
+\item[(d)] Under every group length function $\ell\colon H\to\mathbb R$, every
+generator satisfies $\lim_{n\to\infty}\ell(s_i^n)/n=0$ (with $O(n^{1/2})$ growth
+for long roots and $O(n^{3/4})$ growth for short roots). Consequently, no group
+admitting a length function with positive linear translation length on every
+nontrivial element contains a nontrivial $G_2$ dodecagon.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The six long roots $s_{2j}$ satisfy the Heisenberg hexagon relations with
+exponents $\lambda_j$. Under the infinite-order assumption of~(a),
+Theorem~\ref{thm:hex}(a) directly produces a ravel of size at most
+$920\lfloor\log_2 M\rfloor+1610$. For~(b), if some long root $s_{2j}$ is
+nontrivial, Theorem~\ref{thm:hex}(b) applies to the long-root hexagon; if every
+long root $s_{2j}=1$, the short-root relations collapse to
+$[s_{2j-1},s_{2j+1}]=1$ and $[s_{2j-1},s_{2j+3}]=s_{2j+1}^{\alpha_j}$, so the
+six short roots $s_{2j+1}$ form a nontrivial Heisenberg hexagon and
+Theorem~\ref{thm:hex}(b) again rules out diffuseness. For~(c), the first claim
+is immediate from~(b), and for $W_{G_2}^{\mathrm{Chev}}(N)$ the parity
+homomorphism into $\Z/2\Z$ sending even generators to $0$ and odd generators to
+$1$ kills every relator (since $\alpha_j=-2N$ is even), showing that the odd
+generators are nontrivial in $W_{G_2}^{\mathrm{Chev}}(N)$. For~(d), the
+quadratic Heisenberg commutator $[s_{2j-2}^q,s_{2j+2}^q]=s_{2j}^{\lambda_j q^2}$
+gives $\ell(s_{2j}^n)=O(n^{1/2})$ for every long root. Substituting this bound
+for both central factors into Lemma~\ref{lem:sym-step3}(b) at $(p,q)=(q,q)$ for
+$u=s_{2j-1}$, $v=s_{2j+3}$, and $w=s_{2j+1}$ gives
+$\ell(s_{2j+1}^{|\alpha_j|q^2})\le 2q(\ell(u)+\ell(v))+O(q^{3/2})$, hence
+$\ell(s_{2j+1}^n)=O(n^{3/4})$ and zero translation length for every short root
+as well.
+\end{proof}
+
+We now formulate the uniform criterion on an arbitrary finite reduced
+crystallographic root pairing $P$ over a characteristic-zero integral domain
+(using Mathlib's \term{RootPairing}). For roots $\alpha,\beta\in\Phi$, let
+$\Phi_{\alpha,\beta}=\{r\in\Phi : r\in\Z\alpha+\Z\beta\}$ denote their closed
+rank-$2$ span.
+
+\begin{definition}\label{def:chevalley-sys}
+A \emph{Chevalley root-subgroup system} for $P$ in a group $H$ consists of
+additive homomorphisms $x_r\colon\Z\to H$ ($r\in\Phi$) and integer structure
+constants $c_{11},c_{21},c_{12}\colon\Phi\times\Phi\to\Z$ such that
+$c_{11}(s,r)=-c_{11}(r,s)$ whenever $r+s\in\Phi$; $[x_r(t),x_s(u)]=1$ whenever
+$r\ne\pm s$ and $r+s\notin\Phi$; $[x_r(t),x_s(u)]=x_k(c_{11}(r,s)tu)$ with
+$c_{11}(r,s)\ne0$ when $r+s=k\in\Phi$ and neither $2r+s$ nor $r+2s$ is a root;
+$[x_r(t),x_s(u)]=x_{k_1}(c_{11}(r,s)tu)x_{k_2}(c_{21}(r,s)t^2u)$ with
+$c_{11}(r,s),c_{11}(r,k_1)\ne0$ and $2c_{21}(r,s)=c_{11}(r,s)c_{11}(r,k_1)$
+when $r+s=k_1$ and $2r+s=k_2$ are roots while $3r+s,r+2s\notin\Phi$; and
+$[x_r(t),x_s(u)]=x_{k_1}(c_{11}(r,s)tu)x_{k_2}(c_{21}(r,s)t^2u)x_{k_3}(c_{12}(r,s)tu^2)$
+with $c_{11}(r,s),c_{11}(r,k_1),c_{11}(s,k_1)\ne0$,
+$2c_{21}(r,s)=c_{11}(r,s)c_{11}(r,k_1)$, and
+$2c_{12}(r,s)=c_{11}(r,s)c_{11}(s,k_1)$ when $r+s=k_1$, $2r+s=k_2$, and
+$r+2s=k_3$ are roots while $3r+s,r+3s\notin\Phi$.
+\end{definition}
+
+Notice that the step-$5$ commutator for $150^\circ$ short-long pairs in $G_2$
+(where $3r+s\in\Phi$) is not required in Definition~\ref{def:chevalley-sys},
+which makes the hypotheses weaker and the resulting theorems broader.
+
+\begin{theorem}[Uniform rank-$2$ Chevalley criterion]\label{thm:chevalley-uniform}
+Let $P$ be a finite reduced crystallographic root pairing over a
+characteristic-zero integral domain.
+\begin{enumerate}
+\item[(a)] If $P$ is irreducible and has rank at least $2$ (two
+non-proportional roots), then there exist roots $\alpha,\beta$ with
+$\alpha+\beta\in\Phi$.
+\item[(b)] Suppose $\alpha+\beta\in\Phi$ and $(x_r,c_{11},c_{21},c_{12})$ is a
+Chevalley root-subgroup system for $P$ in $H$, with
+$M=\max_{r,s}|c_{11}(r,s)|$. If $x_r(1)\ne1$ for some $r\in\Phi_{\alpha,\beta}$,
+then $H$ is not diffuse.
+\item[(c)] If every $r\in\Phi_{\alpha,\beta}$ has infinite-order root subgroup
+$x_r$, then $H$ contains a ravel of size at most
+$1152\lfloor\log_2 M\rfloor+3744$, and every finite-index subgroup $K\le H$ of
+index $d$ contains a ravel of size at most
+$1152\lfloor\log_2(M d^8)\rfloor+3744$.
+\item[(d)] If at least one $r\in\Phi_{\alpha,\beta}$ has infinite-order root
+subgroup $x_r$, then no finite-index subgroup $K\le H$ is diffuse.
+\item[(e)] Under every group length function $\ell\colon H\to\mathbb R$, every
+$r\in\Phi_{\alpha,\beta}$ satisfies $\lim_{n\to\infty}\ell(x_r(1)^n)/n=0$.
+Consequently, no group admitting a length function with positive linear
+translation length on every nontrivial element carries a Chevalley
+root-subgroup system nontrivial on $\Phi_{\alpha,\beta}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), if no two roots summed to a root, then for any root $i$ every root $k$
+outside the line spanned by $i$ would have neither $k+i$ nor $k-i$ a root,
+forcing $\langle k,i^\vee\rangle=0$; by irreducibility, the span of $i$ would
+contain all roots, contradicting the existence of a non-proportional root $j$.
+
+Given $\alpha+\beta\in\Phi$, the crystallographic pairing product
+$\langle\alpha,\beta^\vee\rangle\langle\beta,\alpha^\vee\rangle$ lies in
+$\{1,2,3\}$ (since $\alpha+\beta\in\Phi$ rules out $0$ and reducedness rules
+out $4$). Computing the $\alpha$- and $\beta$-root strings classifies the
+closed span $\Phi_{\alpha,\beta}$ explicitly into a cyclic $6$-root $A_2$
+system, $8$-root $B_2$ system, or $12$-root $G_2$ system. Restricting the
+scaled generators $x_r(D)$ ($D\ne0$) to a subgroup $K$ containing them yields,
+respectively, a Heisenberg hexagon with exponents $D c_{11}$, a $B_2$ octagon
+with parameters $(D c_{11},D^2 c_{21},D c_{11})$, or a $G_2$ dodecagon with
+parameters $(D c_{11},D c_{11},D^2 c_{21},D^2 c_{12},D c_{11})$, preserving all
+zero-drift equations because $D^2$ factors cleanly from both sides.
+
+Part~(b) applies Theorem~\ref{thm:hex}(b), Theorem~\ref{thm:b2}(b), or
+Theorem~\ref{thm:g2dod}(b) at $D=1$. For~(c) and~(d), pigeonhole on cosets of
+$K$ yields for each root $r$ in the subsystem a return exponent $1\le d_r\le d$
+with $x_r(d_r)\in K$. Taking $D=\prod d_r$ gives $D\le d^6$ in $A_2$ or on the
+long roots of $G_2$, and $D\le d^8$ in $B_2$ (and in~(d), taking the product
+over all $6$, $8$, or $12$ roots lands the entire subsystem inside $K$ with
+$x_{r_0}(D)\ne1$ for the infinite-order root $r_0$). Applying
+Theorem~\ref{thm:hex}, Theorem~\ref{thm:b2}, and Theorem~\ref{thm:g2dod} inside
+$K$ gives both the uniform bound $1152\lfloor\log_2(M d^8)\rfloor+3744$ and
+non-diffuseness of $K$; setting $K=H$ ($d=1$) recovers the bound in $H$.
+Part~(e) applies Theorem~\ref{thm:dist}(a) (for $A_2$ and $B_2$) and
+Theorem~\ref{thm:g2dod}(d) (for $G_2$) to the rank-$2$ subsystem at $D=1$.
+\end{proof}
+
+Finally, we realize the last irreducible rank-$2$ lattice $G_2(\Z)$ concretely
+in Lean. Over any commutative ring $R$, Zorn's vector-matrix algebra (the split
+octonions) has underlying module $R^8$ with coordinates $(a,u,v,d)$
+($a,d\in R$, $u,v\in R^3$) and multiplication
+\[
+(a,u,v,d)\cdot(b,w,z,e)
+=\bigl(ab+u\cdot z,\; aw+eu-v\times z,\; bv+dz+u\times w,\; de+v\cdot w\bigr).
+\]
+Define $G_2(R)\le\mathrm{GL}_8(R)$ intrinsically as the subgroup of $R$-linear
+automorphisms of Zorn's multiplication, and let
+$\Gamma_{G_2}(N)=\ker(G_2(\Z)\to G_2(\Z/N\Z))$ be its principal congruence
+subgroup of level $N$.
+
+\begin{theorem}[$G_2(\Z)$ and its finite-index subgroups]\label{thm:g2z}
+Let $G_2(\Z)\le\mathrm{GL}_8(\Z)$ be the automorphism group of Zorn's integral
+split octonion algebra.
+\begin{enumerate}
+\item[(a)] For every $N\ge1$, the principal congruence subgroup
+$\Gamma_{G_2}(N)$ has finite index in $G_2(\Z)$ and contains a ravel of
+cardinality at most $920\lfloor\log_2 N\rfloor+1610$.
+\item[(b)] Every finite-index subgroup $H\le G_2(\Z)$ of index $d$ contains a
+ravel of cardinality at most $920\lfloor\log_2(d^6)\rfloor+1610$ and is not
+diffuse. In particular, $G_2(\Z)$ is not virtually diffuse.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each $g\in\SL_3(\Z)$, the linear map
+$(a,u,v,d)\mapsto (a,gu,(g^{-1})^T v,d)$ preserves both the dot product
+$u\cdot v$ and the cross products $u\times w$ and $v\times z$ (because
+$\det g=1$), so it lies in $G_2(\Z)$. Concretely, for distinct
+$p,q\in\{0,1,2\}$ and $t\in\Z$, the $8\times 8$ integer matrix
+$x_{pq}(t)=I_8+tE_{u_p,u_q}-tE_{v_q,v_p}$ satisfies Zorn's multiplication law,
+has inverse $x_{pq}(-t)$, lies in $\Gamma_{G_2}(N)$ whenever $N\mid t$, and
+generates an infinite cyclic subgroup for $t\ne0$. Ordering the six elementary
+transvections around the $A_2$ cycle as
+$x_{01}(t),x_{02}(t),x_{12}(t),x_{10}(-t),x_{20}(-t),x_{21}(-t)$ produces a
+Heisenberg hexagon in $G_2(\Z)$ with constant commutator exponent $t$.
+Setting $t=N$ gives a ravel in $\Gamma_{G_2}(N)$ of size at most
+$920\lfloor\log_2 N\rfloor+1610$ by Theorem~\ref{thm:hex}(a), while finiteness
+of $G_2(\Z/N\Z)$ gives finite index. For any finite-index subgroup
+$H\le G_2(\Z)$ of index $d$, pigeonhole on the six cyclic subgroups gives
+$1\le D\le d^6$ placing all six generators at $t=D$ inside $H$, yielding a
+ravel of size at most $920\lfloor\log_2(d^6)\rfloor+1610$ and ruling out
+diffuseness.
+\end{proof}
+
+\begin{remark}[Scope, context and paper arguments]\label{rem:chevalley-scope}
+Every split Chevalley group $G_\Phi(\Z)$ associated with an irreducible reduced
+root system $\Phi$ of rank at least $2$ (types $A_n$ for $n\ge2$, $B_n$ and
+$C_n$ for $n\ge2$, $D_n$ for $n\ge4$, $E_6,E_7,E_8,F_4,G_2$) carries additive
+root subgroups satisfying Definition~\ref{def:chevalley-sys} by Chevalley's
+commutator formula, with each root subgroup isomorphic to $\Z$ (this
+identification for general $\Phi$ is a standard paper fact; the concrete
+lattice realizations $\SL_n(\Z)$, $\Sp_{2n}(\Z)$, and $G_2(\Z)$ are verified
+directly in Lean). Theorem~\ref{thm:chevalley-uniform}(d) therefore implies
+that every finite-index subgroup of a split Chevalley group over $\Z$ of rank
+at least $2$ is not diffuse, so these lattices are not virtually diffuse. In
+$G_2$, the omitted $150^\circ$ short-long commutator
+$[x_\alpha(t),x_\beta(u)]=x_{\alpha+\beta}(\pm tu)x_{2\alpha+\beta}(\pm t^2u)x_{3\alpha+\beta}(\pm t^3u)x_{3\alpha+2\beta}(\pm t^3u^2)$
+has step~$5$; a direct Baker--Campbell--Hausdorff calculation on paper shows
+that attempting to bend across $x_{\alpha+\beta}$ leaves nonzero cubic and
+quartic drift $(+\frac{\varepsilon}{2}N^3,-\frac{1}{4}N^4)$ in the
+$(3\alpha+\beta,3\alpha+2\beta)$ coordinates, which is why the step-$3$
+relations alone are the natural bending engine. Finally, while non-diffuseness
+rules out left-orderability, the converse fails by Dunfield's appendix
+to~\cite{kr}, so Theorem~\ref{thm:chevalley-uniform} and Theorem~\ref{thm:g2z}
+do not follow from Witte~\cite{witte}; conversely, because failure of
+diffuseness does not imply failure of unique products, these results do not
+address unique products or Bengi and Wise's Problem~1.4~\cite{bw}.
+\end{remark}
+
+All nineteen headline theorems of this section are formalized and
+kernel-checked in Lean under
+\href{https://github.com/mkwatson/unique-products/tree/main/Order/HigherRank/Chevalley}{\term{Order/HigherRank/Chevalley}}
+on Mathlib (\term{RootPairing}), \term{Collision}, and the published hexagon
+and octagon modules (\term{Order.HigherRank.RavelWhy},
+\term{Order.HigherRank.Octagon.HexGen}), with modules \term{Statement},
+\term{Bending}, \term{Dodecagon}, \term{RootPairing}, \term{Uniform},
+\term{Distortion}, \term{G2Group}, and \term{Proved}, re-exporting all nineteen
+theorems in \term{Collision.Chevalley.Proved}:
+
+\smallskip\noindent\hfil{\scriptsize\renewcommand{\arraystretch}{0.86}%
+\begin{tabular}{@{}ll@{}}
+\lean{step3\_sym\_bending}{Chevalley/Proved} & \lean{g2\_finiteIndex\_exists\_ravel}{Chevalley/Proved} \\
+\lean{step3\_sym\_commutator\_pow}{Chevalley/Proved} & \lean{g2\_finiteIndex\_not\_diffuse}{Chevalley/Proved} \\
+\lean{g2Dodecagon\_exists\_ravel}{Chevalley/Proved} & \lean{exists\_root\_add\_mem\_of\_isIrreducible}{Chevalley/Proved} \\
+\lean{g2Dodecagon\_not\_diffuse}{Chevalley/Proved} & \lean{chevalley\_not\_diffuse}{Chevalley/Proved} \\
+\lean{g2DodecagonGroup\_hom\_not\_diffuse}{Chevalley/Proved} & \lean{chevalley\_exists\_ravel}{Chevalley/Proved} \\
+\lean{g2ChevalleyDodecagonGroup\_embed\_not\_diffuse}{Chevalley/Proved} & \lean{chevalley\_finiteIndex\_exists\_ravel}{Chevalley/Proved} \\
+\lean{g2Dodecagon\_zero\_translation\_length}{Chevalley/Proved} & \lean{chevalley\_finiteIndex\_not\_diffuse}{Chevalley/Proved} \\
+\lean{not\_isG2Dodecagon\_of\_pos\_translation\_length}{Chevalley/Proved} & \lean{chevalley\_zero\_translation\_length}{Chevalley/Proved} \\
+\lean{g2Gamma\_finiteIndex}{Chevalley/Proved} & \lean{not\_chevalley\_of\_pos\_translation\_length}{Chevalley/Proved} \\
+\lean{g2Gamma\_exists\_ravel}{Chevalley/Proved} & \\
+\end{tabular}}\hfil\smallskip
+
+\noindent Every theorem depends only on standard Lean axioms
+(\term{propext}, \term{Classical.choice}, and \term{Quot.sound};
+\term{step3\_sym\_commutator\_pow} depends only on \term{propext}). The
+identification of general split Chevalley lattices $G_\Phi(\Z)$ with
+Definition~\ref{def:chevalley-sys} and the $150^\circ$ step-$5$ drift
+calculation in Remark~\ref{rem:chevalley-scope} are on paper.
+
 \begin{thebibliography}{9}\small
 \bibitem{bls} H. Bass, M. Lazard and J.-P. Serre,
 \emph{Sous-groupes d'indice fini dans $\SL(n,\Z)$},

@@ -21,6 +21,7 @@ public import Order.HigherRank.RavelWhy
 public import Order.HigherRank.Convention
 public import Order.HigherRank.NotDiffuse
 public import Order.HigherRank.Octagon.HexGen
+public import Order.HigherRank.Chevalley.Proved
 public import Order.CollisionBridge
 public import Order.Flagship2
 public import Order.Flagship2.CharterMatch

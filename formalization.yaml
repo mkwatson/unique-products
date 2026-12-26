@@ -520,6 +520,24 @@ sources:
     relationship: background
     location: "J. Austral. Math. Soc. Ser. A 58 (1995), 219-221"
     note: "Short proof of the Hillman-Linnell structure theorem."
+  - title: "Heisenberg hexagons and diffuse groups (Section 12: G_2 dodecagon, G_2(Z), and uniform rank-two Chevalley criterion)"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Section 12, Lemma 29, Definitions 30 and 32, Theorems 31, 33 and 34, and Remark 35"
+    note: >-
+      Proves all 19 headline theorems in Order.HigherRank.Chevalley.Proved
+      (Collision.Chevalley.Proved) on top of Mathlib (RootPairing), Collision,
+      Order.HigherRank.RavelWhy and Order.HigherRank.Octagon.HexGen: unified
+      symmetric step-3 zero-drift bending and power-commutator law, the G_2
+      dodecagon criterion and distortion barrier, concrete G_2(Z) via Zorn's
+      integral split octonion algebra and its principal congruence and
+      finite-index subgroups, and the uniform rank-2 Chevalley criterion
+      (irreducibility implies alpha + beta is a root, non-diffuseness,
+      quantitative O(log(M d^8)) ravels in finite-index subgroups, failure of
+      virtual diffuseness, and zero translation length). Identification of
+      general split Chevalley lattices G_Phi(Z) via Chevalley's commutator
+      formula and the step-5 150-degree drift calculation in Remark 35 are on
+      paper.
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -1949,3 +1967,79 @@ alignment:
       module: Order.Uniform.D3.Proved
       status: proved
       note: "Non-left-orderability already follows indirectly from Deroin-Hurtado via global cocompact lattices in SL_3(R); non-diffuseness is new. The global lattice comparison, general-prime heuristic, and unique-product barriers in Remark 7.3 are on paper."
+    - source: "HigherRank.pdf, Lemma 29(a) (Unified symmetric step-3 zero-drift bending)"
+      lean: Collision.Chevalley.Proved.step3_sym_bending
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Lemma 29(b) (Symmetric step-3 power-commutator law)"
+      lean: Collision.Chevalley.Proved.step3_sym_commutator_pow
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(a) (Quantitative G_2 dodecagon ravel criterion)"
+      lean: Collision.Chevalley.Proved.g2Dodecagon_exists_ravel
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(b) (G_2 dodecagon implies non-diffuse)"
+      lean: Collision.Chevalley.Proved.g2Dodecagon_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(c) (Homomorphism from universal G_2 dodecagon group rules out diffuseness)"
+      lean: Collision.Chevalley.Proved.g2DodecagonGroup_hom_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(c) (Embedding of G2ChevalleyDodecagonGroup N rules out diffuseness)"
+      lean: Collision.Chevalley.Proved.g2ChevalleyDodecagonGroup_embed_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(d) (Zero translation length for G_2 dodecagon generators)"
+      lean: Collision.Chevalley.Proved.g2Dodecagon_zero_translation_length
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 31(d) (Distortion barrier for G_2 dodecagons)"
+      lean: Collision.Chevalley.Proved.not_isG2Dodecagon_of_pos_translation_length
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 34(a) (Finite index of principal congruence subgroup G2Gamma N in G_2(Z))"
+      lean: Collision.Chevalley.Proved.g2Gamma_finiteIndex
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 34(a) (Explicit O(log N) ravel in G2Gamma N <= G_2(Z))"
+      lean: Collision.Chevalley.Proved.g2Gamma_exists_ravel
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 34(b) (Explicit O(log(d^6)) ravel in every finite-index subgroup of G_2(Z))"
+      lean: Collision.Chevalley.Proved.g2_finiteIndex_exists_ravel
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 34(b) (No finite-index subgroup of G_2(Z) is diffuse)"
+      lean: Collision.Chevalley.Proved.g2_finiteIndex_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(a) (Irreducible rank >= 2 root pairing has alpha + beta in Phi)"
+      lean: Collision.Chevalley.Proved.exists_root_add_mem_of_isIrreducible
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(b) (Uniform rank-2 Chevalley non-diffuseness criterion)"
+      lean: Collision.Chevalley.Proved.chevalley_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(c) (Uniform quantitative O(log M) Chevalley ravel criterion)"
+      lean: Collision.Chevalley.Proved.chevalley_exists_ravel
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(c) (Uniform finite-index O(log(M d^8)) Chevalley ravel criterion)"
+      lean: Collision.Chevalley.Proved.chevalley_finiteIndex_exists_ravel
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(d) (Uniform failure of virtual diffuseness for rank-2 Chevalley systems)"
+      lean: Collision.Chevalley.Proved.chevalley_finiteIndex_not_diffuse
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(e) (Zero translation length for rank-2 Chevalley root generators)"
+      lean: Collision.Chevalley.Proved.chevalley_zero_translation_length
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 33(e) (Uniform distortion barrier for higher-rank Chevalley systems)"
+      lean: Collision.Chevalley.Proved.not_chevalley_of_pos_translation_length
+      module: Order.HigherRank.Chevalley.Proved
+      status: proved
