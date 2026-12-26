@@ -1,0 +1,394 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Trees, Newton polygons and trivial units beyond solvable groups},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{question}[lemma]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\topp}{\operatorname{top}}
+\newcommand{\Dinf}{D_\infty}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\ug}{\repo/Order/UnitGen}
+% \lean{File}{name}: a Lean declaration in Order/UnitGen/File.lean
+\newcommand{\lean}[2]{\href{\ug/#1.lean}{\texttt{\small #2}}}
+\newcommand{\leansm}[2]{\href{\ug/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Trees, Newton polygons and trivial units\\ beyond solvable groups}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+In an earlier note we showed that every torsion-free extension of $\Z^2$ by the infinite dihedral group with hyperbolic holonomy fails the unique product property and yet has only trivial units over every commutative integral domain. Those groups are solvable. Here we extend the width argument behind that result from the infinite dihedral group to every universal Coxeter group $C_2 * \cdots * C_2$, and from integer linear forms to real ones. As an application we exhibit a torsion-free extension of $\Z^2$ by $C_2 * C_2 * C_2$, built from three hyperbolic reflections with pairwise trace $-226$, which fails the unique product property, is not virtually solvable, and has only trivial units over every commutative integral domain. A second example, an extension of $\Z^4$ by $\Dinf$ with irreducible holonomy, needs width forms with values in $\Z[(1+\sqrt5)/2]$. The four headline theorems are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Gardam~\cite{gardam} disproved Kaplansky's unit conjecture by finding a nontrivial unit in $\F_2[P]$, where $P$ is Promislow's torsion-free group without unique products~\cite{promislow}; Bartholdi and Mikhailov~\cite{bm} have since found one in $\Z[P]$. Since unique products force trivial units, it is natural to ask about the converse, as Gardam did~\cite[Question~2]{gardam}: must a torsion-free group whose group rings have only trivial units have unique products? In~\cite{f2} we showed that the answer is no. If $1 \to \Z^2 \to G \to \Dinf \to 1$ is a torsion-free extension whose two reflections act on $\Z^2$ by matrices $\sigma_s, \sigma_t$ with $|\tr(\sigma_s\sigma_t)| > 2$, then $G$ fails the unique product property, while $R[G]$ has only trivial units for every commutative integral domain $R$. Dietrich, Lee, Nies and Vinyals~\cite{dlnv} study the relation between the two properties computationally and propose a further candidate group.
+
+The groups of~\cite{f2} are virtually $\Z^2 \rtimes \Z$, so they are polycyclic. This raises the question whether the separation between trivial units and unique products is a phenomenon of solvable groups. The proof in~\cite{f2} used the line $\Dinf$ in an essential way, through alternating words and the two rays leaving the identity. The purpose of this note is to show that the line can be replaced by a tree. We prove a trivial units criterion for extensions
+\[
+  1 \to \Z^n \to G \to W \to 1, \qquad W = W_\iota = \mathop{\ast}_{i \in \iota} C_2,
+\]
+of a lattice by a universal Coxeter group on any finite set $\iota$ of at least two generators (Theorem~\ref{thm:tree}), together with a sharper dihedral form valid in every rank (Theorem~\ref{thm:dihedral}). The groups $W_\iota$ with $|\iota| \ge 3$ contain nonabelian free subgroups of finite index, so the criterion reaches groups far from solvable. Theorem~\ref{thm:nonsolvable} gives an explicit torsion-free extension of $\Z^2$ by $C_2 * C_2 * C_2$ which fails the unique product property and has only trivial units over every commutative integral domain. As far as we know, it is the first torsion-free group that is not virtually solvable and is known to have these two properties. Theorem~\ref{thm:irred} gives an extension of $\Z^4$ by $\Dinf$ for which no integer-valued width forms exist.
+
+\subsection*{The idea in one paragraph}
+Write $k[G]$, for a field $k$, as a free module over the Laurent polynomial ring $A = k[\Z^n]$, with one basis vector for each vertex of the Cayley tree of $W$. For a real linear form $\varphi$ on $\Z^n$, the \emph{$\varphi$-width} of a nonzero Laurent polynomial is the length of the shadow of its Newton polytope under $\varphi$; it is additive under multiplication, so units of $A$ have width zero in every direction. Each generator $s_i$ of $W$ comes with a direction $\varphi_i$ that is fixed by the involution $\sigma_i$ through which a lift $a_i$ of $s_i$ acts on $\Z^n$, and in which the translation $y_i = a_i^2$ is ``odd'': $\varphi_i(y_i) \notin 2\varphi_i(\Z^n)$. When one strips the letter $s_i$ from the longest words of a would-be unit, by multiplying with a $2 \times 2$ block over $A$, the determinant of the block is $f\sigma_i(f) - Y_i\,g\sigma_i(g)$, where $Y_i$ is the monomial of $y_i$, and oddness keeps the extreme $\varphi_i$-terms of the two summands apart, in every characteristic. So the determinant is at least twice as wide as $g$, and this width is recorded in a divisibility invariant attached to the edge of the tree between the identity and the branch of words beginning with $s_i$. A unit has all of these edge invariants trivial. Peeling a unit letter by letter, the branch being peeled always carries more width than the others, provided that symmetric polynomials which are wide in one direction $\varphi_j$ are much wider in every other direction $\varphi_i$; that is the transversality condition $(2|\iota|-3)M \le \lambda$ below. Peeling ends in a single coset of $\Z^n$ with positive width on the last edge, which contradicts triviality. Nothing here uses an ordering of $G$, amenability, or any property of $W$ beyond the normal form for a free product of copies of $C_2$: the tree supplies the combinatorics and the abelian kernel supplies the Newton polygons. This is why solvability plays no role.
+
+All four theorems below are proved in Lean~4 on Mathlib, on top of the \texttt{Collision} library of~\cite{f2}, using only the standard axioms. The Lean development lives in \texttt{Order/UnitGen/} of the repository of~\cite{f2}; we give the declaration name with each theorem, and Section~\ref{sec:map} lists the supporting files. Statements labelled as paper arguments are not formalized.
+
+\section{Statements}
+\label{sec:statements}
+
+\subsection{Universal Coxeter extensions}
+Let $\iota$ be a finite set with $r = |\iota| \ge 2$, and let $W = W_\iota$ be the free product of copies of $C_2$ indexed by $\iota$, with generators $s_i$ (in Lean, \leansm{Statement}{UnitGen\dt UniversalCoxeter}, the free product \texttt{Monoid.CoprodI} of copies of $\Z/2$). Every element of $W$ has a unique reduced word $s_{i_1}\cdots s_{i_m}$ with $i_\ell \ne i_{\ell+1}$, and the Cayley graph of $W$ is the $r$-regular tree.
+
+Let $\pi : G \to W$ be a surjective homomorphism and let $e : \ker\pi \to \Z^n$ be an isomorphism. For $g \in G$ write $\sigma_g \in \operatorname{Aut}(\Z^n)$ for conjugation, $\sigma_g(v) = e\bigl(g\,e^{-1}(v)\,g^{-1}\bigr)$ (\leansm{Statement}{UnitGen\dt conjAddEquiv}). Fix lifts $a_i \in G$ with $\pi(a_i) = s_i$, and put $\sigma_i = \sigma_{a_i}$ and $y_i = e(a_i^2) \in \Z^n$ (\leansm{Statement}{UnitGen\dt squareVec}). Then $\sigma_i^2 = 1$ and $\sigma_i(y_i) = y_i$.
+
+\begin{theorem}[Tree-width criterion]
+\label{thm:tree}
+{\normalfont(\lean{TreeWidth}{UnitGen\dt Proofs\dt hasTrivialUnits\us of\us treeWidth})}
+In this setting, let $\varphi_i : \Z^n \to \R$ $(i \in \iota)$ be additive maps and let $\lambda, M$ be real numbers with $1 \le M$ and $(2r-3)M \le \lambda$. Assume:
+\begin{enumerate}
+\item[(W1)] $\varphi_i \circ \sigma_i = \varphi_i$ for every $i$ (invariance);
+\item[(W2)] $\varphi_i(y_i) \ne 2\varphi_i(v)$ for every $i$ and every $v \in \Z^n$ (parity protection);
+\item[(W3)] for all $i \ne j$ there is $c_{ij} \in \R$ with $\lambda \le |c_{ij}|$ and $\varphi_i + \varphi_i \circ \sigma_j = 2c_{ij}\,\varphi_j$ (transversality);
+\item[(W4)] for all pairwise distinct $i, j, l$ there are $\alpha, \beta \in \R$ with $|\alpha| + |\beta| \le M$ and
+\[
+  2\varphi_l = \alpha\bigl(\varphi_i + \varphi_i \circ \sigma_j\bigr) + \beta\bigl(\varphi_i - \varphi_i \circ \sigma_j\bigr)
+\]
+(bounded distortion).
+\end{enumerate}
+Then for every commutative integral domain $R$, every unit of $R[G]$ has the form $rg$ with $r \in R^\times$ and $g \in G$.
+\end{theorem}
+
+The constants should be read as follows. Since $\sigma_j^2 = 1$, the form $\varphi_i + \varphi_i \circ \sigma_j$ is $\sigma_j$-invariant, and (W3) asks that it be a large multiple of $\varphi_j$. When $n = 2$ and $\sigma_j$ is a reflection with $\sigma_j(v) + v = 2\varphi_j(v)\,y_j$ and $\varphi_j(y_j) = 1$, as in~\cite[Lemma~2.2]{f2}, one has $c_{ij} = \varphi_i(y_j)$, so $c_{ij}$ measures how far the axis of $a_j$ is from the kernel of $\varphi_i$. Condition (W4) is empty when $r = 2$, and in that case $\lambda \ge M \ge 1$. The factor $2r-3$ counts the $r-2$ branches of the tree that a peeling step does not touch, each of which enters the key inequality twice, plus the peeled branch itself (Proposition~\ref{prop:growth}).
+
+Parity protection already forces torsion-freeness. The proof is short and explains the name.
+
+\begin{lemma}
+\label{lem:tf}
+{\normalfont(\lean{TreeWidth}{UnitGen\dt Proofs\dt isMulTorsionFree\us of\us parity})}
+If (W1) and (W2) hold, then $G$ is torsion-free.
+\end{lemma}
+
+\begin{proof}
+Let $g \in G$ have finite order. Every nontrivial element of finite order in $W$ is conjugate to some $s_i$ (\leansm{CoxeterWord}{UnitGen\dt exists\us conj\us universalGen\us of\us pow\us eq\us one}), and $\ker\pi \cong \Z^n$ is torsion-free, so if $g \ne 1$ we may conjugate and assume $g = t(v)\,a_i$ with $t = e^{-1}$. Then $g^2 = t(v + \sigma_i v + y_i)$, and applying $\varphi_i$ gives $2\varphi_i(v) + \varphi_i(y_i)$, which is nonzero by (W1) and (W2). So $g^2$ is a nontrivial element of $\ker\pi$, of infinite order.
+\end{proof}
+
+For $W = \Dinf$ the transversality conditions can be balanced against each other by rescaling, and only the product of the two constants matters.
+
+\begin{theorem}[Real dihedral criterion]
+\label{thm:dihedral}
+{\normalfont(\lean{TreeWidth}{UnitGen\dt Proofs\dt hasTrivialUnits\us of\us dihedralRealWidth})}
+Let $\pi : G \to \Dinf$ be surjective with $e : \ker \pi \cong \Z^n$, for any $n$, and let $a_s, a_t \in G$ map to the reflections $\mathrm{sr}(0), \mathrm{sr}(1)$. Let $\varphi_s, \varphi_t : \Z^n \to \R$ be additive and $c_{st}, c_{ts} \in \R$ with $|c_{st}c_{ts}| \ge 1$. Assume that for all $v$ and $r \in \{s,t\}$,
+\begin{gather*}
+  \varphi_r(\sigma_r v) = \varphi_r(v), \qquad \varphi_r(y_r) \ne 2\varphi_r(v), \\
+  \varphi_t(v) + \varphi_t(\sigma_s v) = 2c_{ts}\varphi_s(v), \qquad
+  \varphi_s(v) + \varphi_s(\sigma_t v) = 2c_{st}\varphi_t(v).
+\end{gather*}
+Then $R[G]$ has only trivial units for every commutative integral domain $R$.
+\end{theorem}
+
+\begin{remark}[The width plane]
+\label{rem:plane}
+The hypotheses say that $\varphi_s, \varphi_t$ span a subspace of $\operatorname{Hom}(\Z^n, \R)$ invariant under the dual action of $\sigma_s$ and $\sigma_t$. When $\varphi_s, \varphi_t$ are independent, the dual action $\varphi \mapsto \varphi \circ \sigma_t \circ \sigma_s$ on this \emph{width plane} has matrix
+$\bigl(\begin{smallmatrix} 4c_{st}c_{ts} - 1 & 2c_{ts} \\ -2c_{st} & -1 \end{smallmatrix}\bigr)$
+in the basis $(\varphi_s, \varphi_t)$, so the trace of $\sigma_s\sigma_t$ on the plane is $\tau = 4c_{st}c_{ts} - 2$. This is the trace identity of~\cite[Prop.~2.3]{f2} in a coordinate-free form, and the hypothesis $|c_{st}c_{ts}| \ge 1$ says exactly that $\tau \ge 2$ or $\tau \le -6$. In the setting of~\cite{f2}, $c_{st} = \varphi_s(y_t)$ and $c_{ts} = \varphi_t(y_s)$ are integers, nonzero when $|\tr(\sigma_s\sigma_t)| > 2$, so Theorem~\ref{thm:dihedral} contains the trivial units half of~\cite[Theorem~1.1]{f2}. At the other extreme, if $\sigma_s\sigma_t$ has finite order, as for any two reflections in a Bieberbach group, then $\tau = 2\cos\theta \in [-2, 2]$, and the hypothesis can hold only when $\tau = 2$, where $\sigma_s$ and $\sigma_t$ act identically on the width plane. As noted in~\cite[\S1]{f2}, Promislow's group lives in the regime $\tau = -2$, where $c_{st}c_{ts} = 0$. This is a paper remark.
+\end{remark}
+
+\section{Proof of the tree-width criterion}
+\label{sec:proof}
+
+The proof follows the plan of~\cite[\S\S4--6]{f2}, and we concentrate on what changes. Fix a field $k$, which will be $\Frac(R)$, and put $A = k[\Z^n]$, a unique factorization domain.
+
+\subsection{Widths along real forms}
+For an additive map $\varphi : \Z^n \to \R$ and nonzero $f \in A$ put $\topp_\varphi(f) = \max_{v \in \supp f}\varphi(v)$ and
+\[
+  w_\varphi(f) = \topp_\varphi(f) + \topp_{-\varphi}(f) = \max_{x, y \in \supp f}\bigl(\varphi(x) - \varphi(y)\bigr) \ge 0
+\]
+(\leansm{RealLaurentWidth}{UnitGen\dt width}). The proof of~\cite[Lemma~4.1]{f2} applies verbatim to real forms: the leading faces of $f$ and $g$ are finite subsets of $\Z^n$, which has unique sums, so $\topp_\varphi(fg) = \topp_\varphi(f) + \topp_\varphi(g)$. Hence $w_\varphi$ is additive, descends to associates, is monotone under divisibility, and vanishes on units (\leansm{RealLaurentWidth}{UnitGen\dt width\us mul}, \leansm{RealLaurentWidth}{UnitGen\dt assocWidth}). Write $w_i = w_{\varphi_i}$, let $\sigma_i$ act on $A$ by $\sigma_i(\sum c_v v) = \sum c_v\,\sigma_i(v)$, write $Y_i \in A$ for the monomial of $y_i$, and put
+\[
+  \Delta_i(f, g) = f\,\sigma_i(f) - Y_i\,g\,\sigma_i(g).
+\]
+
+\begin{lemma}[Parity-protected determinant]
+\label{lem:delta}
+{\normalfont(\leansm{RealLaurentWidth}{UnitGen\dt blockDelta\us bound}, \leansm{RealLaurentWidth}{UnitGen\dt blockDelta\us mixed})}
+Assume (W1) and (W2) for $i$. If $g \ne 0$, then $\Delta_i(f, g) \ne 0$ and $2w_i(g) \le w_i(\Delta_i(f, g))$. If moreover $f \ne 0$ and $w_i(g) \le w_i(f)$, the inequality is strict.
+\end{lemma}
+
+\begin{proof}
+For $p = \pm\varphi_i$, invariance gives $\topp_p(f\sigma_i f) = 2\topp_p(f) \in 2\varphi_i(\Z^n)$ and $\topp_p(Y_i g\sigma_i g) = p(y_i) + 2\topp_p(g) \in \pm\varphi_i(y_i) + 2\varphi_i(\Z^n)$. By (W2) these two cosets of $2\varphi_i(\Z^n)$ in $\R$ are different, so the extreme terms cannot cancel, whatever the characteristic of $k$. Thus $\topp_p(\Delta_i)$ is the larger of the two values, and adding the cases $p = \varphi_i$ and $p = -\varphi_i$ the shifts $\pm\varphi_i(y_i)$ cancel and give $w_i(\Delta_i) \ge 2w_i(g)$. If equality held with $f \ne 0$, both maxima would be attained by the $g$-term, strictly since they cannot tie, and summing would give $w_i(f) < w_i(g)$.
+\end{proof}
+
+In~\cite{f2} the forms were integral with $\varphi_i(y_i) = 1$, and the cosets were the even and odd integers. With real forms the parity of an integer becomes the class modulo the subgroup $2\varphi_i(\Z^n)$ of $\R$; this is what allows irrational forms in Theorem~\ref{thm:irred}.
+
+\begin{lemma}[Symmetric polynomials]
+\label{lem:sym}
+{\normalfont(\leansm{RealLaurentWidth}{UnitGen\dt width\us transverse\us le}, \leansm{RealLaurentWidth}{UnitGen\dt width\us distortion\us le})}
+Let $c \in A$ be nonzero with $\sigma_j(c)$ associated to $c$, and let $i \ne j$. Under (W3), $\lambda\,w_j(c) \le w_i(c)$. Under (W4), $w_l(c) \le M\,w_i(c)$ for every $l \notin \{i, j\}$. Consequently $w_l(c) \le M\,w_i(c)$ for every $l \in \iota$.
+\end{lemma}
+
+\begin{proof}
+Since $\sigma_j(c)$ is a monomial multiple of $c$, the difference set $D = \supp c - \supp c$ is stable under $\sigma_j$. For $d \in D$ both $|\varphi_i(d) + \varphi_i(\sigma_j d)|$ and $|\varphi_i(d) - \varphi_i(\sigma_j d)|$ are at most $2w_i(c)$. Choosing $d \in D$ with $\varphi_j(d) = w_j(c)$ in (W3) gives $2|c_{ij}|w_j(c) \le 2w_i(c)$, and choosing $d$ with $\varphi_l(d) = w_l(c)$ in (W4) gives $2w_l(c) \le 2(|\alpha| + |\beta|)w_i(c)$. The last claim uses $\lambda \ge M \ge 1$.
+\end{proof}
+
+\subsection{Tree coordinates and peeling}
+For a reduced word $w = s_{i_1}\cdots s_{i_m}$ put $g_w = a_{i_1}\cdots a_{i_m} \in G$. The map $(v, w) \mapsto t(v)g_w$ is a bijection $\Z^n \times W \to G$ (\leansm{TreePeel}{UnitGen\dt CoxeterExt\dt coordEquiv}), so every $u \in k[G]$ has unique \emph{slices} $u_w \in A$ with $u = \sum_w u_w\,g_w$, and $g_w f = \sigma_{g_w}(f)\,g_w$. If $|ww'| = |w| + |w'|$, then $g_wg_{w'} = g_{ww'}$; in general $g_wg_{w'}$ is $g_{ww'}$ times an element of $\ker\pi$. The \emph{left block} $B_i(f, g) = f + g\,a_i$ satisfies the adjugate identity $B_i(f, g)\,B_i(\sigma_i f, -g) = \Delta_i(f, g)$ (\leansm{TreePeel}{UnitGen\dt CoxeterExt\dt block\us mul\us adj}).
+
+Call $u$ \emph{left scalar-invertible} if $vu \in A \setminus 0$ for some $v \in k[G]$, and \emph{right scalar-invertible} if $uv \in A \setminus 0$. Say that $u$ has \emph{peak} $(i, m)$ if the longest words in the support of $u$ have length $m$ and, when $m > 0$, all of them begin with $s_i$ (\leansm{TreePeel}{UnitGen\dt CoxeterExt\dt HasPeak}).
+
+\begin{lemma}[Peeling]
+\label{lem:peel}
+{\normalfont(\leansm{TreePeel}{UnitGen\dt CoxeterExt\dt exists\us hasPeak}, \leansm{TreePeel}{UnitGen\dt CoxeterExt\dt peel\us step}, \leansm{TreePeel}{UnitGen\dt CoxeterExt\dt monomial\us of\us isSingleCoset})}
+Every left scalar-invertible $u$ has a peak. If $u$ is left and right scalar-invertible with peak $(i, m+1)$, there are $f, g \in A$ with $g \ne 0$ such that $z = B_i(\sigma_i f, -g)\,u$ is again left and right scalar-invertible, has no words longer than $m$, has a word of length $m$ not beginning with $s_i$, and satisfies $B_i(f, g)\,z = \Delta_i(f, g)\,u$. A unit of $k[G]$ supported in one coset of $\ker\pi$ is a monomial.
+\end{lemma}
+
+\begin{proof}[Sketch]
+Let $vu = d$ and let $w_v$ be a longest word of $v$, ending in $s_i$ say. If $u$ has a word of positive length, so does $v$. If a longest word $w_u$ of $u$ did not begin with $s_i$, then $w_vw_u$ would be reduced, of maximal possible length, and attained by exactly one pair of supports, so $vu$ would have a nonzero slice away from the identity. This proves that $u$ has a peak, with the last letter of $w_v$ as its letter. For the peeling, write $w_v = w'_v s_i$. Since lengths in $W$ change by even amounts under cancellation, for each reduced $w$ of length $m$ not beginning with $s_i$ the word $w'_vs_iw$ arises in $vu$ only from the two pairs $(w_v, w)$ and $(w'_v, s_iw)$. Reading off that slice of $vu = d$ gives one linear relation $p\,u_{s_iw} + q\,\sigma_i(u_w) = 0$ with $q \ne 0$, in which $p$ and $q$ do not depend on $w$. One block therefore kills all slices of length $m+1$ at once, and Lemma~\ref{lem:delta} shows that the new slices of length $m$ are nonzero. Scalar invertibility on both sides survives after clearing denominators with adjugate blocks. The last claim is~\cite[Lemma~5.1(3)]{f2}.
+\end{proof}
+
+\subsection{Cuts on the Cayley tree}
+In~\cite[\S6]{f2} we attached to a right scalar-invertible element $u$ two cut invariants measuring how the left translates of $u$ along the two rays of $\Dinf$ fail to be independent over $A$. On a tree the natural cuts are the edges at the identity. For $k \in \iota$ let $T_k \subset W$ be the branch of reduced words beginning with $s_k$, so that $W = \{1\} \sqcup \bigsqcup_k T_k$.
+
+Let $P \sqcup Q = W$ be a partition such that membership of $w \ne 1$ depends only on the first letter of $w$ (\leansm{TreeCut}{UnitGen\dt IsBranchPartition}). Regard $k[G]$ as a left $A$-module. For $N \ge 0$ let $X_N$ and $Y_N$ be the lists of translates $g_w u$ with $|w| \le N$ and $w$ in $P$, respectively in $Q$, and let $\operatorname{rel}(X_N, Y_N) \in \operatorname{Associates}(A)$ be the relative index of~\cite[\S6.1]{f2}, defined by $\operatorname{vol}(X_N \cup Y_N) = \operatorname{rel}(X_N, Y_N)\operatorname{vol}(X_N)\operatorname{vol}(Y_N)$ in terms of flag volumes. The relative index increases with $N$ under divisibility. If $uv = d \in A \setminus 0$, then right multiplication by $v$ separates the translates indexed far from the identity, and one finds that $\operatorname{rel}(X_N, Y_N)$ divides the fixed product $\prod_{|x| \le 2R}\sigma_{g_x}(d)$, where $R$ is the word radius of $u$ (\leansm{TreeCut}{UnitGen\dt relIndex\us dvd\us ball\us prod}). Divisibility in $A$ is well founded, so the sequence stabilizes; its limit is the \emph{cut} $\cut_P(u)$ (\leansm{TreeCut}{UnitGen\dt cut}). We use two families:
+\[
+  \cut_k(u) = \cut_{\{1\} \cup T_{\ne k},\; T_k}(u), \qquad C_{\ne i}(u) = \cut_{T_{\ne i},\; \{1\} \cup T_i}(u),
+\]
+where $T_{\ne k}$ is the union of the branches other than $T_k$ (in Lean \leansm{TreeCut}{UnitGen\dt cutBranch} and \leansm{TreeCut}{UnitGen\dt cutComp}).
+
+\begin{lemma}
+\label{lem:cuts}
+Let $u$ be right scalar-invertible.
+\begin{enumerate}
+\item Every cut of $u$ is nonzero; all cuts of a unit, and of a nonzero element supported in one coset, are $1$; cuts are unchanged by left multiplication with nonzero elements of $A$.
+\item $\sigma_k(\cut_k(u)) = \cut_k(u)$.
+\item If $\Delta_i(f, g) \ne 0$ and $z = B_i(f, g)u$, then $\cut_k(z) = \cut_k(u)$ for every $k \ne i$, and $C_{\ne i}(z) = C_{\ne i}(u)$.
+\item For $i \ne j$, $\cut_j(u)$ divides $C_{\ne i}(u)\prod_{k \ne i, j}\cut_k(u)$.
+\end{enumerate}
+\end{lemma}
+
+{\sloppy\normalfont(\leansm{TreeCut}{UnitGen\dt cut\us eq\us one\us of\us isUnit}, \leansm{TreeCut}{UnitGen\dt cut\us scalar\us mul}, \leansm{TreeCut}{UnitGen\dt cutBranch\us fixed}, \leansm{TreeCut}{UnitGen\dt cutBranch\us block\us mul\us of\us ne}, \leansm{TreeCut}{UnitGen\dt cutComp\us block\us mul}, \leansm{TreeCut}{UnitGen\dt cutBranch\us dvd\us cutComp\us prod}.)\par}
+
+\begin{proof}[Sketch]
+Part (1) is as in~\cite{f2}. For (2), left multiplication by $a_k$ maps $\{1\} \cup T_{\ne k}$ onto $T_k$ and back, so it exchanges the two sides of the cut while twisting coefficients by $\sigma_k$; the relative index is symmetric. For (3), the translates of $z$ satisfy $g_wz \in A\,g_wu + A\,g_{ws_i}u$, and both partitions in question are closed under $w \mapsto ws_i$: right multiplication by $s_i$ keeps the first letter of every word other than $1$ and $s_i$, which it exchanges, and in both partitions $1$ and $s_i$ lie on the same side. Because the block is invertible over $\Frac(A)$, the annihilators of the two sides agree, and the relative index depends only on annihilators. For (4), the flag-volume identity gives the cocycle law $\operatorname{rel}(X, Y \cup Z)\operatorname{rel}(Y, Z) = \operatorname{rel}(X \cup Y, Z)\operatorname{rel}(X, Y)$ for disjoint lists, hence monotonicity and submultiplicativity. Splitting the complement of $T_j$ into $\{1\} \cup T_i$ and the remaining $r-2$ branches one at a time gives (4).
+\end{proof}
+
+The next inequality is the tree version of~\cite[Prop.~6.1]{f2}. It is proved from the balance equation at the identity vertex and two margin divisibilities, exactly as there, with the rays replaced by the partitions above.
+
+\begin{lemma}[Width gain at the root]
+\label{lem:gain}
+{\normalfont(\leansm{TreeCut}{UnitGen\dt tree\us cut\us width\us gain})}
+Assume (W1) and (W2) for $i$. If $u$ is right scalar-invertible and $g \ne 0$, then
+\[
+  2w_i(C_{\ne i}(u)) + w_i(\Delta_i(f, g)) \le w_i(\cut_i(u)) + w_i(\cut_i(B_i(f, g)u)) + 2w_i(g).
+\]
+\end{lemma}
+
+\subsection{The induction}
+
+\begin{proposition}[Strict growth]
+\label{prop:growth}
+Assume the hypotheses of Theorem~\ref{thm:tree}. Let $u \in k[G]$ be left and right scalar-invertible with peak $(i, m)$. Then either $u$ is supported in one coset of $\ker\pi$, or
+\[
+  M\,w_i(\cut_i(u)) > \max_{l \in \iota} w_l(\cut_k(u)) \quad\text{for every } k \ne i.
+\]
+\end{proposition}
+
+\begin{proof}
+Induction on $m$; for $m = 0$ there is nothing to prove. Let the peak be $(i, m+1)$ and let $z$, $f$, $g$ be as in Lemma~\ref{lem:peel}, so that $B_i(f, g)z = \Delta_i(f, g)u$. By Lemma~\ref{lem:cuts}(1) and (3), $\cut_k(u) = \cut_k(z)$ for $k \ne i$, and $\cut_i(u) = \cut_i(B_i(f, g)z)$. Lemma~\ref{lem:gain} applied to $z$, together with $w_i(\Delta_i) \ge 2w_i(g)$ from Lemma~\ref{lem:delta}, gives
+\begin{equation}
+\label{eq:gain}
+  w_i(\cut_i(u)) \ge 2w_i(C_{\ne i}(z)) - w_i(\cut_i(z)).
+\end{equation}
+
+Suppose first that $z$ lies in one coset. If $f = 0$, so does $u$. Otherwise all cuts of $z$ are $1$, and the strict case of Lemma~\ref{lem:delta}, after replacing $z$ by $a_iz$ if $w_i(f) < w_i(g)$, makes Lemma~\ref{lem:gain} give $w_i(\cut_i(u)) > 0$, while the right-hand side of the claim is $0$ because $\cut_k(u) = \cut_k(z) = 1$ for $k \ne i$.
+
+Otherwise $z$ has peak $(j, m)$ with $j \ne i$, and by induction $M\,w_j(\cut_j(z)) > w_l(\cut_k(z))$ for all $k \ne j$ and all $l$. Since $\cut_j(z)$ is $\sigma_j$-fixed, Lemma~\ref{lem:sym} gives $\lambda w_j(\cut_j(z)) \le w_i(\cut_j(z))$, so for every $k \ne j$
+\begin{equation}
+\label{eq:small}
+  w_i(\cut_k(z)) < M\,w_j(\cut_j(z)) \le \tfrac{M}{\lambda}\,w_i(\cut_j(z)).
+\end{equation}
+By Lemma~\ref{lem:cuts}(4), $w_i(C_{\ne i}(z)) \ge w_i(\cut_j(z)) - \sum_{k \ne i, j}w_i(\cut_k(z))$. Inserting this and~\eqref{eq:small} into~\eqref{eq:gain}, the $r-2$ untouched branches appear twice and the branch $i$ once:
+\[
+  w_i(\cut_i(u)) > \Bigl(2 - \frac{(2(r-2) + 1)M}{\lambda}\Bigr)w_i(\cut_j(z)) \ge w_i(\cut_j(z)),
+\]
+using $(2r-3)M \le \lambda$. Now check the claim for $k \ne i$. For $k = j$, Lemma~\ref{lem:sym} gives $\max_l w_l(\cut_j(u)) \le M\,w_i(\cut_j(z)) < M\,w_i(\cut_i(u))$. For $k \notin \{i, j\}$, induction, Lemma~\ref{lem:sym} and $\lambda \ge 1$ give $\max_l w_l(\cut_k(u)) < M\,w_j(\cut_j(z)) \le M\,w_i(\cut_j(z)) < M\,w_i(\cut_i(u))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree}]
+Since $R[G] \subseteq k[G]$ for $k = \Frac(R)$, with the same supports, it suffices to treat $k[G]$. A unit $u \in k[G]^\times$ is left and right scalar-invertible and has a peak $(i, m)$. All of its cuts are $1$, so both sides of the inequality in Proposition~\ref{prop:growth} vanish, and $u$ lies in one coset. By Lemma~\ref{lem:peel} it is a monomial $c\,g$ with $c \in k^\times$; if $u \in R[G]^\times$, then $c \in R$ and $c^{-1} \in R$ because the inverse of $u$ is $c^{-1}g^{-1}$.
+\end{proof}
+
+\subsection{The dihedral case}
+\begin{proof}[Proof of Theorem~\ref{thm:dihedral}]
+Identify $\Dinf$ with $W_{\{s,t\}}$ (\leansm{CoxeterWord}{UnitGen\dt dihedralEquivUniversalCoxeter}). Replace $\varphi_s$ by $\sqrt{|c_{ts}|}\,\varphi_s$ and $\varphi_t$ by $\sqrt{|c_{st}|}\,\varphi_t$. Invariance and parity protection are unchanged, since $c_{st}c_{ts} \ne 0$ and (W2) is homogeneous, and both new transversality constants have absolute value $\sqrt{|c_{st}c_{ts}|} \ge 1$. Theorem~\ref{thm:tree} applies with $r = 2$ and $\lambda = M = 1$.
+\end{proof}
+
+\section{A non-solvable example}
+\label{sec:nonsolvable}
+
+Consider the three involutions
+\[
+  M_0 = \begin{pmatrix} 11 & -20 \\ 6 & -11 \end{pmatrix}, \qquad
+  M_1 = \begin{pmatrix} -5 & -6 \\ 4 & 5 \end{pmatrix}, \qquad
+  M_2 = \begin{pmatrix} 9 & -4 \\ 20 & -9 \end{pmatrix}
+\]
+in $\GL_2(\Z)$ and the column vectors $y_0 = (2, 1)^{\mathsf T}$, $y_1 = (-1, 1)^{\mathsf T}$, $y_2 = (-1, -2)^{\mathsf T}$, which satisfy $M_iy_i = y_i$ (\leansm{Statement}{UnitGen\dt NonSolvable\dt mat}, \leansm{Statement}{UnitGen\dt NonSolvable\dt axisVec}). Conjugation by $\rho = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & -1\end{smallmatrix}\bigr)$, of order $3$, permutes them cyclically: $\rho M_i\rho^{-1} = M_{i+1}$ and $\rho y_i = y_{i+1}$. Let $G \le \operatorname{Sym}(\Z^2)$ be generated by the affine glide reflections $x \mapsto M_ix + y_i$ and the translations by $2\Z^2$ (\leansm{Statement}{UnitGen\dt NonSolvable\dt G}). It is a subgroup of the affine group of $\Z^2$, hence of $\GL_3(\Z)$.
+
+\begin{theorem}
+\label{thm:nonsolvable}
+{\normalfont(\lean{NonSolvable}{UnitGen\dt Proofs\dt NonSolvable\dt separation})}
+The group $G$ is torsion-free and not solvable, $\kappa(G) = 2$, $G$ does not have unique products, $m_{\mathrm{unit}}(G) < \infty$, and for every commutative integral domain $R$ every unit of $R[G]$ is trivial.
+\end{theorem}
+
+Here $\kappa$ and $m_{\mathrm{unit}}$ are the collision capacity and unit-defect number of~\cite[\S1]{f2}, in Lean \texttt{Collision.\allowbreak collisionCapacity} and \texttt{Collision.\allowbreak mUnit}; in particular $\kappa(G) = 2$ already says that $G$ fails unique products.
+
+\begin{proof}
+\emph{The extension.} All $M_i$ are congruent to $I$ modulo $2$, so every element of $G$ is an affine map $x \mapsto Mx + b$ with $M \equiv I \pmod 2$ (\leansm{AffineModel}{UnitGen\dt congr2AffineSubgroup}). The linear part is a homomorphism to $\GL_2(\Z)$. Let $I_i \subset \R P^1$ be the open arc of slopes between the two eigenlines of $M_i$, namely $(1/2, 3/5)$, $(-1, -2/3)$ and $(2, 5/2)$. Since $\det M_i = -1$, the involution $M_i$ fixes the endpoints of $I_i$ and exchanges $I_i$ with the complement of its closure, so $M_i(I_j) \subset I_i$ for $j \ne i$. The three arcs are disjoint and the line of slope $0$ lies in none of them, so by the ping-pong lemma the linear parts generate a copy of $W = C_2 * C_2 * C_2$; let $\pi : G \to W$ be the resulting map. Reduction of the translation part modulo $2$ is a homomorphism $G \to (\Z/2)^2$ which agrees on generators with $\pi$ followed by $s_i \mapsto y_i \bmod 2$. So an element of $\ker\pi$ is a translation by a vector in $2\Z^2$. This gives an extension $1 \to \Z^2 \to G \to W \to 1$, with $\Z^2$ identified with $2\Z^2$, in which $a_i$ is the $i$-th glide, $\sigma_i = M_i$ and $a_i^2$ is translation by $2y_i$, that is $y_i$ in the identified lattice.
+
+\emph{Width data.} Let $\varphi_0 = (3, -5)$, $\varphi_1 = (2, 3)$ and $\varphi_2 = (-5, 2)$ as row vectors. Then $\varphi_i M_i = \varphi_i$, $\varphi_i(y_i) = 1$ and $M_i + I = 2\,y_i\varphi_i$, so (W1) and (W2) hold with $\varphi_i(\Z^2) = \Z$, and $c_{ij} = \varphi_i(y_j)$ as explained after Theorem~\ref{thm:tree}. The values are
+\[
+  c_{01} = c_{12} = c_{20} = -8, \qquad c_{02} = c_{10} = c_{21} = 7,
+\]
+and the trace identity $\tr(M_iM_j) = 4c_{ij}c_{ji} - 2 = -226$ explains the title of this section. Since $\varphi_0 + \varphi_1 + \varphi_2 = 0$, the third form is $\varphi_l = -\varphi_i - \varphi_j$, and solving (W4) gives $\beta = -1$ and $\alpha = -1 - 1/c_{ij} \in \{-7/8, -8/7\}$, so $|\alpha| + |\beta| \le 15/7$. With $\lambda = 7$ and $M = 15/7$ we have $(2 \cdot 3 - 3)M = 45/7 \le 7$.
+
+\emph{Conclusions.} Theorem~\ref{thm:tree} gives trivial units over every commutative integral domain, and Lemma~\ref{lem:tf} gives torsion-freeness. The group $W$ maps onto $A_5$, by sending the generators to three involutions whose pairwise products have orders $3$ and $5$ (\leansm{CoxeterWord}{UnitGen\dt not\us isSolvable\us universalCoxeter\us fin3}), so $G$ is not solvable. The subgroup generated by $a_0$, $a_1$ and the lattice is a torsion-free extension of $\Z^2$ by $\Dinf$ with $|\tr(M_0M_1)| = 226 > 2$, so the two-glide construction of~\cite[Prop.~3.2]{f2} shows that it, and hence $G$, fails unique products; then $\kappa(G) \ge 2$ and $m_{\mathrm{unit}}(G) < \infty$. For the upper bound, the even-length subgroup of $W$ has index $2$ and is diffuse, because a nonempty reduced word of even length is never a palindrome (\leansm{CoxeterWord}{UnitGen\dt diffuse\us evenSubgroup}). Extensions of diffuse groups by diffuse groups are diffuse (\leansm{AffineModel}{UnitGen\dt diffuse\us of\us hom}), so its preimage in $G$ is a diffuse subgroup of index $2$, and the coset ceiling of the \texttt{Collision} library, as in~\cite[Prop.~3.1]{f2}, gives $\kappa(G) \le 2$.
+\end{proof}
+
+Two remarks on why this example matters. First, $G$ is far from solvable: the even subgroup of $W$ is free of rank $2$, so $G$ contains $\Z^2 \rtimes F_2$ with index $2$, and $G$ is neither virtually solvable nor amenable (a paper remark; Lean proves non-solvability). The groups of~\cite{gardamnote, f2}, the only earlier examples of torsion-free groups separating unique products from trivial units over all integral domains that we know of, are polycyclic. Second, the mechanism is visibly the same as in the dihedral case, with no new input from the group theory of $W$: each pair $\langle a_i, a_j\rangle$ generates a hyperbolic $\Dinf$-affine group of~\cite{f2}, and the tree criterion glues the three pairwise width arguments together, at the cost of the quantitative condition (W4). That condition is why we need traces as large as $-226$: with $|c_{ij}| = 7$ or $8$ the transversality constant $\lambda = 7$ beats $3M = 45/7$, but only just. The same recipe, with $r$ primitive directions and large shears, gives examples on $\Z^2$ for every number $r$ of generators; we have checked $r = 4$ and $r = 5$ numerically but formalized only $r = 3$.
+
+\section{An irreducible example in rank four}
+\label{sec:irred}
+
+Let $\tau = (1+\sqrt5)/2$. Consider the involutions and vectors
+\[
+  M_s = \begin{pmatrix} 1&0&0&0 \\ 0&1&0&0 \\ 0&0&-1&0 \\ 0&0&0&-1 \end{pmatrix}, \quad
+  M_t = \begin{pmatrix} 3&2&2&0 \\ 2&5&0&2 \\ -6&-8&-3&-2 \\ -8&-14&-2&-5 \end{pmatrix}, \quad
+  y_s = \begin{pmatrix} 1\\0\\0\\0 \end{pmatrix}, \quad
+  y_t = \begin{pmatrix} 1\\0\\-1\\-1 \end{pmatrix}.
+\]
+In block form $M_t = \bigl(\begin{smallmatrix} B & 2I \\ (I - B^2)/2 & -B\end{smallmatrix}\bigr)$ with $B = \bigl(\begin{smallmatrix} 3&2\\2&5\end{smallmatrix}\bigr)$, which makes $M_t^2 = I$ evident. Both involutions have signature $(2, 2)$ and are congruent to $I$ modulo $2$. Let $G \le \operatorname{Sym}(\Z^4)$ be generated by $x \mapsto M_sx + y_s$, $x \mapsto M_tx + y_t$ and the translations by $2\Z^4$ (\leansm{Statement}{UnitGen\dt Irred4D\dt G}). As in Section~\ref{sec:nonsolvable}, $G$ is an extension of $\Z^4$ by $\Dinf$.
+
+\begin{theorem}
+\label{thm:irred}
+{\normalfont(\lean{Irred4D}{UnitGen\dt Proofs\dt Irred4D\dt separation})}
+The group $G$ is torsion-free, $\kappa(G) = 2$, $G$ does not have unique products, $m_{\mathrm{unit}}(G) < \infty$, and for every commutative integral domain $R$ every unit of $R[G]$ is trivial.
+\end{theorem}
+
+\begin{proof}[Sketch]
+The characteristic polynomial of $M_sM_t$ is
+\[
+  x^4 - 16x^3 + 46x^2 - 16x + 1 = \bigl(x^2 - (8 + 2\sqrt5)x + 1\bigr)\bigl(x^2 - (8 - 2\sqrt5)x + 1\bigr),
+\]
+which is irreducible over $\Q$ and has four positive real roots, approximately $12.39$, $3.22$, $0.311$ and $0.081$. The forms
+\[
+  \varphi_s = (1, \tau, 0, 0), \qquad \varphi_t = (2+\tau,\ (2+\tau)\tau,\ 1,\ \tau)
+\]
+take values in $\Z[\tau]$, and both map $\Z^4$ onto $\Z[\tau]$. One checks $\varphi_sM_s = \varphi_s$, $\varphi_tM_t = \varphi_t$, $\varphi_s(y_s) = \varphi_t(y_t) = 1 \notin 2\Z[\tau]$, $\varphi_s + \varphi_sM_t = 2\varphi_t$ and $\varphi_t + \varphi_tM_s = 2(2+\tau)\varphi_s$. So Theorem~\ref{thm:dihedral} applies with $c_{st} = 1$ and $c_{ts} = 2 + \tau$, and gives trivial units; Lemma~\ref{lem:tf} gives torsion-freeness. The trace on the width plane is $4(2+\tau) - 2 = 8 + 2\sqrt5$, the sum of the two largest eigenvalues, consistent with Remark~\ref{rem:plane}.
+
+For $\kappa(G) \ge 2$ the two-glide argument of~\cite{f2} does not suffice in rank four, since two glides only trap a core in a plane. The Lean proof uses four glides, along the reflections $\mathrm{sr}(0)$, $\mathrm{sr}(1)$, $\mathrm{sr}(-2)$, $\mathrm{sr}(6)$ of $\Dinf$, whose $-1$-eigenvectors $(0,0,1,0)$, $(-1,-1,3,4)$, $(2,0,3,2)$, $(-128,-230,418,693)$ have determinant $-658 \ne 0$. They trap a finite core inside a box with $2^4$ repeated corners, and a box version of the convexity lemma of~\cite[Prop.~3.2]{f2} (\leansm{MultiGlide}{UnitGen\dt MultiGlide\dt hasReturnCycle\us of\us box}, \leansm{MultiGlide}{UnitGen\dt MultiGlide\dt not\us uniqueProds\us of\us glides}) pads away every unique product. The rotation subgroup is $\Z^4$-by-$\Z$, left-orderable of index $2$, which gives $\kappa(G) \le 2$.
+\end{proof}
+
+The point of this example is that the width forms must be irrational. The span of $\varphi_s$ and $\varphi_t$ is invariant under the dual actions of $M_s$ and $M_t$ (Remark~\ref{rem:plane}). If the hypotheses of Theorem~\ref{thm:dihedral} held with rational forms, this span would be a nonzero rational subspace of dimension at most $2$ invariant under the transpose of $M_sM_t$, which is impossible because the characteristic polynomial is irreducible of degree $4$ over $\Q$. (Parity protection forces both forms to be nonzero.) This is a paper argument. Thus the real forms of Theorem~\ref{thm:dihedral} are not a convenience: the method is about the real geometry of Newton polytopes, and the only arithmetic it needs is the coset condition $\varphi(y) \notin 2\varphi(\Z^n)$, which here reads $1 \notin 2\Z[\tau]$.
+
+\section{Scope and open questions}
+\label{sec:scope}
+
+A search of the literature through December 2026, including~\cite{gardam, bm, dlnv} and recent work on unique products and Kaplansky's conjectures, found no earlier torsion-free group that is not virtually solvable, fails unique products, and has only trivial units over every commutative integral domain, or even over a single field. Our claim of priority is limited to that statement, as far as we know.
+
+The criteria require the kernel to be free abelian, so that $k[\Z^n]$ is a commutative unique factorization domain and widths are Newton polygon widths. The natural next cases have nonabelian kernels: extensions $1 \to \pi_1(\Sigma_g) \to G \to \Dinf \to 1$ with $g \ge 2$, which include fundamental groups of closed hyperbolic $3$-manifolds fibering as semi-bundles, and extensions of the Heisenberg group $H_3(\Z)$ by $\Dinf$. In both cases the kernel $K$ is locally indicable, and one can work over the Hughes-free division ring $\mathcal D_K$ of Jaikin-Zapirain and L\'opez-\'Alvarez~\cite{jzla}. Given an epimorphism $\varphi_r : K \to \Z$, the ring $S_r = \mathcal D_{\ker\varphi_r}[t_r^{\pm1}; \alpha_r] \subseteq \mathcal D_K$ is a skew Laurent principal ideal domain, and $\deg_{t_r}$ replaces $\varphi_r$-width. In a paper analysis, peeling, parity protection, the cut modules and the width gain inequality all go through in this setting. What is missing is a comparison between the two directions.
+
+\begin{question}[Skew-saturation bridge]
+\label{q:bridge}
+For a right scalar-invertible $z$ and the two saturations $S_s, S_t \subseteq \mathcal D_K$, is
+\[
+  |c_{st}|\,\dim_{\mathcal D_{\ker\varphi_t}} Q^{(t)}_t(z) \le \dim_{\mathcal D_{\ker\varphi_s}} Q^{(s)}_t(z),
+\]
+where $Q^{(r)}_t(z)$ is the cut module of $z$ across the edge between $1$ and $T_t$ computed over $S_r$, the analogue of the module measured by $\cut_t(z)$ when $K$ is abelian?
+\end{question}
+
+For abelian $K$ this inequality is Lemma~\ref{lem:sym}. A positive answer, perhaps through Kielak's Newton polytopes over Hughes-free division rings~\cite{kielak}, would give trivial units for the semi-bundle and Heisenberg families, including groups with vanishing first Betti number. We have tested it on one genuinely noncommutative factorization over $H_3(\Z)$, where it holds with equality, but we have no proof.
+
+Finally, a remark on the subgroup $H_0 \le \SL_3(\Z)$ of finite index which we showed to fail unique products in~\cite[\S7]{hr} (in Lean, \texttt{Order/HigherRank/SL3UP}). The failure is certified by a set $A$ of twelve matrices of the form $[L, v] = \bigl(\begin{smallmatrix} L & 0 \\ v & \det L\end{smallmatrix}\bigr)$, and~\cite[Remark~14]{hr} observed that $Q = \langle A\rangle$ is a polycyclic extension of a lattice by $\Dinf = \langle r_1, r_2\rangle$, where $r_1 = \operatorname{diag}(-1, 1)$ and $r_2 = \bigl(\begin{smallmatrix} 3 & -4 \\ 2 & -3\end{smallmatrix}\bigr)$.
+
+\begin{remark}[Paper argument]
+\label{rem:h0}
+The witness subgroup $Q$ has only trivial units over every commutative integral domain. Indeed, $A$ contains the translations $[I, (0, 4)]$ and $[I, (4, -4)]$, which generate $N = \{[I, v] : v \in 4\Z^2\}$, and an element $[I, v]$ of $H_0$ has $v \equiv 0 \pmod 4$, because its class $(g - I)/2 \bmod 2$ lies in the four-group defining $H_0$ only if it vanishes. So $Q \cap \{L = I\} = N \cong \Z^2$ and $Q/N \cong \Dinf$. Writing $v = 4(a, b)$, the lifts $g_1 = [r_1, (-2, -4)]$ and $g_2 = [r_2, (2, -4)]$ in $A$ act on $N$ by $\sigma_1(a, b) = (a, -b)$ and $\sigma_2(a, b) = (-3a - 2b, 4a + 3b)$, with $g_1^2 \leftrightarrow (1, 0)$ and $g_2^2 \leftrightarrow (-1, 2)$. The forms $\varphi_1(a, b) = a$ and $\varphi_2(a, b) = a + b$ are invariant, take the value $1$ on these squares, and satisfy $\varphi_1 + \varphi_1\circ\sigma_2 = -2\varphi_2$ and $\varphi_2 + \varphi_2\circ\sigma_1 = 2\varphi_1$. So Theorem~\ref{thm:dihedral} applies with $c_{12}c_{21} = -1$, the width plane has trace $-6$, and $Q$ is a hyperbolic $\Dinf$-affine group in the sense of~\cite{f2}. Since restricting coefficients to $Q$ is a map of $R[Q]$-bimodules $R[H_0] \to R[Q]$, a unit of $R[H_0]$ supported in $Q$ is a unit of $R[Q]$; so a nontrivial unit of $R[H_0]$, if one exists, is not supported in any conjugate of $Q$. Only Theorem~\ref{thm:dihedral} and the failure of unique products for $H_0$ are kernel-checked; this remark itself is a paper argument. The criteria of this note cannot apply to $H_0$ itself: by Margulis's normal subgroup theorem every normal subgroup of $H_0$ is finite or of finite index, and since $W_\iota$ is infinite and has torsion while $H_0$ is torsion-free, $H_0$ is not an extension $1 \to \Z^n \to H_0 \to W_\iota \to 1$ for any $n$.
+\end{remark}
+
+\section{Lean formalization}
+\label{sec:map}
+
+The development has about $8{,}200$ lines in ten files and builds on the \texttt{Collision} library and on the cut-invariant machinery of~\cite{f2} (\texttt{Flagship2.CutInvariant}), which it reuses rather than copies. All four headline theorems depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with no \texttt{sorry} and no \texttt{native\_decide}. The paper arguments are Remarks~\ref{rem:plane} and~\ref{rem:h0}, the irrationality argument at the end of Section~\ref{sec:irred}, the statements about virtual solvability, amenability and $r \ge 4$ in Section~\ref{sec:nonsolvable}, and the discussion around Question~\ref{q:bridge}.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{9.0cm}@{}}
+\toprule
+In this note & File in \texttt{Order/UnitGen/} & Declarations \\
+\midrule
+Theorem~\ref{thm:tree} & \texttt{TreeWidth} & \leansm{TreeWidth}{UnitGen\dt Proofs\dt hasTrivialUnits\us of\us treeWidth} \\
+Theorem~\ref{thm:dihedral} & \texttt{TreeWidth} & \leansm{TreeWidth}{UnitGen\dt Proofs\dt hasTrivialUnits\us of\us dihedralRealWidth} \\
+Theorem~\ref{thm:nonsolvable} & \texttt{NonSolvable} & \leansm{NonSolvable}{UnitGen\dt Proofs\dt NonSolvable\dt separation} \\
+Theorem~\ref{thm:irred} & \texttt{Irred4D} & \leansm{Irred4D}{UnitGen\dt Proofs\dt Irred4D\dt separation} \\
+Definitions & \texttt{Statement} & \leansm{Statement}{UniversalCoxeter}, \leansm{Statement}{conjAddEquiv}, \leansm{Statement}{squareVec}, \leansm{Statement}{NonSolvable\dt G}, \leansm{Statement}{Irred4D\dt G} \\
+Lemma~\ref{lem:tf} & \texttt{TreeWidth} & \leansm{TreeWidth}{isMulTorsionFree\us of\us parity} \\
+Lemmas~\ref{lem:delta}, \ref{lem:sym} & \texttt{RealLaurentWidth} & \leansm{RealLaurentWidth}{blockDelta\us mixed}, \leansm{RealLaurentWidth}{width\us transverse\us le}, \leansm{RealLaurentWidth}{width\us distortion\us le} \\
+Lemma~\ref{lem:peel} & \texttt{TreePeel} & \leansm{TreePeel}{block\us mul\us adj}, \leansm{TreePeel}{exists\us hasPeak}, \leansm{TreePeel}{peel\us step} \\
+Lemmas~\ref{lem:cuts}, \ref{lem:gain} & \texttt{TreeCut} & \leansm{TreeCut}{cut}, \leansm{TreeCut}{cutBranch\us fixed}, \leansm{TreeCut}{cutBranch\us dvd\us cutComp\us prod}, \leansm{TreeCut}{tree\us cut\us width\us gain} \\
+Words in $W_\iota$ & \texttt{CoxeterWord} & \leansm{CoxeterWord}{redWordEquiv}, \leansm{CoxeterWord}{diffuse\us evenSubgroup}, \leansm{CoxeterWord}{not\us isSolvable\us universalCoxeter\us fin3} \\
+Affine models & \texttt{AffineModel} & \leansm{AffineModel}{congr2AffineSubgroup}, \leansm{AffineModel}{diffuse\us of\us hom} \\
+Several glides & \texttt{MultiGlide} & \leansm{MultiGlide}{not\us uniqueProds\us of\us glides}, \leansm{MultiGlide}{hasReturnCycle\us of\us box} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\small
+\bibitem{bm} L.~Bartholdi and R.~Mikhailov, \emph{Twisted-unitary units in the integral group ring of the Promislow group}, \arx{2612.05945} (2026).
+\bibitem{dlnv} H.~Dietrich, M.~Lee, A.~Nies and M.~Vinyals, \emph{On the trivial units property and the unique product property}, \arx{2603.22640} (2026).
+\bibitem{gardam} G.~Gardam, \href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}}, Ann. of Math. (2) \textbf{194} (2021), 967--979.
+\bibitem{jzla} A.~Jaikin-Zapirain and D.~L\'opez-\'Alvarez, \emph{The strong Atiyah and L\"uck approximation conjectures for one-relator groups}, Math. Ann. \textbf{376} (2020), 1741--1793.
+\bibitem{kielak} D.~Kielak, \emph{The Bieri--Neumann--Strebel invariants via Newton polytopes}, Invent. Math. \textbf{219} (2020), 1009--1068; \arx{1802.07049}.
+\bibitem{promislow} S.~D.~Promislow, \href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}}, Bull. London Math. Soc. \textbf{20} (1988), 302--304.
+\bibitem{gardamnote} M.~Watson, \emph{A torsion-free group without unique products and with only trivial units}, \href{\repo/Gardam.pdf}{\texttt{Gardam.pdf}} (2026).
+\bibitem{f2} M.~Watson, \emph{Collision capacity and trivial units in hyperbolic $D_\infty$-affine groups}, \href{\repo/Flagship2.pdf}{\texttt{Flagship2.pdf}} (2026).
+\bibitem{hr} M.~Watson, \emph{Heisenberg hexagons and diffuse groups}, \href{\repo/HigherRank.pdf}{\texttt{HigherRank.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}

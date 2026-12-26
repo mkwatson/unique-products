@@ -206,6 +206,51 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "Gives non-left-orderability of SL_2^1(Z_p), weaker than the non-diffuseness proved here."
+  - title: "Trees, Newton polygons and trivial units beyond solvable groups"
+    type: original-proof
+    relationship: other
+    location: "UnitGen.pdf, Theorems A, B, C and D and Lemma 2.1"
+    note: >-
+      Proves the tree-width trivial-units criterion for universal Coxeter
+      extensions, the real dihedral criterion in arbitrary rank, the
+      non-solvable Z^2-by-(C_2 * C_2 * C_2) separation and the Q-irreducible
+      rank-4 separation in Order.UnitGen on top of Collision and
+      Flagship2.CutInvariant. Remarks 2.2 and 6.2, virtual non-solvability
+      and non-amenability, irrationality of the rank-4 width forms and
+      Question 6.1 are on paper.
+  - title: "Heisenberg hexagons and diffuse groups (Cocompact higher-rank lattices)"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Section 9, Theorems 17, 18, 19 and 20 and Remark 21"
+    note: >-
+      Proves the Klein-bottle cycle criterion, the 13-element ravel in
+      Rattaggi's Sigma_0 and the infinite-simple non-virtual-diffuseness
+      lemma, the netness barrier for Klein-bottle relations, and the
+      zero-norm descent, torsion-freeness, absence of Klein-bottle relations,
+      projective netness and 1,253-element ravel in the PSL_2(R) x PSL_2(R)
+      quaternion lattice over Q(sqrt 5) in Order.HigherRank.Cocompact on
+      Collision. Rattaggi's simplicity theorem, Godement's compactness
+      criterion and Remark 21 are on paper.
+  - title: "A finitely presented torsion-free simple group"
+    authors: ["Diego Rattaggi"]
+    id: "https://arxiv.org/abs/math/0411546"
+    type: article
+    relationship: background
+    location: "Example 3.4 and Theorem 3.5 (J. Group Theory 10, 2007, 363-371)"
+    note: "Supplies the 10-generator, 24-relator presentation of Sigma and proves Sigma_0 is finitely presented, torsion-free, simple and CAT(0)."
+  - title: "Introduction aux groupes arithmétiques"
+    authors: ["Armand Borel"]
+    type: book
+    relationship: background
+    location: "Net subgroups and Godement compactness criterion (Hermann, Paris, 1969)"
+    note: "Definition of net linear groups and cocompactness of arithmetic lattices from division algebras."
+  - title: "Non left-orderability of lattices in higher rank semi-simple Lie groups"
+    authors: ["Bertrand Deroin", "Sebastian Hurtado"]
+    id: "https://arxiv.org/abs/2008.10687"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Proves non-left-orderability of irreducible higher-rank real lattices, which does not imply non-diffuseness."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -642,4 +687,85 @@ alignment:
     - source: "HigherRank.pdf, Section 8, residually-p and residually-q groups are torsion-free"
       lean: Collision.BW14.Proved.biPrime_isMulTorsionFree
       module: Order.HigherRank.RankOne.Proved
+      status: proved
+    - source: "UnitGen.pdf, Theorem A"
+      lean: UnitGen.Proofs.hasTrivialUnits_of_treeWidth
+      module: Order.UnitGen.TreeWidth
+      status: proved
+      note: "Tree-width trivial-units criterion for extensions of Z^n by UniversalCoxeter ι (|ι| >= 2) with real linear forms."
+    - source: "UnitGen.pdf, Theorem B"
+      lean: UnitGen.Proofs.hasTrivialUnits_of_dihedralRealWidth
+      module: Order.UnitGen.TreeWidth
+      status: proved
+      note: "Real dihedral trivial-units criterion in arbitrary rank n with |c_st c_ts| >= 1."
+    - source: "UnitGen.pdf, Theorem C"
+      lean: UnitGen.Proofs.NonSolvable.separation
+      module: Order.UnitGen.NonSolvable
+      status: proved
+      note: "Explicit torsion-free non-solvable Z^2-by-(C_2 * C_2 * C_2) affine group with collisionCapacity = 2, not UniqueProds, mUnit != top and HasTrivialUnits over every commutative integral domain."
+    - source: "UnitGen.pdf, Theorem D"
+      lean: UnitGen.Proofs.Irred4D.separation
+      module: Order.UnitGen.Irred4D
+      status: proved
+      note: "Explicit torsion-free Z^4-by-D_infinity group with Q-irreducible signature-(2,2) holonomy, collisionCapacity = 2, not UniqueProds and HasTrivialUnits over every commutative integral domain."
+    - source: "HigherRank.pdf, Theorem 17(a)"
+      lean: Collision.Cocompact.Proved.kleinCycle_exists_ravel
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+      note: "Explicit ravel of size at most 1 + sum (4 * Nat.log 2 |k_i| + 2) from a Klein-bottle cycle of infinite-order elements."
+    - source: "HigherRank.pdf, Theorem 17(b)"
+      lean: Collision.Cocompact.Proved.kleinCycle_not_diffuse
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 17(c)"
+      lean: Collision.Cocompact.Proved.kleinCycleGroup_hom_not_diffuse
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+      note: "Uses Mathlib's PresentedGroup for KleinCycleGroup m k."
+    - source: "HigherRank.pdf, Theorem 18, 13-element ravel in Rattaggi's Sigma_0"
+      lean: Collision.Cocompact.Proved.rattaggiSigma0_exists_ravel_13
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+      note: "Presentation of RattaggiSigma follows Rattaggi (arXiv:math/0411546, Example 3.4); simplicity of RattaggiSigma0 is cited."
+    - source: "HigherRank.pdf, Theorem 18, Sigma_0 is not diffuse"
+      lean: Collision.Cocompact.Proved.rattaggiSigma0_not_diffuse
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 18, infinite simple non-diffuse groups are not virtually diffuse"
+      lean: Collision.Cocompact.Proved.not_virtuallyDiffuse_of_infinite_simple
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 19, opposite eigenvalues"
+      lean: Collision.Cocompact.Proved.klein_relation_opp_eigenvalues
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 19, netness barrier"
+      lean: Collision.Cocompact.Proved.net_no_semisimple_klein_relation
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+      note: "For any net subgroup of GL_n(C) in Borel's sense (IsNetMatrixGroup)."
+    - source: "HigherRank.pdf, Theorem 20(a)"
+      lean: Collision.Cocompact.Proved.quatOrder_no_zero_norm
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+      note: "Infinite descent mod (2 + phi) on Mathlib's QuaternionAlgebra over QuadraticAlgebra Z 1 1."
+    - source: "HigherRank.pdf, Theorem 20(b), torsion-freeness"
+      lean: Collision.Cocompact.Proved.psl2x2Lattice_torsionFree
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 20(b), no Klein-bottle relations"
+      lean: Collision.Cocompact.Proved.psl2x2Lattice_no_klein_relation
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 20(b), projective netness"
+      lean: Collision.Cocompact.Proved.quatNormOne_projectively_net
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 20(c), explicit 1,253-element ravel"
+      lean: Collision.Cocompact.Proved.psl2x2Lattice_exists_ravel
+      module: Order.HigherRank.Cocompact.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 20(c), non-diffuseness"
+      lean: Collision.Cocompact.Proved.psl2x2Lattice_not_diffuse
+      module: Order.HigherRank.Cocompact.Proved
       status: proved

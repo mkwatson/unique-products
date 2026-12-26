@@ -26,3 +26,7 @@ public import Order.Flagship2
 public import Order.Flagship2.CharterMatch
 public import Order.HigherRank.RankOne.Proved
 public import Order.HigherRank.SL3UP.Proved
+public import Order.UnitGen.TreeWidth
+public import Order.UnitGen.NonSolvable
+public import Order.UnitGen.Irred4D
+public import Order.HigherRank.Cocompact.Proved
