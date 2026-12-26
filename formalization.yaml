@@ -284,6 +284,42 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "Determines m_1(P; 2) = 14, giving the symmetric benchmark 2 m_1(P; 2) = 28 compared with m_2(P; 2) <= 24."
+  - title: "Closed hyperbolic three-manifold groups without unique products"
+    type: original-proof
+    relationship: other
+    location: "Weeks.pdf, Theorems A, B and C, Proposition D and Lemmas 2.1, 3.1 and 3.2"
+    note: >-
+      Proves all 14 algebraic headline theorems in Order.Hyperbolic3 on top
+      of the Collision library: relators, torsion-freeness and failure of
+      unique products for the invariant trace-field realizations WeeksGroup
+      and M003Group, torsion-freeness and failure of unique products for
+      both 3-dimensional simple saturable pro-5 groups SL2PadicIwahori 5 and
+      SL1QuatPadicGamma1Five, the index-5 containment of SL2PadicGamma1 5 in
+      SL2PadicIwahori 5, a 22-matrix dyadic ravel in SL2PadicGamma1 3, and
+      the quotient reduction for size-minimal non-UP pairs. The geometric
+      holonomy identifications with pi_1(m003(-3,1)) and pi_1(m003(-4,3))
+      are external to Lean and independently verified in SnapPy; saturability
+      of I_5 and SL_1^1(O_{D_5}), Remark 3.3, Section 5 and the uncertified
+      word-level census count in Section 6 are on paper.
+  - title: "On the Lie theory of p-adic analytic groups"
+    authors: ["Benjamin Klopsch"]
+    id: "https://doi.org/10.1007/s00209-004-0731-3"
+    type: article
+    relationship: background
+    location: "Theorem 1.1 and Proposition 2.4"
+    note: "Establishes saturability of the Sylow pro-p Iwahori subgroup I_p <= SL_2(Z_p) for every prime p >= 5."
+  - title: "On some algebraic properties of p-adic analytic pro-p groups"
+    authors: ["Matteo Conte"]
+    type: thesis
+    relationship: background
+    location: "Theorem 3.3.5 and Corollary 3.3.7 (PhD thesis, Heinrich-Heine-Universität Düsseldorf, 2023)"
+    note: "Extends Craig and Linnell's virtually solvable theorem from uniform to saturable pro-p groups."
+  - title: "The Arithmetic of Hyperbolic 3-Manifolds"
+    authors: ["Colin Maclachlan", "Alan W. Reid"]
+    type: book
+    relationship: background
+    location: "Chapters 3 and 4 (Springer GTM 219, 2003)"
+    note: "Invariant trace fields and invariant quaternion algebras of hyperbolic 3-manifold groups."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -910,3 +946,72 @@ alignment:
       module: Order.Kappa.Wreath
       status: proved
       note: "PromislowWreath has no finite-index diffuse subgroup."
+    - source: "Weeks.pdf, Theorem A(a) (Weeks manifold defining relators)"
+      lean: Collision.CraiLin.Proved.weeksGroup_relators
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Verifies both defining relators of SnapPy's presentation of m003(-3,1) in WeeksGroup; geometric holonomy identification with pi_1(m003(-3,1)) is external to Lean and verified in SnapPy."
+    - source: "Weeks.pdf, Theorem A(a) (Weeks manifold fails UniqueProds)"
+      lean: Collision.CraiLin.Proved.weeksGroup_not_uniqueProds
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Explicit 24 x 55 non-UP witness with 547 products in Order.Hyperbolic3.WeeksData."
+    - source: "Weeks.pdf, Theorem A(a) (Weeks manifold group is torsion-free)"
+      lean: Collision.CraiLin.Proved.weeksGroup_isMulTorsionFree
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Proved algebraically via the injective 5-adic embedding into SL1QuatPadicGamma1Five."
+    - source: "Weeks.pdf, Theorem A(b) (m003(-4,3) defining relators)"
+      lean: Collision.CraiLin.Proved.m003Group_relators
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Verifies both defining relators of SnapPy's presentation of m003(-4,3) in M003Group; geometric holonomy identification with pi_1(m003(-4,3)) is external to Lean and verified in SnapPy."
+    - source: "Weeks.pdf, Theorem A(b) (m003(-4,3) fails UniqueProds)"
+      lean: Collision.CraiLin.Proved.m003Group_not_uniqueProds
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Explicit 15 x 21 non-UP witness with 137 products in Order.Hyperbolic3.M003Data."
+    - source: "Weeks.pdf, Theorem A(b) (m003(-4,3) group is torsion-free)"
+      lean: Collision.CraiLin.Proved.m003Group_isMulTorsionFree
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Proved algebraically via the injective 5-adic embedding into SL2PadicIwahori 5."
+    - source: "Weeks.pdf, Theorem B(b) (Split saturable pro-5 group fails UniqueProds)"
+      lean: Collision.CraiLin.Proved.sl2PadicIwahori_five_not_uniqueProds
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Induced by the injective 5-adic embedding of M003Group into SL2PadicIwahori 5; shows the saturable analogue of Craig-Linnell fails in the split 3-dimensional form."
+    - source: "Weeks.pdf, Theorem B(b) (Torsion-freeness of SL2PadicIwahori 5)"
+      lean: Collision.CraiLin.Proved.sl2PadicIwahori_five_isMulTorsionFree
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Proved via the unified 2-step Iwahori filtration theorem in Order.Hyperbolic3.PadicTorsionFree."
+    - source: "Weeks.pdf, Theorem B(c) (Index-5 uniform subgroup in SL2PadicIwahori 5)"
+      lean: Collision.CraiLin.Proved.sl2PadicGamma1_five_normal_index_in_iwahori
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "SL2PadicGamma1 5 is normal of index 5 in SL2PadicIwahori 5."
+    - source: "Weeks.pdf, Theorem B(b) (Non-split saturable pro-5 group fails UniqueProds)"
+      lean: Collision.CraiLin.Proved.sl1QuatPadicGamma1_five_not_uniqueProds
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Induced by the injective 5-adic embedding of WeeksGroup into SL1QuatPadicGamma1Five; shows the saturable analogue of Craig-Linnell fails in the non-split 3-dimensional form."
+    - source: "Weeks.pdf, Theorem B(b) (Torsion-freeness of SL1QuatPadicGamma1Five)"
+      lean: Collision.CraiLin.Proved.sl1QuatPadicGamma1_five_isMulTorsionFree
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Proved via the unified 2-step j-adic filtration theorem in Order.Hyperbolic3.PadicTorsionFree."
+    - source: "Weeks.pdf, Theorem C (22-matrix dyadic ravel in SL_2^1(Z_3))"
+      lean: Collision.CraiLin.Proved.sl2PadicGamma1_three_exists_ravel
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Explicit 22-matrix ravel in SL_2(Z[1/2]) cap SL_2^1(Z_3) with denominators dividing 4."
+    - source: "Weeks.pdf, Theorem C (Non-diffuseness of SL_2^1(Z_3))"
+      lean: Collision.CraiLin.Proved.sl2PadicGamma1_three_not_diffuse
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+    - source: "Weeks.pdf, Proposition D (Minimal non-UP quotient reduction)"
+      lean: Collision.CraiLin.Proved.minimal_nonUP_quotient
+      module: Order.Hyperbolic3.CraiLin
+      status: proved
+      note: "Size-minimal NoUniqueProd pairs either collapse to singletons on both sides or descend to a NoUniqueProd pair in G / N."

@@ -1,0 +1,476 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Closed hyperbolic three-manifold groups without unique products},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\newtheorem{question}[thm]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\hdir}{\repo/Order/Hyperbolic3}
+\newcommand{\lean}[2]{\href{\hdir/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leansm}[2]{\href{\hdir/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Closed hyperbolic three-manifold groups without unique products}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+We exhibit explicit algebraic realizations over their invariant trace fields and quaternion algebras of the fundamental groups of two closed orientable arithmetic hyperbolic $3$-manifolds: the Weeks manifold $\mathrm{m003}(-3,1)$ and $\mathrm{m003}(-4,3)$. Both groups are torsion-free and fail the unique product property, via a $24 \times 55$ pair for Weeks and a $15 \times 21$ pair for $\mathrm{m003}(-4,3)$. Embedding them into the $5$-adic completions of their quaternion algebras shows that the saturable analogue of the Craig--Linnell conjecture fails in both $3$-dimensional simple forms ($I_5 \le \SL_2(\Z_5)$ and $\SL_1^1(\mathcal{O}_{D_5})$); the uniform case is not addressed here. We also give a $22$-matrix dyadic ravel proving that $\SL_2^1(\Z_3)$ is not diffuse, and an equal-scale quotient reduction for size-minimal non-unique-product pairs. All fourteen algebraic theorems are kernel-checked in Lean~4; the geometric holonomy identifications with $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$ are external to Lean and verified in SnapPy to $10^{-118}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (UP) if for any two finite nonempty subsets $A, B \subseteq G$ there is at least one element of the product set $AB$ that admits only one representation $ab$ with $a \in A$ and $b \in B$. A finite nonempty subset $A \subseteq G$ is a \emph{ravel} if for every $a \in A$ there exists $g \in G \setminus \{1\}$ such that both $ga$ and $g^{-1}a$ belong to $A$; following Bowditch~\cite{bowditch}, $G$ is \emph{diffuse} if it contains no ravel. Every left-orderable group is diffuse, every diffuse group has unique products, and every group with unique products is torsion-free and has only trivial units and no zero divisors in its group rings over integral domains.
+
+Kionke and Raimbault~\cite{kr} studied diffuseness for discrete subgroups of Lie groups and $3$-manifold groups. Using a $23$-element ravel inside a radius-$4$ ball, they proved~\cite[Theorem~2.3]{kr} that the fundamental group of the Weeks manifold $\mathrm{m003}(-3,1)$, the unique closed orientable hyperbolic $3$-manifold of smallest volume, is not diffuse. Their Question~1 asks whether a non-diffuse group can still have the unique product property, and the Weeks group is the most natural test case. The purpose of this paper is to settle the unique product question for the Weeks manifold and for a second closed arithmetic hyperbolic $3$-manifold, $\mathrm{m003}(-4,3)$, and to draw the $p$-adic consequences of their algebraic realizations.
+
+\begin{theorem}
+\label{thm:main}
+Let $K_W = \Q[X]/(X^3 - X - 1)$ and $K_M = \Q[X]/(X^4 - X^3 - X^2 + X - 1)$, with canonical roots $\theta$, and let $D_W$ and $D_M$ be the quaternion algebras over $K_W$ and $K_M$ defined in Section~\ref{sec:const}.
+\begin{enumerate}
+\item[(a)] The subgroup $\Gamma_W = \langle a_W, b_W \rangle \le D_W^\times$ satisfies both defining relators of SnapPy's presentation of $\pi_1(\mathrm{m003}(-3,1))$, is torsion-free, and fails the unique product property via a $24 \times 55$ pair $(A_W, B_W)$ with $|A_W B_W| = 547$.
+\item[(b)] The subgroup $\Gamma_M = \langle a_M, b_M \rangle \le D_M^\times$ satisfies both defining relators of SnapPy's presentation of $\pi_1(\mathrm{m003}(-4,3))$, is torsion-free, and fails the unique product property via a $15 \times 21$ pair $(A_M, B_M)$ with $|A_M B_M| = 137$.
+\end{enumerate}
+Via their geometric $\SL_2(\C)$ holonomy representations (external to Lean; verified in SnapPy to $10^{-118}$), $\Gamma_W \cong \pi_1(\mathrm{m003}(-3,1))$ and $\Gamma_M \cong \pi_1(\mathrm{m003}(-4,3))$. Consequently, the fundamental groups of $\mathrm{m003}(-3,1)$ and $\mathrm{m003}(-4,3)$ fail the unique product property.
+\end{theorem}
+
+Four features of closed hyperbolic $3$-manifold groups make Theorem~\ref{thm:main} unexpected. First, every $3$-manifold group previously shown to fail unique products belongs to a non-hyperbolic geometry: Promislow's group~\cite{promislow} is the fundamental group of the flat Hantzsche--Wendt $3$-manifold, the Fibonacci group $F(3,4)$ studied recently by Dietrich, Lee, Nies and Vinyals~\cite{dlnv} and by Tabei~\cite{tabei} is a closed Nil $3$-manifold group (the question of which torsion-free Fibonacci groups have unique products goes back to Fox in 1978, see~\cite{dlnv}; the family $F(2,2m)$, $m \ge 4$, consists of closed hyperbolic $3$-manifold groups, and no unique product result is known for them), and our earlier classification~\cite{poly} settles all Seifert fibered and torsion-free virtually polycyclic groups (covering Euclidean, Nil and Sol geometries). Every one of those groups contains a copy of $\Z^2$, which is impossible in the fundamental group of a closed hyperbolic $3$-manifold by Preissmann's theorem. Earlier torsion-free hyperbolic groups without unique products, due to Rips and Segev~\cite{rs}, to Steenbock~\cite{steenbock} and to Arzhantseva and Steenbock~\cite{as}, arise from graphical small cancellation rather than from lattices in $\PSL_2(\C)$.
+
+Second, Kionke and Raimbault~\cite[Theorems~B, C, D]{kr} deduced from Agol's virtual Haken and virtual fibering theorems~\cite{agol} that every finitely generated discrete subgroup of $\SL_2(\C)$, and in particular every compact $3$-manifold group, is virtually diffuse, hence virtually a unique product group. The groups $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$ are therefore closed hyperbolic $3$-manifold groups that are virtually diffuse yet fail unique products. By contrast, Dunfield's appendix to~\cite[Theorem~B.1]{kr} constructs a closed arithmetic hyperbolic $3$-manifold whose fundamental group is not left-orderable yet remains diffuse and UP, showing that non-orderability alone does not force failure of unique products in $\Hy^3$.
+
+Third, Kaplansky's zero-divisor conjecture holds for all torsion-free $3$-manifold groups: Kielak and Linton~\cite{kl} proved the strong Atiyah conjecture over $\C$ (building on Jaikin-Zapirain's base-change theory~\cite{jz}), and Fisher and S\'anchez-Peralta~\cite{fsp} embedded every group algebra $k[\pi_1(M)]$ over an arbitrary field $k$ into a division ring. Failure of unique products in $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$ therefore produces no zero divisors over any field; it is purely a phenomenon about unique products in the group itself. (Whether their group rings admit nontrivial units over $\F_2$ or $\Z$ remains open.)
+
+Fourth, both defining polynomials $X^3 - X - 1$ and $X^4 - X^3 - X^2 + X - 1$ have simple roots congruent to $2 \pmod 5$ in $\Z_5$. Pushing the quaternion algebras $D_W$ and $D_M$ forward to $\Q_5$ yields injective $5$-adic embeddings that bear directly on a question of Craig and Linnell~\cite{cl}. Craig and Linnell conjectured that every uniform pro-$p$ group has the unique product property, and proved that every virtually solvable subgroup of a uniform pro-$p$ group is locally indicable and UP. Conte~\cite{conte} extended their virtually solvable theorem to all saturable pro-$p$ groups. Our embeddings show that the saturable analogue of the Craig--Linnell conjecture fails in both $3$-dimensional simple forms; the uniform case is not addressed by the methods of this paper.
+
+\begin{theorem}
+\label{thm:padic}
+Let $I_5 = \{M \in \SL_2(\Z_5) : M \equiv \bigl(\begin{smallmatrix} 1 & * \\ 0 & 1 \end{smallmatrix}\bigr) \pmod 5\}$ be the Sylow pro-$5$ Iwahori subgroup of $\SL_2(\Z_5)$, and let $\SL_1^1(\mathcal{O}_{D_5}) = \{q \in \mathcal{O}_{D_5}^\times : q\bar{q} = 1,\; q \equiv 1 \pmod j\}$ be the first congruence subgroup of norm-$1$ units in the maximal order $\mathcal{O}_{D_5}$ of the unique quaternion division algebra $D_5 = (2, 5/\Q_5)$.
+\begin{enumerate}
+\item[(a)] There are injective group homomorphisms $\Gamma_M \hookrightarrow I_5$ and $\Gamma_W \hookrightarrow \SL_1^1(\mathcal{O}_{D_5})$.
+\item[(b)] Both $I_5$ and $\SL_1^1(\mathcal{O}_{D_5})$ are torsion-free and fail the unique product property.
+\item[(c)] The uniform pro-$5$ group $\SL_2^1(\Z_5) = \ker(\SL_2(\Z_5) \to \SL_2(\F_5))$ is a normal subgroup of index $5$ in $I_5$.
+\end{enumerate}
+\end{theorem}
+
+By Klopsch~\cite[Theorem~1.1 and Proposition~2.4]{klopsch}, $I_p$ is a $3$-dimensional saturable pro-$p$ group for every prime $p \ge 5$, and $\SL_1^1(\mathcal{O}_{D_5})$ is likewise saturable via its $j$-adic Lazard valuation $\omega \ge 1/2 > 1/(5-1)$. Both groups have commutative polynomial associated graded rings over $\F_5$, unique root extraction, and zero-divisor-free group rings over $\Q$ and $\F_5$; hence no proof of the Craig--Linnell conjecture for uniform pro-$p$ groups can proceed from those properties alone, and any proof must make genuine use of powerfulness ($[G, G] \subseteq G^p$).
+
+In an earlier note~\cite[\S8]{hr} we showed that the uniform pro-$5$ group $\SL_2^1(\Z_5)$ is not diffuse, using a $20$-element ravel coming from an index-$5$ cover of $\mathrm{m003}(-4,3)$. Here we add an elementary, Hensel-free companion at the prime $p = 3$, together with a general reduction for size-minimal non-UP pairs across normal quotients.
+
+\begin{theorem}
+\label{thm:sl23}
+The uniform pro-$3$ group $\SL_2^1(\Z_3) = \ker(\SL_2(\Z_3) \to \SL_2(\F_3))$ contains an explicit $22$-matrix ravel inside $\SL_2(\Z[1/2]) \cap \SL_2^1(\Z_3)$, with denominators dividing $4$. In particular, $\SL_2^1(\Z_3)$ is not diffuse.
+\end{theorem}
+
+\begin{prop}
+\label{prop:minquot}
+Let $N \trianglelefteq G$ be a normal subgroup with quotient map $\pi : G \to G/N$, and let $(A, B)$ be a pair of finite nonempty subsets of $G$ with no unique product that minimizes $|A| + |B|$ among all such pairs in $G$. Then $|\pi(A)| = 1$ if and only if $|\pi(B)| = 1$; whenever $|\pi(A)| > 1$, the projected pair $(\pi(A), \pi(B))$ has no unique product in $G/N$.
+\end{prop}
+
+All fourteen algebraic assertions inside Theorems~\ref{thm:main}, \ref{thm:padic}, \ref{thm:sl23} and Proposition~\ref{prop:minquot} are formalized and kernel-checked in Lean~4 on top of Mathlib and the shared \leanfile{Collision} library, using only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Lean files live under \href{\repo/Order/Hyperbolic3/CraiLin.lean}{\texttt{Order/Hyperbolic3/}} in \texttt{github.com/mkwatson/unique-products}; Section~\ref{sec:lean} records the module map and lists the external inputs. Section~\ref{sec:const} gives the algebraic realizations, Cayley--Hamilton check and SnapPy verification; Section~\ref{sec:padic} proves the $5$-adic results; Section~\ref{sec:sl23} treats $\SL_2^1(\Z_3)$ and Proposition~\ref{prop:minquot}; Section~\ref{sec:heuristic} offers a non-formalized geometric heuristic; and Section~\ref{sec:questions} states open questions and census evidence.
+
+\section{Algebraic realizations and the Cayley--Hamilton check}
+\label{sec:const}
+
+\subsection{Trace fields and invariant quaternion algebras}
+Let $M$ be a closed orientable hyperbolic $3$-manifold with fundamental group $\Gamma = \pi_1(M)$, viewed as a discrete cocompact subgroup of $\PSL_2(\C)$ via its geometric holonomy representation, and lifted to $\SL_2(\C)$. Following Maclachlan and Reid~\cite[Chapters~3--4]{mr}, the \emph{trace field} $\Q(\tr\Gamma)$ and the \emph{invariant trace field} $k\Gamma = \Q(\tr\Gamma^{(2)})$, where $\Gamma^{(2)} = \langle g^2 : g \in \Gamma \rangle$, determine the arithmetic invariants of $M$. Both manifolds considered here have first homology $H_1(M; \Z) \cong \Z/5 \oplus \Z/5$, of odd order $25$. Since $\Gamma/\Gamma^{(2)}$ is an elementary abelian $2$-group quotient of $H_1(M; \Z)$, it is trivial, so $\Gamma^{(2)} = \Gamma$ and the invariant trace field coincides with the full trace field.
+
+For the Weeks manifold $\mathrm{m003}(-3,1)$, put $F_W(X) = X^3 - X - 1 \in \Q[X]$ and $K_W = \Q[X]/(F_W)$ with canonical root $\theta$. Since $F_W$ is monic with no roots in $\F_2$, it is irreducible over $\F_2$ and hence over $\Q$ by Gauss's lemma (\lean{Statement}{weeksPoly\us irreducible}). Its discriminant is the prime $-23$, so $\mathcal{O}_{K_W} = \Z[\theta]$ and $K_W$ is the unique cubic field of discriminant $-23$, with signature $(r_1, r_2) = (1, 1)$. Put
+\[
+  c_W = \theta^2 - 4, \qquad \delta_W = 3\theta^2 - \theta - 5, \qquad d_W = -c_W \delta_W = 14\theta^2 - 6\theta - 19,
+\]
+and let $D_W = (c_W, d_W / K_W)$ be the quaternion algebra over $K_W$ with basis $\{1, i, j, k\}$ satisfying $i^2 = c_W$, $j^2 = d_W$ and $ij = -ji = k$ (in Lean, \lean{Statement}{WeeksQuat}). Inside $D_W$, define
+\[
+  a_W = \frac{\theta}{2} + \frac{1}{2}\,i, \qquad
+  b_W = \frac{\theta}{2} + \frac{1 + 4\theta - 2\theta^2}{14}\,i + \frac{-9 - \theta - 3\theta^2}{35}\,j.
+\]
+Direct computation in $K_W$ shows that $N(a_W) = a_W \bar{a}_W = 1$ and $N(b_W) = b_W \bar{b}_W = 1$ (\lean{Statement}{weeksAVal\us norm\us eq\us one}, \lean{Statement}{weeksBVal\us norm\us eq\us one}), so $a_W, b_W \in D_W^\times$, with reduced traces $2\operatorname{re}(q)$ given by $(x_W, y_W, z_W) = (\tr(a_W), \tr(b_W), \tr(a_W b_W)) = (\theta, \theta, \theta^2 - \theta)$. One checks $x_W^2 + y_W^2 + z_W^2 - x_W y_W z_W - 4 = \delta_W$ (with field norm $N_{K_W/\Q}(\delta_W) = -25$) and $z_W - x_W y_W = -\theta$. Set $\Gamma_W = \langle a_W, b_W \rangle \le D_W^\times$ (\lean{Statement}{WeeksGroup}).
+
+For $\mathrm{m003}(-4,3)$, put $F_M(X) = X^4 - X^3 - X^2 + X - 1 \in \Q[X]$ and $K_M = \Q[X]/(F_M)$ with root $\theta$. Modulo $2$, $F_M(X) \equiv X^4 + X^3 + X^2 + X + 1$ has no roots in $\F_2$ and differs from $(X^2 + X + 1)^2 = X^4 + X^2 + 1$, so $F_M$ is irreducible over $\F_2$ and over $\Q$ (\lean{Statement}{m003Poly\us irreducible}). Its discriminant is the prime $-331$, so $\mathcal{O}_{K_M} = \Z[\theta]$ and $K_M$ has signature $(r_1, r_2) = (2, 1)$. Put
+\[
+  c_M = \theta^2 - 4, \qquad \delta_M = -4\theta^3 + 3\theta^2 + 7\theta - 4, \qquad d_M = -c_M \delta_M = -18\theta^3 + 13\theta^2 + 31\theta - 15,
+\]
+let $D_M = (c_M, d_M / K_M)$ (\lean{Statement}{M003Quat}), and define
+\[
+  a_M = \frac{\theta}{2} + \frac{1}{2}\,i, \qquad
+  b_M = \frac{1 + 2\theta - \theta^3}{2} + \frac{5 + \theta - 4\theta^2 + 7\theta^3}{34}\,i + \frac{-24 + 2\theta - 8\theta^2 - 3\theta^3}{85}\,j.
+\]
+Again $N(a_M) = N(b_M) = 1$ (\lean{Statement}{m003AVal\us norm\us eq\us one}, \lean{Statement}{m003BVal\us norm\us eq\us one}), the reduced traces are $(x_M, y_M, z_M) = (\theta, 1 + 2\theta - \theta^3, -1 + \theta + \theta^2 - \theta^3)$, the commutator discriminant satisfies $x_M^2 + y_M^2 + z_M^2 - x_M y_M z_M - 4 = \delta_M$ with $N_{K_M/\Q}(\delta_M) = 25$, and once more $z_M - x_M y_M = -\theta$. Set $\Gamma_M = \langle a_M, b_M \rangle \le D_M^\times$ (\lean{Statement}{M003Group}).
+
+\subsection{The four-dimensional Cayley--Hamilton algebra}
+To evaluate long generator words and check hundreds of product collisions without rational arithmetic denominators, we exploit the standard Cayley--Hamilton reduction on norm-$1$ quaternions. Let $D = (c, d/K)$ be any quaternion algebra over a field $K$ of characteristic $0$, and let $a, b \in D$ be norm-$1$ elements with reduced traces $x = \tr(a)$, $y = \tr(b)$ and $z = \tr(ab)$. Since $q + \bar{q} = \tr(q) \cdot 1$ and $q\bar{q} = 1$, every norm-$1$ quaternion satisfies $q^2 = \tr(q)q - 1$ and $q^{-1} = \tr(q) - q$. Applying this to $a$, $b$ and $ab$ gives the right-multiplication formulas on the $K$-span of $\{1, a, b, ab\}$ (\lean{CayleyHamilton}{quat\us mul\us rev}, \lean{CayleyHamilton}{quat\us ab\us mul\us a}, \lean{CayleyHamilton}{quat\us ab\us mul\us b}):
+\begin{align*}
+  a^2 &= xa - 1, & ba &= (z - xy) + ya + xb - ab, & aba &= -y + za + b, \\
+  b^2 &= yb - 1, & ab^2 &= -a + yab.
+\end{align*}
+When $x, y, z$ lie in a subring $R \subseteq K$, the $R$-span of $\{1, a, b, ab\}$ is closed under multiplication and inverses of $a$ and $b$, so every word in $\{a^{\pm 1}, b^{\pm 1}\}$ has integer-polynomial coordinates in $\{1, a, b, ab\}$ over $R = \Z[\theta]$.
+
+\begin{lemma}[Injectivity of the Cayley--Hamilton basis]
+\label{lem:ch-inj}
+{\normalfont(\lean{CayleyHamilton}{quat\us basis\us injective})}
+Let $K$ be an integral domain and let $a = a_0 + a_1 i$ and $b = b_0 + b_1 i + b_2 j$ lie in $(c, d/K)$ with $a_1 \ne 0$ and $b_2 \ne 0$. Then $\{1, a, b, ab\}$ is $K$-linearly independent in $(c, d/K)$.
+\end{lemma}
+
+\begin{proof}
+In the standard basis $\{1, i, j, k\}$, the $k$-coordinates of $1, a, b$ vanish while the $k$-coordinate of $ab$ is $a_1 b_2 \ne 0$. Thus any $K$-linear relation $k_0 + k_1 a + k_2 b + k_3 ab = 0$ forces $k_3 = 0$ from the $k$-coordinate, then $k_2 = 0$ from the $j$-coordinate (since $b_2 \ne 0$), then $k_1 = 0$ from the $i$-coordinate (since $a_1 \ne 0$), and finally $k_0 = 0$ from the scalar part.
+\end{proof}
+
+Because $F_W$ has degree $3$ and $F_M$ has degree $4$, the evaluation maps $\Z[X]/(F_W) \to K_W$ and $\Z[X]/(F_M) \to K_M$ are injective. In both cases $a_1 = 1/2 \ne 0$ and $b_2 \ne 0$ (the numerators $-9 - \theta - 3\theta^2$ and $-24 + 2\theta - 8\theta^2 - 3\theta^3$ are nonzero polynomials of degree less than $\deg F$). Lemma~\ref{lem:ch-inj} therefore makes the evaluation maps from the computable $4$-dimensional algebras over $\Z[\theta]/(F_W)$ and $\Z[\theta]/(F_M)$ into $D_W$ and $D_M$ injective ring homomorphisms (\lean{Weeks}{toWeeksQuat\us injective}, \lean{M003}{toM003Quat\us injective}).
+
+\subsection{Relators, witness sizes and multiplicity histograms}
+The finite witness data are stored in two isolated data modules (\lean{WeeksData}{weeks\us ch\us witness} and \lean{M003Data}{m003\us ch\us witness}). Inside each computable Cayley--Hamilton algebra, Lean checks by \texttt{decide +kernel} that both defining relators evaluate to $1$, that the evaluated words in $A$ are pairwise distinct and those in $B$ are pairwise distinct (sorted under a strict lexicographic order on the integer tuples so injectivity is checked in linear time), and that every pair $(i, j)$ has an explicit partner $(i', j') \ne (i, j)$ with $A_i B_j = A_{i'} B_{j'}$. Pulling these identities back along the injective evaluation homomorphisms proves both relator theorems and both failures of \texttt{UniqueProds} in Theorem~\ref{thm:main}. Table~\ref{tab:witness} summarizes the presentations, witness sizes, word lengths and product multiplicity histograms.
+
+\begin{table}[ht]
+\centering
+\caption{Presentations and certified non-UP witnesses for $\Gamma_W$ and $\Gamma_M$.}
+\label{tab:witness}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.5cm}cccc>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Manifold & Defining relators in $\langle a, b \rangle$ & $|A|$ & $|B|$ & Word len. & $|AB|$ & Multiplicity histogram \\
+\midrule
+$\mathrm{m003}(-3,1)$ (Weeks) & $a^2 b^2 a^2 b^{-1} a b^{-1}$, $a^2 b^2 a^{-1} b a^{-1} b^2$ & $24$ & $55$ & $0$--$6$ & $547$ & $2$: $404$, $3$: $89$, $4$: $34$, $5$: $14$, $6$: $4$, $7$: $1$, $8$: $1$ \\
+$\mathrm{m003}(-4,3)$ & $a b a b a^{-1} b^2 a^{-1} b$, $(a^2 b a^{-1} b)^3 a^2 b^{-1}$ & $15$ & $21$ & $1$--$10$ & $137$ & $2$: $100$, $3$: $33$, $4$: $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As an arithmetic check on the histograms, for Weeks one has $404 + 89 + 34 + 14 + 4 + 1 + 1 = 547$ distinct products and $2\cdot 404 + 3\cdot 89 + 4\cdot 34 + 5\cdot 14 + 6\cdot 4 + 7\cdot 1 + 8\cdot 1 = 1320 = 24 \cdot 55$ ordered pairs; for $\mathrm{m003}(-4,3)$ one has $100 + 33 + 4 = 137$ distinct products and $2\cdot 100 + 3\cdot 33 + 4\cdot 4 = 315 = 15 \cdot 21$ ordered pairs. In both witnesses every element of $AB$ has multiplicity at least $2$.
+
+\subsection{What is kernel-checked and what is a paper fact}
+It is important to state the boundary of the formal proof plainly. Lean verifies from first principles that $F_W$ and $F_M$ are irreducible over $\Q$, that $a_W, b_W \in D_W^\times$ and $a_M, b_M \in D_M^\times$ have reduced norm $1$ and satisfy the defining relators in Table~\ref{tab:witness}, that $\Gamma_W$ and $\Gamma_M$ are torsion-free (proved algebraically via their $5$-adic embeddings in Section~\ref{sec:padic}), and that neither $\Gamma_W$ nor $\Gamma_M$ has the unique product property.
+
+What Lean does \emph{not} formalize is the topological identification of the discrete holonomy groups $\Gamma_W$ and $\Gamma_M$ with the fundamental groups $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$. Because the relators hold in $\Gamma_W$ and $\Gamma_M$, there are surjective homomorphisms $\pi_1(\mathrm{m003}(-3,1)) \twoheadrightarrow \Gamma_W$ and $\pi_1(\mathrm{m003}(-4,3)) \twoheadrightarrow \Gamma_M$; injectivity is the faithfulness of the geometric holonomy representation of a complete hyperbolic structure. We verified this identification independently in SnapPy~3.3.2~\cite{snappy} at $400$-bit ($120$-decimal-digit) precision using \texttt{polished\_holonomy}. For $\mathrm{m003}(-3,1)$ (volume $0.94270736278$, $H_1 = \Z/5 \oplus \Z/5$, all tetrahedra positively oriented), SnapPy's default \texttt{fundamental\_group()} gives the exact relators of Table~\ref{tab:witness}, and the $(+1, +1)$ lift to $\SL_2(\C)$ matches the geometric root $\theta_\C \approx -0.66235898 - 0.56227951i$ of $F_W$ with maximum relator error $4.44 \times 10^{-119}$ and maximum trace error $3.47 \times 10^{-120}$. Evaluating the $24$ and $55$ witness words directly on SnapPy's matrices reproduces $|A_W| = 24$ (minimum Frobenius separation $1.984$, $\PSL_2(\C)$ separation $1.903$), $|B_W| = 55$ (minimum separation $1.706$, $\PSL_2(\C)$ separation $1.229$), and the exact histogram of Table~\ref{tab:witness}, with maximum intra-cluster distance $1.68 \times 10^{-118}$ versus minimum inter-cluster distance $1.691$.
+
+For $\mathrm{m003}(-4,3)$ (volume $1.26370923866$, $H_1 = \Z/5 \oplus \Z/5$, all tetrahedra positively oriented), SnapPy's default presentation likewise matches Table~\ref{tab:witness} verbatim, and the $(+1, +1)$ lift matches the geometric root $\theta_\C \approx 0.33292389 + 0.67076908i$ of $F_M$ with maximum relator error $1.07 \times 10^{-118}$ and maximum trace error $2.45 \times 10^{-120}$. Evaluating the $15$ and $21$ witness words on SnapPy's matrices reproduces $|A_M| = 15$ (minimum separation $2.176$, $\PSL_2(\C)$ separation $2.176$), $|B_M| = 21$ (minimum separation $2.366$, $\PSL_2(\C)$ separation $1.983$), and the exact histogram $\{2: 100, 3: 33, 4: 4\}$, with maximum intra-cluster distance $5.62 \times 10^{-118}$ versus minimum inter-cluster distance $1.404$. Because the Cayley--Hamilton identities hold over the number fields $K_W$ and $K_M$, every Galois conjugate of the geometric holonomy yields an isomorphic realization with the same witness cardinalities and multiplicity histogram: at all three embeddings of $K_W$ (one real place into $\SU(2)$ and two complex places into $\SL_2(\C)$), at all four embeddings of $K_M$ (two real places into $\SU(2)$ and two complex places into $\SL_2(\C)$), and at the $5$-adic embeddings constructed next.
+
+\section{Five-adic embeddings and the saturable Craig--Linnell question}
+\label{sec:padic}
+
+\subsection{The two three-dimensional saturable pro-five groups}
+A finitely generated pro-$p$ group $G$ is \emph{uniform} if it is torsion-free and powerful ($[G, G] \subseteq \overline{G^p}$ for odd $p$, or $\overline{G^4}$ for $p = 2$; see~\cite{ddms}). In Lazard's original Lie theory of $p$-adic analytic groups, a broader class of torsion-free pro-$p$ groups plays the central role: $G$ is \emph{saturable} if it carries a saturated $p$-valuation $\omega : G \to (1/(p-1), \infty]$. Every uniform pro-$p$ group is saturable, and Klopsch~\cite{klopsch} showed that the converse fails systematically for congruence subgroups of $p$-adic algebraic groups.
+
+Craig and Linnell~\cite{cl} conjectured that every uniform pro-$p$ group has the unique product property, and proved that every virtually solvable subgroup of a uniform pro-$p$ group is locally indicable and hence UP. Conte~\cite[Theorem~3.3.5 and Corollary~3.3.7]{conte} extended this theorem on virtually solvable subgroups to all saturable pro-$p$ groups. Here we examine the two $3$-dimensional simple saturable pro-$5$ forms:
+\begin{enumerate}
+\item[(1)] The split form: the Sylow pro-$5$ Iwahori subgroup $I_5 \le \SL_2(\Z_5)$ (\lean{Statement}{SL2PadicIwahori}), defined as the preimage of the upper-unitriangular subgroup $\{ \bigl(\begin{smallmatrix} 1 & * \\ 0 & 1 \end{smallmatrix}\bigr) \}$ of $\SL_2(\F_5)$ under reduction modulo $5$. For every prime $p \ge 5$, $I_p$ is saturable by Klopsch~\cite[Theorem~1.1 and Proposition~2.4]{klopsch}. Mapping $M \in I_5$ to its upper-right entry modulo $5$ yields a surjective homomorphism $I_5 \to \Z/5$ with kernel $\SL_2^1(\Z_5)$, proving Theorem~\ref{thm:padic}(c) (\lean{PadicTorsionFree}{sl2PadicGamma1\us five\us normal\us index\us in\us iwahori}).
+\item[(2)] The non-split form: let $D_5 = (2, 5/\Q_5)$ be the unique quaternion division algebra over $\Q_5$, with maximal order $\mathcal{O}_{D_5} = \Z_5 + \Z_5 i + \Z_5 j + \Z_5 k$ ($i^2 = 2$, $j^2 = 5$, $ij = -ji = k$; in Lean, \lean{Statement}{QuatOrder5}). The first congruence subgroup
+\[
+  \SL_1^1(\mathcal{O}_{D_5}) = \bigl\{ q = x_0 + x_1 i + x_2 j + x_3 k \in \mathcal{O}_{D_5}^\times : q\bar{q} = 1,\; x_0 \equiv 1,\; x_1 \equiv 0 \pmod 5 \bigr\}
+\]
+(\lean{Statement}{SL1QuatPadicGamma1Five}) consists of the norm-$1$ units congruent to $1$ modulo the two-sided maximal ideal $\mathfrak{P} = j\mathcal{O}_{D_5}$. Under the normalized valuation $\omega(1 + x) = \frac{1}{2} v_{\mathfrak{P}}(x)$, every non-identity element of $\SL_1^1(\mathcal{O}_{D_5})$ has valuation at least $1/2 > 1/(5-1)$, making $\SL_1^1(\mathcal{O}_{D_5})$ a $3$-dimensional saturable pro-$5$ group.
+\end{enumerate}
+
+\subsection{A unified two-step filtration proof of torsion-freeness}
+In both groups, the ambient associative ring carries a $2$-step multiplicative filtration whose shift by $2$ coincides with multiplication by $5$. This yields a single elementary proof that both $I_5$ and $\SL_1^1(\mathcal{O}_{D_5})$ are torsion-free.
+
+\begin{lemma}[Two-step filtration torsion-freeness]
+\label{lem:filt}
+{\normalfont(\lean{PadicTorsionFree}{isMulTorsionFree\us of\us twoStepFiltration})}
+Let $R$ be an associative ring with a descending filtration $F_0 \supseteq F_1 \supseteq \cdots$ of additive subgroups such that $F_m F_n \subseteq F_{m+n}$, $\bigcap_{n \ge 0} F_n = \{0\}$, $5x \in F_{n+2} \iff x \in F_n$ for all $n \ge 0$ and $x \in R$, and $\ell x \in F_n \implies x \in F_n$ for every prime $\ell \ne 5$. If a group $G$ admits an injective monoid homomorphism $\varphi : G \to R$ with $\varphi(g) - 1 \in F_1$ for all $g \in G$, then $G$ is torsion-free.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $G$ contains a nontrivial element of finite order; replacing it by a power, we may take $g \ne 1$ of prime order $\ell$. Put $x = \varphi(g) - 1 \in F_1$. Since $\varphi$ is injective and $\bigcap_n F_n = \{0\}$, $x \ne 0$ and there is a largest $m \ge 1$ such that $x \in F_m$ and $x \notin F_{m+1}$. From $g^\ell = 1$ we obtain $(1 + x)^\ell = 1$.
+
+If $\ell = 5$, expanding $(1 + x)^5 = 1$ gives
+\[
+  5x + 5(2x^2 + 2x^3 + x^4) + x^5 = 0.
+\]
+Because $m \ge 1$, we have $2m \ge m + 1$, so $x^2, x^3, x^4 \in F_{m+1}$, whence $5(2x^2 + 2x^3 + x^4) \in F_{m+3}$ by the $2$-step shift hypothesis. Likewise $5m \ge m + 3$ (here $p = 5$ is essential: $4m \ge 3$), so $x^5 \in F_{5m} \subseteq F_{m+3}$. Hence $5x \in F_{m+3}$, and the shift equivalence forces $x \in F_{m+1}$, a contradiction.
+
+If $\ell \ne 5$, expanding $(1 + x)^\ell = 1$ gives $\ell x + \sum_{i=2}^\ell \binom{\ell}{i} x^i = 0$. Every term in the sum lies in $F_{im} \subseteq F_{m+1}$, so $\ell x \in F_{m+1}$. Reflecting multiplication by $\ell \ne 5$ again yields $x \in F_{m+1}$, a contradiction.
+\end{proof}
+
+Applying Lemma~\ref{lem:filt} to the Iwahori radical filtration on $M_2(\Z_5)$,
+\[
+  F_n^{\mathrm{Iw}} = \Bigl\{ \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in M_2(\Z_5) : 5^{\lfloor (n+1)/2 \rfloor} \mid a, d,\; 5^{\lfloor n/2 \rfloor} \mid b,\; 5^{\lfloor n/2 \rfloor + 1} \mid c \Bigr\},
+\]
+proves that $I_5$ is torsion-free (\lean{PadicTorsionFree}{sl2PadicIwahori\us five\us isMulTorsionFree}). Applying it to the $j$-adic filtration on $\mathcal{O}_{D_5}$,
+\[
+  F_n^{D_5} = \bigl\{ x_0 + x_1 i + x_2 j + x_3 k \in \mathcal{O}_{D_5} : 5^{\lfloor (n+1)/2 \rfloor} \mid x_0, x_1,\; 5^{\lfloor n/2 \rfloor} \mid x_2, x_3 \bigr\},
+\]
+proves that $\SL_1^1(\mathcal{O}_{D_5})$ is torsion-free (\lean{PadicTorsionFree}{sl1QuatPadicGamma1\us five\us isMulTorsionFree}).
+
+\subsection{Hensel lifts and quaternion embeddings}
+To prove Theorem~\ref{thm:padic}(a), we construct explicit pairs of $5$-adic generators with the exact trace triples of $\Gamma_M$ and $\Gamma_W$ and extend the resulting correspondence to injective ring homomorphisms of quaternion algebras over $\Q_5$.
+
+\begin{lemma}[Universal quaternion-algebra lift]
+\label{lem:quatlift}
+{\normalfont(\lean{PadicEmbeddings}{quatLift}, \lean{PadicEmbeddings}{quatLift\us injective})}
+Let $\iota : K \to F$ be a field homomorphism, let $A$ be an $F$-algebra, and let $c, d \in K^\times$. Suppose $I, J \in A$ satisfy $I^2 = \iota(c)\cdot 1$, $J^2 = \iota(d)\cdot 1$ and $IJ + JI = 0$. Then
+\[
+  \Psi(q_0 + q_1 i + q_2 j + q_3 k) = \iota(q_0) + \iota(q_1)I + \iota(q_2)J + \iota(q_3)IJ
+\]
+defines a ring homomorphism $\Psi : (c, d/K) \to A$. If $A$ admits an $F$-linear functional $T : A \to F$ with $T(1) \ne 0$ and $T(I) = T(J) = T(IJ) = 0$, then $\Psi$ is injective.
+\end{lemma}
+
+\begin{proof}
+That $\Psi$ is a ring homomorphism is an immediate check from $I^2 = \iota(c)$, $J^2 = \iota(d)$ and $JI = -IJ$. If $\Psi(q) = 0$, applying $T$ directly gives $\iota(q_0) T(1) = 0$, hence $q_0 = 0$; applying $T(\,\cdot\, I)$, $T(\,\cdot\, J)$ and $T(\,\cdot\, IJ)$ successively kills the remaining three terms and leaves $\iota(q_1)\iota(c)T(1) = 0$, $\iota(q_2)\iota(d)T(1) = 0$ and $-\iota(q_3)\iota(c)\iota(d)T(1) = 0$, forcing $q_1 = q_2 = q_3 = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:padic}(a) and (b), and torsion-freeness in Theorem~\ref{thm:main}]
+For $\Gamma_M$, note that $F_M(2) = 5 \equiv 0 \pmod 5$ while $F_M'(2) = 17 \equiv 2 \not\equiv 0 \pmod 5$. By Hensel's lemma in $\Z_5$, there is a root $\theta = 2 + 5u \in \Z_5$ of $F_M$, with $u \equiv 2 \pmod 5$, inducing a field embedding $\iota_M : K_M \hookrightarrow \Q_5$. Setting $y = 1 + 2\theta - \theta^3$ and $z = -1 + \theta + \theta^2 - \theta^3$, the quadratic equation
+\[
+  \frac{\theta - 2}{5}\,q^2 + \frac{1 + (\theta - 1)(y - 1) - z}{5}\,q + \frac{y - 2}{5} = 0
+\]
+has coefficients in $\Z_5$ and a simple root $q \equiv 4 \pmod 5$, which lifts by Hensel's lemma to a unit $q \in \Z_5^\times$. The matrices
+\[
+  A_5 = \begin{pmatrix} 1 & 1 \\ \theta - 2 & \theta - 1 \end{pmatrix}, \qquad
+  B_5 = \begin{pmatrix} 1 & q \\ (y - 2)q^{-1} & y - 1 \end{pmatrix}
+\]
+belong to $I_5$ and satisfy $\tr(A_5) = \theta$, $\tr(B_5) = y$ and $\tr(A_5 B_5) = z$. Inside $M_2(\Q_5)$, put $I_m = 2A_5 - \theta I$ and $J_m = \iota_M(b_{M,2})^{-1}(B_5 - \iota_M(b_{M,0})I - \iota_M(b_{M,1})I_m)$, where $b_{M,0}, b_{M,1}, b_{M,2}$ are the $\{1, i, j\}$-coordinates of $b_M$. Direct trace arithmetic shows that $I_m$ and $J_m$ are traceless, satisfy $I_m^2 = \iota_M(c_M)I$, $J_m^2 = \iota_M(d_M)I$ and $I_m J_m + J_m I_m = 0$, and satisfy $\tr(I_m J_m) = 0$. Lemma~\ref{lem:quatlift} with $T = \tr$ gives an injective ring homomorphism $\Psi_M : D_M \hookrightarrow M_2(\Q_5)$ carrying $a_M \mapsto A_5$ and $b_M \mapsto B_5$. Restricting to $\Gamma_M = \langle a_M, b_M \rangle$ yields an injective group homomorphism $\Gamma_M \hookrightarrow I_5$ (\lean{PadicEmbeddings}{m003Group\us embed\us iwahori}).
+
+For $\Gamma_W$, we have $F_W(2) = 5 \equiv 0 \pmod 5$ and $F_W'(2) = 11 \equiv 1 \not\equiv 0 \pmod 5$, giving a Hensel root $\theta = 2 + 5u \in \Z_5$ with $u \equiv 4 \pmod 5$ and a field embedding $\iota_W : K_W \hookrightarrow \Q_5$. Put $a_0 = \theta/2 \in \Z_5$ (so $a_0 \equiv 1 \pmod 5$). Since $(a_0^2 - 1)/5 = u + \frac{5}{4}u^2 \equiv 4 \pmod 5$ is a quadratic residue modulo $5$, Hensel's lemma yields $a_2 \in \Z_5^\times$ with $a_2 \equiv 2 \pmod 5$ and $a_0^2 - 5a_2^2 = 1$. Setting $b_2 = \theta u / (4a_2) \equiv 1 \pmod 5$, we have $(b_2^2 - a_2^2)/2 \equiv 1 \pmod 5$, giving a second Hensel square root $b_3 \in \Z_5$ with $b_3 \equiv 1 \pmod 5$ and $a_0^2 - 5b_2^2 + 10b_3^2 = 1$. The quaternions
+\[
+  q_A = a_0 + a_2 j, \qquad q_B = a_0 + b_2 j + b_3 k
+\]
+lie in $\SL_1^1(\mathcal{O}_{D_5})$ and satisfy $2\operatorname{re}(q_A) = 2\operatorname{re}(q_B) = \theta$ and $2\operatorname{re}(q_A q_B) = \theta^2 - \theta$. Forming the pure quaternions $I_q = 2q_A - \theta$ and $J_q = \iota_W(b_{W,2})^{-1}(q_B - \iota_W(b_{W,0}) - \iota_W(b_{W,1})I_q)$ inside $D_5 = (2, 5/\Q_5)$ and applying Lemma~\ref{lem:quatlift} with $T = \operatorname{re}$ yields an injective ring homomorphism $\Psi_W : D_W \hookrightarrow D_5$ sending $a_W \mapsto q_A$ and $b_W \mapsto q_B$, hence an injective group homomorphism $\Gamma_W \hookrightarrow \SL_1^1(\mathcal{O}_{D_5})$ (\lean{PadicEmbeddings}{weeksGroup\us embed\us quat5}).
+
+Pulling back torsion-freeness from Lemma~\ref{lem:filt} along these two embeddings proves that $\Gamma_M$ and $\Gamma_W$ are torsion-free (\lean{PadicEmbeddings}{m003Group\us isMulTorsionFree}, \lean{PadicEmbeddings}{weeksGroup\us isMulTorsionFree}), without appealing to hyperbolic geometry. Pushing forward the failure of \texttt{UniqueProds} from Theorem~\ref{thm:main} proves that neither $I_5$ nor $\SL_1^1(\mathcal{O}_{D_5})$ has unique products (\lean{PadicEmbeddings}{sl2PadicIwahori\us five\us not\us uniqueProds}, \lean{PadicEmbeddings}{sl1QuatPadicGamma1\us five\us not\us uniqueProds}).
+\end{proof}
+
+\begin{remark}[Hilbert reciprocity and the split/non-split dichotomy; paper remark]
+\label{rem:hilbert}
+It is no coincidence that the two manifolds land in the two opposite $3$-dimensional pro-$5$ forms. Both manifolds are arithmetic: at every real embedding of $K_W$ ($\theta \approx 1.3247$) and of $K_M$ ($\theta \approx 1.5129$ and $-1.1787$), one computes $c < 0$ and $d < 0$, so both invariant quaternion algebras are ramified at every real place. Since $N_{K_W/\Q}(\delta_W) = -25$ and $N_{K_M/\Q}(\delta_M) = 25$, the prime $\mathfrak{p}_5$ above $5$ corresponding to $\theta \equiv 2 \pmod 5$ is the unique finite place where ramification can occur. By Hilbert reciprocity, the total number of ramified places of a quaternion algebra over a number field is even. For the Weeks manifold, $r_1 = 1$ is odd, forcing $D_W$ to ramify at $\mathfrak{p}_5$ so that $D_W \otimes_{K_W} \Q_5 \cong D_5$. For $\mathrm{m003}(-4,3)$, $r_1 = 2$ is even, so the two real places already balance parity, forcing $D_M$ to split at $\mathfrak{p}_5$ with $D_M \otimes_{K_M} \Q_5 \cong M_2(\Q_5)$.
+\end{remark}
+
+\section{Dyadic non-diffuseness of \texorpdfstring{$\SL_2^1(\Z_3)$}{SL2\^{}1(Z3)} and minimal non-UP quotients}
+\label{sec:sl23}
+
+\subsection{A dyadic ravel in \texorpdfstring{$\SL_2^1(\Z_3)$}{SL2\^{}1(Z3)}}
+Although unique products remain open for every uniform pro-$p$ group, diffuseness fails in dimension $3$. In~\cite[\S8]{hr} we constructed a $20$-element ravel in $\SL_2^1(\Z_5)$ by passing to the index-$5$ subgroup of $\Gamma_M$ inside $I_5$. At $p = 3$ no Hensel lift is required: an explicit $22$-matrix ravel already sits inside $\SL_2(\Z[1/2]) \cap \SL_2^1(\Z_3)$ with denominators dividing $4$.
+
+Write $X_i = \frac{1}{4} M_i$ for the $22$ integer $2 \times 2$ matrices $M_i = \bigl(\begin{smallmatrix} a_i & b_i \\ c_i & d_i \end{smallmatrix}\bigr)$ listed in Table~\ref{tab:ravel3}. Direct integer arithmetic verifies for every $i \in \{0, \dots, 21\}$ that $\det(M_i) = 16$ and $M_i \equiv I \pmod 3$ (so $X_i \in \SL_2^1(\Z_3)$, as $4 \equiv 1 \pmod 3$ is a unit in $\Z_3$), that the $22$ matrices $M_i$ are pairwise distinct (in reduced form over $\Z[1/2]$, their integer numerators have absolute value at most $32$, and after clearing the common denominator $4$ the entries of $M_i$ have absolute value at most $84$), and that the partner pair $(j, k)$ in Table~\ref{tab:ravel3} satisfies $j \ne i$ and $M_i \operatorname{adj}(M_j) M_i = 16 M_k$. Dividing the last identity by $4^3 = 64$ and using $X_j^{-1} = \frac{1}{4}\operatorname{adj}(M_j)$ gives $X_i X_j^{-1} X_i = X_k$. Setting $g = X_j X_i^{-1} \ne 1$, both $g X_i = X_j$ and $g^{-1} X_i = X_i X_j^{-1} X_i = X_k$ belong to $A = \{X_0, \dots, X_{21}\}$. Hence $A$ is a $22$-element ravel in $\SL_2^1(\Z_3)$, proving Theorem~\ref{thm:sl23} (\lean{SL2Padic3Ravel}{sl2PadicGamma1\us three\us exists\us ravel}, \lean{SL2Padic3Ravel}{sl2PadicGamma1\us three\us not\us diffuse}).
+
+\begin{table}[ht]
+\centering
+\caption{The $22$ scaled integer matrices $M_i = 4X_i$ and midpoint partners $(j, k)$ satisfying $M_i \operatorname{adj}(M_j) M_i = 16 M_k$, proving Theorem~\ref{thm:sl23}.}
+\label{tab:ravel3}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}rcc@{\qquad}rcc@{}}
+\toprule
+$i$ & $M_i = (a_i, b_i, c_i, d_i)$ & $(j, k)$ & $i$ & $M_i = (a_i, b_i, c_i, d_i)$ & $(j, k)$ \\
+\midrule
+$0$ & $(4, 0, 0, 4)$ & $(8, 15)$ & $11$ & $(4, 12, -12, -32)$ & $(7, 8)$ \\
+$1$ & $(4, 0, 12, 4)$ & $(17, 20)$ & $12$ & $(4, 12, 6, 22)$ & $(14, 20)$ \\
+$2$ & $(4, 0, 6, 4)$ & $(0, 1)$ & $13$ & $(4, 21, 0, 4)$ & $(4, 5)$ \\
+$3$ & $(4, 0, 3, 4)$ & $(0, 2)$ & $14$ & $(4, 12, 3, 13)$ & $(15, 20)$ \\
+$4$ & $(4, 24, 0, 4)$ & $(14, 21)$ & $15$ & $(4, 12, -3, -5)$ & $(11, 12)$ \\
+$5$ & $(4, 18, 0, 4)$ & $(6, 13)$ & $16$ & $(-32, -84, -12, -32)$ & $(3, 13)$ \\
+$6$ & $(4, 15, 0, 4)$ & $(7, 13)$ & $17$ & $(-5, -12, -12, -32)$ & $(11, 19)$ \\
+$7$ & $(4, 9, 0, 4)$ & $(0, 5)$ & $18$ & $(-14, -30, -6, -14)$ & $(4, 16)$ \\
+$8$ & $(-5, -12, 3, 4)$ & $(10, 18)$ & $19$ & $(-14, -36, -12, -32)$ & $(11, 16)$ \\
+$9$ & $(4, 12, 12, 40)$ & $(6, 21)$ & $20$ & $(4, 12, 9, 31)$ & $(9, 12)$ \\
+$10$ & $(4, 6, 12, 22)$ & $(1, 9)$ & $21$ & $(-5, -18, -3, -14)$ & $(2, 19)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quotient reduction for size-minimal non-UP pairs}
+When searching for or obstructing non-UP pairs in a residually finite group such as a pro-$p$ group, one naturally projects a hypothetical witness into finite quotients $G/N$. Proposition~\ref{prop:minquot} shows that a size-minimal non-UP pair cannot hide one side inside a single coset while spreading the other side across several cosets, and whenever it does not collapse completely into one coset on each side, it descends to a genuine non-UP pair in $G/N$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:minquot}]
+The proof rests on a single fiber-collapse observation (\lean{MinimalQuotient}{minimal\us nonUP\us quotient}). Suppose there exists $(a_0, b_0) \in A \times B$ whose image $(\pi(a_0), \pi(b_0))$ is a uniquely represented product in $\pi(A)\pi(B)$: whenever $(a, b) \in A \times B$ satisfies $\pi(a)\pi(b) = \pi(a_0)\pi(b_0)$, one has $\pi(a) = \pi(a_0)$ and $\pi(b) = \pi(b_0)$. Consider the fiber subsets
+\[
+  A_0 = \{a \in A : \pi(a) = \pi(a_0)\}, \qquad B_0 = \{b \in B : \pi(b) = \pi(b_0)\}.
+\]
+Both $A_0$ and $B_0$ are nonempty, since $a_0 \in A_0$ and $b_0 \in B_0$. For any $(a, b) \in A_0 \times B_0$, the non-UP property of $(A, B)$ gives $(a', b') \in A \times B$ distinct from $(a, b)$ with $a'b' = ab$. Applying $\pi$ yields $\pi(a')\pi(b') = \pi(a)\pi(b) = \pi(a_0)\pi(b_0)$, so by the uniqueness assumption $\pi(a') = \pi(a_0)$ and $\pi(b') = \pi(b_0)$, meaning $(a', b') \in A_0 \times B_0$. Therefore $(A_0, B_0)$ is a non-UP pair in $G$. Minimality of $|A| + |B|$ forces $|A| + |B| \le |A_0| + |B_0|$, and since $A_0 \subseteq A$ and $B_0 \subseteq B$, we obtain $A_0 = A$ and $B_0 = B$; hence $|\pi(A)| = |\pi(B)| = 1$.
+
+Now if $|\pi(A)| = 1$, then by left cancellation in $G/N$, every $(a_0, b_0) \in A \times B$ gives a unique product in $\pi(A)\pi(B)$, so the fiber collapse yields $|\pi(B)| = 1$; symmetrically $|\pi(B)| = 1$ implies $|\pi(A)| = 1$. Finally, if $|\pi(A)| > 1$, then no element of $\pi(A)\pi(B)$ can have a unique representation in $\pi(A) \times \pi(B)$, so $(\pi(A), \pi(B))$ has no unique product in $G/N$.
+\end{proof}
+
+Notice how this mirrors our explicit $5$-adic witnesses: in $I_5$, reducing the $15 \times 21$ witness $(A_M, B_M)$ modulo $5$ projects both $A_M$ and $B_M$ onto all $5$ elements of $I_5/\SL_2^1(\Z_5) \cong \Z/5$, while reducing modulo $25$ already separates all $15$ elements of $A_M$ and all $21$ elements of $B_M$. Likewise for Weeks in $\SL_1^1(\mathcal{O}_{D_5})$, all $24$ elements of $A_W$ and all $55$ elements of $B_W$ are already distinct modulo $25$ (with $18$ and $23$ distinct classes modulo $5$). For a uniform pro-$p$ group $G$, Proposition~\ref{prop:minquot} implies that any minimal non-UP pair $(A, B)$ enters the same congruence level $G_k = G^{p^k}$ on both sides simultaneously and projects onto a non-UP pair in $G_k / G_{k+1} \cong (\Z/p)^d$ whenever it spans more than one coset of $G_{k+1}$.
+
+\section{Heuristic picture: why these hyperbolic three-manifold groups fail unique products}
+\label{sec:heuristic}
+
+The proofs in Sections~\ref{sec:const}--\ref{sec:sl23} are self-contained algebraic verifications, but they do not by themselves explain why $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$ admit small non-UP witnesses while other non-left-orderable closed hyperbolic $3$-manifolds (such as Dunfield's manifold $N$ in~\cite{kr}) remain diffuse and UP. This section gathers a heuristic geometric picture drawn from dissecting the two witnesses; none of the commentary below is formalized in Lean.
+
+\subsection{Short systoles versus Bowditch's threshold}
+In hyperbolic $3$-space $\Hy^3$, Bowditch's metric criterion~\cite{bowditch} implies that a closed hyperbolic $3$-manifold $M$ has diffuse (and hence UP) fundamental group whenever its systole length $\ell_{\mathrm{sys}}(M)$ exceeds $2\log(1 + \sqrt{2}) \approx 1.76275$: a geodesic ball of radius $\ell_{\mathrm{sys}}/2$ embeds in $M$, preventing any nontrivial deck transformation from placing the farthest pair of points in a finite orbit as symmetric neighbours of a third point in the orbit. Dunfield's example~\cite[Appendix~B]{kr} pushes above this threshold by passing to the $(\Z/3)^2$-cover $N$ of $\mathrm{m007}(3,2)$, which raises the systole to $\approx 1.8020 > 1.76275$ while keeping $b_1(N) = 0$ and obstructing left-orderability.
+
+The Weeks manifold and $\mathrm{m003}(-4,3)$ sit at the opposite extreme of the volume and systole spectrum. Their systoles are $\ell_{\mathrm{sys}}(\mathrm{m003}(-3,1)) \approx 0.58460$ and $\ell_{\mathrm{sys}}(\mathrm{m003}(-4,3)) \approx 0.57508$, roughly one third of Bowditch's threshold, inside small volumes ($0.9427$ and $1.2637$). Short closed geodesics with large screw motions pack many deck transformations into a tiny hyperbolic ball, letting short words collide densely. Dissecting the collision steps $g = a_1^{-1} a_2 = b_1 b_2^{-1}$ across all unordered pairs of distinct cells $(a_1, b_1) \ne (a_2, b_2)$ with $a_1 b_1 = a_2 b_2$ confirms that the shortest geodesics dominate the collisions. In the Weeks witness ($1124$ unordered collision pairs), $749$ pairs ($66.6\%$) step by a conjugate of the second-shortest geodesic ($\tr = \pm(1 - \theta^2)$, length $0.79413$, twist $-2.305$ radians), $111$ step by the square of the systole ($\tr = \pm(\theta^2 - 2)$, length $1.16921$), and $106$ step by the systole itself ($\tr = \pm\theta$, length $0.58460$). In the $\mathrm{m003}(-4,3)$ witness ($223$ unordered collision pairs), $130$ pairs ($58.3\%$) step by the systole ($\tr = \pm(1 - \theta^2)$, length $0.57508$, twist $-1.745$ radians), and $52$ more ($23.3\%$) step by the geodesic $ab$ ($\tr = \pm z$, length $1.16858$), the same element whose conjugates generate all $20$ midpoint translators in the ravel of $\SL_2^1(\Z_5)$ in~\cite[\S8]{hr}.
+
+\subsection{Generalized torsion in the defining relators}
+A nontrivial element $g \in G$ is a \emph{generalized torsion element} if a nonempty finite product of conjugates of $g$ equals $1$. Teragaito~\cite[Corollary~2.3]{teragaito} proved from Whitehead link surgery that the Weeks group has generalized torsion. In SnapPy's two-generator presentations of Table~\ref{tab:witness}, order-$5$ generalized torsion is written directly into the defining relators. For Weeks, both relators factor as products of five conjugates of a single generator:
+\begin{align*}
+  a^2 b^2 a^2 b^{-1} a b^{-1} &= a \cdot a \cdot (b^2 a b^{-2}) \cdot (b^2 a b^{-2}) \cdot (b a b^{-1}) = 1, \\
+  a^2 b^2 a^{-1} b a^{-1} b^2 &= (a^2 b a^{-2}) \cdot (a^2 b a^{-2}) \cdot (a b a^{-1}) \cdot b \cdot b = 1.
+\end{align*}
+Since $a$ and $b$ represent nontrivial classes in $H_1(\mathrm{m003}(-3,1)) = \Z/5 \oplus \Z/5$, both are nontrivial generalized torsion elements of order $5$, and geometrically both represent systole geodesics of length $0.58460$. For $\mathrm{m003}(-4,3)$, the first defining relator likewise factors as a product of five conjugates of $b$:
+\[
+  a b a b a^{-1} b^2 a^{-1} b = (a b a^{-1}) \cdot (a^2 b a^{-2}) \cdot (a b a^{-1}) \cdot (a b a^{-1}) \cdot b = 1.
+\]
+Generalized torsion immediately obstructs bi-orderability, and the same short positive-word loops drive both the non-left-orderability of the Weeks manifold~\cite{cd} and the cyclic $5$-fold closure of our collision graphs. In the $5$-adic picture of Section~\ref{sec:padic}, these order-$5$ relations sit precisely in the shallow congruence shell $I_5 / \SL_2^1(\Z_5) \cong \Z/5$ or $\SL_1^1(\mathcal{O}_{D_5}) / \SL_1^2(\mathcal{O}_{D_5}) \cong (\Z/5)^2$; passing to the uniform subgroup kills those short relators and raises the systole.
+
+\subsection{Quadric linearity and the compact \texorpdfstring{$\SU(2)$}{SU(2)} shadow}
+In $\SL_2$, the midpoint identity $XY^{-1}X = Z$ is equivalent by Cayley--Hamilton ($g + g^{-1} = \tr(g)I$ for $g = YX^{-1}$) to the linear relation $Y + Z = \tr(YX^{-1})X$ on the quadric $\det = 1$. As noted in~\cite[\S8]{hr}, when a group embeds in the compact group $\SU(2) \cong S^3$, this linear relation creates a hemisphere barrier: no finite subset contained in the open upper hemisphere $\{\tr > 0\}$ can form a ravel, because at an element $a$ of minimal positive trace any midpoint $a = (ga + g^{-1}a)/\tr(g)$ satisfies $\tr(ga) + \tr(g^{-1}a) = \tr(g)\tr(a) < 2\tr(a)$ (since $\tr(g) < 2$ for $g \ne I$ in $\SU(2)$), contradicting minimality. Any ravel or non-UP witness in an arithmetic hyperbolic $3$-manifold group with $r_1 \ge 1$ must therefore wrap across the equator $\{\tr = 0\}$ at every real place.
+
+Both $\Gamma_W$ and $\Gamma_M$ embed faithfully into $\SU(2)$ at every real place (Remark~\ref{rem:hilbert}), and both witnesses straddle the equator heavily: in $\Gamma_W$, $12/24$ elements of $A_W$ and $24/55$ elements of $B_W$ have negative trace at the real place $\theta \approx 1.3247$; in $\Gamma_M$, $7/15$ elements of $A_M$ and $11/21$ elements of $B_M$ have negative trace at $\theta \approx 1.5129$, while $9/15$ of $A_M$ and $11/21$ of $B_M$ have negative trace at $\theta \approx -1.1787$.
+
+A sharp contrast also separates one-set ravels from two-set non-UP pairs. Computing the largest ravel contained inside $A_W$, $B_W$, $A_M$ and $B_M$ yields $0$ in all four sets: neither side of either witness contains a single ravel. A ravel demands symmetric midpoint triples $(gx, x, g^{-1}x)$ inside one set, whereas a non-UP pair $(A, B)$ only asks each cell $(a, b) \in A \times B$ to share its product with another cell $(a', b')$ via an asymmetric step $g = a^{-1}a' = b(b')^{-1}$. That extra freedom lets $\mathrm{m003}(-4,3)$ close a $15 \times 21$ non-UP pair whose smaller side has fewer elements than its minimal $20$-element ravel in~\cite{hr}.
+
+\section{Open questions}
+\label{sec:questions}
+
+Theorem~\ref{thm:main} shows that closed hyperbolic $3$-manifold groups can fail unique products, opening two concrete lines of inquiry.
+
+\begin{question}[Which closed hyperbolic $3$-manifold groups fail unique products?]
+\label{q:census}
+Which closed orientable hyperbolic $3$-manifolds $M$ have fundamental groups $\pi_1(M)$ without the unique product property? In particular, is failure of UP controlled by a geometric or topological invariant such as the systole length, generalized torsion, or non-left-orderability?
+\end{question}
+
+An exploratory word-rewriting search across the first $114$ closed orientable hyperbolic $3$-manifolds in the Hodgson--Weeks census~\cite{hw} produced word-level non-UP candidate pairs in $25$ of the $114$ manifolds, including the two pairs certified here for $\mathrm{m003}(-3,1)$ and $\mathrm{m003}(-4,3)$. We emphasize that the remaining $23$ census pairs are computational evidence at the level of word rewriting, not yet certified in Lean or lifted to exact trace fields and quaternion algebras. Still, the frequency ($25$ of $114$) suggests that failure of unique products is common among small-volume closed hyperbolic $3$-manifolds rather than an isolated quirk of the Weeks manifold. At the same time, Kionke and Raimbault's Question~1 remains open even within this census: whether any non-diffuse closed hyperbolic $3$-manifold group, such as $\pi_1(\mathrm{m036}(-3,2))$, still satisfies the unique product property.
+
+\begin{question}[Collision capacity of hyperbolic $3$-manifold groups]
+\label{q:kappa}
+In the notation of the shared \leanfile{Collision} library~\cite{f2}, the \emph{collision capacity} $\kappa(G) \in \N \cup \{\infty\}$ is the largest integer $k$ such that $G$ admits finite nonempty subsets $A, B$ in which every element of $AB$ has at least $k$ representations $ab$ ($a \in A$, $b \in B$). Because every closed hyperbolic $3$-manifold group $G = \pi_1(M)$ is virtually diffuse~\cite{kr}, its diffuse index $\delta(G) = \min\{[G : H] : H \le G \text{ diffuse}\}$ is finite, and the coset ceiling of~\cite{f2} gives $\kappa(G) \le \delta(G) < \infty$. Theorem~\ref{thm:main} yields $\kappa(\Gamma_W) \ge 2$ and $\kappa(\Gamma_M) \ge 2$. What are the exact values of $\kappa(\Gamma_W)$ and $\kappa(\Gamma_M)$? Does there exist a closed hyperbolic $3$-manifold group with $\kappa(G) \ge 3$, or is $\kappa(G)$ unbounded across closed hyperbolic $3$-manifold groups?
+\end{question}
+
+On the $p$-adic side, the methods of this paper do not decide the uniform conjecture of Craig and Linnell~\cite{cl}, and in particular say nothing about unique products in $\SL_2^1(\Z_3)$, $\SL_2^1(\Z_5)$ or $\SL_1^2(\mathcal{O}_{D_5})$. Since $I_5$ fails UP and contains $\SL_2^1(\Z_5)$ with index $5$, any witness in $\SL_2^1(\Z_5)$ would give $\kappa(I_5) \ge 2$ inside the uniform subgroup itself, whereas a proof that $\SL_2^1(\Z_5)$ has UP would show that the index-$5$ jump from a uniform to a saturable pro-$5$ group genuinely crosses the unique-product boundary.
+
+\section{Lean formalization}
+\label{sec:lean}
+
+The Lean~4 development uses Lean and Mathlib~4.35.0 together with the shared \leanfile{Collision} library under \texttt{Order/Hyperbolic3/} in \texttt{github.com/mkwatson/unique-products}. All fourteen headline theorems are exported in \lean{CraiLin}{Order/Hyperbolic3/CraiLin.lean} inside \texttt{namespace Collision.CraiLin.Proved}, stated on the definitions of \lean{Statement}{Order/Hyperbolic3/Statement.lean}. Every declaration depends only on the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} bumps. Table~\ref{tab:lean} records the correspondence between the theorems of this paper and the Lean modules.
+
+\begin{table}[ht]
+\centering
+\caption{Formalized declarations in \texttt{Order/Hyperbolic3/} (\texttt{Collision.CraiLin.Proved}).}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+Paper result & Module & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:main}(a) & \texttt{Weeks}, \texttt{WeeksData}, \texttt{PadicEmbeddings} & \leansm{CraiLin}{weeksGroup\us relators}, \leansm{CraiLin}{weeksGroup\us not\us uniqueProds}, \leansm{CraiLin}{weeksGroup\us isMulTorsionFree} \\
+Theorem~\ref{thm:main}(b) & \texttt{M003}, \texttt{M003Data}, \texttt{PadicEmbeddings} & \leansm{CraiLin}{m003Group\us relators}, \leansm{CraiLin}{m003Group\us not\us uniqueProds}, \leansm{CraiLin}{m003Group\us isMulTorsionFree} \\
+Theorem~\ref{thm:padic}(a)--(b) & \texttt{PadicEmbeddings}, \texttt{PadicTorsionFree} & \leansm{CraiLin}{sl2PadicIwahori\us five\us not\us uniqueProds}, \leansm{CraiLin}{sl2PadicIwahori\us five\us isMulTorsionFree}, \leansm{CraiLin}{sl1QuatPadicGamma1\us five\us not\us uniqueProds}, \leansm{CraiLin}{sl1QuatPadicGamma1\us five\us isMulTorsionFree} \\
+Theorem~\ref{thm:padic}(c) & \texttt{PadicTorsionFree} & \leansm{CraiLin}{sl2PadicGamma1\us five\us normal\us index\us in\us iwahori} \\
+Theorem~\ref{thm:sl23} & \texttt{SL2Padic3Ravel} & \leansm{CraiLin}{sl2PadicGamma1\us three\us exists\us ravel}, \leansm{CraiLin}{sl2PadicGamma1\us three\us not\us diffuse} \\
+Proposition~\ref{prop:minquot} & \texttt{MinimalQuotient} & \leansm{CraiLin}{minimal\us nonUP\us quotient} \\
+Lemma~\ref{lem:ch-inj} & \texttt{CayleyHamilton} & \leansm{CayleyHamilton}{quat\us basis\us injective} \\
+Lemma~\ref{lem:filt} & \texttt{PadicTorsionFree} & \leansm{PadicTorsionFree}{isMulTorsionFree\us of\us twoStepFiltration} \\
+Lemma~\ref{lem:quatlift} & \texttt{PadicEmbeddings} & \leansm{PadicEmbeddings}{quatLift}, \leansm{PadicEmbeddings}{quatLift\us injective} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The external (non-formalized) inputs cited in this paper are the topological identifications of $\Gamma_W$ with $\pi_1(\mathrm{m003}(-3,1))$ and of $\Gamma_M$ with $\pi_1(\mathrm{m003}(-4,3))$ via their geometric $\SL_2(\C)$ holonomy representations (verified independently in SnapPy to $10^{-118}$; see \href{\hdir/scripts/verify_snappy.py}{\texttt{verify\us snappy.py}} and \href{\hdir/scripts/verify_all.py}{\texttt{verify\us all.py}} under \texttt{Order/Hyperbolic3/scripts/}), virtual diffuseness of compact $3$-manifold groups~\cite{agol,kr}, absence of zero divisors for torsion-free $3$-manifold groups~\cite{fsp,jz,kl}, saturability of $I_5$~\cite{klopsch} and of $\SL_1^1(\mathcal{O}_{D_5})$, Remark~\ref{rem:hilbert}, the heuristic discussion in Section~\ref{sec:heuristic}, and the uncertified $25/114$ word-level census count in Section~\ref{sec:questions}.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{agol} I.~Agol,
+\href{https://doi.org/10.4171/DM/421}{\emph{The virtual Haken conjecture}},
+with an appendix by I.~Agol, D.~Groves and J.~F.~Manning, Doc. Math. \textbf{18} (2013), 1045--1087.
+\bibitem{as} G.~Arzhantseva and M.~Steenbock, \emph{Rips construction without unique product}, arXiv:1407.2441.
+
+\bibitem{bowditch} B.~H.~Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{cd} D.~Calegari and N.~M.~Dunfield,
+\href{https://doi.org/10.1007/s00222-002-0271-6}{\emph{Laminations and groups of homeomorphisms of the circle}},
+Invent. Math. \textbf{152} (2003), 149--204.
+\bibitem{conte} M.~Conte,
+\emph{On some algebraic properties of $p$-adic analytic pro-$p$ groups},
+PhD thesis, Heinrich-Heine-Universit\"at D\"usseldorf, 2023.
+\bibitem{cl} W.~Craig and P.~A.~Linnell,
+\href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
+J. Algebra Appl. \textbf{21} (2022), 2250025; \arx{2003.04945}.
+\bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner and J.~R.~Weeks,
+\emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
+\href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{dlnv} H.~Dietrich, M.~Lee, A.~Nies and M.~Vinyals,
+\emph{On the trivial units property and the unique product property},
+\arx{2603.22640} (2026).
+\bibitem{ddms} J.~D.~Dixon, M.~P.~F.~du~Sautoy, A.~Mann and D.~Segal,
+\emph{Analytic Pro-$p$ Groups}, 2nd ed., Cambridge Univ. Press, 1999.
+\bibitem{fsp} S.~P.~Fisher and P.~S\'anchez-Peralta,
+\emph{Division rings for group algebras of virtually compact special groups and $3$-manifold groups},
+\arx{2303.08165} (2023).
+\bibitem{hw} C.~D.~Hodgson and J.~R.~Weeks,
+\href{https://doi.org/10.1080/10586458.1994.10504296}{\emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}},
+Experiment. Math. \textbf{3} (1994), 261--274.
+\bibitem{jz} A.~Jaikin-Zapirain,
+\href{https://doi.org/10.1007/s00039-019-00491-x}{\emph{The base change in the Atiyah and the L\"uck approximation conjectures}},
+Geom. Funct. Anal. \textbf{29} (2019), 464--538.
+\bibitem{kl} D.~Kielak and M.~Linton,
+\href{https://doi.org/10.1090/proc/16722}{\emph{Group rings of three-manifold groups}},
+Proc. Amer. Math. Soc. \textbf{152} (2024), 1939--1946; \arx{2303.15907}.
+\bibitem{kr} S.~Kionke and J.~Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N.~Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{klopsch} B.~Klopsch,
+\href{https://doi.org/10.1007/s00209-004-0731-3}{\emph{On the Lie theory of $p$-adic analytic groups}},
+Math. Z. \textbf{249} (2005), 713--730.
+\bibitem{mr} C.~Maclachlan and A.~W.~Reid,
+\emph{The Arithmetic of Hyperbolic $3$-Manifolds},
+Grad. Texts in Math. 219, Springer, New York, 2003.
+\bibitem{promislow} S.~D.~Promislow,
+\href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
+Bull. London Math. Soc. \textbf{20} (1988), 302--304.
+\bibitem{rs} E.~Rips and Y.~Segev,
+\href{https://doi.org/10.1016/0021-8693(87)90125-6}{\emph{Torsion-free group without unique product property}},
+J. Algebra \textbf{108} (1987), 116--126.
+\bibitem{steenbock} M.~Steenbock,
+\href{https://doi.org/10.1016/j.jalgebra.2015.05.008}{\emph{Rips--Segev torsion-free groups without the unique product property}},
+J. Algebra \textbf{438} (2015), 337--378; \arx{1307.0981}.
+\bibitem{tabei} M.~Tabei,
+\emph{Least sizes of non-unique-product sets: the Promislow group and a Heisenberg-type candidate},
+\arx{2607.18346} (2026).
+\bibitem{teragaito} M.~Teragaito,
+\emph{Generalized torsion elements and hyperbolic links},
+\arx{2006.10312} (2020).
+\bibitem{poly} M.~Watson,
+\emph{Unique products in virtually polycyclic groups},
+\href{\repo/Polycyclic.pdf}{\texttt{Polycyclic.pdf}} (2025).
+\bibitem{f2} M.~Watson,
+\emph{Collision capacity and trivial units in hyperbolic $D_\infty$-affine groups},
+\href{\repo/Flagship2.pdf}{\texttt{Flagship2.pdf}} (2026).
+\bibitem{hr} M.~Watson,
+\emph{Heisenberg hexagons and diffuse groups},
+\href{\repo/HigherRank.pdf}{\texttt{HigherRank.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}
