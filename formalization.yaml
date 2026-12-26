@@ -1610,3 +1610,79 @@ alignment:
       lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_two_not_diffuse
       module: Order.Uniform.Proved
       status: proved
+    - source: "Kappa.pdf, Theorem 8.1 (Extension descent for m2)"
+      lean: Spectrum.Proved.min_m2_le_of_hom
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.1 (Extension descent for mUnit)"
+      lean: Spectrum.Proved.min_mUnit_le_of_hom
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.2(1) (Finite p-group floor for m2)"
+      lean: Spectrum.Proved.m2_zmod_le_of_isPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.2(1) (Finite p-group floor for mUnit)"
+      lean: Spectrum.Proved.mUnit_zmod_le_of_isPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.2(2) (Residual p-group floor for m2)"
+      lean: Spectrum.Proved.m2_zmod_le_of_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.2(2) (Residual p-group floor for mUnit)"
+      lean: Spectrum.Proved.mUnit_zmod_le_of_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.3(1) (Hadamard determinant bound on Z/pZ)"
+      lean: Spectrum.Proved.prime_le_two_pow_of_unitSupport_zmod
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.3(1) (Logarithmic lower bound on mUnit(Z/pZ))"
+      lean: Spectrum.Proved.clog_two_add_two_le_mUnit_zmod
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.3(2) (Dyadic upper bound on m1(Z/pZ; 2))"
+      lean: Spectrum.Proved.m1_zmod_two_le_log
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.3(2) (Dyadic upper bound on m2(Z/pZ; 2))"
+      lean: Spectrum.Proved.m2_zmod_two_le_log
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(1) (Universal logarithmic mUnit floor for residually-p groups)"
+      lean: Spectrum.Proved.clog_two_add_two_le_mUnit_of_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(1) (Universal logarithmic m2 floor for residually-p groups)"
+      lean: Spectrum.Proved.clog_two_add_two_le_m2_of_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(1) (Universal logarithmic unit-support floor for residually-p groups)"
+      lean: Spectrum.Proved.clog_two_add_two_le_unitSupport_of_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(2) (SL_n^k(Z_p) is residually a finite p-group)"
+      lean: Spectrum.Proved.slnPadicGammaK_isResiduallyPGroup
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(2) (Logarithmic mUnit floor for SL_n^k(Z_p))"
+      lean: Spectrum.Proved.clog_two_add_two_le_mUnit_slnPadicGammaK
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.4(2) (Logarithmic unit-support floor for SL_n^k(Z_p))"
+      lean: Spectrum.Proved.clog_two_add_two_le_unitSupport_slnPadicGammaK
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.7(1) (Quantitative two-monoid witness theorem)"
+      lean: Spectrum.Proved.hasMinMult_twoMonoid
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.7(1) (Quantitative two-monoid upper bound on m2)"
+      lean: Spectrum.Proved.m2_two_le_of_twoMonoid
+      module: Order.Kappa.Spectrum.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 8.7(2) (Exact inclusion-minimality of generic two-monoid supports)"
+      lean: Spectrum.Proved.twoMonoid_inclusion_minimal
+      module: Order.Kappa.Spectrum.Proved
+      status: proved

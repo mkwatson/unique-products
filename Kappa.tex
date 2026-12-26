@@ -699,6 +699,179 @@ Theorem~\ref{thm:geom-cocompact} & \leansm{Geom/Cocompact}{Order/Kappa/Geom/Coco
 \end{tabular}
 \end{table}
 
+\section{Quantitative collision spectrum laws: residual \texorpdfstring{$p$}{p}-group floors and two-monoid minimality}
+\label{sec:spectrum}
+
+Sections~\ref{sec:strojnowski}--\ref{sec:geom} developed an algebraic and geometric calculus for the collision capacity $\kappa(G)$. The finer invariants $m_2(G; k)$, $\munit(G)$, and the minimal nontrivial unit support $u_R(G)$ measure the smallest finite subsets that witness a failure of unique products or support a nontrivial unit in $R[G]$. Over torsion-free groups, Nielsen and Soelberg~\cite{ns} proved the sharp global lower bound $m_2(G; 2) \ge 16$ (attained by an $8 \times 8$ pair), whereas in a prime cyclic group $\Z/p\Z$ classical additive combinatorics~\cite{bds,lev,ls,nedev,straus} places the smallest sumsets without unique sums on the logarithmic scale $\Theta(\log p)$.
+
+In this section we bridge those settings. A size-tracked form of the classical extension closure of unique-product groups (Passman~\cite[Lemma~13.1.8]{passman}) lifts lower bounds on $\Z/p\Z$ to universal logarithmic floors for $m_2(G; r)$, $\munit(G)$, and $u_R(G)$ across every finite $p$-group and every residually-(finite $p$-group), including the principal congruence pro-$p$ groups $\SL_n^k(\Z_p)$ ($k \ge 1$). On the upper-bound side, we establish the exact support-size bound and inclusion-minimality for the two-monoid non-UP construction of~\cite{criteria}. All nineteen headline theorems below are formalized in Lean~4 under \texttt{Order/Kappa/Spectrum/} (\texttt{Spectrum.Proved}) on top of \leanfile{Collision}, using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, \texttt{native\_decide}, or \texttt{maxHeartbeats} bumps.
+
+\subsection{Extension descent and residual \texorpdfstring{$p$}{p}-group floors}
+\label{sec:spec-descent}
+
+Passman's Lemma~13.1.8~\cite{passman} shows that an extension of a unique-product group by a unique-product group again has unique products: any unique product in the quotient isolates a fiber product inside a single coset of the kernel, where translating into the kernel produces a unique product. Tracking cardinalities through the same dichotomy yields an extension-descent law for $m_2$ and $\munit$, refining Theorem~\ref{thm:up-quotient} (the special case $m_2(Q; 2) = \infty$).
+
+\begin{thm}[Extension descent for $m_2$ and $\munit$]
+\label{thm:spec-descent}
+{\normalfont (\lean{Spectrum/Proved}{Spectrum\dt Proved\dt min\us m2\us le\us of\us hom}, \lean{Spectrum/Proved}{min\us mUnit\us le\us of\us hom})}
+Let $\varphi : G \to Q$ be a group homomorphism. For every integer $k \ge 2$,
+\[
+  \min\bigl(m_2(\ker \varphi; k),\, m_2(Q; 2)\bigr) \le m_2(G; k)
+  \qquad\text{and}\qquad
+  \min\bigl(\munit(\ker \varphi),\, \munit(Q)\bigr) \le \munit(G).
+\]
+\end{thm}
+
+\begin{proof}
+For $m_2$, let $A, B \subseteq G$ be finite nonempty subsets with $\HasMinMult(A, B, k)$, and put $\bar{A} = \varphi(A)$ and $\bar{B} = \varphi(B)$. If $\bar{A}\bar{B}$ has no unique product, then $\HasMinMult(\bar{A}, \bar{B}, 2)$ holds in $Q$, giving $m_2(Q; 2) \le |\bar{A}| + |\bar{B}| \le |A| + |B|$. Otherwise $\bar{A}\bar{B}$ has a unique product $\bar{a}\bar{b}$. Restricting to the nonempty fibers $A_{\bar{a}} = \{a \in A : \varphi(a) = \bar{a}\}$ and $B_{\bar{b}} = \{b \in B : \varphi(b) = \bar{b}\}$, every factorization $ab = g$ in $A \times B$ of $g \in A_{\bar{a}} B_{\bar{b}}$ satisfies $\varphi(a)\varphi(b) = \bar{a}\bar{b}$, hence $a \in A_{\bar{a}}$ and $b \in B_{\bar{b}}$. Thus $r_{A_{\bar{a}}, B_{\bar{b}}}(g) = r_{A,B}(g) \ge k$ on $A_{\bar{a}} B_{\bar{b}}$. Fixing $a_0 \in A_{\bar{a}}$ and $b_0 \in B_{\bar{b}}$, the translates $a_0^{-1} A_{\bar{a}}$ and $B_{\bar{b}} b_0^{-1}$ lie in $\ker \varphi$ with unchanged sizes and representation counts, so $m_2(\ker \varphi; k) \le |A_{\bar{a}}| + |B_{\bar{b}}| \le |A| + |B|$. Taking the infimum over $(A, B)$ gives the first bound.
+
+For $\munit$, take finite $A, B \subseteq G$ with $|A|, |B| \ge 2$ and at most one uniquely represented product in $AB$, and note that any nonempty pair $(X, Y)$ with zero unique products automatically has $|X|, |Y| \ge 2$ by cancellation. If $|\bar{A}| = |\bar{B}| = 1$, translating $(A, B)$ into $\ker \varphi$ preserves cardinalities and unique-product counts, giving $\munit(\ker \varphi) \le |A| + |B|$. If $|\bar{A}| = 1$ (say $\bar{A} = \{\bar{a}\}$) and $|\bar{B}| \ge 2$, choose distinct $\bar{b}_1, \bar{b}_2 \in \bar{B}$ with fibers $B_1, B_2 \subseteq B$. The product sets $A B_1$ and $A B_2$ lie in disjoint cosets $\varphi^{-1}(\bar{a}\bar{b}_i)$ and inherit exact representation counts from $A \times B$; since $AB$ has at most one unique product, some $(A, B_i)$ has zero unique products, forcing $|B_i| \ge 2$, and translating $(A, B_i)$ into $\ker \varphi$ gives $\munit(\ker \varphi) \le |A| + |B|$. The case $|\bar{A}| \ge 2, |\bar{B}| = 1$ is symmetric. When $|\bar{A}|, |\bar{B}| \ge 2$, either $\bar{A}\bar{B}$ has at most one unique product (witnessing $\munit(Q) \le |A| + |B|$), or it has two distinct unique products $\bar{a}_1\bar{b}_1 \ne \bar{a}_2\bar{b}_2$, whose disjoint fiber products $A_{\bar{a}_i} B_{\bar{b}_i}$ again preserve representation counts so at least one has zero unique products (hence both fiber factors have size at least $2$) and translates into $\ker \varphi$. Taking the infimum over $(A, B)$ finishes the proof.
+\end{proof}
+
+A group $G$ is \emph{residually a finite $p$-group} if every $g \in G \setminus \{1\}$ lies outside some normal subgroup $N \trianglelefteq G$ for which $G/N$ is a finite $p$-group. Iterating Theorem~\ref{thm:spec-descent} along a central series and passing to finite-set-separating quotients transfers $\Z/p\Z$ floors to all such groups.
+
+\begin{thm}[Finite $p$-group and residual $p$-group floors]
+\label{thm:spec-residual-floor}
+{\normalfont (\lean{Spectrum/Proved}{Spectrum\dt Proved\dt m2\us zmod\us le\us of\us isPGroup}, \lean{Spectrum/Proved}{mUnit\us zmod\us le\us of\us isPGroup}, \lean{Spectrum/Proved}{m2\us zmod\us le\us of\us isResiduallyPGroup}, \lean{Spectrum/Proved}{mUnit\us zmod\us le\us of\us isResiduallyPGroup})}
+Let $p$ be a prime.
+\begin{enumerate}
+  \item Every finite $p$-group $P$ satisfies $m_2(\Z/p\Z; 2) \le m_2(P; 2)$ and $\munit(\Z/p\Z) \le \munit(P)$.
+  \item Every residually-(finite $p$-group) $G$ satisfies $m_2(\Z/p\Z; 2) \le m_2(G; 2)$ and $\munit(\Z/p\Z) \le \munit(G)$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(1), we induct on $|P|$. If $|P| = 1$, then $m_2(P; 2) = \munit(P) = \infty$. If $|P| > 1$, the nontrivial center $Z(P)$ contains an element $c \ne 1$ of order $p^r$ ($r \ge 1$), so $z = c^{p^{r-1}}$ is central of order $p$. Then $K = \langle z \rangle \trianglelefteq P$ is isomorphic to $\Z/p\Z$, while $P/K$ is a finite $p$-group of order $|P|/p < |P|$; applying Theorem~\ref{thm:spec-descent} to $P \to P/K$ and invoking the induction hypothesis on $P/K$ closes the induction for both $m_2$ and $\munit$.
+
+For~(2), given a finite witness $(A, B)$ in $G$, set $S = A \cup B \cup AB$. Separating each nontrivial element $x^{-1} y$ ($x \ne y$ in $S$) by a normal subgroup $N_{x,y} \trianglelefteq G$ of finite $p$-power index and taking their finite intersection $N = \bigcap_{x \ne y} N_{x,y}$ yields a finite $p$-group $G/N$ (embedding into $\prod_{x \ne y} G/N_{x,y}$) for which the quotient map $\pi : G \to G/N$ is injective on $S$. Injectivity on $S$ preserves $|A|$, $|B|$, and $r_{A,B}(g)$ for every $g \in AB$, transferring the witness into $G/N$ with unchanged size and unique-product count. Applying~(1) to $G/N$ and taking the infimum over $(A, B)$ yields~(2).
+\end{proof}
+
+\subsection{Prime cyclic groups and logarithmic floors for residually-\texorpdfstring{$p$}{p} groups}
+\label{sec:spec-zmod}
+
+The prime-cyclic bounds (writing $\Z/p\Z$ additively) are classical in additive combinatorics. For $A, B \subseteq \Z/p\Z$ with no unique sum in $A + B$, Browkin, Divi\v{s}, and Schinzel~\cite{bds} proved $p \le \min\{2^{|A|+|B|-2}, |A|^{|B|-1}, |B|^{|A|-1}\}$ via a rational collision system and a determinant bound. This was sharpened by Lev~\cite{lev} (to $p(G) \le 2^{|A|+|B|-3}$ in finite abelian groups via the rectifiability threshold) and by Leung and Schmidt~\cite{ls} (to $p \le 12^{(|A|+|B|-2)/4}$, giving $|A| + |B| \ge 1.1158 \log_2 p + 2$). Conversely, Straus~\cite{straus} constructed sets without unique differences of size $O(\log p)$, and Nedev~\cite{nedev} constructed balanced sets in $\F_p$ (symmetric witnesses to $m_1(\Z/p\Z; 2)$ for odd $p$) of size $(1 + o(1))\log_2 p$. Our Lean development claims no novelty for the $\Z/p\Z$ estimates themselves: it formalizes the Browkin--Divi\v{s}--Schinzel bound $p \le 2^{|A|+|B|-2}$ in the form allowing up to one unique sum (as needed for $\munit(\Z/p\Z)$ and group-ring units), together with an elementary dyadic midpoint upper bound that is weaker than Nedev's~\cite{nedev} but gives a self-contained $\Theta(\log p)$ certificate.
+
+\begin{thm}[Formalized prime-cyclic bounds]
+\label{thm:spec-zmod}
+{\normalfont (\lean{Spectrum/Proved}{Spectrum\dt Proved\dt prime\us le\us two\us pow\us of\us unitSupport\us zmod}, \lean{Spectrum/Proved}{clog\us two\us add\us two\us le\us mUnit\us zmod}, \lean{Spectrum/Proved}{m1\us zmod\us two\us le\us log}, \lean{Spectrum/Proved}{m2\us zmod\us two\us le\us log})}
+Let $p$ be a prime.
+\begin{enumerate}
+  \item If $A, B \subseteq \Z/p\Z$ satisfy $|A|, |B| \ge 2$ and $A + B$ has at most one uniquely represented sum, then $p \le 2^{|A| + |B| - 2}$. Consequently, $\lceil \log_2 p \rceil + 2 \le \munit(\Z/p\Z)$.
+  \item One has $m_1(\Z/p\Z; 2) \le 4\lfloor \log_2 p \rfloor + 1$ and $m_2(\Z/p\Z; 2) \le 8\lfloor \log_2 p \rfloor + 2$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(1), translate so $0 \in A \cap B$, enumerate $A \setminus \{0\} = \{a_1, \dots, a_{r-1}\}$ and $B \setminus \{0\} = \{b_1, \dots, b_{s-1}\}$ as $z \in (\Z/p\Z)^n$ with $n = |A| + |B| - 2$ (setting $a_0 = b_0 = 0$), and form the integer matrix $M$ with rows $(e_i + f_j) - (e_{i'} + f_{j'})$ over all collisions $a_i + b_j = a_{i'} + b_{j'}$ ($e_0 = f_0 = 0$). Each row has squared Euclidean norm at most $2$ on each block, hence at most $4$ overall. No vector $x = (x_1, \dots, x_{r-1}, y_1, \dots, y_{s-1}) \in K := \ker_\Q(M)$ can make $\{0, x_1, \dots, x_{r-1}\}$ and $\{0, y_1, \dots, y_{s-1}\}$ each pairwise distinct: in $\Q$, the minimum and maximum sums of two sets of size at least $2$ are two distinct unique sums, whereas $Mx = 0$ lifts every collision in $A + B$ to $x$. Since $K$ cannot be covered by finitely many proper $\Q$-subspaces, some coordinate-difference hyperplane $\{x_i = x_{i'}\}$, $\{x_i = 0\}$, $\{y_j = y_{j'}\}$, or $\{y_j = 0\}$ contains $K$, giving $\delta \in \Z^n$ with $\delta \cdot z \ne 0$ in $\Z/p\Z$ and $\delta \cdot x = 0$ on $K$.
+
+Gram--Schmidt orthogonalization over $\Q$ (purely algebraic in \leanfile{Order/Kappa/Spectrum/ZMod}, avoiding real-analytic imports) gives both $\delta \in \operatorname{rowspan}_\Q(M)$ and the rational Hadamard inequality $(\det B)^2 \le \prod_i (B_i \cdot B_i)$. Choose a minimal set of $\rho \le n$ linearly independent rows of $M$ spanning $\delta$ and $\rho$ linearly independent columns forming an invertible $\rho \times \rho$ integer submatrix $B$. Clearing denominators via $B$'s adjugate writes $(\det B)\,\delta = \sum_{t=1}^\rho u_t M_{i_t}$ ($u_t \in \Z$). Evaluating against $z$ in $\Z/p\Z$ forces $p \mid \det B$ (since $\delta \cdot z \ne 0$); with $\det B \ne 0$ and row squared norms at most $4$, Hadamard's inequality yields $p^2 \le (\det B)^2 \le 4^\rho \le 4^{|A| + |B| - 2}$, so $p \le 2^{|A| + |B| - 2}$ and $\lceil \log_2 p \rceil + 2 \le \munit(\Z/p\Z)$.
+
+For~(2), when $p \in \{2, 3\}$ taking $A = \Z/p\Z$ gives $|A| = p \le 4\lfloor \log_2 p \rfloor + 1$. For prime $p \ge 5$, set $k = \lfloor \log_2 p \rfloor \ge 2$, $q_i = \lfloor p / 2^i \rfloor$ ($1 \le i \le k$, so $q_k = 1$ and $p = 2 q_1 + 1$), and $A = \{0\} \cup \{\pm q_i,\, \pm(q_i + 1) : 1 \le i \le k\} \subseteq \Z/p\Z$, of size at most $4k + 1$. Because $\Z/p\Z$ is abelian, every off-diagonal sum $a + b$ ($a \ne b$) has multiplicity at least $2$, and every diagonal sum $2a$ splits into distinct elements of $A$: $2 \cdot 0 = 1 + (-1)$, $2 q_1 \equiv 0 + (-1)$ and $2(q_1 + 1) \equiv 2 + (-1) \pmod p$, while for $i \ge 2$ the recurrence $q_{i-1} \in \{2 q_i, 2 q_i + 1\}$ expresses both $2 q_i$ and $2(q_i + 1)$ using $q_{i-1}, q_{i-1} + 1$ and $\{0, \pm 1\}$; negating treats $-q_i$ and $-(q_i + 1)$. Finally $m_2(\Z/p\Z; 2) \le 2 m_1(\Z/p\Z; 2) \le 8k + 2$.
+\end{proof}
+
+Combining Theorems~\ref{thm:spec-residual-floor} and~\ref{thm:spec-zmod} with $\munit(G) \le m_2(G; 2) \le m_2(G; r)$ and $\munit(G) \le u_R(G)$ (\leanfile{Collision/Units}) lifts the logarithmic lower bound to every residually-(finite $p$-group), and in particular to every principal congruence subgroup $\SL_n^k(\Z_p) = \ker(\SL_n(\Z_p) \to \SL_n(\Z/p^k\Z))$ ($k \ge 1$).
+
+\begin{thm}[Universal logarithmic floors for residually-$p$ groups and $\SL_n^k(\Z_p)$]
+\label{thm:spec-residual-log}
+{\normalfont (\lean{Spectrum/Proved}{Spectrum\dt Proved\dt clog\us two\us add\us two\us le\us mUnit\us of\us isResiduallyPGroup}, \lean{Spectrum/Proved}{clog\us two\us add\us two\us le\us m2\us of\us isResiduallyPGroup}, \lean{Spectrum/Proved}{clog\us two\us add\us two\us le\us unitSupport\us of\us isResiduallyPGroup}, \lean{Spectrum/Proved}{slnPadicGammaK\us isResiduallyPGroup}, \lean{Spectrum/Proved}{clog\us two\us add\us two\us le\us mUnit\us slnPadicGammaK}, \lean{Spectrum/Proved}{clog\us two\us add\us two\us le\us unitSupport\us slnPadicGammaK})}
+Let $p$ be a prime.
+\begin{enumerate}
+  \item If $G$ is residually a finite $p$-group, then for every $r \ge 2$ and every nontrivial semiring $R$ without zero divisors (in particular, every integral domain $R$),
+  \[
+    \lceil \log_2 p \rceil + 2 \;\le\; \munit(G) \;\le\; m_2(G; r)
+    \qquad\text{and}\qquad
+    \lceil \log_2 p \rceil + 2 \;\le\; u_R(G).
+  \]
+  \item For every $n \in \N$ and every $k \ge 1$, the principal congruence subgroup $\SL_n^k(\Z_p)$ is residually a finite $p$-group. In particular, for every nontrivial semiring $R$ without zero divisors,
+  \[
+    \lceil \log_2 p \rceil + 2 \;\le\; \munit\bigl(\SL_n^k(\Z_p)\bigr) \;\le\; m_2\bigl(\SL_n^k(\Z_p); 2\bigr)
+    \qquad\text{and}\qquad
+    \lceil \log_2 p \rceil + 2 \;\le\; u_R\bigl(\SL_n^k(\Z_p)\bigr).
+  \]
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Part~(1) chains Theorems~\ref{thm:spec-residual-floor}(2) and~\ref{thm:spec-zmod}(1) with $\munit(G) \le m_2(G; 2) \le m_2(G; r)$ and $\munit(G) \le u_R(G)$ from \leanfile{Collision/Units}. For~(2), given $g \in \SL_n^k(\Z_p) \setminus \{I\}$, some entry differs from $I$ modulo $p^{m_0}$ for some $m_0 \in \N$. Set $m = \max(m_0, k)$ and let $N = \ker(\SL_n^k(\Z_p) \to \SL_n(\Z/p^m\Z))$, so $g \notin N$ and $\SL_n^k(\Z_p)/N$ embeds into $K_{m,k} = \ker(\SL_n(\Z/p^m\Z) \to \SL_n(\Z/p^k\Z))$. In any associative ring with $1$, binomial expansion gives $(1 + p^s C)^p = 1 + p^{s+1} C'$ for $s \ge 1$, and induction on $t$ yields $(1 + p C)^{p^t} = 1 + p^{t+1} C_t$. Because $k \ge 1$, every $A \in K_{m,k}$ has the form $I + p C$ in $M_n(\Z/p^m\Z)$, so $A^{p^m} = I + p^{m+1} C_m = I$. Thus $K_{m,k}$ and $\SL_n^k(\Z_p)/N$ are finite $p$-groups separating $g$ from $I$, and~(1) applies.
+\end{proof}
+
+\begin{remark}[Transfer of sharper $\Z/p\Z$ constants]
+\label{rem:spec-sharper}
+Because Theorem~\ref{thm:spec-residual-floor}(2) transfers the invariant $m_2(\Z/p\Z; 2)$ itself, combining it with Leung and Schmidt's bound $p \le 12^{(|A|+|B|-2)/4}$~\cite[Theorem~3(a)]{ls} gives, as a paper consequence, $m_2(G; 2) \ge 1.1158 \log_2 p + 2$ for every residually-(finite $p$-group) $G$. The unit-support floor $u_R(G)$ requires the one-unique-product invariant $\munit(\Z/p\Z)$, to which~\cite{ls} is not stated to apply directly.
+\end{remark}
+
+\begin{remark}[Unbounded minimal non-UP witness sizes among torsion-free groups]
+\label{rem:spec-unbounded}
+Nielsen and Soelberg's global torsion-free floor $m_2(G; 2) \ge 16$~\cite{ns} is exceeded by Theorem~\ref{thm:spec-residual-log}(2) whenever $p > 2^{14}$. Craig and Linnell~\cite{cl} conjectured that every uniform pro-$p$ group (such as $\SL_2^1(\Z_p)$ for odd $p$) has the unique product property. Minimal non-UP witness sizes are unconditionally unbounded among torsion-free groups (and already among $3$-dimensional uniform pro-$p$ groups): by~\cite{uniform} (formalized in \texttt{Order/Uniform/}, \leanf{Order/Uniform/Proved}{Collision\dt Uniform\dt Proved\dt sl2PadicGammaK\us odd\us not\us uniqueProds}), $\SL_2^1(\Z_p)$ fails the unique product property for every odd prime $p$, while Theorem~\ref{thm:spec-residual-log}(2) enforces the floor $\lceil \log_2 p \rceil + 2 \le \munit(\SL_2^1(\Z_p)) \le m_2(\SL_2^1(\Z_p); 2) < \infty$.
+\end{remark}
+
+\subsection{Quantitative two-monoid bound and inclusion-minimality}
+\label{sec:spec-twomonoid}
+
+In~\cite{criteria}, any group $G$ with $u, s \in G \setminus \{1\}$ satisfying two oppositely weighted positive cyclic relations
+\begin{equation}
+\label{eq:spec-twomonoid}
+  \prod_{i=0}^{m-1} (u^{p_i} s) = 1
+  \qquad\text{and}\qquad
+  \prod_{j=0}^{k-1} (u^{-q_j} s) = 1
+\end{equation}
+for nonempty positive integer lists $\mathbf{p} = (p_0, \dots, p_{m-1})$ and $\mathbf{q} = (q_0, \dots, q_{k-1})$ fails unique products. Put $I(\mathbf{p}) = \{(i, r) : 0 \le i < m,\; 0 \le r \le p_i\}$ and $I(\mathbf{q}) = \{(j, t) : 0 \le j < k,\; 0 \le t \le q_j\}$, define the prefix and suffix products $x_i = \prod_{l=0}^{i-1}(u^{p_l} s)$ and $y_j = \prod_{l=j}^{k-1}(u^{-q_l} s)$, and set $L(i, r) = x_i u^r$, $R(j, t) = u^t y_j$, $A_{\mathrm{TM}} = L(I(\mathbf{p}))$, and $B_{\mathrm{TM}} = R(I(\mathbf{q}))$.
+
+Call two pairs $((i, r), (j, t))$ and $((i', r'), (j', t'))$ in $I(\mathbf{p}) \times I(\mathbf{q})$ a \emph{canonical two-monoid collision} if either $i = i'$, $j = j'$, and $r + t = r' + t'$, or one is a block start $((i, 0), (j, 0))$ and the other is the cyclic-predecessor block end $((i - 1, p_{i-1}), (j - 1, q_{j-1}))$ (indices modulo $m$ and $k$). Say $(u, s, \mathbf{p}, \mathbf{q})$ has \emph{only canonical collisions} if $L$ and $R$ are injective and every equality $L(\alpha) R(\beta) = L(\alpha') R(\beta')$ is canonical.
+
+\begin{thm}[Two-monoid spectrum bound and exact inclusion-minimality]
+\label{thm:spec-twomonoid}
+{\normalfont (\lean{Spectrum/Proved}{Spectrum\dt Proved\dt hasMinMult\us twoMonoid}, \lean{Spectrum/Proved}{m2\us two\us le\us of\us twoMonoid}, \lean{Spectrum/Proved}{twoMonoid\us inclusion\us minimal})}
+Let $G$ be a group, $u, s \in G$, and $\mathbf{p} = (p_0, \dots, p_{m-1})$, $\mathbf{q} = (q_0, \dots, q_{k-1})$ nonempty lists of positive integers.
+\begin{enumerate}
+  \item If $u, s \ne 1$ and~\eqref{eq:spec-twomonoid} holds, then $\HasMinMult(A_{\mathrm{TM}}, B_{\mathrm{TM}}, 2)$ holds, and consequently
+  \[
+    m_2(G; 2) \;\le\; \sum_{i=0}^{m-1} (p_i + 1) + \sum_{j=0}^{k-1} (q_j + 1).
+  \]
+  \item If $1 \in \mathbf{p}$, $1 \in \mathbf{q}$, and $(u, s, \mathbf{p}, \mathbf{q})$ has only canonical collisions, then every sub-pair $A' \subseteq A_{\mathrm{TM}}$, $B' \subseteq B_{\mathrm{TM}}$ with $\HasMinMult(A', B', 2)$ satisfies $A' = A_{\mathrm{TM}}$, $B' = B_{\mathrm{TM}}$, and $|A'| + |B'| = \sum_{i=0}^{m-1} (p_i + 1) + \sum_{j=0}^{k-1} (q_j + 1)$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(1), the relations~\eqref{eq:spec-twomonoid} read $x_i u^{p_i} s = x_{i+1}$ and $u^{q_j} y_j = s y_{j+1}$ cyclically. For each $(i, r) \in I(\mathbf{p})$ and $(j, t) \in I(\mathbf{q})$, the product $L(i, r) R(j, t) = x_i u^{r+t} y_j$ has a second factorization with a distinct left factor: wrapping to $(i - 1, p_{i-1}), (j - 1, q_{j-1})$ at $(0, 0)$ and to $(i + 1, 0), (j + 1, 0)$ at $(p_i, q_j)$ (distinct since $s \ne 1$), and sliding one power of $u$ between $L$ and $R$ at every other point (distinct since $u \ne 1$). Thus $\HasMinMult(A_{\mathrm{TM}}, B_{\mathrm{TM}}, 2)$, and $|A_{\mathrm{TM}}| \le |I(\mathbf{p})|$, $|B_{\mathrm{TM}}| \le |I(\mathbf{q})|$ bound $m_2(G; 2)$.
+
+For~(2), pull $(A', B')$ back along the injections $L, R$ to $I_A \subseteq I(\mathbf{p})$ and $I_B \subseteq I(\mathbf{q})$, and set $R_i = \{r : (i, r) \in I_A\}$ and $T_j = \{t : (j, t) \in I_B\}$. Each $(\alpha, \beta) \in I_A \times I_B$ admits a distinct canonical partner in $I_A \times I_B$. When $R_i, T_j$ are both nonempty with minima $r_0 = \min R_i$ and $t_0 = \min T_j$, strict minimality of $r_0 + t_0$ rules out a same-block partner for $((i, r_0), (j, t_0))$, forcing either $(r_0, t_0) = (0, 0)$ or $(r_0, t_0) = (p_i, q_j)$ with $(i + 1, 0) \in I_A$ and $(j + 1, 0) \in I_B$. The latter puts $0 \in R_{i+1}$, giving block $(i + 1, j)$ the minimum pair $(0, q_j)$ with $0 < p_{i+1}$ and $q_j \ge 1$, which admits no canonical partner at all. Hence $0 \in R_i$ and $0 \in T_j$ whenever $R_i, T_j$ are nonempty.
+
+Now whenever $(i, 0) \in I_A$ and $(j, 0) \in I_B$, the pair $((i, 0), (j, 0))$ can only collide via the backward wrap, forcing $(i - 1, p_{i-1}) \in I_A$ and $(j - 1, q_{j-1}) \in I_B$. Starting from any occupied $(i_0, j_0)$ and cycling backward in $i$ (with $j_0$ fixed) and in $j$ (with $i_0$ fixed) puts $\{0, p_i\} \subseteq R_i$ for all $i$ and $\{0, q_j\} \subseteq T_j$ for all $j$. Finally, pick $j_1$ with $q_{j_1} = 1$, so $T_{j_1} = \{0, 1\}$. If $r < p_i$ and $r \in R_i$, the pair $((i, r), (j_1, 1))$ cannot wrap at a seam (as $r < p_i$ and $1 \ne 0$), so its canonical partner lies in block $(i, j_1)$ with $r' + t' = r + 1$ and $t' \in \{0, 1\}$; distinctness forces $t' = 0$ and $r' = r + 1 \in R_i$. Inducting on $r$ yields $R_i = \{0, \dots, p_i\}$ for all $i$, and symmetrically using $i_1$ with $p_{i_1} = 1$ yields $T_j = \{0, \dots, q_j\}$ for all $j$. Hence $A' = A_{\mathrm{TM}}$, $B' = B_{\mathrm{TM}}$, and injectivity of $L, R$ gives $|A'| + |B'| = |I(\mathbf{p})| + |I(\mathbf{q})|$.
+\end{proof}
+
+\subsection{Computational observations and formalization map}
+\label{sec:spec-comp}
+
+Three unformalized SAT computations complement the theorems above (none of these numerical values are certified in Lean). On prime cyclic groups $\Z/p\Z$, strict inequality $\munit(\Z/p\Z) < m_2(\Z/p\Z; 2)$ occurs already at $p = 5$ ($6 < 7$, via a $3 \times 3$ pair with one unique sum) and $p = 13$ ($9 < 10$), whereas across all torsion-free groups tested (Promislow's group $P$, $G_{A_4}$, the hyperbolic dihedral-affine groups of~\cite{f2}, and all $25$ non-UP closed hyperbolic $3$-manifold groups from~\cite{criteria}) no pair with one unique product beat $m_2(G; 2)$. In the hyperbolic dihedral-affine subgroup $P_0 = 4\Z^2 \rtimes D_\infty \le H_0 \le \SL_3(\Z)$ of trace $-6$ (trivial units over every domain~\cite{f2}), SAT finds an asymmetric $12 \times 8$ non-UP pair ($|A| + |B| = 20$, $46$ products), improving $m_2(H_0; 2) \le 24$ in Table~\ref{tab:computations}, while negative-trace groups in the same family ($T = -6, -10, -14$) yield witness sizes $20$, $34$, and $47$. Finally, on the $19 \times 19$ two-monoid witness in $\pi_1(\mathrm{m016}(-2,3))$~\cite{criteria}, SAT confirms that $38$ is exact on a $150$-element ball around the support despite extra non-canonical collisions, and witness shrinking across the $25$ non-UP manifolds of~\cite{criteria} reduces support sizes substantially (e.g.\ $\mathrm{m016}(-3, 2)$ from $163$ to $40$ and $\mathrm{m017}(-4, 3)$ from $84$ to $44$).
+
+\begin{question}[Equality of $\munit$ and $m_2$ on torsion-free groups]
+\label{q:spec-munit-tf}
+Does every torsion-free group $G$ satisfy $\munit(G) = m_2(G; 2)$, or does there exist a torsion-free group with $\munit(G) < m_2(G; 2)$?
+\end{question}
+
+Table~\ref{tab:spec-lean} indexes all nineteen certified declarations under \texttt{Order/Kappa/Spectrum/} (\texttt{Spectrum.Proved}), built on Lean and Mathlib~4.35.0 on top of \leanfile{Collision}.
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4 formalization map for the $19$ certified spectrum theorems under \texttt{Order/Kappa/Spectrum/} (\texttt{Spectrum.Proved}).}
+\label{tab:spec-lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{7.9cm}@{}}
+\toprule
+Result & Lean file & Declaration name(s) \\
+\midrule
+Theorem~\ref{thm:spec-descent} & \leansm{Spectrum/Descent}{Order/Kappa/Spectrum/Descent.lean} & \leansm{Spectrum/Proved}{min\us m2\us le\us of\us hom}, \leansm{Spectrum/Proved}{min\us mUnit\us le\us of\us hom} \\
+Theorem~\ref{thm:spec-residual-floor} & \leansm{Spectrum/Descent}{Order/Kappa/Spectrum/Descent.lean} & \leansm{Spectrum/Proved}{m2\us zmod\us le\us of\us isPGroup}, \leansm{Spectrum/Proved}{mUnit\us zmod\us le\us of\us isPGroup}, \leansm{Spectrum/Proved}{m2\us zmod\us le\us of\us isResiduallyPGroup}, \leansm{Spectrum/Proved}{mUnit\us zmod\us le\us of\us isResiduallyPGroup} \\
+Theorem~\ref{thm:spec-zmod} & \leansm{Spectrum/ZMod}{Order/Kappa/Spectrum/ZMod.lean} & \leansm{Spectrum/Proved}{prime\us le\us two\us pow\us of\us unitSupport\us zmod}, \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us mUnit\us zmod}, \leansm{Spectrum/Proved}{m1\us zmod\us two\us le\us log}, \leansm{Spectrum/Proved}{m2\us zmod\us two\us le\us log} \\
+Theorem~\ref{thm:spec-residual-log}(1) & \leansm{Spectrum/Residual}{Order/Kappa/Spectrum/Residual.lean} & \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us mUnit\us of\us isResiduallyPGroup}, \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us m2\us of\us isResiduallyPGroup}, \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us unitSupport\us of\us isResiduallyPGroup} \\
+Theorem~\ref{thm:spec-residual-log}(2) & \leansm{Spectrum/Residual}{Order/Kappa/Spectrum/Residual.lean} & \leansm{Spectrum/Proved}{slnPadicGammaK\us isResiduallyPGroup}, \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us mUnit\us slnPadicGammaK}, \leansm{Spectrum/Proved}{clog\us two\us add\us two\us le\us unitSupport\us slnPadicGammaK} \\
+Theorem~\ref{thm:spec-twomonoid} & \leansm{Spectrum/TwoMonoid}{Order/Kappa/Spectrum/TwoMonoid.lean} & \leansm{Spectrum/Proved}{hasMinMult\us twoMonoid}, \leansm{Spectrum/Proved}{m2\us two\us le\us of\us twoMonoid}, \leansm{Spectrum/Proved}{twoMonoid\us inclusion\us minimal} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
 \begin{thebibliography}{99}
 \small
 \bibitem{as} G. Arzhantseva and M. Steenbock,
@@ -713,6 +886,12 @@ Theorem~\ref{thm:geom-cocompact} & \leansm{Geom/Cocompact}{Order/Kappa/Geom/Coco
 \bibitem{bowditch} B. H. Bowditch,
 \href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
 J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{bds} J. Browkin, B. Divi\v{s}, and A. Schinzel,
+\href{https://doi.org/10.1007/BF01540597}{\emph{Addition of sequences in general fields}},
+Monatsh. Math. \textbf{82} (1976), 261--268.
+\bibitem{cl} W. Craig and P. A. Linnell,
+\href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
+J. Algebra Appl. \textbf{21} (2022), no.~2, 2250025; \arx{2003.04945}.
 \bibitem{snappy} M. Culler, N. M. Dunfield, M. Goerner, and J. R. Weeks,
 \emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
 \href{https://snappy.computop.org}{snappy.computop.org}.
@@ -722,15 +901,30 @@ Ann. of Math. (2) \textbf{194} (2021), 967--979; \arx{2102.11818}.
 \bibitem{kionke} S. Kionke and J. Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{ls} K. H. Leung and B. Schmidt,
+\href{https://doi.org/10.1016/j.jnt.2021.06.014}{\emph{Unique sums and differences in finite Abelian groups}},
+J. Number Theory \textbf{233} (2022), 370--388.
+\bibitem{lev} V. F. Lev,
+\href{https://doi.org/10.1007/s00493-008-2299-8}{\emph{The rectifiability threshold in abelian groups}},
+Combinatorica \textbf{28} (2008), 491--497.
 \bibitem{malcev} A. I. Malcev,
 \emph{On certain classes of infinite solvable groups},
 Mat. Sb. (N.S.) \textbf{28(70)} (1951), 567--588; English transl. in Amer. Math. Soc. Transl. (2) \textbf{2} (1956), 1--21.
 \bibitem{ms} I. Mian and S. Siddique,
 \emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
 \arx{2609.22380} (2026).
+\bibitem{nedev} Z. Nedev,
+\href{https://doi.org/10.1090/S0025-5718-09-02237-6}{\emph{An algorithm for finding a nearly minimal balanced set in $\F_p$}},
+Math. Comp. \textbf{78} (2009), 2259--2267.
 \bibitem{ng} T. Ng,
 \emph{Groups that are not virtually diffuse},
 \arx{2505.23269} (2025).
+\bibitem{ns} P. P. Nielsen and L. Soelberg,
+\href{https://doi.org/10.1142/S0219498825500501}{\emph{Small sets without unique products in torsion-free groups}},
+J. Algebra Appl. \textbf{23} (2024), no.~8, 2550050.
+\bibitem{passman} D. S. Passman,
+\emph{The Algebraic Structure of Group Rings},
+Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
 \bibitem{promislow} S. D. Promislow,
 \href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
 Bull. London Math. Soc. \textbf{20} (1988), 302--304.
@@ -743,12 +937,18 @@ Springer Monographs in Mathematics, Springer-Verlag, Berlin, 1980.
 \bibitem{steenbock} M. Steenbock,
 \href{https://doi.org/10.1016/j.jalgebra.2015.05.008}{\emph{Rips--Segev torsion-free groups without the unique product property}},
 J. Algebra \textbf{438} (2015), 337--378; \arx{1307.0981}.
+\bibitem{straus} E. G. Straus,
+\href{https://doi.org/10.1016/0022-314X(76)90019-6}{\emph{Differences of residues $(\bmod\, p)$}},
+J. Number Theory \textbf{8} (1976), 40--42.
 \bibitem{strojnowski} A. Strojnowski,
 \href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p. groups}},
 Comm. Algebra \textbf{8} (1980), 231--234.
 \bibitem{tabei} M. Tabei,
 \emph{Least sizes of non-unique-product sets: the Promislow group and a Heisenberg-type candidate},
 \arx{2607.18346} (2026).
+\bibitem{criteria} M. Watson,
+\emph{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups},
+\href{\repo/Criteria.pdf}{\texttt{Criteria.pdf}} (2026).
 \bibitem{f2} M. Watson,
 \emph{Collision capacity and trivial units in hyperbolic $D_\infty$-affine groups},
 \href{\repo/Flagship2.pdf}{\texttt{Flagship2.pdf}} (2026).
@@ -758,6 +958,9 @@ Comm. Algebra \textbf{8} (1980), 231--234.
 \bibitem{ug} M. Watson,
 \emph{Trees, Newton polygons and trivial units beyond solvable groups},
 \href{\repo/UnitGen.pdf}{\texttt{UnitGen.pdf}} (2026).
+\bibitem{uniform} M. Watson,
+\emph{Uniform pro-$p$ groups without unique products},
+\href{\repo/Uniform.pdf}{\texttt{Uniform.pdf}} (2026).
 \bibitem{weeks} M. Watson,
 \emph{Closed hyperbolic three-manifold groups without unique products},
 \href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
