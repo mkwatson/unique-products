@@ -905,7 +905,412 @@ Remark~\ref{rem:elliptic} are on paper).
 \lean{klein\_relation\_opp\_eigenvalues}{Cocompact/Proved} & \lean{psl2x2Lattice\_not\_diffuse}{Cocompact/Proved} \\
 \end{tabular}}\hfil\smallskip
 
+
+\section{Zero divisors and units in the non-UP lattice \texorpdfstring{$H_0\le\SL_3(\Z)$}{H0 <= SL3(Z)}}\label{sec:h0zd}
+
+The subgroup $H_0\le\SL_3(\Z)$ of Section~\ref{sec:sl3up} is torsion-free and
+fails unique products, so Kaplansky's zero-divisor and unit conjectures for
+$H_0$ are no longer settled by the unique product property. For zero divisors in
+characteristics $0$ and $2$, the statement itself already follows from known
+theorems: the $2$-adic closure $\overline{H}_0\le\SL_3(\Z_2)$ of $H_0$ is a
+torsion-free compact $2$-adic analytic pro-$2$ group, so Neumann~\cite{neumann}
+and Farkas and Linnell~\cite{fl} show that the completed group algebra
+$k[[\overline{H}_0]]$ is a Noetherian Ore domain for every field $k$ of
+characteristic~$2$, and Passman's fixed-prime transfer~\cite{passman} passes
+zero-divisor freedom to characteristic~$0$. What is new here is twofold:
+(a)~an elementary, self-contained proof that works directly on the finite
+quotients $H_0/\Gamma(2^t)$ via a weighted filtration whose associated graded
+ring is the noncommutative Ore extension
+$k[Z_1,\dots,Z_6,X][Y;\mathrm{id},X^2\partial/\partial X]$, working even though
+$\overline{H}_0$ is not Lazard $2$-valuable and bypassing completed group
+algebras and finite global dimension; and (b)~a complete formalization in Lean.
+
+Recall from Section~\ref{sec:sl3up} that $V=\{0,X_1,X_2,X_3\}\subset M_3(\mathbb F_2)$
+is the four-group spanned by $X_1=E_{21}$ and $X_2=E_{11}+E_{31}+E_{33}$, that
+$V_4=\{I,I+2X_1,I+2X_2,I+2X_3\}\le\SL_3(\Z/4)$ is its lift modulo $4$, and that
+$H_0$ is the preimage of $V_4$ in $\SL_3(\Z)$. Put
+$\overline{H}_0=\{g\in\SL_3(\Z_2) : g\bmod 4\in V_4\}\le\SL_3(\Z_2)$, an open
+subgroup containing $\Gamma_4(\Z_2)=\ker(\SL_3(\Z_2)\to\SL_3(\Z/4))$ with
+index~$4$.
+
+\begin{theorem}\label{thm:h0zd}
+Let $H_0\le\SL_3(\Z)$ and $\overline{H}_0\le\SL_3(\Z_2)$ be as above.
+\begin{enumerate}
+\item[(a)] $H_0$ has finite index in $\SL_3(\Z)$ with $[H_0:\Gamma(4)]=4$, and
+both $H_0$ and $\overline{H}_0$ are torsion-free. For every $k\ge2$, $H_0$ and
+$\overline{H}_0$ have the same image modulo $2^k$, so $\overline{H}_0$ is the
+$2$-adic closure of $H_0$ in $\SL_3(\Z_2)$.
+\item[(b)] For every field $k$ of characteristic~$2$, the group rings
+$k[\overline{H}_0]$ and $k[H_0]$ have no zero divisors.
+\item[(c)] For every field $K$ of characteristic~$0$, the group rings
+$K[\overline{H}_0]$ and $K[H_0]$ have no zero divisors. In particular $H_0$ is a
+torsion-free finite-index subgroup of $\SL_3(\Z)$ without unique products whose
+group rings $\mathbb F_2[H_0]$, $\mathbb Q[H_0]$, and $\mathbb C[H_0]$ have no
+zero divisors.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[The relation $yxy^{-1}=x^{-1}$ and failure of $2$-valuability; paper discussion]\label{rem:lazard}
+In Lazard's theory~\cite[III.2.1.2]{lazard}, a $p$-valuation on a pro-$p$ group
+$G$ is a function $\omega\colon G\to(\frac{1}{p-1},\infty]$ satisfying
+$\omega(1)=\infty$, $\omega(g^{-1}h)\ge\min(\omega(g),\omega(h))$,
+$\omega([g,h])\ge\omega(g)+\omega(h)$, and $\omega(g^p)=\omega(g)+1$; when a
+$p$-valuation exists, its induced filtration on $\mathbb F_p[[G]]$ has a
+commutative polynomial associated graded ring. For $p=2$ the lower bound is
+$\omega(g)>1$. Inside $H_0\le\overline{H}_0$, the matrices
+$x=e_{21}(2)=I+2E_{21}$ and $y=\mathrm{diag}(-1,1,-1)+2E_{31}$ lift the
+generators $I+2X_1$ and $I+2X_2$ of $V_4$ and satisfy the exact dihedral
+relation $yxy^{-1}=x^{-1}$, so $[y,x]=x^{-2}=e_{21}(-4)$. If $\overline{H}_0$
+admitted a $2$-valuation $\omega$, then since $x\ne1$ we would have
+$\omega(x)+1=\omega(x^2)=\omega(x^{-2})=\omega([y,x])\ge\omega(y)+\omega(x)$,
+forcing $\omega(y)\le1$, against $\omega(y)>1$. Likewise $\overline{H}_0$ is
+not powerful (hence not uniform): every $g\in\overline{H}_0$ satisfies
+$g^2\in\Gamma_4(\Z_2)$ and thus $g^4\in\Gamma_8(\Z_2)$, whereas
+$[y,x]=I-4E_{21}\notin\Gamma_8(\Z_2)$.
+
+The weighted filtration below turns $yxy^{-1}=x^{-1}$ from an obstruction into
+an Ore derivation. Setting $X=x-1$ and $Y=y-1$ in characteristic~$2$, the
+identity $yx=x^{-1}y$ becomes
+\[
+YX-XY=(x^{-1}-x)y=(X^2+X^3+\cdots)(1+Y)=X^2+(\text{higher terms}).
+\]
+Assigning weight~$1$ to $X$ and $Y$, and weight~$2$ to the six $\Gamma(4)$
+generators $Z_1,\dots,Z_6$, sends every commutator involving a $Z_i$ strictly
+deeper in the filtration while placing $YX$, $XY$, and $X^2$ in the same
+weight~$2$. The associated graded ring is therefore no longer commutative: it
+is the Ore extension $k[Z_1,\dots,Z_6,X][Y;\mathrm{id},X^2\partial/\partial X]$,
+which is still a domain.
+\end{remark}
+
+We now give the elementary proof of Theorem~\ref{thm:h0zd}. For part~(a), since
+$\Z/2^k$ is local for every $k\ge2$, $\SL_3(\Z/2^k)$ is generated by elementary
+matrices $e_{ij}(r)$, each lifting to $\SL_3(\Z)$. Thus
+$\SL_3(\Z)\to\SL_3(\Z/2^k)$ is surjective, giving $[H_0:\Gamma(4)]=|V_4|=4$ and
+$H_0\bmod 2^k=\overline{H}_0\bmod 2^k$. To see that $\overline{H}_0$ is
+torsion-free, observe first that $\Gamma_4(\Z_2)$ is torsion-free: for
+$h\in\Gamma_4(\Z_2)\setminus\{I\}$, let $r=v_2(h-I)\ge2$ be the minimal
+$2$-adic valuation of the entries of $h-I$, and write $h=I+2^r B$ with
+$B\not\equiv0\pmod2$. For every odd prime $q$,
+$h^q\equiv I+q2^r B\equiv I+2^r B\pmod{2^{r+1}}$ has $v_2(h^q-I)=r$, while
+$h^2=I+2^{r+1}(B+2^{r-1}B^2)$ has $v_2(h^2-I)=r+1$ since $r\ge2$; inductively
+$h^m\ne I$ for all $m\ge1$. If $g\in\overline{H}_0$ has finite order, then
+$g^2\in\Gamma_4(\Z_2)$ has finite order, so $g^2=I$. Writing $g=I+2X$ with
+$X\in M_3(\Z_2)$ gives $4(X+X^2)=0$, so $X\bmod2\in V$ is idempotent in
+$M_3(\mathbb F_2)$; as checked in Theorem~\ref{thm:sl3up}, no nonzero element
+of $V$ is idempotent, so $g\in\Gamma_4(\Z_2)$ and $g=I$.
+
+For part~(b), work in the finite quotients
+$Q_t=\{M\in\SL_3(\Z/2^t):M\bmod 4\in V_4\}$ ($t\ge2$), with transition maps
+$\rho_{t_2,t_1}\colon Q_{t_2}\to Q_{t_1}$ ($2\le t_1\le t_2$) and projections
+$\pi_t\colon\overline{H}_0\to Q_t$.
+
+\begin{lemma}[Generators and normal form of $Q_t$]\label{lem:qt}
+For $t\ge2$, define eight elements of $Q_t$ by $z_1=e_{12}(4)$,
+$z_2=e_{13}(4)$, $z_3=e_{23}(4)$, $z_4=e_{32}(4)$,
+$z_5=\mathrm{diag}(5,5^{-1},1)$, $z_6=\mathrm{diag}(1,5,5^{-1})$,
+$x=e_{21}(2)$, and $y=\mathrm{diag}(-1,1,-1)+2E_{31}$. Then $z_i^{2^{t-2}}=1$
+($1\le i\le6$), $x^{2^{t-1}}=y^{2^{t-1}}=1$, and $yx=x^{-1}y$ in $Q_t$. Every
+element of $Q_t$ is written uniquely as
+\[
+\Phi_t(c,a,b)=z_1^{c_1}\cdots z_6^{c_6}\,x^a\,y^b,
+\qquad 0\le c_i<2^{t-2},\quad 0\le a,b<2^{t-1},
+\]
+so $|Q_t|=2^{8t-14}$. For $2\le r\le t$, $\rho_{t,r}(\Phi_t(c,a,b))=1$ if and
+only if $2^{r-2}\mid c_i$ for each $i$ and $2^{r-1}\mid a,b$.
+\end{lemma}
+
+\begin{proof}
+Induction on $k\ge0$ gives $5^{2^k}=1+2^{k+2}u_k$ with $u_k$ odd, since
+$(1+2^{k+2}u)^2=1+2^{k+3}(u+2^{k+1}u^2)$. With $y^2=e_{31}(-4)$, this gives
+$z_i^{2^{t-2}}=1$ and $x^{2^{t-1}}=y^{2^{t-1}}=1$ in $Q_t$, and $yx=x^{-1}y$ is
+a direct matrix identity. In $Q_{t+1}$, the kernel $K_t=\ker(\rho_{t+1,t})$
+consists of matrices $I+2^t B$ with $\operatorname{tr}(B)\equiv0\pmod2$ (from
+$\det(I+2^t B)\equiv1+2^t\operatorname{tr}(B)\pmod{2^{t+1}}$), so
+$K_t\cong(\mathfrak{sl}_3(\mathbb F_2),+)$ has order $2^8$ and is central in
+$Q_{t+1}$ (since $(I+2A)(I+2^t B)\equiv I+2A+2^t B\pmod{2^{t+1}}$). The eight
+powers $z_1^{2^{t-2}},\dots,z_6^{2^{t-2}},x^{2^{t-1}},y^{2^{t-1}}$ in $Q_{t+1}$
+equal $I+2^t T_j$ for the $\mathbb F_2$-basis $E_{12}$, $E_{13}$, $E_{23}$,
+$E_{32}$, $\mathrm{diag}(1,1,0)$, $\mathrm{diag}(0,1,1)$, $E_{21}$, $E_{31}$ of
+$\mathfrak{sl}_3(\mathbb F_2)$.
+
+We induct on $t\ge2$ for bijectivity of $\Phi_t$. For $t=2$,
+$Q_2=V_4=\{x^a y^b:0\le a,b<2\}$. Given $g\in Q_{t+1}$, write
+$\rho_{t+1,t}(g)=\Phi_t(c,a,b)$; then $g\,\Phi_{t+1}(c,a,b)^{-1}\in K_t$ is a
+unique product of the eight top-layer powers with exponents
+$\epsilon_i,\alpha,\beta\in\{0,1\}$. By centrality of $K_t$, multiplying on the
+right by $\Phi_{t+1}(c,a,b)$ expresses
+$g=\Phi_{t+1}(c+2^{t-2}\epsilon,a+2^{t-1}\alpha,b+2^{t-1}\beta)$, proving
+surjectivity. As $|Q_{t+1}|=|K_t|\cdot|Q_t|=2^{8(t+1)-14}$ matches the domain
+size, $\Phi_{t+1}$ is bijective. The divisibility criterion follows from
+$\rho_{t,r}(\Phi_t(c,a,b))=\Phi_r(c\bmod 2^{r-2},a\bmod 2^{r-1},b\bmod 2^{r-1})$.
+\end{proof}
+
+Fix a field $k$ of characteristic~$2$ and set $Z_i=z_i-1$ ($1\le i\le6$),
+$X=x-1$, and $Y=y-1$ in $k[Q_t]$. Then $Z_i^{2^{t-2}}=0$ and
+$X^{2^{t-1}}=Y^{2^{t-1}}=0$. Expanding
+$M(c,a,b)=Z_1^{c_1}\cdots Z_6^{c_6}X^a Y^b$ in the group basis
+$\{\Phi_t(c',a',b')\}$ gives a unitriangular change of basis for the product
+order $(c',a',b')\le(c,a,b)$, so the $2^{8t-14}$ ordered monomials $M(c,a,b)$
+($c_i<2^{t-2}$, $a,b<2^{t-1}$) form a $k$-basis of $k[Q_t]$. Assign weights
+$w(Z_i)=2$ and $w(X)=w(Y)=1$, giving $M(c,a,b)$ weight
+$w(c,a,b)=2\sum_{i=1}^6 c_i+a+b$. Defining $E_s\subseteq k[Q_t]$ directly as
+the span of ordered monomials of weight at least $s$ risks circularity when
+proving $E_rE_s\subseteq E_{r+s}$, because commutator remainders require
+further reordering. Instead define $F_s\subseteq k[Q_t]$ as the $k$-span of all
+unordered products $u_1\cdots u_m$ of generators
+$u_\nu\in\{Z_1,\dots,Z_6,X,Y\}$ of total weight $\sum_\nu w(u_\nu)\ge s$.
+
+\begin{lemma}[Equality of unordered and ordered filtrations]\label{lem:filt}
+For all $r,s\ge0$ in $k[Q_t]$, $F_rF_s\subseteq F_{r+s}$ and $F_s=E_s$. In
+particular each $E_s$ is a two-sided ideal of $k[Q_t]$ and
+$E_rE_s\subseteq E_{r+s}$.
+\end{lemma}
+
+\begin{proof}
+Concatenation gives $F_rF_s\subseteq F_{r+s}$ immediately, and $E_s\subseteq F_s$
+is clear. The augmentation ideal $I(Q)=\ker(k[Q]\to k)$ of any finite $2$-group
+$Q$ is nilpotent: if $|Q|>1$, pick a central involution $z_0\in Z(Q)$;
+induction gives $I(Q/\langle z_0\rangle)^M=0$, so
+$I(Q)^M\subseteq k[Q](z_0-1)$, and since $z_0-1$ is central with
+$(z_0-1)^2=z_0^2-1=0$ in characteristic~$2$, $I(Q)^{2M}=0$. Taking $N$ with
+$I(Q_t)^N=0$, every generator word of weight at least $2N$ has length at least
+$N$, so $F_{2N}=0$.
+
+If $g\in Q_t$ satisfies $g\equiv I\pmod{2^r}$ with $r\ge2$ (meaning $g=1$ if
+$r>t$, or $\rho_{t,r}(g)=1$ if $r\le t$), Lemma~\ref{lem:qt} writes
+$g=z_1^{2^{r-2}c_1'}\cdots z_6^{2^{r-2}c_6'}x^{2^{r-1}a'}y^{2^{r-1}b'}$. Since
+$z_i^{2^{r-2}}=1+Z_i^{2^{r-2}}$, $x^{2^{r-1}}=1+X^{2^{r-1}}$, and
+$y^{2^{r-1}}=1+Y^{2^{r-1}}$ in characteristic~$2$, each increment having weight
+$2^{r-1}$, expanding places $g-1\in E_{2^{r-1}}\subseteq F_{2^{r-1}}$. Whenever
+$g\equiv I\pmod{2^p}$ and $h\equiv I\pmod{2^q}$, we have
+$[g,h]-I=(gh-hg)g^{-1}h^{-1}\equiv0\pmod{2^{p+q}}$. Applying this to
+$z_i\equiv I\pmod4$ ($p=2$) and $x,y\equiv I\pmod2$ ($p=1$) inside the
+two-sided ideals $F_\bullet$ yields
+\begin{align*}
+Z_jZ_i-Z_iZ_j&=z_iz_j([z_j^{-1},z_i^{-1}]-1)\in F_8\subseteq F_5,\\
+XZ_i-Z_iX&=z_ix([x^{-1},z_i^{-1}]-1)\in F_4,\qquad
+YZ_i-Z_iY=z_iy([y^{-1},z_i^{-1}]-1)\in F_4.
+\end{align*}
+For $Y$ and $X$, since $x^{-1}=\sum_{j=0}^{2^{t-1}-1}X^j$ in characteristic~$2$
+(as $X^{2^{t-1}}=0$), the relation $yx=x^{-1}y$ gives
+\[
+YX-XY=(x^{-1}-x)y=\Bigl(\sum_{j=2}^{2^{t-1}-1}X^j\Bigr)(1+Y)
+=X^2+\sum_{j=3}^{2^{t-1}-1}X^j+\Bigl(\sum_{j=2}^{2^{t-1}-1}X^j\Bigr)Y,
+\]
+so $YX-(XY+X^2)\in F_3$.
+
+Order the generators $Z_1<\dots<Z_6<X<Y$. For any unordered word
+$u_1\cdots u_m$ of weight $W$, induction on the lexicographic pair
+$(\#\{Y\text{'s in the word}\},\text{inversion count})$ shows
+$u_1\cdots u_m\in E_W+F_{W+1}$: a sorted word is either $0$ or a basis element
+of $E_W$, while at an inverted adjacent pair $u_\nu>u_{\nu+1}$, swapping
+$Z_jZ_i$, $XZ_i$, or $YZ_i$ lowers the inversion count modulo $F_{W+1}$, and
+replacing $YX$ by $XY+X^2$ lowers the inversion count in $XY$ and strictly
+lowers the number of $Y$'s in $X^2$ while preserving weight $W$ since
+$w(X^2)=w(YX)=2$. Thus $F_W\subseteq E_W+F_{W+1}$ for all $W\ge0$. Downward
+induction from $F_{2N}=0\subseteq E_{2N}$ gives $F_s=E_s$ for every $s\ge0$.
+\end{proof}
+
+Now let $A=k[Z_1,\dots,Z_6,X]$ carry the $k$-derivation
+$\delta=X^2\partial/\partial X$, which acts in characteristic~$2$ by
+$\delta(Z^cX^a)=(a\bmod2)Z^cX^{a+1}$, and form the Ore extension
+$R=A[Y;\mathrm{id},\delta]$ with multiplication rule $Yf=fY+\delta(f)$ for
+$f\in A$. With weights $w(Z_i)=2$ and $w(X)=w(Y)=1$, $\delta$ raises weight by
+$1$, so $R=\bigoplus_{d\ge0}R_d$ is a graded algebra. Moreover $R$ has no zero
+divisors: if $P,Q\in R$ are nonzero of $Y$-degrees $d,e$ with leading
+coefficients $a_d,b_e\in A\setminus\{0\}$, then $PQ$ has $Y^{d+e}$-coefficient
+$a_db_e\ne0$ since $A$ is a domain.
+
+\begin{lemma}[Graded Ore comparison below $2^{t-1}$]\label{lem:ore}
+Define the $k$-linear map $\Psi_t\colon R\to k[Q_t]$ by sending $Z^cX^aY^b$ to
+$Z_1^{c_1}\cdots Z_6^{c_6}X^aY^b$.
+\begin{enumerate}
+\item[(a)] If $P\in R_s$ with $s<2^{t-1}$ and $\Psi_t(P)\in E_{s+1}$, then
+$P=0$.
+\item[(b)] For all $P\in R_{d_1}$ and $Q\in R_{d_2}$,
+$\Psi_t(P)\Psi_t(Q)-\Psi_t(PQ)\in E_{d_1+d_2+1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), every monomial $Z^cX^aY^b$ in $P\in R_s$ satisfies
+$2c_i\le s<2^{t-1}$ and $a,b\le s<2^{t-1}$, so $c_i<2^{t-2}$ and
+$a,b<2^{t-1}$. Thus $\Psi_t$ maps the monomials of $R_s$ bijectively onto
+distinct basis elements $M(c,a,b)$ of weight $s$, linearly independent modulo
+$E_{s+1}$. For (b), by $k$-linearity take $P=Z^cX^aY^b\in R_{d_1}$ and
+$Q\in R_{d_2}$. Using the commutator congruences of Lemma~\ref{lem:filt} inside
+the two-sided ideals $F_\bullet=E_\bullet$, commuting $Y$ past $Z_i$ has error
+in $E_4$, and induction on $a$ from $YX-XY\equiv X^2\pmod{E_3}$ gives
+$YX^a-X^aY\equiv(a\bmod2)X^{a+1}\pmod{E_{a+2}}$. Thus
+$Y\Psi_t(Q)-\Psi_t(YQ)\in E_{d_2+2}$; induction on $b$ gives
+$Y^b\Psi_t(Q)-\Psi_t(Y^bQ)\in E_{b+d_2+1}$, and multiplying on the left by
+$Z_1^{c_1}\cdots Z_6^{c_6}X^a\in E_{2\sum c_i+a}$ yields
+$\Psi_t(P)\Psi_t(Q)-\Psi_t(PQ)\in E_{d_1+d_2+1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:h0zd}(b) and (c)]
+For (b), let $a,b\in k[\overline{H}_0]$ be nonzero. Since
+$\bigcap_{t\ge2}\ker(\pi_t)=\{1\}$ in $\SL_3(\Z_2)$, pick $t_0\ge2$ separating
+all distinct elements in $\operatorname{supp}(a)$ and in
+$\operatorname{supp}(b)$, so $\pi_{t_0}(a),\pi_{t_0}(b)\in k[Q_{t_0}]$ are
+nonzero. As $E_{2N}=0$, every nonzero $u\in k[Q_r]$ has a filtration degree
+$v_r(u)=\max\{s\ge0:u\in E_s(Q_r)\}$. Set $D_a=v_{t_0}(\pi_{t_0}(a))$ and
+$D_b=v_{t_0}(\pi_{t_0}(b))$, and choose a single $t\ge t_0$ with
+$D_a+D_b<2^{t-1}$. As $t$ grows, $v_t(\pi_t(a))$ need not stabilize at $D_a$
+when $D_a\ge2^{t_0-1}$, but level monotonicity makes stabilization unnecessary:
+since $\rho_{t,t_0}\colon k[Q_t]\to k[Q_{t_0}]$ maps each generator $Z_i,X,Y$
+to the corresponding generator of $k[Q_{t_0}]$, we have
+$\rho_{t,t_0}(E_s(Q_t))\subseteq E_s(Q_{t_0})$ for all $s$. Hence $\pi_t(a)$
+and $\pi_t(b)$ are nonzero with filtration degrees $d_a\le D_a$ and
+$d_b\le D_b$, giving $d_a+d_b<2^{t-1}$. Collecting the weight-$d_a$ basis terms
+of $\pi_t(a)$ into $P\in R_{d_a}\setminus\{0\}$ and similarly for $\pi_t(b)$
+gives $\pi_t(a)=\Psi_t(P)+r_a$ and $\pi_t(b)=\Psi_t(Q)+r_b$ with
+$r_a\in E_{d_a+1}(Q_t)$, $r_b\in E_{d_b+1}(Q_t)$. As $R$ is a graded domain,
+$PQ\in R_{d_a+d_b}\setminus\{0\}$, so Lemma~\ref{lem:ore}(a) yields
+$\Psi_t(PQ)\notin E_{d_a+d_b+1}(Q_t)$ while Lemma~\ref{lem:ore}(b) and
+Lemma~\ref{lem:filt} give $\pi_t(ab)-\Psi_t(PQ)\in E_{d_a+d_b+1}(Q_t)$. Thus
+$\pi_t(ab)\ne0$ and $ab\ne0$ in $k[\overline{H}_0]$; restricting to
+$H_0\hookrightarrow\overline{H}_0$ gives the claim for $k[H_0]$.
+
+For (c), we apply Passman's fixed-prime valuation transfer~\cite{passman}.
+Given a field $K$ of characteristic~$0$, extend $\Z_{(2)}\subset K$ to a
+dominating valuation subring $V\subset K$; then $2$ lies in the maximal ideal
+of $V$, so its residue field $\kappa_V$ has characteristic~$2$. Given nonzero
+$\alpha,\beta\in K[\overline{H}_0]$, pick $g_0\in\operatorname{supp}(\alpha)$
+and $h_0\in\operatorname{supp}(\beta)$ whose coefficients $c=\alpha_{g_0}$ and
+$d=\beta_{h_0}$ have minimal valuation in the totally ordered value group of
+$V$. Then $\tilde\alpha=c^{-1}\alpha$ and $\tilde\beta=d^{-1}\beta$ lie in
+$V[\overline{H}_0]$ with coefficient~$1$ at $g_0$ and $h_0$, so their
+reductions in $\kappa_V[\overline{H}_0]$ are nonzero. By part~(b), their
+product reduces nontrivially in $\kappa_V[\overline{H}_0]$, so
+$\tilde\alpha\tilde\beta\ne0$ and $\alpha\beta\ne0$. Restricting to $H_0$
+gives $K[H_0]$, and combining with Theorem~\ref{thm:sl3up} yields the last
+sentence of~(c).
+\end{proof}
+
+The proof above uses only the $2$-adic quotients of $H_0$. For odd primes
+$\ell$, no pro-$\ell$ filtration is available.
+
+\begin{theorem}\label{thm:oddell}
+Let $\ell$ be an odd prime and $L$ a finite $\ell$-group. Every homomorphism
+$\varphi\colon H_0\to L$ vanishing on $H_0\cap\Gamma(M)$ for some $M\ge1$ is
+trivial.
+\end{theorem}
+
+\begin{proof}
+Write $M=2^a m$ with $m$ odd. Since $\gcd(16,m)=1$, for each elementary matrix
+$e_{ij}(c)\in\SL_3(\Z/m)$ we can choose $k\notin\{i,j\}$ and $r\in\Z$ with
+$16r\equiv c\pmod m$, lifting $e_{ij}(c)$ to the commutator
+$[e_{ik}(4),e_{kj}(4r)]=e_{ij}(16r)\in[H_0,H_0]$. Since $\Z/m$ is a finite
+product of local rings, elementary matrices generate $\SL_3(\Z/m)$, so every
+$g\in H_0$ factors as $g=wh$ with $w\in[H_0,H_0]$ and $h\in H_0\cap\Gamma(m)$.
+As $h^2\in\Gamma(4)\le\Gamma(2)$, induction via
+$(I+2^r D)^2=I+2^{r+1}D+2^{2r}D^2$ gives $h^{2^a}\in\Gamma(2^a)$, hence
+$h^{2^a}\in\Gamma(2^a)\cap\Gamma(m)=\Gamma(M)$ and $\varphi(h)^{2^a}=1$. Since
+$L$ is a finite $\ell$-group with $\ell$ odd, $\varphi(h)=1$, so
+$\varphi(g)=\varphi(w)\in[\operatorname{im}\varphi,\operatorname{im}\varphi]$.
+Thus $\operatorname{im}\varphi$ is a perfect finite $\ell$-group, hence
+nilpotent and perfect, forcing $\varphi=1$.
+\end{proof}
+
+By the congruence subgroup property for $\SL_3(\Z)$
+(Bass--Lazard--Serre~\cite{bls}, Mennicke~\cite{mennicke},
+Bass--Milnor--Serre~\cite{bms}; paper argument), every finite-index subgroup
+of $H_0$ contains $H_0\cap\Gamma(M)$ for some $M\ge1$, so
+Theorem~\ref{thm:oddell} shows that the pro-$\ell$ completion of $H_0$ is
+trivial for every odd prime $\ell$. Whether $\mathbb F_\ell[H_0]$ has zero
+divisors for odd $\ell\ge3$ remains open. In characteristic~$0$, combining
+Theorem~\ref{thm:h0zd}(a) with Farkas and Linnell~\cite{fl} and the base-change
+theorem of Jaikin-Zapirain~\cite{jz} (paper argument) shows that $H_0$
+satisfies the strong Atiyah conjecture over $\mathbb C$, so $\mathbb C[H_0]$
+embeds in a division ring inside the algebra of affiliated operators
+$\mathcal U(H_0)$.
+
+Kaplansky's unit conjecture for $H_0$ also remains open. Let
+$P=\langle A\rangle\le H_0$ be the parabolic subgroup generated by the
+$12$-element non-UP witness $A$ of Section~\ref{sec:sl3up} (called $Q$ in
+Remark~\ref{rem:poly}). The next theorem rules out any nontrivial unit
+supported inside $P$, while showing that the tree-width trivial-units criterion
+of \href{https://github.com/mkwatson/unique-products/blob/main/UnitGen.pdf}{UnitGen.pdf}
+cannot apply to $H_0$ itself.
+
+\begin{theorem}\label{thm:witness}
+Let $P=\langle A\rangle\le H_0$ be the subgroup generated by the $12$-element
+non-UP witness $A$ of Section~\ref{sec:sl3up}.
+\begin{enumerate}
+\item[(a)] $P$ does not have unique products, has exact collision capacity
+$\kappa(P)=2$, and for every commutative integral domain $R$, the group ring
+$R[P]$ has only trivial units.
+\item[(b)] Every abelian normal subgroup of $H_0$ is trivial.
+\item[(c)] For every index set $\iota$ and every $n\ge0$, $H_0$ admits no
+homomorphism $\pi\colon H_0\to *_{i\in\iota}C_2$ with kernel isomorphic to
+$\Z^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), in the block notation $[L,v]$ of Section~\ref{sec:sl3up}, the elements
+of $P$ with $L=I$ form the translation lattice $4\Z^2\cong\Z^2$, and
+$[L,v]\mapsto L$ gives an exact sequence $1\to 4\Z^2\to P\to D_\infty\to1$ with
+$D_\infty=\langle r_1,r_2\rangle$ and $\operatorname{tr}(r_1r_2)=-6$. The
+reflection lifts $g_1=[r_1,(-2,-4)]$ and $g_2=[r_2,(2,-4)]$ in $A$ act on
+$4\Z^2\cong\Z^2$ by $\sigma_1(a,b)=(a,-b)$ and
+$\sigma_2(a,b)=(-3a-2b,4a+3b)$, with squares $g_1^2=[I,(4,0)]$ and
+$g_2^2=[I,(-4,8)]$ corresponding to $(1,0)$ and $(-1,2)$. The functionals
+$\varphi_1(a,b)=a$ and $\varphi_2(a,b)=a+b$ satisfy
+$\varphi_i\circ\sigma_i=\varphi_i$, $\varphi_1(1,0)=\varphi_2(-1,2)=1\notin2\Z$,
+and the cross-relations $\varphi_1+\varphi_1\circ\sigma_2=-2\varphi_2$,
+$\varphi_2+\varphi_2\circ\sigma_1=2\varphi_1$ (eigenform product
+$|(-1)\cdot1|=1$). By the hyperbolic dihedral width criterion of
+\href{https://github.com/mkwatson/unique-products/blob/main/Flagship2.pdf}{Flagship2.pdf},
+$R[P]$ has only trivial units over every commutative integral domain $R$. Since
+$A\subset P$ fails unique products, $\kappa(P)\ge2$, while the index-$2$
+subgroup $4\Z^2\rtimes\langle r_1r_2\rangle$ is left-orderable and hence
+diffuse, giving $\kappa(P)\le2$.
+
+For (b), let $N\trianglelefteq H_0$ be abelian and $g\in N$. For each
+$u=e_{ij}(4)\in\Gamma(4)\le H_0$, normality places $ugu^{-1}\in N$, so $g$
+commutes with $ugu^{-1}$; testing the six off-diagonal pairs $(i,j)$ forces $g$
+to be scalar, whence $g=I$ since $\det g=1$ and $g\equiv I\pmod2$. For (c), if
+$\ker\pi\cong\Z^n$, then $\ker\pi$ is an abelian normal subgroup of $H_0$,
+hence trivial by~(b), embedding $\langle e_{31}(4),e_{32}(4)\rangle\cong\Z^2$
+into $*_{i\in\iota}C_2$; this is impossible because any two commuting
+infinite-order elements in a free product of copies of $C_2$ lie in a cyclic
+subgroup.
+\end{proof}
+
+By Theorem~\ref{thm:witness}(a), any nontrivial unit of $R[H_0]$ must have
+support leaving $P$. The Lean development lives under
+\href{https://github.com/mkwatson/unique-products/tree/main/Order/HigherRank/H0Units}{\term{Order/HigherRank/H0Units}}
+on Mathlib, \term{Collision}, and \term{Order.Flagship2} (reusing \term{SL3UP.H0}),
+with modules \term{Basic}, \term{PadicClosure}, \term{QLevel}, \term{OreGraded},
+\term{WeightedFiltration}, \term{CharZeroTransfer}, \term{WitnessNonUP},
+\term{WitnessSubgroup}, and \term{Structural}, re-exporting all twelve theorems
+in \term{H0Units.Proved} inside \term{Proved}:
+
+\smallskip\noindent\hfil{\scriptsize\renewcommand{\arraystretch}{0.86}%
+\begin{tabular}{@{}ll@{}}
+\lean{h0\_finiteIndex\_and\_torsionFree}{H0Units/Proved} & \lean{h0\_noZeroDivisors\_charZero}{H0Units/Proved} \\
+\lean{h0Padic\_torsionFree}{H0Units/Proved} & \lean{h0\_nonUP\_yet\_noZeroDivisors}{H0Units/Proved} \\
+\lean{h0\_dense\_mod\_pow\_two}{H0Units/Proved} & \lean{h0\_congruence\_hom\_to\_oddPGroup\_trivial}{H0Units/Proved} \\
+\lean{h0Padic\_noZeroDivisors\_char2}{H0Units/Proved} & \lean{witnessSubgroup\_not\_uniqueProds\_and\_hasTrivialUnits}{H0Units/Proved} \\
+\lean{h0\_noZeroDivisors\_char2}{H0Units/Proved} & \lean{h0\_no\_nontrivial\_abelian\_normal\_subgroup}{H0Units/Proved} \\
+\lean{h0Padic\_noZeroDivisors\_charZero}{H0Units/Proved} & \lean{h0\_no\_universalCoxeter\_extension}{H0Units/Proved} \\
+\end{tabular}}\hfil\smallskip
+
+\noindent All twelve theorems depend only on \term{propext},
+\term{Classical.choice}, and \term{Quot.sound}. Remark~\ref{rem:lazard}, the
+deduction of trivial pro-$\ell$ completion from the congruence subgroup
+property~\cite{bls,mennicke,bms}, and the strong Atiyah deduction
+from~\cite{fl,jz} are on paper.
+
 \begin{thebibliography}{9}\small
+\bibitem{bls} H. Bass, M. Lazard and J.-P. Serre,
+\emph{Sous-groupes d'indice fini dans $\SL(n,\Z)$},
+Bull. Amer. Math. Soc. \textbf{70} (1964), 385--392.
+\bibitem{bms} H. Bass, J. Milnor and J.-P. Serre,
+\emph{Solution of the congruence subgroup problem for $\SL_n$ ($n\ge3$) and
+$\Sp_{2n}$ ($n\ge2$)}, Publ. Math. IH\'ES \textbf{33} (1967), 59--137.
 \bibitem{bw} N. Bengi and D. T. Wise, \emph{Residually finite groups that do not
 virtually have the unique product property}, \arx{2602.11819} (2026).
 \bibitem{borel} A. Borel, \emph{Introduction aux groupes arithm\'etiques},
@@ -925,9 +1330,19 @@ J. Algebra Appl. \textbf{21} (2022), 2250025.
 higher rank semi-simple Lie groups}, \arx{2008.10687} (2020).
 \bibitem{ddms} J. D. Dixon, M. P. F. du Sautoy, A. Mann and D. Segal,
 \emph{Analytic Pro-$p$ Groups}, 2nd ed., Cambridge Univ. Press, 1999.
+\bibitem{fl} D. R. Farkas and P. A. Linnell,
+\emph{Congruence subgroups and the Atiyah conjecture},
+in \emph{Groups, Rings and Algebras}, Contemp. Math. 420, Amer. Math. Soc.,
+Providence, RI, 2006, pp. 89--102; \arx{math/0511747}.
+\bibitem{jz} A. Jaikin-Zapirain,
+\emph{The base change in the Atiyah and the L\"uck approximation conjectures},
+Geom. Funct. Anal. \textbf{29} (2019), 464--538.
 \bibitem{kr} S. Kionke and J. Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915.
+\bibitem{lazard} M. Lazard,
+\emph{Groupes analytiques $p$-adiques},
+Publ. Math. IH\'ES \textbf{26} (1965), 389--603.
 \bibitem{lwm} P. Linnell and D. Witte Morris,
 \href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
 Groups Geom. Dyn. \textbf{8} (2014), 467--478.
@@ -937,11 +1352,20 @@ C. R. Math. Acad. Sci. Paris \textbf{339} (2004), 417--420.
 \bibitem{lmr} A. Lubotzky, S. Mozes and M. S. Raghunathan,
 \href{https://doi.org/10.1007/BF02698740}{\emph{The word and Riemannian metrics on lattices of semisimple groups}},
 Publ. Math. IH\'ES \textbf{91} (2000), 5--53.
+\bibitem{mennicke} J. L. Mennicke,
+\emph{Finite factor groups of the unimodular group},
+Ann. of Math. (2) \textbf{81} (1965), 31--37.
 \bibitem{ms} I. Mian and S. Siddique, \emph{A machine-checked proof that Gardam's
 $\tilde A_2$ lattice does not have unique products}, \arx{2609.22380} (2026).
 \bibitem{milnor} J. Milnor, \emph{Introduction to Algebraic K-Theory}, Ann. of
 Math. Stud. 72, Princeton University Press, 1971.
+\bibitem{neumann} A. Neumann,
+\emph{Completed group algebras without zero divisors},
+Arch. Math. (Basel) \textbf{51} (1988), 496--499.
 \bibitem{ng} A. Ng, \emph{Virtual first Betti number of GGS groups}, \arx{2505.23269} (2025).
+\bibitem{passman} D. S. Passman,
+\emph{The Algebraic Structure of Group Rings},
+Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
 \bibitem{promislow} S. D. Promislow,
 \href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
 Bull. London Math. Soc. \textbf{20} (1988), 302--304.

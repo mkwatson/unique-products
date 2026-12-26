@@ -320,6 +320,60 @@ sources:
     relationship: background
     location: "Chapters 3 and 4 (Springer GTM 219, 2003)"
     note: "Invariant trace fields and invariant quaternion algebras of hyperbolic 3-manifold groups."
+  - title: "Heisenberg hexagons and diffuse groups (Zero divisors and units in H_0 <= SL_3(Z))"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Section 11, Theorems 22, 27 and 28, Lemmas 24, 25 and 26, and Remark 23"
+    note: >-
+      Zero-divisor freedom for H_0 in characteristics 0 and 2 was already
+      known from Neumann (1988) and Farkas and Linnell (2006) via the
+      completed group algebra k[[H_0-bar]] and Passman's transfer. What is
+      new here is an elementary finite-level proof via a weighted filtration
+      on k[H_0 / Gamma(2^t)] whose associated graded ring below 2^(t-1) is
+      the Ore extension k[Z_1,...,Z_6,X][Y; id, X^2 d/dX] (bypassing Lazard
+      2-valuability, which fails for H_0-bar), together with a complete Lean
+      formalization of all twelve theorems in Order.HigherRank.H0Units on
+      Mathlib, Collision, and Order.Flagship2. Remark 23 (failure of
+      2-valuability), the triviality of odd-prime pro-l completions from the
+      congruence subgroup property, and the strong Atiyah deduction from
+      Farkas-Linnell and Jaikin-Zapirain are on paper.
+  - title: "Completed group algebras without zero divisors"
+    authors: ["Andreas Neumann"]
+    type: article
+    relationship: background
+    location: "Arch. Math. (Basel) 51 (1988), 496-499"
+    note: "Establishes zero-divisor freedom for completed group algebras of torsion-free p-adic analytic pro-p groups."
+  - title: "Congruence subgroups and the Atiyah conjecture"
+    authors: ["Daniel R. Farkas", "Peter A. Linnell"]
+    id: "https://arxiv.org/abs/math/0511747"
+    type: article
+    relationship: background
+    location: "Contemp. Math. 420 (2006), 89-102"
+    note: "Applies Neumann's theorem and proves the strong Atiyah conjecture for torsion-free compact p-adic analytic groups."
+  - title: "The Algebraic Structure of Group Rings"
+    authors: ["Donald S. Passman"]
+    type: book
+    relationship: background
+    location: "Wiley-Interscience, New York, 1977"
+    note: "Fixed-prime valuation transfer of zero-divisor freedom from characteristic p to characteristic 0."
+  - title: "Groupes analytiques p-adiques"
+    authors: ["Michel Lazard"]
+    type: article
+    relationship: background
+    location: "Publ. Math. IHES 26 (1965), 389-603, III.2.1.2"
+    note: "Definition of p-valuations on pro-p groups; H_0-bar fails 2-valuability via y x y^-1 = x^-1."
+  - title: "The base change in the Atiyah and the Lück approximation conjectures"
+    authors: ["Andrei Jaikin-Zapirain"]
+    type: article
+    relationship: background
+    location: "Geom. Funct. Anal. 29 (2019), 464-538"
+    note: "Base-change theorem passing the strong Atiyah conjecture from Q to C."
+  - title: "Solution of the congruence subgroup problem for SL_n (n >= 3) and Sp_{2n} (n >= 2)"
+    authors: ["Hyman Bass", "John Milnor", "Jean-Pierre Serre"]
+    type: article
+    relationship: background
+    location: "Publ. Math. IHES 33 (1967), 59-137"
+    note: "Congruence subgroup property for SL_3(Z), cited on paper to pass Theorem 27 to full odd-prime pro-l completions."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -1015,3 +1069,60 @@ alignment:
       module: Order.Hyperbolic3.CraiLin
       status: proved
       note: "Size-minimal NoUniqueProd pairs either collapse to singletons on both sides or descend to a NoUniqueProd pair in G / N."
+    - source: "HigherRank.pdf, Theorem 22(a) (Finite index, torsion-freeness, and index 4 over Gamma(4) for H_0)"
+      lean: H0Units.Proved.h0_finiteIndex_and_torsionFree
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Reuses SL3UP.H0 from Order.HigherRank.SL3UP.SubgroupH."
+    - source: "HigherRank.pdf, Theorem 22(a) (Torsion-freeness of the 2-adic closure H_0-bar)"
+      lean: H0Units.Proved.h0Padic_torsionFree
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "H0Padic <= SL_3(Z_2) is torsion-free."
+    - source: "HigherRank.pdf, Theorem 22(a) (Density of H_0 in H_0-bar modulo 2^k)"
+      lean: H0Units.Proved.h0_dense_mod_pow_two
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "H0 and H0Padic have the same image modulo 2^k for every k >= 2."
+    - source: "HigherRank.pdf, Theorem 22(b) (Characteristic-2 zero-divisor freedom for H_0-bar)"
+      lean: H0Units.Proved.h0Padic_noZeroDivisors_char2
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Proved via the finite-level weighted Ore filtration in Order.HigherRank.H0Units.WeightedFiltration."
+    - source: "HigherRank.pdf, Theorem 22(b) (Characteristic-2 zero-divisor freedom for H_0)"
+      lean: H0Units.Proved.h0_noZeroDivisors_char2
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 22(c) (Characteristic-0 zero-divisor freedom for H_0-bar)"
+      lean: H0Units.Proved.h0Padic_noZeroDivisors_charZero
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Proved via Passman's fixed-prime valuation transfer in Order.HigherRank.H0Units.CharZeroTransfer."
+    - source: "HigherRank.pdf, Theorem 22(c) (Characteristic-0 zero-divisor freedom for H_0)"
+      lean: H0Units.Proved.h0_noZeroDivisors_charZero
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 22(c) (Higher-rank non-UP / zero-divisor contrast)"
+      lean: H0Units.Proved.h0_nonUP_yet_noZeroDivisors
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Combines finite index, torsion-freeness, failure of UniqueProds, and NoZeroDivisors over Z/2Z, Q, and C."
+    - source: "HigherRank.pdf, Theorem 27 (Odd-prime congruence homomorphism obstruction)"
+      lean: H0Units.Proved.h0_congruence_hom_to_oddPGroup_trivial
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Every congruence homomorphism from H0 into a finite l-group (l odd prime) is trivial."
+    - source: "HigherRank.pdf, Theorem 28(a) (Witness subgroup non-UP, capacity 2, and trivial units)"
+      lean: H0Units.Proved.witnessSubgroup_not_uniqueProds_and_hasTrivialUnits
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Uses Order.Flagship2.RotationCeiling and Order.Flagship2.WidthDescent on the 12-element witness subgroup P <= H0."
+    - source: "HigherRank.pdf, Theorem 28(b) (No nontrivial abelian normal subgroup in H_0)"
+      lean: H0Units.Proved.h0_no_nontrivial_abelian_normal_subgroup
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+    - source: "HigherRank.pdf, Theorem 28(c) (No universal Coxeter extension for H_0)"
+      lean: H0Units.Proved.h0_no_universalCoxeter_extension
+      module: Order.HigherRank.H0Units.Proved
+      status: proved
+      note: "Rules out the tree-width trivial-units criterion of UnitGen.pdf on H0."

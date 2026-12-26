@@ -32,3 +32,4 @@ public import Order.UnitGen.Irred4D
 public import Order.HigherRank.Cocompact.Proved
 public import Order.Kappa
 public import Order.Hyperbolic3.CraiLin
+public import Order.HigherRank.H0Units.Proved
