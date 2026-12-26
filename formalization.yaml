@@ -156,6 +156,30 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "Related Lean 4 formalization establishing failure of unique products for Gardam's A~_2 lattice."
+  - title: "Heisenberg hexagons and diffuse groups (B_2 octagon and distortion barrier)"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Theorems 8 and 12, Lemma 9, Corollary 10 and Remark 11"
+    note: >-
+      Proves the B_2 octagon criterion, the corollaries for OctagonGroup,
+      Sp4OctagonGroup, SpGamma n N and finite-index subgroups of Sp_{2n}(Z)
+      (n >= 2), and the distortion barrier for B_2 octagons in
+      Order.HigherRank.Octagon on top of the Collision library. Remark 11
+      (root-system classification for split Chevalley lattices), the A_2 case
+      of Theorem 12 and the CAT(0) / building-lattice application are on paper.
+  - title: "Metric Spaces of Non-Positive Curvature"
+    authors: ["Martin R. Bridson", "André Haefliger"]
+    type: book
+    relationship: background
+    location: "Chapter II.6"
+    note: "Semisimple isometries and positive translation length for proper cocompact CAT(0) actions."
+  - title: "The word and Riemannian metrics on lattices of semisimple groups"
+    authors: ["Alexander Lubotzky", "Shahar Mozes", "M. S. Raghunathan"]
+    id: "https://doi.org/10.1007/BF02698740"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Standard distortion of unipotent elements in higher-rank lattices."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -525,4 +549,49 @@ alignment:
     - source: "Flagship2.pdf, Section 7, diffuseness bridge to Fibres.Diffuse"
       lean: Collision.diffuse_iff_fibres
       module: Order.CollisionBridge
+      status: proved
+    - source: "HigherRank.pdf, Theorem 8(a)"
+      lean: Collision.HexGen.Proved.b2Octagon_exists_ravel
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+      note: "A ravel of size at most 1152 * Nat.log 2 M + 3744 when all eight elements have infinite order."
+    - source: "HigherRank.pdf, Theorem 8(b)"
+      lean: Collision.HexGen.Proved.b2Octagon_not_diffuse
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+    - source: "HigherRank.pdf, Theorem 8(c), homomorphisms"
+      lean: Collision.HexGen.Proved.octagonGroup_hom_not_diffuse
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+      note: "OctagonGroup alpha beta gamma is Mathlib's PresentedGroup on eight generators and twenty relators."
+    - source: "HigherRank.pdf, Theorem 8(c), embeddings"
+      lean: Collision.HexGen.Proved.sp4OctagonGroup_embed_not_diffuse
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+    - source: "HigherRank.pdf, Lemma 9"
+      lean: Collision.HexGen.Proof.step3_bending
+      module: Order.HigherRank.Octagon.Bending
+      status: proved
+    - source: "HigherRank.pdf, Corollary 10, congruence subgroups"
+      lean: Collision.HexGen.Proved.spGamma_exists_ravel
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+      note: "Uses Matrix.symplecticGroup (Fin n) Z for n >= 2 and N >= 1."
+    - source: "HigherRank.pdf, Corollary 10, finite-index subgroups"
+      lean: Collision.HexGen.Proved.sp_finiteIndex_exists_ravel
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+    - source: "HigherRank.pdf, Corollary 10, not diffuse"
+      lean: Collision.HexGen.Proved.sp_finiteIndex_not_diffuse
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+      note: "Collision.Diffuse agrees with HigherRank.Diffuse and Fibres.Diffuse via Order.CollisionBridge."
+    - source: "HigherRank.pdf, Theorem 12(a)"
+      lean: Collision.HexGen.Proved.b2Octagon_zero_translation_length
+      module: Order.HigherRank.Octagon.HexGen
+      status: proved
+      note: "Zero translation length under every symmetric subadditive length function IsGroupLength."
+    - source: "HigherRank.pdf, Theorem 12(b)"
+      lean: Collision.HexGen.Proved.not_isB2Octagon_of_pos_translation_length
+      module: Order.HigherRank.Octagon.HexGen
       status: proved
