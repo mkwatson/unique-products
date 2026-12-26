@@ -5,8 +5,10 @@ public import Order.HigherRank.SL3UP.SubgroupH
 /-!
 # Symmetric 12-element non-UP witness in `H₀`
 
-Isolates the 12-element symmetric subset `A ⊆ H₀` and its explicit 144-entry collision-partner
-table behind the single theorem `SL3UP.h0_not_uniqueProds`.
+Proves `SL3UP.h0_not_uniqueProds`: the torsion-free finite-index subgroup `H₀ ≤ SL₃(ℤ)` fails
+Mathlib's `UniqueProds`. A compact integer `3 × 3` matrix record carries the 12-element witness
+`A ⊆ H₀` and an explicit `12 × 12` partner table assigning every pair `(i, j)` a distinct pair
+`(i', j')` with `A[i'] * A[j'] = A[i] * A[j]`, verified by kernel reduction.
 -/
 
 @[expose] public section
@@ -15,15 +17,7 @@ namespace SL3UP
 
 /-- Compact integer `3 × 3` matrix representation for fast kernel reduction. -/
 private structure Mat3Z where
-  a00 : ℤ
-  a01 : ℤ
-  a02 : ℤ
-  a10 : ℤ
-  a11 : ℤ
-  a12 : ℤ
-  a20 : ℤ
-  a21 : ℤ
-  a22 : ℤ
+  (a00 a01 a02 a10 a11 a12 a20 a21 a22 : ℤ)
   deriving DecidableEq
 
 private def Mat3Z.mul (x y : Mat3Z) : Mat3Z where
@@ -46,20 +40,18 @@ private def Mat3Z.toMatrix (x : Mat3Z) : Matrix (Fin 3) (Fin 3) ℤ :=
   !![x.a00, x.a01, x.a02; x.a10, x.a11, x.a12; x.a20, x.a21, x.a22]
 
 private lemma Mat3Z.toMatrix_injective : Function.Injective Mat3Z.toMatrix := by
-  intro x y h
-  cases x; cases y
-  have h00 := congrFun (congrFun h 0) 0
-  have h01 := congrFun (congrFun h 0) 1
-  have h02 := congrFun (congrFun h 0) 2
-  have h10 := congrFun (congrFun h 1) 0
-  have h11 := congrFun (congrFun h 1) 1
-  have h12 := congrFun (congrFun h 1) 2
-  have h20 := congrFun (congrFun h 2) 0
-  have h21 := congrFun (congrFun h 2) 1
-  have h22 := congrFun (congrFun h 2) 2
-  simp only [Mat3Z.toMatrix, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00 h01 h02 h10 h11 h12 h20 h21 h22
+  rintro ⟨_, _, _, _, _, _, _, _, _⟩ ⟨_, _, _, _, _, _, _, _, _⟩ h
+  have h' : ∀ i j : Fin 3, _ = _ := fun i j => congrFun (congrFun h i) j
   congr
+  · exact h' 0 0
+  · exact h' 0 1
+  · exact h' 0 2
+  · exact h' 1 0
+  · exact h' 1 1
+  · exact h' 1 2
+  · exact h' 2 0
+  · exact h' 2 1
+  · exact h' 2 2
 
 private lemma Mat3Z.toMatrix_mul (x y : Mat3Z) :
     (x.mul y).toMatrix = x.toMatrix * y.toMatrix := by
@@ -68,65 +60,7 @@ private lemma Mat3Z.toMatrix_mul (x y : Mat3Z) :
     simp [Mat3Z.mul, Mat3Z.toMatrix, Matrix.mul_apply, Fin.sum_univ_three]
 
 private lemma Mat3Z.det_toMatrix (x : Mat3Z) : x.toMatrix.det = x.det := by
-  rw [Matrix.det_fin_three]
-  simp [Mat3Z.toMatrix, Mat3Z.det]
-  ring
-
-private def Mat3Z.mod4Eq (x : Mat3Z) (b00 b01 b02 b10 b11 b12 b20 b21 b22 : ℤ) : Bool :=
-  (x.a00 % 4 == b00) && (x.a01 % 4 == b01) && (x.a02 % 4 == b02) &&
-  (x.a10 % 4 == b10) && (x.a11 % 4 == b11) && (x.a12 % 4 == b12) &&
-  (x.a20 % 4 == b20) && (x.a21 % 4 == b21) && (x.a22 % 4 == b22)
-
-private def Mat3Z.inV4 (x : Mat3Z) : Bool :=
-  x.mod4Eq 1 0 0 0 1 0 0 0 1 ||
-  x.mod4Eq 1 0 0 2 1 0 0 0 1 ||
-  x.mod4Eq 3 0 0 0 1 0 2 0 3 ||
-  x.mod4Eq 3 0 0 2 1 0 2 0 3
-
-private lemma int_cast_zmod4_of_emod_eq {a b : ℤ} (h : (a % 4 == b) = true) :
-    (a : ZMod 4) = (b : ZMod 4) := by
-  have heq : a % 4 = b := beq_iff_eq.mp h
-  rw [← heq]
-  have hdiv := Int.emod_add_mul_ediv a 4
-  have h4 : (4 : ZMod 4) = 0 := by decide
-  have hcast : ((a % 4 + 4 * (a / 4) : ℤ) : ZMod 4) = (a : ZMod 4) := congrArg _ hdiv
-  push_cast at hcast
-  rw [h4, zero_mul, add_zero] at hcast
-  exact hcast.symm
-
-private lemma map_eq_of_mod4Eq {x : Mat3Z} {b00 b01 b02 b10 b11 b12 b20 b21 b22 : ℤ}
-    (h : x.mod4Eq b00 b01 b02 b10 b11 b12 b20 b21 b22 = true) :
-    x.toMatrix.map (Int.castRingHom (ZMod 4)) =
-      !![(b00 : ZMod 4), (b01 : ZMod 4), (b02 : ZMod 4);
-         (b10 : ZMod 4), (b11 : ZMod 4), (b12 : ZMod 4);
-         (b20 : ZMod 4), (b21 : ZMod 4), (b22 : ZMod 4)] := by
-  simp only [Mat3Z.mod4Eq, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨h00, h01⟩, h02⟩, h10⟩, h11⟩, h12⟩, h20⟩, h21⟩, h22⟩ := h
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Mat3Z.toMatrix, Matrix.map_apply,
-    Int.coe_castRingHom, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one]
-  · exact int_cast_zmod4_of_emod_eq h00
-  · exact int_cast_zmod4_of_emod_eq h01
-  · exact int_cast_zmod4_of_emod_eq h02
-  · exact int_cast_zmod4_of_emod_eq h10
-  · exact int_cast_zmod4_of_emod_eq h11
-  · exact int_cast_zmod4_of_emod_eq h12
-  · exact int_cast_zmod4_of_emod_eq h20
-  · exact int_cast_zmod4_of_emod_eq h21
-  · exact int_cast_zmod4_of_emod_eq h22
-
-private lemma mem_h0_of_inV4 {x : Mat3Z} (hdet : x.det = 1) (hv : x.inV4 = true) :
-    (⟨x.toMatrix, by rw [x.det_toMatrix, hdet]⟩ : SL3Z) ∈ H0 := by
-  change x.toMatrix.map (Int.castRingHom (ZMod 4)) = v0Mat ∨
-         x.toMatrix.map (Int.castRingHom (ZMod 4)) = v1Mat ∨
-         x.toMatrix.map (Int.castRingHom (ZMod 4)) = v2Mat ∨
-         x.toMatrix.map (Int.castRingHom (ZMod 4)) = v3Mat
-  simp only [Mat3Z.inV4, Bool.or_eq_true] at hv
-  rcases hv with ((h0 | h1) | h2) | h3
-  · left; simpa [v0Mat] using map_eq_of_mod4Eq h0
-  · right; left; simpa [v1Mat] using map_eq_of_mod4Eq h1
-  · right; right; left; simpa [v2Mat] using map_eq_of_mod4Eq h2
-  · right; right; right; simpa [v3Mat] using map_eq_of_mod4Eq h3
+  rw [Matrix.det_fin_three]; simp [Mat3Z.toMatrix, Mat3Z.det]; ring
 
 /-- The 12 symmetric witness matrices in `H₀`. -/
 private def witnessArr : Fin 12 → Mat3Z
@@ -183,11 +117,7 @@ private def partner : Fin 12 → Fin 12 → Fin 12 × Fin 12
   | 11, 8  => ( 1,  4) | 11, 9  => ( 1,  3) | 11, 10 => ( 1,  1) | 11, 11 => ( 3,  2)
 
 private lemma witness_det : ∀ i : Fin 12, (witnessArr i).det = 1 := by decide
-
-private lemma witness_inV4 : ∀ i : Fin 12, (witnessArr i).inV4 = true := by decide
-
 private lemma witness_inj : ∀ i j : Fin 12, witnessArr i = witnessArr j → i = j := by decide
-
 private lemma witness_partner :
     ∀ i j : Fin 12,
       partner i j ≠ (i, j) ∧
@@ -195,35 +125,36 @@ private lemma witness_partner :
         (witnessArr i).mul (witnessArr j) := by
   decide
 
-private def witnessH0 (i : Fin 12) : H0 :=
-  ⟨⟨(witnessArr i).toMatrix, by rw [(witnessArr i).det_toMatrix, witness_det i]⟩,
-    mem_h0_of_inV4 (witness_det i) (witness_inV4 i)⟩
+private def witnessSL3 (i : Fin 12) : SL3Z :=
+  ⟨(witnessArr i).toMatrix, by rw [(witnessArr i).det_toMatrix, witness_det i]⟩
 
-private lemma witnessH0_injective : Function.Injective witnessH0 := by
-  intro i j h
-  have hm : (witnessArr i).toMatrix = (witnessArr j).toMatrix :=
-    congrArg (fun x : H0 => x.1.1) h
-  exact witness_inj i j (Mat3Z.toMatrix_injective hm)
+private lemma witnessSL3_mem_h0 (i : Fin 12) : witnessSL3 i ∈ H0 := by
+  change (mod4Hom (witnessSL3 i)).1 = v0Mat ∨ (mod4Hom (witnessSL3 i)).1 = v1Mat ∨
+    (mod4Hom (witnessSL3 i)).1 = v2Mat ∨ (mod4Hom (witnessSL3 i)).1 = v3Mat
+  fin_cases i <;> decide
+
+private def witnessH0 (i : Fin 12) : H0 :=
+  ⟨witnessSL3 i, witnessSL3_mem_h0 i⟩
+
+private lemma witnessH0_injective : Function.Injective witnessH0 := fun i j h =>
+  witness_inj i j (Mat3Z.toMatrix_injective (congrArg (fun x : H0 => x.1.1) h))
 
 /-- `H₀` fails the unique product property, witnessed by a symmetric 12-element subset. -/
 theorem h0_not_uniqueProds : ¬ UniqueProds H0 := by
   intro hup
   let A : Finset H0 := Finset.univ.image witnessH0
-  have hAne : A.Nonempty := ⟨witnessH0 0, Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩⟩
-  obtain ⟨a₀, ha₀, b₀, hb₀, huniq⟩ := hup.uniqueMul_of_nonempty hAne hAne
+  have hAne : A.Nonempty := ⟨witnessH0 0, Finset.mem_image_of_mem witnessH0 (Finset.mem_univ 0)⟩
+  obtain ⟨_, ha₀, _, hb₀, huniq⟩ := hup.uniqueMul_of_nonempty hAne hAne
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha₀
   obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hb₀
-  let p := partner i j
   have hp := witness_partner i j
-  have ha' : witnessH0 p.1 ∈ A := Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, rfl⟩
-  have hb' : witnessH0 p.2 ∈ A := Finset.mem_image.mpr ⟨p.2, Finset.mem_univ _, rfl⟩
-  have hmul : witnessH0 p.1 * witnessH0 p.2 = witnessH0 i * witnessH0 j := by
-    apply Subtype.ext
-    apply Subtype.ext
-    change (witnessArr p.1).toMatrix * (witnessArr p.2).toMatrix =
+  have hmul : witnessH0 (partner i j).1 * witnessH0 (partner i j).2 = witnessH0 i * witnessH0 j := by
+    apply Subtype.ext; apply Subtype.ext
+    change (witnessArr (partner i j).1).toMatrix * (witnessArr (partner i j).2).toMatrix =
       (witnessArr i).toMatrix * (witnessArr j).toMatrix
     rw [← Mat3Z.toMatrix_mul, ← Mat3Z.toMatrix_mul, hp.2]
-  obtain ⟨h1, h2⟩ := huniq ha' hb' hmul
+  obtain ⟨h1, h2⟩ := huniq (Finset.mem_image_of_mem witnessH0 (Finset.mem_univ _))
+    (Finset.mem_image_of_mem witnessH0 (Finset.mem_univ _)) hmul
   exact hp.1 (Prod.ext (witnessH0_injective h1) (witnessH0_injective h2))
 
 end SL3UP
