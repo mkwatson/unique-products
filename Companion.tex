@@ -96,6 +96,11 @@ identify diffuseness with local indicability for amenable groups.
 See Kionke and Raimbault \cite[Question 1, Proposition 3.2 and \S5.3,
 especially Proposition 5.5]{kionke} for the question, the structural criterion
 and the Sol examples. We prove the implication from UP to local indicability.
+The general case is now proved: the note \emph{Unique products in virtually
+polycyclic groups} (\href{https://github.com/mkwatson/unique-products/blob/main/Polycyclic.pdf}{Polycyclic.pdf})
+shows that unique products, diffuseness, left-orderability and local
+indicability are equivalent for every virtually polycyclic group, with no bound
+on Hirsch length, and Lean checks that proof in full with nothing left on paper.
 
 UP passes to subgroups and excludes torsion. Intersecting a subgroup with a
 finite-index polycyclic subgroup and its cyclic series shows that the subgroup
@@ -1219,7 +1224,8 @@ coordinates above in dimension 24 and multiplied by six in dimension 8.
 \term{Bieberbach.geometric} proves Theorem A from discreteness and compactness
 of the coset space. For Theorem B, the reduction to the models is a paper proof. It supplies
 the hypothesis of \term{Retreat.equivalences}. Lean checks the model obstructions, including
-the Sol construction. For Theorem C, \term{Seifert.Fibres.allEuler} proves
+the Sol construction. The general theorem of Polycyclic.pdf needs no such
+hypothesis. For Theorem C, \term{Seifert.Fibres.allEuler} proves
 the algebraic obstruction for arbitrary integer twist. The geometry and
 orderability criterion are cited inputs. For Theorem D, \term{Dietzel.all\_eight}
 proves existence over every nonzero ring in the eight affine subgroups.

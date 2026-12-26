@@ -7,6 +7,7 @@ project:
     A rational derived series test takes at most 1 + floor(log2 q) steps
     for an abelian kernel over a finite group of order q. Two further
     results bound one factor of a witness to failure of unique products.
+    For every virtually polycyclic group the same four properties agree.
   authors: ["Mark Watson"]
   responsible_maintainers: ["Mark Watson"]
   license: MIT
@@ -32,6 +33,14 @@ sources:
       Answers Gardam's Question 2 over every field and commutative integral
       domain. The coordinate theorem is proved in Cuts.Coordinates.only_trivial;
       the abstract extension reduction and the remark on H_4 are on paper.
+  - title: "Unique products in virtually polycyclic groups"
+    type: original-proof
+    relationship: other
+    location: "Polycyclic.pdf, Theorems 1 and 3 and Corollary 2"
+    note: >-
+      Theorem 1 is proved in Order.Polycyclic with no paper input; Theorem 3
+      is the special case of a nontrivial group with finite abelianization.
+      Corollary 2, the poly-Z criterion, is a paper consequence.
   - title: "On geometric aspects of diffuse groups"
     authors: ["Steffen Kionke", "Jean Raimbault"]
     id: "https://doi.org/10.4171/DM/548"
@@ -170,7 +179,9 @@ alignment:
       lean: Retreat.equivalences
       module: Order.Polycyclic
       status: proved
-      note: "The reduction from the Hirsch length bound to Retreat.Reduction is on paper."
+      note: >-
+        The reduction from the Hirsch length bound to Retreat.Reduction is on paper.
+        Poly.VirtuallyPolycyclic.equivalences proves the general case without it.
     - source: "Companion.pdf, Theorem C, algebraic obstruction"
       lean: Seifert.Fibres.allEuler
       module: Order.Seifert.Seifert
@@ -322,3 +333,27 @@ alignment:
         Proved over every field under Cuts.Coordinates and Cuts.Transverse.
         Constructing Cuts.Coordinates for an abstract extension is on paper;
         Sol.Affine.coord supplies it for Gamma.
+    - source: "Polycyclic.pdf, Theorem 1"
+      lean: Poly.VirtuallyPolycyclic.equivalences
+      module: Order.Polycyclic.Equivalences
+      status: proved
+      note: >-
+        Unique products, local indicability, diffuseness and left-orderability
+        agree for every virtually polycyclic group, with no torsion or finite
+        generation hypothesis. Poly.Polycyclic is defined inductively since
+        Mathlib has no polycyclic groups; finite cyclic factors are allowed.
+    - source: "Polycyclic.pdf, Theorem 1, local indicability"
+      lean: Poly.up_locally_indicable
+      module: Order.Polycyclic.Reduction.Assembly
+      status: proved
+      note: "Every nontrivial finitely generated subgroup of a virtually polycyclic UP group maps onto Z."
+    - source: "Polycyclic.pdf, Section 2, the structural reduction"
+      lean: Poly.VirtuallyPolycyclic.reduction
+      module: Order.Polycyclic.Reduction.Assembly
+      status: proved
+      note: "Supplies the hypothesis Poly.Reduction for torsion-free virtually polycyclic groups."
+    - source: "Polycyclic.pdf, Section 2, the obstruction from two nilpotent stages"
+      lean: Poly.equivalences
+      module: Order.Polycyclic.Obstruction
+      status: proved
+      note: "States the four equivalences under Poly.Reduction G."

@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.94in]{geometry}
+\usepackage{xcolor,fancyvrb}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Unique products in virtually polycyclic groups},
+  pdfauthor={Mark Watson}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\up}{\texorpdfstring{\ensuremath{\mathrm{UP}}}{UP}}
+\newcommand{\term}[1]{\texttt{#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\emergencystretch=2em
+\begin{document}
+\begin{center}
+{\LARGE Unique products in virtually polycyclic groups}\\[8pt]
+Mark Watson\\[3pt]
+{\small A note accompanying \emph{Unique products in virtually abelian and metabelian groups}}
+\end{center}
+
+\noindent A group $G$ has the \emph{unique product property} (\up) if for any two
+finite nonempty subsets $A,B\subset G$ some element of $AB$ has exactly one
+representation $ab$ with $a\in A$ and $b\in B$. An element $x$ of a finite set
+$A$ is \emph{extreme} if $xg$ and $xg^{-1}$ both lie in $A$ only for $g=1$, and
+$G$ is \emph{diffuse} if every finite set with at least two elements has at
+least two extreme points. The group is \emph{locally indicable} if every
+nontrivial finitely generated subgroup maps onto $\Z$, and \emph{left-orderable}
+if it carries a total order invariant under left multiplication. Finally $G$ is
+\emph{virtually polycyclic} if some subgroup of finite index has a finite
+subnormal series with cyclic factors.
+
+\begin{theorem}\label{main}
+For a virtually polycyclic group $G$ the following are equivalent.
+\begin{enumerate}
+\item[(i)] $G$ has unique products.
+\item[(ii)] $G$ is diffuse.
+\item[(iii)] $G$ is left-orderable.
+\item[(iv)] $G$ is locally indicable.
+\end{enumerate}
+\end{theorem}
+
+The whole proof is checked by the Lean kernel, with Mathlib and no hypothesis
+discharged on paper. The formal statement is
+\term{Poly.VirtuallyPolycyclic.equivalences} in the module
+\term{Order.Polycyclic.Equivalences}. Section~\ref{sec:lean} describes the
+formal statements and the few points where they differ in form from the
+definitions above.
+
+Since a locally indicable virtually polycyclic group can be taken apart one
+infinite cyclic quotient at a time, Theorem~\ref{main} has the following
+concrete form. A group is \emph{poly-$\Z$} if it has a subnormal series
+$G=G_0\rhd G_1\rhd\cdots\rhd G_n=1$ whose factors are all infinite cyclic.
+
+\begin{corollary}\label{polyz}
+A virtually polycyclic group has unique products if and only if it is poly-$\Z$.
+\end{corollary}
+
+\begin{proof}
+Intersecting a poly-$\Z$ series with a subgroup shows that subgroups of poly-$\Z$
+groups are poly-$\Z$, and a nontrivial poly-$\Z$ group maps onto $\Z$ through its
+first factor. Thus poly-$\Z$ groups are locally indicable, hence have \up.
+Conversely suppose $G$ has \up. By Theorem~\ref{main} it is locally indicable,
+and it is finitely generated, being virtually polycyclic. If $G\ne1$, the kernel
+of a surjection onto $\Z$ is again finitely generated, locally indicable and
+virtually polycyclic, with Hirsch length one less. Induction on Hirsch length
+ends at a group of Hirsch length zero, which is finite and torsion-free, hence
+trivial.
+\end{proof}
+
+Compare the structural criterion of Kionke and Raimbault
+\cite[Proposition~3.2]{kionke}. The corollary is a paper argument. Lean checks
+Theorem~\ref{main} and the form of local indicability by surjections onto $\Z$.
+
+\section{Context}
+
+In every group (iv) implies (iii) by Burns and Hale \cite{bh}. A left-invariant
+order makes the largest and smallest elements of a finite set extreme, so (iii)
+implies (ii). Bowditch \cite[Proposition~1.1]{bowditch} showed that (ii) implies
+(i), and indeed the stronger two unique products property. All of the
+content of Theorem~\ref{main} therefore lies in the implication from (i) to (iv).
+
+Kionke and Raimbault \cite[\S2.2, Question~1]{kionke} asked whether a group with
+unique products must be diffuse, and Gardam \cite[\S4, Question~1]{gardam}
+asked for the converse of Bowditch's implication. The four properties do not
+agree in general: Dunfield \cite[Appendix~B, Theorem~B.1]{kionke} gives a
+diffuse hyperbolic $3$-manifold group without a left order. For amenable groups,
+on the other hand, (ii), (iii) and (iv) are already known to be equivalent.
+Linnell and Witte Morris \cite[Theorem~1.1, Proposition~6.2 and
+Theorem~6.4]{linnell} proved that an amenable group with a locally invariant
+order, equivalently a diffuse amenable group, is locally indicable, and Witte
+Morris \cite[Theorem~B]{morris} proved that amenable left-orderable groups are
+locally indicable. Chiswell and Kropholler \cite{ck} had earlier obtained the
+orderable case for soluble-by-finite groups. For amenable groups the question of
+Kionke and Raimbault thus becomes whether unique products already force local
+indicability. None of these results starts from \up.
+
+The original paper \cite[Theorem~1]{watson} answers the question for groups that
+are virtually abelian or have abelian commutator subgroup. The companion note
+\cite[Theorem~B]{companion} shows that in a virtually polycyclic group of Hirsch
+length at most four, unique products, diffuseness and local indicability are
+equivalent. There the group is reduced to six explicit families of models
+whose obstructions are checked in Lean, and the reduction to these models is a
+paper proof. Theorem~\ref{main} removes the bound on Hirsch length, uses no
+classification of low-dimensional groups, and leaves no step on paper. It also
+recovers Promislow's theorem \cite{promislow} that the Hantzsche--Wendt group
+fails \up, since that group is torsion-free with finite abelianization. The
+unrestricted question of Kionke and Raimbault remains open.
+
+The price of generality is effectiveness. The argument proves that a pair of
+finite sets with every product repeated exists, but it gives no useful bound on
+their size. For small witnesses the explicit constructions of \cite{watson} and
+\cite{companion} remain the better tool.
+
+\section{The idea of the proof}
+
+Unique products pass to subgroups and fail in the presence of torsion, by taking
+a nontrivial finite cyclic subgroup as both factors. Every subgroup of a virtually
+polycyclic group is finitely generated and virtually polycyclic, and a
+nontrivial finitely generated group that does not map onto $\Z$ has finite
+abelianization. Theorem~\ref{main} therefore follows from the next statement.
+
+\begin{theorem}\label{obstruction}
+A nontrivial torsion-free virtually polycyclic group with finite abelianization
+does not have unique products.
+\end{theorem}
+
+Fix such a group $G$ and assume \up. We describe the construction of a pair of
+finite sets with every product repeated, in five steps. The first two are
+combinatorial and hold in any amenable group. The last three use the structure
+of $G$.
+
+\paragraph{Finite replacements.}
+Let $S$ be a finite left factor. Call a finite set $D$ of \emph{moves}
+available if there is a finite set $C\ni1$ such that every product $sc$ with
+$s\in S$ and $c\in C$ can be written as $ab$ with $a\in S$, $a\ne s$, and either
+$b\in C$ or $b=d^{-1}$ for some $d\in D$. Think of $g\in G$ as a centre whose
+right patch is $Cg^{-1}$; an available move takes the centre $g$ to $gd$.
+Suppose a finite nonempty set $T$ of centres admits, at each $g\in T$, an
+available set $D_g$ with $gD_g\subseteq T$. Then $B=\bigcup_{g\in T}C_gg^{-1}$
+contains every $g^{-1}$, and each product in $SB$ has a second representation,
+either within its own patch or at the neighbouring centre. Thus $(S,B)$ is a
+witness. Moves can be composed along finite trees, with one branch for each
+permitted outcome, and the condition above need only hold for trees of positive
+depth. The proof of Theorem~\ref{obstruction} is therefore a navigation problem:
+find $S$ and a strategy that returns every centre to a fixed finite set.
+
+\paragraph{A colouring lemma.}
+Let $U\subseteq G$ be a set of permitted errors, and colour $G$ with finitely
+many colours so that $s^{-1}xy^{-1}s\in U$ whenever $s\in S$ and $x,y$ have the
+same colour. Take a F{\o}lner set $F$ with $|SF|<(1+1/m)|F|$ for $m$ colours.
+Deleting right factors of uniquely represented products outside a largest colour
+class leaves a nonempty set whose unique products all have one colour.
+Translating, one obtains either a witness or a finite set $E\subseteq U$ and a
+finite forbidden set $J$ with the following property: for every $k\notin J$,
+after enlarging $S$ by a two-element prefix, the set $E\{k,k^{-1}\}$ is
+available. The point is that $k$ may be chosen after $E$ is known. This
+freedom is used twice, once in a quotient and once in a kernel, and the errors
+$h\in E$ are controlled only through the colouring. We take $U$ inside a normal
+subgroup of finite index and may require finitely many unitary characters of it
+to be close to $1$ on $U$.
+
+\paragraph{Two nilpotent stages.}
+A virtual form of the Lie--Kolchin theorem, proved directly by finding a common
+eigenvector after passing to finite index, gives a normal polycyclic subgroup
+$H$ of finite index with $[H,H]$ nilpotent. Among the lower central terms of
+normal finite-index subgroups we choose one, $N=\gamma_n(H)$ with $N\ne H$,
+that is minimal up to finite index. Then $N$ is a finitely generated nilpotent normal subgroup of $G$,
+$L=H/N$ is nilpotent, and $[J,N]$ has finite index in $N$ for every normal
+subgroup $J$ of finite index in $G$. Put $Q=G/N$. Because $G$ has finite
+abelianization, a transfer argument shows that a conjugation-invariant
+homomorphism $H\to\R$ vanishes. Consequently $G$ fixes no nonzero covector on
+$L_{\rm ab}\otimes\R$, and on every invariant subquotient of
+$V=N_{\rm ab}\otimes\R$ no eigencharacter of a finite-index subgroup of $H$ is
+trivial.
+
+\paragraph{Following words in a nilpotent group.}
+Let $T$ be an infinite finitely generated nilpotent group with real
+abelianization $v\colon T\to V_T$. Suppose that at each state of a finite set
+one can choose a finite menu of increments, all of whose alternatives pair
+positively with any prescribed nonzero covector. Then from every point of $T$ a
+finite tree of choices returns every branch to a fixed finite set. To see this,
+follow a geodesic word for $l^{-1}$ while choosing against the current
+discrepancy between the actual and the reference horizontal position; a uniform
+margin from compactness of the sphere keeps this discrepancy bounded. Bounded
+horizontal discrepancy forces a sublinear error in word length, so the
+endpoint is shorter than $l$ once the word is long enough. The usual proof of
+the sublinear estimate uses the Mal'cev completion, the Baker--Campbell--Hausdorff
+formula and Guivarc'h's comparison of word length with homogeneous norms. The
+formal proof avoids all three. It gives each letter cost $t$ and each bracket
+with $k$ leaves cost $t^k$, and proves by collection that a word of cost at
+most one at scale $t=1/r$ has length less than a constant multiple of $r$. This
+is exactly the strict shortening needed.
+
+\paragraph{First the quotient, then the kernel.}
+In $Q$ we navigate with moves $hk^{\pm1}$, where $k=n_mp$ and $n_m\in H$ has
+horizontal vector $mw+O(1)$. For a unit covector $\lambda$ with dual vector $u$,
+choose $p$ moving $u$, which is possible because no nonzero covector is
+invariant, and put $w=u-R_pu$. Then
+\[
+\lambda(w)=\lambda(-R_p^{-1}w)=1-\langle u,R_pu\rangle>0,
+\]
+so both signs of the move push in the direction of $\lambda$ for $m$ large.
+Compactness of the sphere needs finitely many prefixes, and the tracking lemma
+returns every point of $Q$ to a finite set $D_0$.
+
+In $N$ the errors $h\in E$ act on $V$ by operators that may rotate, shear and
+rescale. We treat the layers of a $G$-invariant flag
+$0=V_0<V_1<\cdots<V_t=V$ from the top down; the test covectors at layer $j$
+annihilate $V_{j-1}$, so shears below are invisible. On a real summand of a
+layer, a subgroup of finite index in $H$ acts by a positive scalar times an
+orthogonal map. If some orthogonal part $U_p$ is not the identity, the
+rotation argument above applies, and the colouring keeps the orthogonal parts of
+the errors close to the identity. Otherwise the scalar character $\chi$ is
+nontrivial, and transfer gives $p_0\in G$ and $t\in H$ with
+$x=\chi(t)>y=\chi(p_0^{-1}tp_0)>0$. With
+\[
+p=t^dp_0,\qquad w=u-(y/x)^{d/2}A_{p_0}u,\qquad
+-A_p^{-1}w=(xy)^{-d/2}\bigl(u-(y/x)^{d/2}A_{p_0}^{-1}u\bigr),
+\]
+both test vectors, after applying $A_h$ and removing positive scalars, converge
+to $\chi(h)u$ as $d\to\infty$, uniformly over the finite error set. For Sol
+groups this recovers the slope of the construction in \cite{companion}. The
+projection of a move to $Q$ does not depend on $m$, so the return trees in the
+quotient are fixed before the size of the move in $N$ is chosen. The tracking
+lemma in $N\times D_0$ then supplies the finite set of centres, and the first
+step produces the witness.
+
+\section{What is checked in Lean}\label{sec:lean}
+
+The development lives in \term{Order/Polycyclic/} and is imported by
+\term{Order.lean}. It reuses the repository's modules \term{Order.Sol.Replace},
+\term{Order.Sol.Solvable}, \term{Order.Indicable} and
+\term{Order.AffineCoordinates}, and builds against Lean and Mathlib v4.35.0.
+The headline theorem reads
+\begin{Verbatim}[commandchars=\\\<\>,codes={\catcode`$=3}]
+theorem Poly.VirtuallyPolycyclic.equivalences {G : Type} [Group G]
+    (h : VirtuallyPolycyclic G) :
+    (UniqueProds G $\leftrightarrow$ Local G) $\wedge$ (UniqueProds G $\leftrightarrow$ Diffuse G) $\wedge$
+      (UniqueProds G $\leftrightarrow$ Left G)
+\end{Verbatim}
+and \term{Poly.up\_locally\_indicable} gives, for every nontrivial finitely
+generated subgroup $K$ of a virtually polycyclic group with \up, a surjection
+$K\to\Z$. \term{UniqueProds} is Mathlib's. \term{Fibres.Local} asks that every
+nontrivial finitely generated subgroup have infinite abelianization,
+\term{Fibres.Left} asks for a strict total order invariant under left
+translation, and \term{Fibres.Diffuse} uses right neighbours, which is the
+convention above up to inverting the set. Mathlib has no definition of
+polycyclic groups, so \term{Poly.Polycyclic} is defined inductively: the trivial
+group, and any group with a homomorphism to a cyclic group whose kernel is
+polycyclic. \term{Poly.VirtuallyPolycyclic G} asks for a polycyclic subgroup of
+finite index, with no normality requirement. Groups live in Lean's base
+universe.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+Modules & Content\\
+\midrule
+\term{Moves} & finite replacements, composition of trees (\term{Push.bind}), the colouring lemma (\term{prepare}) and the witness (\term{trapped})\\[3pt]
+\term{Tracking}, \term{Layers} & the return lemma from a shortening hypothesis, and the passage through the flag\\[3pt]
+\term{Displacement}, \term{Scaling} & the displacement bounds for composite moves, and the rotation and scaling alternatives (\term{Frame.Sector.directions})\\[3pt]
+\term{Obstruction} & Theorem~\ref{obstruction} from the two stages (\term{obstruction}, \term{Model.fails}) and Theorem~\ref{main} under \term{Reduction} (\term{equivalences})\\[3pt]
+\term{Reduction.Series} to \term{Reduction.Refine} & polycyclic series, virtual eigenvectors (\term{Linear.virtual\_eigen}), the cover with nilpotent commutator (\term{derived\_cover}) and the choice of $N$ (\term{refined\_cut})\\[3pt]
+\term{Reduction.Cost} to \term{Reduction.Tracking} & the collection estimate (\term{Words.compression}) and uniform shortening (\term{nil\_tracking})\\[3pt]
+\term{Reduction.Central} to \term{Reduction.Similarities} & invariant layers, phases and moduli (\term{Grid.blocks})\\[3pt]
+\term{Reduction.Assembly}, \term{Equivalences} & \term{VirtuallyPolycyclic.reduction}, \term{up\_locally\_indicable} and Theorem~\ref{main}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The implications (iv)$\Rightarrow$(iii)$\Rightarrow$(ii)$\Rightarrow$(i) are the
+repository's direct proofs in \term{Order.Indicable}; no external theorem
+enters the formal proof. Every headline theorem depends only on the axioms
+\term{propext}, \term{Classical.choice} and \term{Quot.sound}, and the sources
+contain no \term{sorry} and no \term{native\_decide}. The modules pass kernel
+replay with \term{leanchecker}. Corollary~\ref{polyz}, the comparison with the
+literature and the remarks on effectiveness are paper arguments.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{bowditch} B. H. Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{bh} R. G. Burns and V. W. D. Hale,
+\href{https://doi.org/10.4153/CMB-1972-080-3}{\emph{A note on group rings of certain torsion-free groups}},
+Canad. Math. Bull. \textbf{15} (1972), 441--445.
+\bibitem{ck} I. M. Chiswell and P. H. Kropholler,
+\emph{Soluble right orderable groups are locally indicable},
+Canad. Math. Bull. \textbf{36} (1993), 22--29.
+\bibitem{gardam} G. Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann. of Math. (2) \textbf{194} (2021), 967--979.
+\bibitem{kionke} S. Kionke and J. Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915.
+\bibitem{linnell} P. Linnell and D. Witte Morris,
+\href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
+Groups Geom. Dyn. \textbf{8} (2014), 467--478.
+\bibitem{morris} D. Witte Morris,
+\href{https://doi.org/10.2140/agt.2006.6.2509}{\emph{Amenable groups that act on the line}},
+Algebr. Geom. Topol. \textbf{6} (2006), 2509--2518.
+\bibitem{promislow} S. D. Promislow,
+\href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
+Bull. London Math. Soc. \textbf{20} (1988), 302--304.
+\bibitem{watson} M. Watson, \emph{Unique products in virtually abelian
+and metabelian groups}, \href{https://github.com/mkwatson/unique-products/blob/main/PAPER.pdf}{PAPER.pdf} in this repository.
+\bibitem{companion} M. Watson, \emph{Unique products, orders and units},
+\href{https://github.com/mkwatson/unique-products/blob/main/Companion.pdf}{Companion.pdf} in this repository.
+\end{thebibliography}
+\end{document}
