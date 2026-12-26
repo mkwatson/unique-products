@@ -1774,3 +1774,127 @@ alignment:
       lean: MuPoly.Proved.symSpaceRiemannian_bowditch_failure
       module: Order.Hyperbolic3.Extremal.Proved
       status: proved
+    - source: "Criteria.pdf, Theorem 8.1(a) (Non-archimedean dichotomy: degree-1 scalar formula)"
+      lean: PadicMu.Proved.muUltra_eq_of_minpoly_deg_one
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(c) (Non-archimedean degree-1 universal attainment)"
+      lean: PadicMu.Proved.maxExtremalRatio_eq_muUltra_of_minpoly_deg_one
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(a) (Non-archimedean dichotomy: degree-2 exact formula)"
+      lean: PadicMu.Proved.muUltra_eq_of_minpoly_deg_two
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(b) (Newton-polygon straddling criterion for 1 < mu_infty)"
+      lean: PadicMu.Proved.one_lt_muUltra_iff_straddling
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(b) (Exact straddling-eigenvalue formula for mu_infty)"
+      lean: PadicMu.Proved.muUltra_eq_min_of_straddling
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(c) (Exact attainment in degree 2 for s != 0)"
+      lean: PadicMu.Proved.exists_attaining_pair_of_minpoly_deg_two
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(a) (Non-archimedean dichotomy: degree >= 3 vanishing)"
+      lean: PadicMu.Proved.muUltra_eq_zero_of_three_le_natDegree_minpoly
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.1(c) (Strict non-attainment when mu_infty = 0)"
+      lean: PadicMu.Proved.muUltra_lt_maxExtremalRatio_of_zero
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(a) (Collision-step bound mu_infty <= 1 at max-norm maximizers)"
+      lean: PadicMu.Proved.collision_step_muUltra_le_one
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(a) (Ravel-midpoint bound mu_infty <= 1 at max-norm maximizers)"
+      lean: PadicMu.Proved.ravel_midpoint_muUltra_le_one
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(a) (Non-archimedean diffuseness criterion from 1 < mu_infty)"
+      lean: PadicMu.Proved.diffuse_of_one_lt_muUltra
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(a) (Non-archimedean unique-product corollary from 1 < mu_infty)"
+      lean: PadicMu.Proved.uniqueProds_of_one_lt_muUltra
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(b) (Exact SL_2(K) formula mu_infty = |tr h| for non-scalars)"
+      lean: PadicMu.Proved.muUltra_sl2_of_nonscalar
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(b) (Exact SL_2(K) formula mu_infty = |tr h| in odd residue char)"
+      lean: PadicMu.Proved.muUltra_sl2
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(b) (Bruhat-Tits tree hyperbolicity diffuseness theorem)"
+      lean: PadicMu.Proved.sl2_diffuse_of_one_lt_norm_trace
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(b) (Bruhat-Tits tree hyperbolicity unique-product corollary)"
+      lean: PadicMu.Proved.sl2_uniqueProds_of_one_lt_norm_trace
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(c) (Attainment of mu_infty = |2| <= 1 for 2-Jordan unipotents)"
+      lean: PadicMu.Proved.twoJordan_muUltra_le_one_and_attained
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 8.2(d) (Ultrametric equality locus for unit-trace SL_2(K) subgroups)"
+      lean: PadicMu.Proved.sl2_integral_collision_equality
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.3(a) (Universal collapse mu_infty <= 1 on SL_n(O_K))"
+      lean: PadicMu.Proved.muUltra_le_one_of_sl_integral
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.3(a) (Universal collapse mu_infty <= 1 on SL_n(Z) in GL_n(Q_p))"
+      lean: PadicMu.Proved.muUltra_sl_int_padic_le_one
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.3(b) (Minimal-polynomial degree d on split prime-degree division algebras)"
+      lean: PadicMu.Proved.divisionAlgebra_minpoly_deg_eq_prime
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.3(b) (Vanishing of mu_infty on split odd-prime-degree division algebras)"
+      lean: PadicMu.Proved.divisionAlgebra_muUltra_eq_zero
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(a) (Right SL_n(O_K)-invariance of Bruhat-Tits Cartan projection)"
+      lean: PadicMu.Proved.cartanProj_right_integral
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(a) (Right SL_n(O_K)-invariance of CAT(0) Euclidean building distance)"
+      lean: PadicMu.Proved.btEuclideanDist_right_integral
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(a) (Right SL_n(O_K)-invariance of combinatorial building distance)"
+      lean: PadicMu.Proved.btCombDist_right_integral
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(a) (Cartan projection sums to zero)"
+      lean: PadicMu.Proved.cartanProj_sum_eq_zero
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(a) (Combinatorial building distance equals Cartan span)"
+      lean: PadicMu.Proved.btCombDist_eq_cartan_span
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(b) (Bowditch bisector failure on B(SL_n(K)) for S_n-invariant Finsler metrics)"
+      lean: PadicMu.Proved.btFinsler_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(b) (Bowditch bisector failure on B(SL_n(K)) for CAT(0) Euclidean metric)"
+      lean: PadicMu.Proved.btEuclidean_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(b) (Bowditch bisector failure on B(SL_n(K)) for combinatorial metric)"
+      lean: PadicMu.Proved.btComb_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 8.4(c) (Simultaneous Euclidean and combinatorial bisector failure for odd-prime-degree division algebras)"
+      lean: PadicMu.Proved.divisionAlgebra_bt_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Padic.Proved
+      status: proved

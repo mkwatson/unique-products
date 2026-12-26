@@ -40,3 +40,4 @@ public import Order.Amen.Proved
 public import Order.Uniform.Proved
 public import Order.Kappa.Spectrum.Proved
 public import Order.Hyperbolic3.Extremal.Proved
+public import Order.Hyperbolic3.Extremal.Padic.Proved

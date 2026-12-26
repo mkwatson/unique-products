@@ -865,6 +865,149 @@ Theorem~\ref{thm:mupoly-bowditch} & \href{\repo/Order/Hyperbolic3/Extremal/Bowdi
 \end{tabular}
 \end{table}
 
+
+\section{The non-archimedean extremal dichotomy and Bruhat--Tits buildings}
+\label{sec:padicmu}
+
+When the archimedean field $\C$ or $\R$ in Section~\ref{sec:mupoly} is replaced by a nontrivially valued non-archimedean normed field $(K, |\cdot|)$, the entrywise max norm $\|M\|_\infty := \max_{i,j} |M_{ij}|$ takes the place of the Frobenius norm. Over $K$, the shifted norm $\|a M b\|_\infty$ is the operator norm of $M$ between the $\mathcal{O}_K$-lattices $b\mathcal{O}_K^n$ and $a^{-1}\mathcal{O}_K^n$, which represent vertices in the Bruhat--Tits building of $\GL_n(K)$. For $n \ge 1$ and $h \in \GL_n(K)$, define the ultrametric extremal ratio and its universal infimum by
+\[
+  R_\infty(h; a, b) := \frac{\max\bigl(\|a h b\|_\infty,\; \|a h^{-1} b\|_\infty\bigr)}{\|a b\|_\infty},
+  \qquad
+  \mu_\infty(h) := \inf_{a, b \in \GL_n(K)} R_\infty(h; a, b).
+\]
+
+As in Section~\ref{sec:mupoly}, the starting point is the degree-$2$ relation $h + p h^{-1} = s I$ for a matrix whose minimal polynomial is $m_h(t) = t^2 - s t + p \in K[t]$ ($p \ne 0$). Multiplying on the left by $a$ and on the right by $b$ gives $s\, a b = a h b + p\, a h^{-1} b$. Applying the strong triangle inequality entrywise replaces the archimedean sum $1 + |p|$ by a maximum:
+\begin{equation}
+\label{eq:padicmu-key}
+  |s|\,\|a b\|_\infty
+  \le \max\bigl(\|a h b\|_\infty,\; |p|\,\|a h^{-1} b\|_\infty\bigr)
+  \le \max(1, |p|)\,\max\bigl(\|a h b\|_\infty,\; \|a h^{-1} b\|_\infty\bigr),
+\end{equation}
+yielding $\mu_\infty(h) \ge |s| / \max(1, |p|)$. That single change from $1 + |p|$ to $\max(1, |p|)$ alters the entire character of the dichotomy. Because the max norm is not strictly convex, the lower bound is attained at a finite pair $(a, b) \in \GL_n(K)^2$ whenever $s \ne 0$, in direct contrast to the strict non-attainment of Theorem~\ref{thm:mupoly-dichotomy}(b). At the same time, attainment destroys the boundary exclusions of Section~\ref{sec:mupoly} (such as the exclusion of $2$-Jordan unipotents), while elements of minimal polynomial degree at least $3$ still collapse to $\mu_\infty(h) = 0$ and break Bowditch bisector separation on the Bruhat--Tits building $\mathcal{B}(\SL_n(K))$ across both Euclidean and combinatorial metrics.
+
+\subsection{The ultrametric dichotomy, Newton polygon, and exact attainment}
+\label{subsec:padicmu-dichotomy}
+
+\begin{thm}[Non-archimedean minimal-polynomial dichotomy and attainment]
+\label{thm:padicmu-dichotomy}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\footnotesize PadicMu\dt Proved}}, Table~\ref{tab:padicmu-lean})}
+Let $(K, |\cdot|)$ be a nontrivially valued non-archimedean normed field, let $n \ge 1$, and let $h \in \GL_n(K)$ have minimal polynomial $m_h \in K[t]$.
+\begin{enumerate}
+\item[(a)] The universal extremal ratio $\mu_\infty(h)$ depends only on $m_h$:
+\[
+  \mu_\infty(h) =
+  \begin{cases}
+    \max(|\alpha|, |\alpha|^{-1}) & \text{if } m_h(t) = t - \alpha, \\[4pt]
+    \dfrac{|s|}{\max(1, |p|)} & \text{if } m_h(t) = t^2 - s t + p, \\[8pt]
+    0 & \text{if } \deg m_h \ge 3.
+  \end{cases}
+\]
+\item[(b)] If $m_h(t) = (t - \alpha)(t - \beta)$ splits over $K$, then $\mu_\infty(h) > 1$ if and only if the roots straddle the unit circle ($|\beta| < 1 < |\alpha|$ or $|\alpha| < 1 < |\beta|$, meaning the Newton polygon of $m_h$ has one positive slope and one negative slope); when $|\beta| < 1 < |\alpha|$, $\mu_\infty(h) = \min(|\alpha|, |\beta|^{-1})$.
+\item[(c)] If $\deg m_h = 1$, then every pair $(a, b) \in \GL_n(K)^2$ attains $\mu_\infty(h)$. If $m_h(t) = t^2 - s t + p$ with $s \ne 0$, then there exists a finite pair $(a, b) \in \GL_n(K)^2$ attaining $R_\infty(h; a, b) = \mu_\infty(h)$. If $\mu_\infty(h) = 0$ (which occurs when $\deg m_h = 2$ with $s = 0$, or when $\deg m_h \ge 3$), then $\mu_\infty(h) < R_\infty(h; a, b)$ for all $a, b \in \GL_n(K)$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+The scalar case $m_h(t) = t - \alpha$ is immediate because $\|a h b\|_\infty = |\alpha|\,\|a b\|_\infty$ and $\|a h^{-1} b\|_\infty = |\alpha|^{-1}\|a b\|_\infty$ for every $a, b \in \GL_n(K)$.
+
+Now suppose $m_h(t) = t^2 - s t + p$ with $p \ne 0$. Estimate~\eqref{eq:padicmu-key} already supplies $\mu_\infty(h) \ge |s| / \max(1, |p|)$. Since $\deg m_h = 2$, $h$ is not scalar, so there is a vector $v \in K^n$ that is not an eigenvector of $h$.
+
+When $s \ne 0$, exact attainment follows without taking any limit. Set $w_1 = h v$ and $w_2 = h^{-1} v$. These two vectors are linearly independent over $K$, for a relation $h^{-1} v = \lambda h v$ substituted into $h v + p h^{-1} v = s v$ would give $(1 + p\lambda) h v = s v$, making $v$ an eigenvector of $h$. Extend $\{w_1, w_2\}$ to a basis $\{w_1, \dots, w_n\}$ of $K^n$. Since $v = s^{-1}(w_1 + p w_2)$ has nonzero $w_1$-coefficient, $\{v, w_2, \dots, w_n\}$ is also a basis. Define $a \in \GL_n(K)$ by $a w_k = e_k$ for all $k$, and let $b \in \GL_n(K)$ have columns $M v, w_2, \dots, w_n$, where $M \in K^\times$ is chosen with $|M|$ large enough that the first column dominates the entrywise max norm of $a b$, $a h b$, and $a h^{-1} b$ (possible since $K$ is nontrivially valued). Unlike the real and complex Frobenius proof of Section~\ref{sec:mupoly}, where matching $\|a h v\|_2 + |p|\,\|a h^{-1} v\|_2$ required collapsing $a w_2 = e_1 + \delta e_2$ toward $a w_1 = e_1$ as $\delta \to 0$, here $a w_1 = e_1$ and $a w_2 = e_2$ remain orthogonal basis vectors. Reading off the first column directly gives $\|a h b\|_\infty = |M|\,\|e_1\|_\infty = |M|$, $\|a h^{-1} b\|_\infty = |M|\,\|e_2\|_\infty = |M|$, and $\|a b\|_\infty = |M|\,\|s^{-1}(e_1 + p e_2)\|_\infty = |M|\max(1, |p|) / |s|$, attaining $R_\infty(h; a, b) = |s| / \max(1, |p|)$ at a finite pair $(a, b)$.
+
+When $s = 0$, we have $h^{-1} v = -p^{-1} h v$ with $\{v, h v\}$ linearly independent. Extending to a basis $\{w_1, \dots, w_n\}$ with $w_1 = v$ and $w_2 = h v$, setting $a_\varepsilon w_1 = e_1$, $a_\varepsilon w_2 = \varepsilon e_2$, $a_\varepsilon w_k = e_k$ ($k \ge 3$), and taking $b_M$ with columns $M w_1, w_2, \dots, w_n$ for $|M|$ large gives $R_\infty(h; a_\varepsilon, b_M) = |\varepsilon|\max(1, |p|^{-1}) \to 0$ as $|\varepsilon| \to 0$.
+
+For~(b), if $m_h(t) = (t - \alpha)(t - \beta)$ with $|\beta| < 1 < |\alpha|$, the ultrametric triangle inequality forces $|\alpha + \beta| = |\alpha|$, so $|s|/\max(1, |p|) = |\alpha|/\max(1, |\alpha||\beta|) = \min(|\alpha|, |\beta|^{-1}) > 1$. Conversely, if $|\alpha|, |\beta| \le 1$, then $|\alpha + \beta| \le 1 \le \max(1, |\alpha\beta|)$, whereas if $|\alpha|, |\beta| \ge 1$, then $|\alpha + \beta| \le \max(|\alpha|, |\beta|) \le |\alpha||\beta| = \max(1, |\alpha\beta|)$.
+
+Finally, if $\deg m_h \ge 3$, rational canonical form over $K$ yields $u \in K^n$ with $u, h u, h^2 u$ linearly independent. Putting $v = h u$ makes $w_1 = v$, $w_2 = h v$, $w_3 = h^{-1} v$ linearly independent. Extending to a basis, defining $a_\varepsilon$ by $a_\varepsilon w_1 = e_1$, $a_\varepsilon w_2 = \varepsilon e_2$, $a_\varepsilon w_3 = \varepsilon e_3$, $a_\varepsilon w_k = e_k$ ($k \ge 4$), and taking $b_M$ with columns $M w_1, w_2, \dots, w_n$ for $|M|$ large gives $R_\infty(h; a_\varepsilon, b_M) = |\varepsilon| \to 0$, so $\mu_\infty(h) = 0$. Whenever $\mu_\infty(h) = 0$, strict non-attainment holds because every invertible matrix is nonzero and has positive max norm.
+\end{proof}
+
+\subsection{Collision steps, the Bruhat--Tits tree corollary, and the equality locus}
+\label{subsec:padicmu-collision}
+
+At any shifted max-norm maximizer $(a_0, b_0)$ of $A \times B$ or $a_0$ of $A$, the same algebra as in Corollary~\ref{cor:mupoly-collision} gives $R_\infty(h; a, b) \le 1$, which now yields the non-strict bound $\mu_\infty(h) \le 1$. Requiring strict inequality $\mu_\infty(g) > 1$ therefore forces diffuseness and unique products; on $\SL_2(K)$, this recovers the Bruhat--Tits tree hyperbolicity criterion in every residue characteristic, including $\Q_2$.
+
+\begin{corollary}[Ultrametric collision steps, Bruhat--Tits tree hyperbolicity, and boundary failure]
+\label{cor:padicmu-collision}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\footnotesize PadicMu\dt Proved}}, Table~\ref{tab:padicmu-lean})}
+Let $(K, |\cdot|)$ be a nontrivially valued non-archimedean normed field and let $n \ge 1$.
+\begin{enumerate}
+\item[(a)] For any subgroup $\Gamma \le \GL_n(K)$ and $u, v \in \GL_n(K)$, every collision step $h = a_0^{-1} a_1$ at a shifted max-norm maximizer $(a_0, b_0)$ of $A \times B$, and every midpoint step $g$ at a shifted max-norm maximizer $a_0$ of $A$, satisfies $\mu_\infty(h) \le 1$. Consequently, if $\mu_\infty(g) > 1$ for every $g \in \Gamma \setminus \{I\}$, then $\Gamma$ is diffuse and has the unique product property.
+\item[(b)] For every non-scalar $h \in \SL_2(K)$, $\mu_\infty(h) = |\tr(h)|$; when $|2| = 1$, this identity holds for all $h \in \SL_2(K)$ including $\pm I$. If $\Gamma \le \SL_2(K)$ satisfies $|\tr(g)| > 1$ for every $g \in \Gamma \setminus \{I\}$ (purely hyperbolic action on the Bruhat--Tits tree of $\SL_2(K)$), then $\Gamma$ is diffuse and has the unique product property, in every residue characteristic.
+\item[(c)] If $m_h(t) = (t - 1)^2$ ($2$-Jordan unipotent) and $(2 : K) \ne 0$, then $\mu_\infty(h) = |2| \le 1$, and there exists $(a, b) \in \GL_n(K)^2$ attaining $R_\infty(h; a, b) = |2|$.
+\item[(d)] If $|2| = 1$ and $\Gamma \le \SL_2(K)$ satisfies $|\tr(g)| = 1$ for every $g \in \Gamma$ (for example $\SL_2^k(\Z_p)$ for odd $p$), then every collision $a_1 b_1 = a_0 b_0$ at any shifted max-norm maximizer $(a_0, b_0)$ of $A \times B$ lies in the exact equality locus $\max(\|u a_1 b_0 v\|_\infty, \|u a_0 b_1 v\|_\infty) = \|u a_0 b_0 v\|_\infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(a) is immediate from $R_\infty(h; u a_0, b_0 v) \le 1$ (respectively $R_\infty(g; u, a_0 v) \le 1$). For~(b), Cayley--Hamilton gives $h^2 - \tr(h) h + I = 0$, so every non-scalar $h \in \SL_2(K)$ has minimal polynomial $t^2 - \tr(h)t + 1$ and hence $\mu_\infty(h) = |\tr(h)| / \max(1, 1) = |\tr(h)|$ by Theorem~\ref{thm:padicmu-dichotomy}(a). When $|2| = 1$, this agrees with $\mu_\infty(\pm I) = 1 = |\tr(\pm I)|$. If a subgroup $\Gamma \le \SL_2(K)$ satisfies $|\tr(g)| > 1$ for every $g \ne I$, then $-I \notin \Gamma$ automatically because $|\tr(-I)| = |2| \le 1$ in every ultrametric field; thus every $g \in \Gamma \setminus \{I\}$ is non-scalar and satisfies $\mu_\infty(g) = |\tr(g)| > 1$, so~(a) yields diffuseness and UP without needing any residue-characteristic hypothesis. Part~(c) specializes Theorem~\ref{thm:padicmu-dichotomy}(a),(c) to $s = 2$, $p = 1$. For~(d), the collision step $h = a_0^{-1} a_1 \in \Gamma$ satisfies $\mu_\infty(h) = |\tr(h)| = 1$, forcing $1 \le R_\infty(h; u a_0, b_0 v) \le 1$.
+\end{proof}
+
+As a paper remark, part~(d) explains why shifted Bruhat--Tits tree maximizers cannot obstruct the uniform pro-$p$ non-UP witnesses of Craig and Linnell's problem~\cite{cl}: inside $\SL_2^k(\Z_p)$ ($p$ odd), every element fixes the ball of radius $k$ around the base vertex, so every collision at a maximizer achieves exact ultrametric equality rather than a strict drop.
+
+\subsection{Integral groups, odd-prime-degree division algebras, and Bruhat--Tits bisector failure}
+\label{subsec:padicmu-buildings}
+
+Over a non-archimedean field, integrality alone collapses $\mu_\infty$ below $1$, and inside an odd-prime-degree division algebra the minimal-polynomial degree forces $\mu_\infty$ to vanish identically on non-scalars.
+
+\begin{thm}[Integral collapse and vanishing on odd-prime-degree division algebras]
+\label{thm:padicmu-div}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\footnotesize PadicMu\dt Proved}}, Table~\ref{tab:padicmu-lean})}
+Let $(K, |\cdot|)$ be a nontrivially valued non-archimedean normed field and let $n \ge 1$.
+\begin{enumerate}
+\item[(a)] Every integral matrix $h \in \SL_n(K)$ with $\|h\|_\infty \le 1$ attains $R_\infty(h; I, I) = 1$ and satisfies $\mu_\infty(h) \le 1$. In particular, for every prime $p$ and every $h \in \SL_n(\Z)$ embedded in $\GL_n(\Q_p)$, $\mu_\infty(h) \le 1$.
+\item[(b)] Let $d$ be a prime, let $D$ be a division ring over a field $F$, and let $e : K \otimes_F D \xrightarrow{\sim} M_d(K)$ be a $K$-algebra splitting with induced embedding $\varphi : D \hookrightarrow M_d(K)$. Then every non-scalar $x \in D \setminus F$ has minimal polynomial of exact degree $d$ over $K$. Consequently, if $d \ge 3$ is an odd prime, then every non-scalar unit $x \in D^\times$ satisfies $\mu_\infty(\varphi(x)) = 0$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For~(a), since $\det h = 1$, $h^{-1} = \operatorname{adj}(h)$ has entries that are integer polynomials in the entries of $h$, so $\|h\|_\infty \le 1$ implies $\|h^{-1}\|_\infty \le 1$ by the ultrametric inequality. Submultiplicativity gives $1 = \|I\|_\infty \le \|h\|_\infty \|h^{-1}\|_\infty \le 1$, so $\|h\|_\infty = \|h^{-1}\|_\infty = 1$, giving $R_\infty(h; I, I) = 1$ and $\mu_\infty(h) \le 1$.
+
+For~(b), comparing $K$-dimensions across $e : K \otimes_F D \xrightarrow{\sim} M_d(K)$ gives $\dim_F D = d^2$. Since $M_d(K)$ is noncommutative ($d \ge 2$), $D$ is noncommutative. Take any $x \in D \setminus F$. The subalgebra $F[x] \subseteq D$ is a finite-dimensional commutative domain, hence a field, satisfying $1 < \dim_F F[x] < d^2$ (strict on the left because $x \notin F$, and strict on the right because $D$ is noncommutative). Viewing $D$ as a left vector space over the field $F[x]$ shows that $\dim_F F[x]$ divides $d^2$. Because $d$ is prime, the only possibility is $\dim_F F[x] = d$. Therefore $\{1, x, \dots, x^{d-1}\}$ is $F$-linearly independent in $D$. Tensoring with $K$ over the field $F$ and applying the $K$-algebra isomorphism $e$ preserves $K$-linear independence, so $\{I, \varphi(x), \dots, \varphi(x)^{d-1}\}$ is $K$-linearly independent in $M_d(K)$, while the degree-$d$ minimal polynomial of $x$ over $F$ annihilates $\varphi(x)$. Thus $\deg m_{\varphi(x), K} = d$. When $d \ge 3$, Theorem~\ref{thm:padicmu-dichotomy}(a) immediately forces $\mu_\infty(\varphi(x)) = 0$.
+\end{proof}
+
+Finally, the degree-$\ge 3$ basis construction destroys Bowditch bisector separation on the Bruhat--Tits building $\mathcal{B}(\SL_n(K))$ for every $n \ge 3$, simultaneously for smooth Cartan Finsler metrics and for the non-differentiable combinatorial building metric. For $0 \le r \le n$ and $M \in M_n(K)$, define the $r$-th exterior max norm $\Lambda_r(M) := \max_{I, J : \{1, \dots, r\} \to \{1, \dots, n\}} |\det(M_{I, J})|$. For $g \in \SL_n(K)$, define the logarithmic Cartan projection $\kappa(g) \in \R^n$ by $\kappa(g)_i := \log \Lambda_{i+1}(g) - \log \Lambda_i(g)$ ($0 \le i < n$), and set
+\[
+  d_2(p, q) := \Bigl(\sum_{i=0}^{n-1} \kappa(p^{-1} q)_i^2\Bigr)^{1/2},
+  \qquad
+  d_{\mathrm{comb}}(p, q) := \log\|p^{-1} q\|_\infty + \log\|q^{-1} p\|_\infty.
+\]
+
+\begin{thm}[Bruhat--Tits Cartan projection and higher-rank bisector failure]
+\label{thm:padicmu-building}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\footnotesize PadicMu\dt Proved}}, Table~\ref{tab:padicmu-lean})}
+Let $(K, |\cdot|)$ be a nontrivially valued non-archimedean normed field.
+\begin{enumerate}
+\item[(a)] For every $n \ge 1$ and $p, q, k_1, k_2 \in \SL_n(K)$ with $\|k_1\|_\infty, \|k_2\|_\infty \le 1$, $\kappa((p k_1)^{-1}(q k_2)) = \kappa(p^{-1} q)$; hence $\kappa$, $d_2$, and $d_{\mathrm{comb}}$ descend to $\SL_n(K)/\SL_n(\mathcal{O}_K)$. Moreover, $\sum_{i=0}^{n-1} \kappa(g)_i = 0$ and $d_{\mathrm{comb}}(p, q) = \kappa(p^{-1} q)_0 - \kappa(p^{-1} q)_{n-1}$.
+\item[(b)] Let $n \ge 3$ and let $N : \R^n \to \R$ be $S_n$-invariant, positively homogeneous, and positive and Fr\'echet differentiable at $\omega_1^\vee = (1, -\frac{1}{n-1}, \dots, -\frac{1}{n-1})$. For every $h \in \SL_n(K)$ with $\deg m_h \ge 3$ and every $R \in \R$, there exist $p, q \in \SL_n(K)$ with $N(\kappa(p^{-1} h^{\pm 1} q)) \le N(\kappa(p^{-1} q)) - R$. In particular, the same failure holds for $d_2$ and also for the combinatorial building distance $d_{\mathrm{comb}}$.
+\item[(c)] In the setting of Theorem~\ref{thm:padicmu-div}(b) with odd prime $d \ge 3$, every non-scalar $x \in D$ with $\det \varphi(x) = 1$ violates Bowditch bisector separation on $\mathcal{B}(\SL_d(K))$ by any margin $R$ simultaneously for $d_2$ and $d_{\mathrm{comb}}$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+In~(a), Cauchy--Binet and the ultrametric inequality give $\Lambda_r(k_1^{-1} g k_2) \le \Lambda_r(g)$ whenever $\|k_1\|_\infty, \|k_2\|_\infty \le 1$ (since $\|k_1^{-1}\|_\infty \le 1$ by Theorem~\ref{thm:padicmu-div}(a)), and applying the same inequality to $k_1, k_2^{-1}$ gives equality. Telescoping gives $\sum_i \kappa(g)_i = \log \Lambda_n(g) - \log \Lambda_0(g) = \log |\det g| = 0$, while $\Lambda_1(g) = \|g\|_\infty$ and $\Lambda_{n-1}(g) = \|\operatorname{adj}(g)\|_\infty = \|g^{-1}\|_\infty$ yield $\kappa(g)_0 - \kappa(g)_{n-1} = \log\|g\|_\infty + \log\|g^{-1}\|_\infty$.
+
+For~(b), pick $\pi \in K^\times$ with $0 < |\pi| < 1$ and put $D_k = \operatorname{diag}(\pi^{-k(n-1)}, \pi^k, \dots, \pi^k) \in \SL_n(K)$. For any $Z \in \SL_n(K)$, every $r \times r$ minor of $Z D_k$ using column $1$ scales by $|\pi|^{-k(n-r)}$, whereas minors omitting column $1$ scale by $|\pi|^{kr}$. Hence for all large $k$ the column-$1$ minors dominate strictly: $\Lambda_r(Z D_k) = |\pi|^{-k(n-r)} C_r(Z)$ holds with exact equality, where $C_r(Z) = \max_{1 \in J} |\det Z_{I, J}| > 0$ ($C_1(Z) = \|Z e_1\|_\infty$, $C_n(Z) = 1$). Taking log differences with $L = k(n-1)\log|\pi|^{-1} + \log\|Z e_1\|_\infty$ gives $\kappa(Z D_k) = L\omega_1^\vee + \delta(Z)$, where $\delta_0(Z) = 0$ and $\sum_{i=1}^{n-1} \delta_i(Z) = 0$ independently of $k$. By $S_{n-1}$-invariance of $D N(\omega_1^\vee)$ on the last $n - 1$ coordinates, $D N(\omega_1^\vee)(\delta(Z)) = 0$ and $N(\kappa(Z D_k)) = N(\omega_1^\vee) L + o_Z(1)$ as $k \to \infty$. Choosing a basis $\{w_1, \dots, w_n\}$ with $w_1 = v$, $w_2 = h v$, $w_3 = h^{-1} v$, rescaling $w_3$ by $d = \det[w_1, \dots, w_n]$ to get $W' \in \SL_n(K)$, and setting $a_r = \operatorname{diag}(\pi^{-2r}, \pi^r, \pi^r, 1, \dots, 1)(W')^{-1}$, $p = a_r^{-1}$, and $q = W' D_k$ makes $\|Z_\pm e_1\|_\infty / \|Z_0 e_1\|_\infty \le \max(1, |d|)|\pi|^{3r}$, driving $N(\kappa(p^{-1} h^{\pm 1} q)) - N(\kappa(p^{-1} q))$ below $-R$ for $r$ and then $k$ large. For $d_{\mathrm{comb}}$, column $2$ of $(W')^{-1} h^{-1} W'$ and column $3$ of $(W')^{-1} h W'$ are multiples of $e_1$, so rows $j \ge 2$ of $Z_\pm^{-1}$ grow at most like $O_h(|\pi|^{-r})$, giving $C_{n-1}(Z_\pm) \le C_h |\pi|^{-r}$ while $d_{\mathrm{comb}}(p, q) = (k n + 3r)\log|\pi|^{-1}$, which again drives $d_{\mathrm{comb}}(p, h^{\pm 1} q) - d_{\mathrm{comb}}(p, q) \le \log(\max(1, |d|) C_h) - 3r\log|\pi|^{-1} < -R$. Part~(c) combines~(b) with Theorem~\ref{thm:padicmu-div}(b).
+\end{proof}
+
+All thirty-one headline theorems in Theorems~\ref{thm:padicmu-dichotomy}, \ref{thm:padicmu-div}, and~\ref{thm:padicmu-building} and Corollary~\ref{cor:padicmu-collision} are kernel-checked in Lean~4 under \texttt{Order/Hyperbolic3/Extremal/Padic/} (\texttt{PadicMu.Proved}) on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} overrides (Table~\ref{tab:padicmu-lean}).
+
+\begin{table}[ht]
+\centering
+\caption{Formalized declarations in \texttt{Order/Hyperbolic3/Extremal/Padic/} (\texttt{PadicMu.Proved}).}
+\label{tab:padicmu-lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{9.8cm}@{}}
+\toprule
+Paper result & Module(s) & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:padicmu-dichotomy} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Basic.lean}{\texttt{\scriptsize Basic.lean}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Dichotomy.lean}{\texttt{\scriptsize Dichotomy.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us eq\us of\us minpoly\us deg\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize maxExtremalRatio\us eq\us muUltra\us of\us minpoly\us deg\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us eq\us of\us minpoly\us deg\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize one\us lt\us muUltra\us iff\us straddling}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us eq\us min\us of\us straddling}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize exists\us attaining\us pair\us of\us minpoly\us deg\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us eq\us zero\us of\us three\us le\us natDegree\us minpoly}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us lt\us maxExtremalRatio\us of\us zero}} \\
+Corollary~\ref{cor:padicmu-collision} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Collision.lean}{\texttt{\scriptsize Collision.lean}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/SL2.lean}{\texttt{\scriptsize SL2.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize collision\us step\us muUltra\us le\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize ravel\us midpoint\us muUltra\us le\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize diffuse\us of\us one\us lt\us muUltra}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize uniqueProds\us of\us one\us lt\us muUltra}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us sl2\us of\us nonscalar}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us sl2}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize sl2\us diffuse\us of\us one\us lt\us norm\us trace}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize sl2\us uniqueProds\us of\us one\us lt\us norm\us trace}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize twoJordan\us muUltra\us le\us one\us and\us attained}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize sl2\us integral\us collision\us equality}} \\
+Theorem~\ref{thm:padicmu-div} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Integral.lean}{\texttt{\scriptsize Integral.lean}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/DivisionAlgebra.lean}{\texttt{\scriptsize DivisionAlgebra.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us le\us one\us of\us sl\us integral}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize muUltra\us sl\us int\us padic\us le\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize divisionAlgebra\us minpoly\us deg\us eq\us prime}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize divisionAlgebra\us muUltra\us eq\us zero}} \\
+Theorem~\ref{thm:padicmu-building} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Building.lean}{\texttt{\scriptsize Building.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize cartanProj\us right\us integral}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btEuclideanDist\us right\us integral}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btCombDist\us right\us integral}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize cartanProj\us sum\us eq\us zero}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btCombDist\us eq\us cartan\us span}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btFinsler\us bowditch\us failure}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btEuclidean\us bowditch\us failure}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize btComb\us bowditch\us failure}}, \href{\repo/Order/Hyperbolic3/Extremal/Padic/Proved.lean}{\texttt{\scriptsize divisionAlgebra\us bt\us bowditch\us failure}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{thebibliography}{99}
 \footnotesize
 \bibitem{agol} I.~Agol,
@@ -882,6 +1025,9 @@ Ann. Inst. Fourier (Grenoble) \textbf{55} (2005), 243--288.
 \bibitem{brodskii} S.~D.~Brodskii,
 \emph{Equations over groups, and groups with one defining relation},
 Siberian Math. J. \textbf{25} (1984), 235--251.
+\bibitem{cl} W.~Craig and P.~A.~Linnell,
+\href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
+J. Algebra Appl. \textbf{21} (2022), 2250025; \arx{2003.04945}.
 \bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks,
 \emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
 \href{https://snappy.computop.org}{snappy.computop.org}.
