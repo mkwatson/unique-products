@@ -140,6 +140,22 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "The Heisenberg argument for non-orderability that the hexagon criterion adapts."
+  - title: "Collision capacity and trivial units in hyperbolic dihedral-affine groups"
+    type: original-proof
+    relationship: other
+    location: "Flagship2.pdf, Theorems 1.1 and 6.2 and Propositions 2.3, 3.1, 3.2 and 6.1"
+    note: >-
+      Proves exact collision capacity 2, finite unit-defect number and trivial
+      units over every commutative integral domain across all torsion-free
+      hyperbolic D_infinity-affine extensions, on top of the Collision library
+      with no paper steps or finite certificates.
+  - title: "A machine-checked proof that Gardam's A~_2 lattice does not have unique products"
+    authors: ["Ibrahim Mian", "Shayaan Siddique"]
+    id: "https://arxiv.org/abs/2609.22380"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Related Lean 4 formalization establishing failure of unique products for Gardam's A~_2 lattice."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -440,3 +456,73 @@ alignment:
       module: Order.HigherRank.NotDiffuse
       status: proved
       note: "352 matrices checked by decide +kernel. HigherRank.gamma3_eq_gamma identifies Gamma3 with Gamma 3 3."
+    - source: "Flagship2.pdf, Section 1, unique products and collision capacity"
+      lean: QuantitativeCollision.Proofs.uniqueProds_iff_capacity_eq_one
+      module: Order.Flagship2.CharterBridge
+      status: proved
+      note: "Delegates to Collision.uniqueProds_iff_capacity_eq_one in Collision.Capacity."
+    - source: "Flagship2.pdf, Section 1, unit-defect lower bound on unit supports"
+      lean: QuantitativeCollision.Proofs.mUnit_le_unitSupport
+      module: Order.Flagship2.CharterBridge
+      status: proved
+      note: "Delegates to Collision.mUnit_le_unitSupport in Collision.Units."
+    - source: "Flagship2.pdf, Section 1, diffuse and left-orderable coset ceiling"
+      lean: QuantitativeCollision.Proofs.flagship1a_coset_ceiling
+      module: Order.Flagship2.CharterBridge
+      status: proved
+      note: "Delegates to Collision.collisionCapacity_le_index_of_diffuse and Collision.collisionCapacity_le_index_of_isLeftOrderable."
+    - source: "Flagship2.pdf, Theorem 1.1"
+      lean: QuantitativeCollision.Proofs.flagship2_hyperbolic_dihedral_separation
+      module: Order.Flagship2
+      status: proved
+      note: >-
+        Exact collision capacity 2, finite m_unit and trivial units over every
+        commutative integral domain for all torsion-free hyperbolic
+        D_infinity-affine extensions (|tr(sigma_s sigma_t)| > 2). Restated
+        verbatim in Order.Flagship2.CharterMatch.
+    - source: "Flagship2.pdf, Lemma 2.2"
+      lean: Flagship2.normalize_reflection
+      module: Order.Flagship2.Reflection
+      status: proved
+    - source: "Flagship2.pdf, Proposition 2.3"
+      lean: Flagship2.trace_reflection_product
+      module: Order.Flagship2.Reflection
+      status: proved
+      note: "With Flagship2.transverse_of_hyperbolic and Flagship2.flipVec_det_ne_zero."
+    - source: "Flagship2.pdf, Proposition 3.1"
+      lean: Flagship2.collisionCapacity_le_two_of_dihedral
+      module: Order.Flagship2.RotationCeiling
+      status: proved
+    - source: "Flagship2.pdf, Proposition 3.2"
+      lean: Flagship2.not_uniqueProds_of_reflectionLifts
+      module: Order.Flagship2.TwoGlide
+      status: proved
+    - source: "Flagship2.pdf, Lemma 4.2"
+      lean: Flagship2.ReflectionAxis.width_le_of_associated_flip
+      module: Order.Flagship2.LaurentWidth
+      status: proved
+    - source: "Flagship2.pdf, Lemma 4.3"
+      lean: Flagship2.ReflectionAxis.delta_mixed
+      module: Order.Flagship2.LaurentWidth
+      status: proved
+    - source: "Flagship2.pdf, Lemma 5.1"
+      lean: Flagship2.DihedralCoords.peel_step
+      module: Order.Flagship2.DihedralPeel
+      status: proved
+    - source: "Flagship2.pdf, Proposition 6.1"
+      lean: Flagship2.cut_width_gain
+      module: Order.Flagship2.WidthDescent
+      status: proved
+    - source: "Flagship2.pdf, Theorem 6.2"
+      lean: Flagship2.hasTrivialUnits_of_reflectionLifts
+      module: Order.Flagship2.WidthDescent
+      status: proved
+      note: "Uses Flagship2.meter_strict_growth and Flagship2.hasTrivialUnits_of_fractionRing."
+    - source: "Flagship2.pdf, Section 7, diffuseness bridge to HigherRank.Diffuse"
+      lean: Collision.diffuse_iff_higherRank
+      module: Order.CollisionBridge
+      status: proved
+    - source: "Flagship2.pdf, Section 7, diffuseness bridge to Fibres.Diffuse"
+      lean: Collision.diffuse_iff_fibres
+      module: Order.CollisionBridge
+      status: proved

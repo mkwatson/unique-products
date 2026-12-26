@@ -20,3 +20,6 @@ public import Order.Gardam.Structure
 public import Order.HigherRank.RavelWhy
 public import Order.HigherRank.Convention
 public import Order.HigherRank.NotDiffuse
+public import Order.CollisionBridge
+public import Order.Flagship2
+public import Order.Flagship2.CharterMatch

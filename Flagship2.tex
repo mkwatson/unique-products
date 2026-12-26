@@ -1,0 +1,462 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Collision capacity and trivial units in hyperbolic dihedral-affine groups},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\Dinf}{D_\infty}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\leanf}[2]{\href{\repo/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\leanfilesm}[2]{\href{\repo/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfsm}[2]{\href{\repo/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\emergencystretch=3em
+
+\begin{document}
+\begin{center}
+{\LARGE Collision capacity and trivial units in\\[3pt]
+hyperbolic $\Dinf$-affine groups}\\[8pt]
+Mark Watson\\[3pt]
+{\small A note accompanying \emph{Unique products in virtually abelian and metabelian groups}}
+\end{center}
+
+\begin{abstract}
+Let $1 \to L \to G \to \Dinf \to 1$ be a torsion-free extension with $L \cong \Z^2$ whose two reflection generators act on $L$ by matrices $\sigma_s, \sigma_t \in \GL_2(\Z)$ with $|\tr(\sigma_s\sigma_t)| > 2$. We prove that $G$ has exact collision capacity $\kappa(G) = 2$, so $G$ fails the unique product property, yet $R[G]$ has only trivial units over every commutative integral domain $R$. The proof centers on one trace identity and a parity-protected width descent that works uniformly across positive and negative traces and in every characteristic. Every theorem is formalized in Lean~4 on top of the \leanfile{Collision} library.
+\end{abstract}
+
+\section{Main theorem and the \texorpdfstring{$|\tr| > 2$}{|tr| > 2} width idea}
+
+Gardam~\cite{gardam} disproved Kaplansky's unit conjecture over $\F_2$ using Promislow's group $P$~\cite{promislow}, which is torsion-free and fails the unique product property. Bartholdi and Mikhailov~\cite{bm} later constructed a nontrivial unit in the integral group ring $\Z[P]$, settling the unit conjecture for $P$ in characteristic zero as well. In \cite[Question~2]{gardam}, Gardam asked whether trivial units in $K[G]$ force $G$ to have unique products. Our earlier note~\cite{gardamnote} answered that question affirmatively for a concrete affine group $\Gamma$ of $\Z^2$ over every commutative integral domain. On the formal side, Mian and Siddique~\cite{ms} gave a Lean~4 proof that Gardam's $\tilde{A}_2$ lattice fails the unique product property.
+
+Here we treat the entire hyperbolic family of torsion-free $\Dinf$-affine groups at once, with $\Gamma$ from~\cite{gardamnote} as its first member (at trace~$6$). As far as we know, this is the first uniform separation of unique products from nontrivial units over every commutative integral domain across a full parametric family of torsion-free groups.
+
+To state the result quantitatively, we use the invariants in the \leanfile{Collision} library. For a group $G$ and finite nonempty subsets $A, B \subseteq G$, let $r_{A,B}(g) = |\{(a,b) \in A \times B : ab = g\}|$ be the ordered multiplicity of $g$. The two-sided $k$-fold collision number is
+\[
+  m_2(G; k) = \inf\bigl\{|A| + |B| : A, B \ne \emptyset,\ \forall g \in AB,\ r_{A,B}(g) \ge k\bigr\} \in \N_\infty,
+\]
+and the \emph{collision capacity} is $\kappa(G) = \sup\{k \in \N : m_2(G; k) < \infty\}$. A group has the unique product property if and only if $\kappa(G) = 1$ (\leanf{Collision/Capacity}{Collision\dt uniqueProds\us iff\us capacity\us eq\us one}). The \emph{unit-defect number} $m_{\mathrm{unit}}(G)$ minimizes $|A| + |B|$ over $|A|, |B| \ge 2$ with at most one uniquely represented product in $AB$. The \emph{unit support} $u_R(G)$ minimizes $|\supp \alpha| + |\supp \beta|$ over nontrivial units $\alpha\beta = \beta\alpha = 1$ in $R[G]$. For every commutative integral domain $R$, we have $m_{\mathrm{unit}}(G) \le u_R(G)$ (\leanf{Collision/Units}{Collision\dt mUnit\us le\us unitSupport}), and $u_R(G) = \infty$ if and only if every unit of $R[G]$ has the trivial form $rg$ with $r \in R^\times$ and $g \in G$ (\leanf{Collision/Units}{Collision\dt hasTrivialUnits\us iff\us unitSupport\us eq\us top}).
+
+\begin{theorem}
+\label{thm:main}
+{\normalfont (\leanf{Order/Flagship2}{QuantitativeCollision\dt Proofs\dt flagship2\us hyperbolic\us dihedral\us separation})}
+Let $1 \to L \to G \xrightarrow{\pi} \Dinf \to 1$ be exact with $G$ torsion-free and $L \cong \Z^2$. Let $a_s, a_t \in G$ lift the two standard reflection generators of $\Dinf$, acting by conjugation on $L$ as $\sigma_s, \sigma_t \in \GL_2(\Z)$ with $\det \sigma_s = \det \sigma_t = -1$ and $|\tr(\sigma_s\sigma_t)| > 2$. Then
+\[
+  \kappa(G) = 2,
+  \qquad
+  m_{\mathrm{unit}}(G) < \infty,
+  \qquad
+  \text{and } u_R(G) = \infty \text{ for every commutative integral domain } R.
+\]
+\end{theorem}
+
+The whole proof grows out of one identity. Because $G$ is torsion-free, each reflection lift $a_r$ ($r \in \{s, t\}$) can be shifted by $L$ so that $y_r = a_r^2 \in L$ is a primitive $+1$-eigenvector of $\sigma_r$. It pairs with a $\sigma_r$-invariant linear form $\varphi_r : L \to \Z$ satisfying $\varphi_r(y_r) = 1$ and $\sigma_r(v) + v = 2\varphi_r(v)\,y_r$ (Lemma~\ref{lem:normalize}). Multiplying the two matrices gives the trace identity
+\begin{equation}
+\label{eq:trace-intro}
+  \tr(\sigma_s \sigma_t) + 2 = 4\,\varphi_s(y_t)\,\varphi_t(y_s).
+\end{equation}
+Thus $\tr(\sigma_s\sigma_t) \equiv 2 \pmod{4}$, and torsion-free $\Dinf$-extensions split into three regimes:
+\begin{enumerate}
+  \item \emph{Parabolic} ($\tr = 2$): the $-1$-eigenvectors coincide and $\kappa(G) = 1$.
+  \item \emph{Orthogonal Bieberbach} ($\tr = -2$): $\varphi_s(y_t)\varphi_t(y_s) = 0$; Promislow's group and its nontrivial units live here.
+  \item \emph{Hyperbolic} ($|\tr| > 2$, so $\tr \ge 6$ or $\tr \le -6$): both $\tr \ne 2$ and $\tr \ne -2$ hold.
+\end{enumerate}
+
+The two inequalities $\tr \ne 2$ and $\tr \ne -2$ drive opposite halves of Theorem~\ref{thm:main}.
+
+From $\tr \ne 2$, the $-1$-eigenvectors $u_s, u_t$ of $\sigma_s, \sigma_t$ are linearly independent. Two glides along $u_s$ and $u_t$ trap a fixed $27$-point core inside four repeated parallelogram corners $c \pm 2Mu_s \pm 2Mu_t$. Padding by a finite Minkowski sum kills every unique product, so $\kappa(G) \ge 2$ and $m_{\mathrm{unit}}(G) < \infty$. On the upper side, the index-$2$ rotation subgroup $\pi^{-1}(\Z)$ is $\Z^2$-by-$\Z$ and therefore left-orderable, which gives $\kappa(G) \le 2$ by the coset ceiling (\leanf{Order/Flagship2/CharterBridge}{flagship1a\us coset\us ceiling}).
+
+From $\tr \ne -2$, the two axes are transverse: $\varphi_s(y_t) \ne 0$ and $\varphi_t(y_s) \ne 0$. Pass to the fraction field $k = \Frac(R)$ and split $k[G] = \bigoplus_{i \in \Z} k[L] g_i$ into dihedral slices over the UFD $k[L]$. Any unit $u$ peels from its outer dihedral peak under left adjugate blocks $B_r(\sigma_r f, -g)$ with determinant $\Delta_r(f, g) = f\,\sigma_r(f) - Y_r\,\sigma_r(g)\,g$, where $Y_r$ is the monomial of $y_r$. Along $\pm\varphi_r$, the extreme degrees of $f\,\sigma_r(f)$ are even, while those of $Y_r\,\sigma_r(g)\,g$ are odd because $\varphi_r(y_r) = 1$. Leading terms can never cancel, even in characteristic~$2$. Consequently, the directional Newton-polygon width $w_{\varphi_r}$ obeys $2 w_{\varphi_r}(g) \le w_{\varphi_r}(\Delta_r(f, g))$, with strict inequality when $f, g \ne 0$ and $w_{\varphi_r}(g) \le w_{\varphi_r}(f)$.
+
+Every left-and-right scalar-invertible $u \in k[G]$ carries two $\sigma_r$-invariant cut determinants $\operatorname{cut}_r(u) \in \mathrm{Associates}(k[L])$ measuring divisibility coupling between opposite dihedral rays. Transversality $\varphi_{\neg r}(y_r) \ne 0$ yields $w_{\varphi_r}(\operatorname{cut}_r) \le w_{\varphi_{\neg r}}(\operatorname{cut}_r)$. Induction on peak length then forces the strict width jump $w_{\varphi_{\neg r}}(\operatorname{cut}_{\neg r}(u)) < w_{\varphi_r}(\operatorname{cut}_r(u))$ whenever $u$ spans more than one $L$-coset. A unit has $\operatorname{cut}_s(u) = \operatorname{cut}_t(u) = 1$, hence width~$0$ on both sides. It must lie in a single coset of $L$ and is therefore a monomial.
+
+\section{Torsion-free reflections and the trace identity}
+\label{sec:reflection}
+
+Identify $L = \ker \pi$ with $\Z^2$ via $e : L \xrightarrow{\sim} \mathrm{Multiplicative}(\mathrm{Fin}\ 2 \to \Z)$, and write $t : \Z^2 \hookrightarrow G$ (\leanf{Order/Flagship2/Reflection}{Flagship2\dt latticeHom}) for the embedding. Conjugation by $g \in G$ gives a homomorphism $g \mapsto M_g \in \GL_2(\Z)$ (\leanf{Order/Flagship2/Charter}{QuantitativeCollision\dt conjMatrix}, \leanf{Order/Flagship2/Reflection}{Flagship2\dt conjMatrix\us mul}) satisfying $g\,t(v) = t(M_g v)\,g$ and $M_g = I$ for $g \in L$.
+
+\begin{definition}
+{\normalfont (\leanf{Order/Flagship2/Reflection}{Flagship2\dt ReflectionAxis}, \leanf{Order/Flagship2/Reflection}{Flagship2\dt Transverse})}
+A \emph{reflection axis} on $\Z^2$ is a triple $(y, \varphi, \sigma)$ with $y \in \Z^2$, $\varphi \in \mathrm{Hom}(\Z^2, \Z)$, and $\sigma \in \operatorname{Aut}(\Z^2)$ such that $\varphi(y) = 1$, $\varphi \circ \sigma = \varphi$, and $\sigma(v) + v = 2\varphi(v)\,y$ for all $v \in \Z^2$. Two axes $a_1, a_2$ are \emph{transverse} if $\varphi_1(y_2) \ne 0$ and $\varphi_2(y_1) \ne 0$.
+\end{definition}
+
+Every reflection axis satisfies $\sigma^2 = \mathrm{id}$, $\sigma(y) = y$, and $\sigma(u) = -u$ for the canonical $-1$-eigenvector $u = (-\varphi(0,1), \varphi(1,0))$ (\leanf{Order/Flagship2/Reflection}{ReflectionAxis\dt flipVec}).
+
+\begin{lemma}
+\label{lem:normalize}
+{\normalfont (\leanf{Order/Flagship2/Reflection}{Flagship2\dt normalize\us reflection})}
+Let $a \in G$ satisfy $\pi(a) = \mathrm{sr}(k) \in \Dinf$ and $\det M_a = -1$. Since $G$ is torsion-free, there exists $w \in \Z^2$ such that $a' = t(w) a$ has $\pi(a') = \mathrm{sr}(k)$, $M_{a'} = M_a$, and a reflection axis $(y, \varphi, \sigma)$ with $M_a = \sigma$ and $(a')^2 = t(y)$.
+\end{lemma}
+
+\begin{proof}
+Since $\pi(a^2) = 1$, we have $a^2 = t(y_0)$ for some $y_0 \in \Z^2$, and $M_a^2 = I$. Together with $\det M_a = -1$, this forces $\tr M_a = 0$ and $(M_a)_{00}^2 + (M_a)_{01}(M_a)_{10} = 1$. Since $a$ commutes with $a^2$, we have $M_a y_0 = y_0$. Shifting $a$ to $t(w)a$ gives $(t(w)a)^2 = t(w + M_a w + y_0)$.
+
+Put $P = I + M_a = \begin{psmallmatrix} p & q \\ r & s \end{psmallmatrix}$, so $ps = qr$ and $p + s = 2$. Suppose first that $2$ does not divide all four entries of $P$. By B\'ezout's identity, the first column factors as $(p, r) = d(v_0, v_1)$ with $\gcd(v_0, v_1) = 1$, and $ps = qr$ yields $P = v \otimes (d, m)$ for some $m \in \Z$. Because $2 \nmid P$, we have $\gcd(d, m) = 1$ (checking $p = r = 0$ directly, where $s = 2$ and $q$ is odd). From $P y_0 = 2 y_0$ we get $y_0 = k v$ for some $k \in \Z$. Choosing $w \in \Z^2$ with $(d, m) \cdot w = -k$ gives $M_a w + w = -y_0$, so $(t(w)a)^2 = 1$ while $\pi(t(w)a) = \mathrm{sr}(k) \ne 1$, contradicting torsion-freeness.
+
+Thus $2 \mid P$, and $P/2$ is a rank-$1$ integer idempotent of trace~$1$. Factoring $P/2 = y \otimes \varphi$ with $\varphi(y) = 1$ gives $M_a v + v = 2\varphi(v)\,y$ and $\varphi(M_a v) = \varphi(v)$ for all $v \in \Z^2$. From $M_a y_0 = y_0$ we obtain $y_0 = \varphi(y_0)\,y$. If $\varphi(y_0) = 2j$ were even, then $w = -jy$ would give $(t(w)a)^2 = 1$, again contradicting torsion-freeness. Hence $\varphi(y_0) = 2j + 1$ is odd, and $a' = t(-jy) a$ satisfies $(a')^2 = t(y)$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:trace}
+{\normalfont (\leanf{Order/Flagship2/Reflection}{Flagship2\dt trace\us reflection\us product}, \leanf{Order/Flagship2/Reflection}{Flagship2\dt transverse\us of\us hyperbolic}, \leanf{Order/Flagship2/Reflection}{Flagship2\dt flipVec\us det\us ne\us zero})}
+Let $a_1, a_2$ be reflection axes with matrices $M_1, M_2 \in \GL_2(\Z)$. Then
+\[
+  \tr(M_1 M_2) + 2 = 4\,\varphi_1(y_2)\,\varphi_2(y_1).
+\]
+If $|\tr(M_1 M_2)| > 2$, then $a_1$ and $a_2$ are transverse and $\det(u_1, u_2) \ne 0$.
+\end{proposition}
+
+\begin{proof}
+Write $p_i = \varphi_i(1, 0)$ and $q_i = \varphi_i(0, 1)$, so $p_i y_{i,1} + q_i y_{i,2} = \varphi_i(y_i) = 1$. From $M_i v = 2\varphi_i(v)\,y_i - v$ we read off
+\[
+  M_i = \begin{pmatrix} 2 p_i y_{i,1} - 1 & 2 q_i y_{i,1} \\ 2 p_i y_{i,2} & 2 q_i y_{i,2} - 1 \end{pmatrix}.
+\]
+Expanding $\tr(M_1 M_2) + 2$ and subtracting $2(p_1 y_{1,1} + q_1 y_{1,2} - 1) + 2(p_2 y_{2,1} + q_2 y_{2,2} - 1) = 0$ leaves $4(p_1 y_{2,1} + q_1 y_{2,2})(p_2 y_{1,1} + q_2 y_{1,2}) = 4\varphi_1(y_2)\varphi_2(y_1)$.
+
+When $|\tr(M_1 M_2)| > 2$, we have $\tr(M_1 M_2) \ne -2$, so $\varphi_1(y_2)\varphi_2(y_1) \ne 0$ and the axes are transverse. We also have $\tr(M_1 M_2) \ne 2$, so $1 - \varphi_1(y_2)\varphi_2(y_1) \ne 0$. Using $p_i y_{i,1} + q_i y_{i,2} = 1$, a polynomial identity gives
+\[
+  (p_1 q_2 - q_1 p_2)(y_{1,1} y_{2,2} - y_{1,2} y_{2,1}) = 1 - \varphi_1(y_2)\varphi_2(y_1) \ne 0.
+\]
+Since $\det(u_1, u_2) = (-q_1) p_2 - p_1 (-q_2) = p_1 q_2 - q_1 p_2$, this forces $\det(u_1, u_2) \ne 0$.
+\end{proof}
+
+\section{Exact collision capacity \texorpdfstring{$\kappa(G) = 2$}{kappa(G) = 2}}
+\label{sec:capacity}
+
+The equality $\kappa(G) = 2$ splits into an upper bound from the rotation subgroup and a lower bound from a two-glide witness.
+
+\begin{proposition}
+\label{prop:upper}
+{\normalfont (\leanf{Order/Flagship2/RotationCeiling}{Flagship2\dt collisionCapacity\us le\us two\us of\us dihedral})}
+In any extension $1 \to L \to G \xrightarrow{\pi} \Dinf \to 1$ with $L \cong \Z^2$ and a lift $a_s$ of $\mathrm{sr}(0)$, the rotation subgroup $H = \pi^{-1}(\{\mathrm{r}(k) : k \in \Z\})$ has index~$2$ in $G$ and is left-orderable. Hence $\kappa(G) \le 2$.
+\end{proposition}
+
+\begin{proof}
+Sending $\mathrm{r}(k) \mapsto \mathrm{false}$ and $\mathrm{sr}(k) \mapsto \mathrm{true}$ induces a bijection $G/H \xrightarrow{\sim} \mathrm{Bool}$, so $[G : H] = 2$ (\leanf{Order/Flagship2/RotationCeiling}{Flagship2\dt rotSubgroup\us index}). Restricting $\pi$ to $H$ gives a homomorphism $q : H \to \Z$ with kernel $L \cong \Z^2$. Left-orderability passes to extensions (\leanf{Order/Flagship2/RotationCeiling}{Flagship2\dt isLeftOrderable\us of\us hom}): given left-invariant linear orders on $\ker q$ and $Q$, set $x < y$ if $q(x) < q(y)$, or if $q(x) = q(y)$ and $1 < x^{-1} y$ in $\ker q$. Applying this twice shows that $\Z^2$ and then $H$ are left-orderable (\leanf{Order/Flagship2/RotationCeiling}{Flagship2\dt rotSubgroup\us isLeftOrderable}), regardless of the sign of $\tr(\sigma_s\sigma_t)$. The coset ceiling (\leanf{Collision/Capacity}{Collision\dt collisionCapacity\us le\us index\us of\us isLeftOrderable}, \leanf{Order/Flagship2/CharterBridge}{QuantitativeCollision\dt Proofs\dt flagship1a\us coset\us ceiling}) gives $\kappa(G) \le [G : H] = 2$.
+\end{proof}
+
+For the lower bound, we use a two-glide criterion on a lattice chart $F : U \to G$ with $U$ abelian and $F(x+y) = F(x)F(y)$. A \emph{glide} on $F$ is a tuple $g = (b, w, u, s)$ with $b \in G$, $s \in \mathrm{End}(U)$, $b F(v) = F(s(v)) b$, $b^2 = F(w)$, $s(w) = w$, and $s(u) = -u$. Given a finite set $Y \subseteq U$, set $e_{\mathrm{true}} = u + w$, $e_{\mathrm{false}} = -u$, $v_{\mathrm{true}} = u$, $v_{\mathrm{false}} = -u$, and define
+\[
+  L_g(Y) = \bigcup_{t \in Y} \bigl\{F(s(t + e_i)),\, F(t + v_i) b : i \in \mathrm{Bool}\bigr\},
+  \qquad
+  R_g = \bigl\{F(e_i),\, F(v_i) b : i \in \mathrm{Bool}\bigr\}.
+\]
+Writing $A' = L_g(Y) A$ and $B' = B R_g$, the identities
+\begin{align*}
+  F(s(t + e_i)) F(y) F(v_j) b &= F(y + v_j) b F(t) F(e_i), \\
+  F(s(t + e_{\neg j})) F(y) F(e_j) &= F(y + v_j) b F(t) F(v_{\neg j}) b = F(s(t) + y + w + 2 v_j)
+\end{align*}
+pair off every outer product whenever even and odd left factors stay separated over $A$, except for the boundary core
+\[
+  \mathrm{next}_g(Y) = \bigcup_{t, y \in Y} \{s(t) + y,\, s(t) + y + w,\, s(t) + y + 2w\}.
+\]
+The set $\mathrm{next}_g(Y)$ does not depend on the flip vector $u$, while the repeated corner outputs sit at $s(t) + y + w \pm 2u$.
+
+\begin{proposition}
+\label{prop:nonup}
+Let $L_s, L_t$ be normalized reflection lifts with $\det(u_s, u_t) \ne 0$. Then $G$ fails the unique product property; hence $\kappa(G) \ge 2$ and $m_{\mathrm{unit}}(G) < \infty$ {\normalfont (\leanf{Order/Flagship2/TwoGlide}{Flagship2\dt TwoGlide\dt Glide\dt not\us uniqueProds\us of\us two\us glides}, \leanf{Order/Flagship2/TwoGlide}{Flagship2\dt not\us uniqueProds\us of\us reflectionLifts})}.
+\end{proposition}
+
+\begin{proof}
+For each integer $M \ge 1$, form glides $g_M = (a_s, y_s, M u_s, \sigma_s)$ and $k_M = (a_t, y_t, M u_t, \sigma_t)$ on $t : \Z^2 \to G$. Because $\mathrm{sr}(0)$ and $\mathrm{sr}(1)$ generate distinct cosets in $\Dinf$, the quotient $\pi : G \to \Dinf$ verifies coset separation for $g_M$ over $\{1\}$ and for $k_M$ over $L_{g_M}(\{0\})$. Composing the two steps gives nonempty finite sets $A_M = L_{k_M}(\mathrm{core}_{g_M}) L_{g_M}(\{0\})$ and $B_M = R_{g_M} R_{k_M}$. Every non-repeated product in $A_M B_M$ lies in $t(Y_0)$, where $Y_0 = \mathrm{next}_{k_M}(\mathrm{core}_{g_M})$ is a $27$-point subset of $\Z^2$ independent of $M$. Meanwhile, all four parallelogram corners
+\[
+  c \pm 2 M u_s \pm 2 M u_t, \qquad c = y_s + y_t,
+\]
+are repeated in $A_M B_M$.
+
+Since $D = \det(u_s, u_t) \ne 0$, Cramer's rule writes each $z \in Y_0$ as
+\[
+  2M|D|\,(z - c) = \alpha(z)\,(2 M u_s) + \beta(z)\,(2 M u_t)
+\]
+with integers $\alpha(z), \beta(z)$ independent of $M$. Setting $M = 1 + \max_{z \in Y_0} (|\alpha(z)| + |\beta(z)|)$ ensures $|\alpha(z)|, |\beta(z)| \le 2M|D|$ for every $z \in Y_0$. Each $z \in Y_0$ is then a positive rational convex combination of the four repeated corners (\leanf{Order/Flagship2/TwoGlide}{Flagship2\dt inConvexQuad\us of\us span}). Each convex combination produces a zero-sum list of shifts from $z$ into the repeated set. Taking the Minkowski sum of the resulting finite walk sets over the $27$ points of $Y_0$ gives a finite nonempty set $P \subseteq \Z^2$ such that every product in $(t(P) A_M) B_M$ has multiplicity at least~$2$. Hence $\neg\,\mathrm{UniqueProds}(G)$, which implies $\kappa(G) \ge 2$ (\leanf{Collision/Capacity}{Collision\dt two\us le\us collisionCapacity\us of\us not\us uniqueProds}) and $m_{\mathrm{unit}}(G) < \infty$ (\leanf{Collision/Units}{Collision\dt uniqueProds\us iff\us mUnit\us eq\us top}).
+\end{proof}
+
+\section{Laurent widths and the parity-protected block determinant}
+\label{sec:width}
+
+Let $k$ be a field and $k[\Z^2] = \mathrm{AddMonoidAlgebra}\ k\ (\Z \times \Z)$ (\leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt LaurentPoly}). For a linear form $p : \Z^2 \to \Z$ and nonzero $f \in k[\Z^2]$, define the extreme degree and directional width
+\[
+  \operatorname{top}_p(f) = \max_{v \in \supp f} p(v),
+  \qquad
+  w_p(f) = \operatorname{top}_p(f) + \operatorname{top}_{-p}(f) = \max_{x, y \in \supp f} (p(x) - p(y)) \ge 0
+\]
+(\leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt maxDegree}, \leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt width}).
+
+\begin{lemma}
+\label{lem:width-basic}
+{\normalfont (\leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt width\us mul}, \leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt single\us of\us isUnit})}
+For nonzero $f, g \in k[\Z^2]$ and any linear form $p : \Z^2 \to \Z$, we have $\operatorname{top}_p(fg) = \operatorname{top}_p(f) + \operatorname{top}_p(g)$ and $w_p(fg) = w_p(f) + w_p(g)$. In particular, $f \mid g$ implies $w_p(f) \le w_p(g)$, associated elements have equal widths, and every unit of $k[\Z^2]$ is a monomial.
+\end{lemma}
+
+\begin{proof}
+The leading faces $A = \{v \in \supp f : p(v) = \operatorname{top}_p(f)\}$ and $B = \{v \in \supp g : p(v) = \operatorname{top}_p(g)\}$ are nonempty finite subsets of $\Z^2$. Since $\Z^2$ has the unique-sum property, some sum $a + b \in A + B$ is uniquely represented in $A + B$, and by maximality of $p$ it is also uniquely represented in $\supp f + \supp g$. Its coefficient in $fg$ is $f_a g_b \ne 0$, proving $\operatorname{top}_p(fg) = \operatorname{top}_p(f) + \operatorname{top}_p(g)$. Additivity of $w_p$, divisibility monotonicity, and vanishing on units follow at once. If $u \in k[\Z^2]^\times$, then $w_p(u) = 0$ for both coordinate projections $p$, so $\supp u$ is a singleton.
+\end{proof}
+
+For a reflection axis $a = (y, \varphi, \sigma)$, write $\sigma(f)$ (\leanf{Order/Flagship2/LaurentWidth}{ReflectionAxis\dt flip}) for the induced automorphism of $k[\Z^2]$, $Y_a$ (\leanf{Order/Flagship2/LaurentWidth}{ReflectionAxis\dt monomialY}) for the monomial of $y$, and
+\[
+  \Delta_a(f, g) = f\,\sigma(f) - Y_a\,\sigma(g)\,g
+\]
+(\leanf{Order/Flagship2/LaurentWidth}{ReflectionAxis\dt delta}) for the block determinant.
+
+\begin{lemma}[Transverse width comparison]
+\label{lem:compare}
+{\normalfont (\leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt ReflectionAxis\dt width\us le\us of\us associated\us flip})}
+Let $a = (y, \varphi, \sigma)$ be a reflection axis and $p : \Z^2 \to \Z$ a linear form with $p(y) \ne 0$. If $f \in k[\Z^2]$ is nonzero and $\sigma(f) \sim f$, then $w_\varphi(f) \le w_p(f)$.
+\end{lemma}
+
+\begin{proof}
+Pick $x, z \in \supp f$ with $\varphi(x) - \varphi(z) = w_\varphi(f)$. Then $\sigma(x), \sigma(z) \in \supp \sigma(f)$, and $\sigma(f) \sim f$ implies $w_p(\sigma(f)) = w_p(f)$. Applying $p$ to $\sigma(v) + v = 2\varphi(v)\,y$ at $x$ and $z$ and subtracting gives
+\[
+  (p(x) - p(z)) + (p(\sigma(x)) - p(\sigma(z))) = 2(\varphi(x) - \varphi(z))\,p(y) = 2 w_\varphi(f)\,p(y).
+\]
+Both terms on the left have absolute value at most $w_p(f)$, while $|p(y)| \ge 1$. Taking signs according to the sign of $p(y)$ yields $2 w_\varphi(f) \le 2 |p(y)| w_\varphi(f) \le 2 w_p(f)$.
+\end{proof}
+
+\begin{lemma}[Parity-protected block determinant]
+\label{lem:delta}
+{\normalfont (\leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt ReflectionAxis\dt delta\us mixed}, \leanf{Order/Flagship2/LaurentWidth}{Flagship2\dt ReflectionAxis\dt delta\us bound})}
+For any reflection axis $a = (y, \varphi, \sigma)$ and $f, g \in k[\Z^2]$ with $g \ne 0$, we have $\Delta_a(f, g) \ne 0$ and
+\[
+  2 w_\varphi(g) \le w_\varphi(\Delta_a(f, g)).
+\]
+If also $f \ne 0$ and $w_\varphi(g) \le w_\varphi(f)$, then $2 w_\varphi(g) < w_\varphi(\Delta_a(f, g))$.
+\end{lemma}
+
+\begin{proof}
+If $f = 0$, then $\Delta_a(0, g) = -Y_a \sigma(g) g \ne 0$ has $\varphi$-width $2 w_\varphi(g)$ because $Y_a$ is a unit and $\sigma$ preserves $\varphi$. Assume now that $f \ne 0$ and $g \ne 0$. For $p \in \{\varphi, -\varphi\}$, invariance $p \circ \sigma = p$ gives
+\[
+  \operatorname{top}_p(f\,\sigma(f)) = 2 \operatorname{top}_p(f),
+  \qquad
+  \operatorname{top}_p(Y_a\,\sigma(g)\,g) = p(y) + 2 \operatorname{top}_p(g).
+\]
+Since $p(y) = \pm 1$ is odd, the two extreme degrees have opposite parity and never coincide, even in characteristic~$2$. Hence $\Delta_a(f, g) \ne 0$ and $\operatorname{top}_p(\Delta_a(f, g)) = \max(2 \operatorname{top}_p(f),\, p(y) + 2 \operatorname{top}_p(g))$ for $p = \pm\varphi$. Summing the two maxima gives
+\[
+  w_\varphi(\Delta_a(f, g)) = \max(2\operatorname{top}_\varphi f,\, 2\operatorname{top}_\varphi g + 1) + \max(2\operatorname{top}_{-\varphi} f,\, 2\operatorname{top}_{-\varphi} g - 1).
+\]
+This is at least $(2\operatorname{top}_\varphi g + 1) + (2\operatorname{top}_{-\varphi} g - 1) = 2 w_\varphi(g)$. If $w_\varphi(g) \le w_\varphi(f)$, at least one maximum strictly exceeds its $g$-branch: if $2\operatorname{top}_\varphi f \le 2\operatorname{top}_\varphi g + 1$ then $\operatorname{top}_\varphi f \le \operatorname{top}_\varphi g$, forcing $\operatorname{top}_{-\varphi} f \ge \operatorname{top}_{-\varphi} g$ and hence $2\operatorname{top}_{-\varphi} f > 2\operatorname{top}_{-\varphi} g - 1$. Thus $w_\varphi(\Delta_a(f, g)) > 2 w_\varphi(g)$.
+\end{proof}
+
+\section{Dihedral coordinates and alternating peeling}
+\label{sec:peel}
+
+Identify $\Dinf = \mathrm{DihedralGroup}\ 0$ with $\Z$ via the bijection $\iota : \Z \xrightarrow{\sim} \Dinf$ (\leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt dihedralOfInt}) sending $2k \mapsto \mathrm{r}(k)$ and $1 - 2k \mapsto \mathrm{sr}(k)$. Multiplication in $\Dinf$ becomes the signed-length law
+\[
+  i \star j = \begin{cases} i + j & \text{if } i \text{ is even,} \\ i - j & \text{if } i \text{ is odd} \end{cases}
+\]
+(\leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt dihedralProd}, \leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt dihedralOfInt\us prod}), with $\iota(0) = 1$, $\iota(1) = \mathrm{sr}(0)$, and $\iota(-1) = \mathrm{sr}(1)$. For $r \in \mathrm{Bool}$, put $\varepsilon(r) = 1$ if $r = \mathrm{true}$ and $-1$ if $r = \mathrm{false}$, and $\mathrm{endpt}(r, m) = \varepsilon(r) m$.
+
+Given normalized lifts $L_s, L_t$ with generators $a_{\mathrm{true}} = a_s$ and $a_{\mathrm{false}} = a_t$, let $g_i \in G$ ($i \in \Z$) be the alternating word of length $|i|$ starting with $a_{\mathrm{true}}$ for $i > 0$ and $a_{\mathrm{false}}$ for $i < 0$. Since $\pi(g_i) = \iota(i)$, the map $(v, i) \mapsto t(v) g_i$ is a bijection $\Z^2 \times \Z \xrightarrow{\sim} G$ (\leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt DihedralCoords\dt ofReflectionLifts}). Building coordinates directly from $\pi$ avoids any positive-cone assumption and handles positive and negative traces uniformly.
+
+Each $u \in k[G]$ splits uniquely into dihedral slices $u = \sum_{i \in \Z} u_i g_i$ with $u_i \in k[\Z^2]$ (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt slice}), where $k[\Z^2]$ sits in $k[G]$ via $f \mapsto f g_0$ (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt scalar}). For $r \in \mathrm{Bool}$ and $f, g \in k[\Z^2]$, define the left block operator $B_r(f, g) = f + g\,g_{\varepsilon(r)} \in k[G]$ (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt block}). From $g_{\varepsilon(r)} f = \sigma_r(f) g_{\varepsilon(r)}$ and $g_{\varepsilon(r)}^2 = Y_r$, a short calculation gives the adjugate identity (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt block\us mul\us adj}):
+\begin{equation}
+\label{eq:adj}
+  B_r(f, g)\, B_r(\sigma_r(f), -g) = \Delta_r(f, g) \in k[\Z^2].
+\end{equation}
+Whenever $\varepsilon(r) i \le 0$, reduced multiplication $g_{\varepsilon(r)} g_i = g_{\varepsilon(r) - i}$ gives the paired slice formulas (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt slice\us block\us mul}):
+\[
+  (B_r(f, g) u)_i = f u_i + Y_r g\,\sigma_r(u_{\varepsilon(r) - i}),
+  \qquad
+  (B_r(f, g) u)_{\varepsilon(r) - i} = f u_{\varepsilon(r) - i} + g\,\sigma_r(u_i).
+\]
+
+Call $u \in k[G]$ \emph{left scalar-invertible} (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt HasLeftScalarInv}) if $v u = d \in k[\Z^2] \setminus \{0\}$ for some $v \in k[G]$. Call $(r, m)$ a \emph{peak} of $u$ (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt HasPeak}) if $u_{\mathrm{endpt}(r, m)} \ne 0$ and $|j| \le m$ whenever $u_j \ne 0$.
+
+\begin{lemma}[Alternating peeling]
+\label{lem:peel}
+Suppose $u \in k[G]$ is left scalar-invertible and has a peak at $(r, m + 1)$ {\normalfont (\leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt DihedralCoords\dt peel\us step}, \leanf{Order/Flagship2/DihedralPeel}{Flagship2\dt DihedralCoords\dt monomial\us of\us isSingleCoset})}.
+\begin{enumerate}
+  \item The opposite endpoint slice vanishes: $u_{\mathrm{endpt}(\neg r, m + 1)} = 0$.
+  \item Putting $f = u_{\mathrm{endpt}(\neg r, m)}$ and $g = u_{\mathrm{endpt}(r, m + 1)} \ne 0$, the peeled element $z = B_r(\sigma_r(f), -g) u$ is left scalar-invertible, satisfies $B_r(f, g) z = \Delta_r(f, g) u$, and has a peak at $(\neg r, m)$.
+  \item Any unit $u \in k[G]^\times$ supported in a single coset ($u_j = 0$ for all $j \ne i$) is a monomial.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), let $v u = d \in k[\Z^2] \setminus \{0\}$ and pick a peak $i = \mathrm{endpt}(t, n)$ of $v$. If both $u_{m+1}$ and $u_{-(m+1)}$ were nonzero, one of $j = \pm(m+1)$ would uniquely maximize $|i \star j|$ at $n + m + 1 \ge 1$ over all pairs $(x, y)$ with $v_x, u_y \ne 0$. Then $(vu)_{i \star j} \ne 0$, contradicting $vu = d \in k[\Z^2]$.
+
+For (2), apply the paired slice formulas to $z = B_r(\sigma_r(f), -g) u$ at $i_0 = \mathrm{endpt}(\neg r, m)$, where $\varepsilon(r) - i_0 = \mathrm{endpt}(r, m+1)$. We get $z_{\varepsilon(r) - i_0} = \sigma_r(f) g - g \sigma_r(f) = 0$ and $z_{i_0} = \Delta_r(f, g) \ne 0$ by Lemma~\ref{lem:delta}. For $|x| > m$ with $x \ne \mathrm{endpt}(r, m+1)$, both $u_x$ and $u_{\varepsilon(r) - x}$ vanish by (1) and maximality of $m + 1$, so $z_x = 0$. Left denominator clearing (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt clear\us scalar}) carries $v u = d$ across $\Delta_r(f, g)$ to keep $z$ left scalar-invertible, and~\eqref{eq:adj} yields $B_r(f, g) z = \Delta_r(f, g) u$.
+
+For (3), if $u = u_i g_i$ and $u v = 1$, then $u_i \mid (uv)_0 = 1$ in $k[\Z^2]$. Thus $u_i$ is a unit of $k[\Z^2]$, hence a monomial by Lemma~\ref{lem:width-basic}.
+\end{proof}
+
+\section{Cut invariants and the width-descent proof}
+\label{sec:cuts}
+
+Since $k[\Z^2] \cong k[x^{\pm 1}][z^{\pm 1}]$ is a unique factorization domain (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt laurentPoly\us ufm}), the poset $\mathrm{Associates}(R)$ of $R = k[\Z^2]$ satisfies the descending chain condition under divisibility. We work over an arbitrary UFD $R$ and $R$-module $V$ with two $\sigma_r$-semilinear maps $a_r : V \to V$ ($r \in \mathrm{Bool}$) satisfying $a_r(c v) = \sigma_r(c) a_r(v)$ and $a_r^2(v) = y_r v$ for units $y_r \in R^\times$ (\leanf{Order/Flagship2/CutInvariant}{Flagship2\dt CutInvariant\dt SemilinearTurn}). In our setting, $V = k[G]$ as a left $k[\Z^2]$-module and $a_r(u) = g_{\varepsilon(r)} u$ (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt turns}).
+
+\subsection{Flag volumes, relative indices, and stabilizing cuts}
+
+For $v \in V$ and a finite list $A$ in $V$, define the \emph{column gcd}
+\[
+  d(v \mid A) = \gcd\bigl\{l(v) : l \in \mathrm{Hom}_R(V, R),\ l|_A = 0\bigr\} \in \mathrm{Associates}(R)
+\]
+(\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt colGcd}), which is realized by a finite sub-gcd by well-foundedness of divisibility in $\mathrm{Associates}(R)$. For any two linear forms $l, m$ killing $A$, the $2 \times 2$ determinant $l(v) m(w) - m(v) l(w)$ is divisible by $d(v \mid A)\,d(w \mid v :: A)$, and conversely any common divisor of these determinants divides $d(v \mid A)\,d(w \mid v :: A)$. This gives the exchange law
+\[
+  d(v \mid A)\,d(w \mid v :: A) = d(w \mid A)\,d(v \mid w :: A)
+\]
+(\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt colGcd\us exchange}), so the \emph{flag volume} $\mathrm{vol}(v_1, \dots, v_n) = \prod_{j=1}^n d(v_j \mid v_{j+1}, \dots, v_n)$ is permutation-invariant (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt flagVol\us perm}).
+
+For lists $A, B$ in $V$, the divisibilities $d(v \mid A) \mid d(v \mid A \mathbin{+\!+} B)$ define the \emph{relative index} $\mathrm{rel}(A, B) \in \mathrm{Associates}(R)$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt relIndex}) via $\mathrm{vol}(A \mathbin{+\!+} B) = \mathrm{rel}(A, B)\,\mathrm{vol}(A)\,\mathrm{vol}(B)$. Whenever $\mathrm{vol}(A \mathbin{+\!+} B) \ne 0$, the relative index is symmetric ($\mathrm{rel}(A, B) = \mathrm{rel}(B, A)$), depends only on the annihilator subspaces of $A$ and $B$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt relIndex\us congr}), obeys $\mathrm{rel}(a_r A, a_r B) = \sigma_r(\mathrm{rel}(A, B))$, and satisfies the single-vector move law (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt relIndex\us move})
+\begin{equation}
+\label{eq:move}
+  \mathrm{rel}(v :: A, B)\,d(v \mid A) = \mathrm{rel}(A, v :: B)\,d(v \mid B).
+\end{equation}
+
+Fix $u \in V$. Define alternating rays $\mathrm{ray}_r(u, 0) = []$, $\mathrm{ray}_r(u, n+1) = u :: a_r(\mathrm{ray}_{\neg r}(u, n))$, and branches $\mathrm{branch}_r(u, n) = a_r(\mathrm{ray}_{\neg r}(u, n))$. Call $u$ \emph{bounded} (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt Bounded}) if the sequences $n \mapsto d(u \mid \mathrm{branch}_r(u, n))$ divide a fixed nonzero associate for both $r \in \mathrm{Bool}$. In $k[G]$, any element with a right scalar inverse $u v = c \in k[\Z^2] \setminus \{0\}$ is bounded by $c$: the form $l_v(x) = (x v)_0$ kills every $\mathrm{branch}_r(u, n)$ because $g_{\mathrm{endpt}(r, j)} u v = g_{\mathrm{endpt}(r, j)} c$ has zero slice at~$0$ for $j \ge 1$ (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt bounded\us of\us hasRightScalarInv}).
+
+For bounded $u$, the sequence $d(u \mid \mathrm{branch}_r(u, n))$ stabilizes in $\mathrm{Associates}(R)$. Shifting along the alternating ray stabilizes the frontier column gcds, so $J_r(u; n, m) = \mathrm{rel}(\mathrm{ray}_{\neg r}(u, n), \mathrm{branch}_r(u, m))$ becomes constant for $n, m \ge N(u)$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt cutApprox\us eq\us cut}). Write $\operatorname{cut}_r(u) \in \mathrm{Associates}(R) \setminus \{0\}$ for this limit (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt cut}). Since $a_r$ swaps $\mathrm{ray}_{\neg r}(u, n)$ and $\mathrm{branch}_r(u, n)$ up to the unit $y_r$, symmetry of $\mathrm{rel}$ gives $\sigma_r(\operatorname{cut}_r(u)) = \operatorname{cut}_r(u)$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt cut\us fixed}). Moreover, if $d(u \mid \mathrm{branch}_q(u, i)) = d(u \mid [])$ for all $q, i$, then $\operatorname{cut}_r(u) = 1$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt cut\us eq\us one\us of\us uncoupled}). In $k[G]$ this holds for every unit $u \in k[G]^\times$ and every nonzero single-coset element (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us eq\us one\us of\us isUnit}, \leanf{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us eq\us one\us of\us isSingleCoset}).
+
+\subsection{Block changes, the balance equation, and width gain}
+
+For $f, g \in R$ with $\Delta_r(f, g) = f \sigma_r(f) - y_r \sigma_r(g) g \ne 0$, put $z = f u + g a_r(u)$ (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt change}). Since $a_r(z) = y_r \sigma_r(g) u + \sigma_r(f) a_r(u)$ has determinant $\Delta_r(f, g) \ne 0$, the pair $(z, a_r(z))$ has the same annihilator as $(u, a_r(u))$. By induction, $\mathrm{ray}_r(z, 2n)$ and $\mathrm{ray}_r(u, 2n)$ are annihilator-equivalent for every $n$. For $2n \ge \max(N(u), N(z))$, this gives two consequences:
+\begin{enumerate}
+  \item \emph{Opposite cut invariance} (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt cut\us change\us opposite}): $\operatorname{cut}_{\neg r}(z) = \operatorname{cut}_{\neg r}(u)$.
+  \item \emph{Middle-edge divisibilities} (\leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt balance\us eqn}, \leanf{Order/Flagship2/CutInvariant}{CutInvariant\dt margin\us bounds}): with $L_n(u) = \mathrm{branch}_{\neg r}(u, 2n)$, $a_0(u) = d(u \mid L_n(u))$, and $a_1(u) = d(a_r(u) \mid u :: L_n(u))$, the move law~\eqref{eq:move} and an $a_r$-shift yield the balance equation
+  \begin{equation}
+  \label{eq:balance}
+    \operatorname{cut}_r(u)\,a_0(u) = \operatorname{cut}_{\neg r}(u)\,\sigma_r(a_1(u)).
+  \end{equation}
+  Testing forms killing $u :: L_n(u)$ on $z = f u + g a_r(u)$ and forms killing $z :: L_n(u)$ on $g a_r(z) = \sigma_r(f) z - \Delta_r(f, g) u$ gives
+  \begin{equation}
+  \label{eq:margins}
+    a_0(z) \mid g\,a_1(u)
+    \qquad\text{and}\qquad
+    \Delta_r(f, g)\,a_0(u) \mid g\,a_1(z).
+  \end{equation}
+\end{enumerate}
+
+\begin{proposition}[Cut width gain]
+\label{prop:gain}
+{\normalfont (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us width\us gain})}
+For $R = k[\Z^2]$ and a turn matching a reflection axis $a_r = (y_r, \varphi_r, \sigma_r)$, if $u$ and $z = f u + g a_r(u)$ are bounded and $g \ne 0$, then
+\begin{equation}
+\label{eq:gain}
+  2 w_{\varphi_r}(\operatorname{cut}_{\neg r}(u)) + w_{\varphi_r}(\Delta_r(f, g))
+  \le w_{\varphi_r}(\operatorname{cut}_r(u)) + w_{\varphi_r}(\operatorname{cut}_r(z)) + 2 w_{\varphi_r}(g).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $w_{\varphi_r}$ is additive on associates, $\sigma_r$-invariant, and monotone under divisibility, applying $w_{\varphi_r}$ to~\eqref{eq:balance} for $u$ and $z$ (with $\operatorname{cut}_{\neg r}(z) = \operatorname{cut}_{\neg r}(u)$) gives
+\begin{align*}
+  w_{\varphi_r}(\operatorname{cut}_r(u)) + w_{\varphi_r}(a_0(u)) &= w_{\varphi_r}(\operatorname{cut}_{\neg r}(u)) + w_{\varphi_r}(a_1(u)), \\
+  w_{\varphi_r}(\operatorname{cut}_r(z)) + w_{\varphi_r}(a_0(z)) &= w_{\varphi_r}(\operatorname{cut}_{\neg r}(u)) + w_{\varphi_r}(a_1(z)).
+\end{align*}
+Applying $w_{\varphi_r}$ to~\eqref{eq:margins} gives $w_{\varphi_r}(a_0(z)) \le w_{\varphi_r}(g) + w_{\varphi_r}(a_1(u))$ and $w_{\varphi_r}(\Delta_r(f, g)) + w_{\varphi_r}(a_0(u)) \le w_{\varphi_r}(g) + w_{\varphi_r}(a_1(z))$. Adding those two bounds and substituting the two balance equations cancels all four edge widths and leaves~\eqref{eq:gain}.
+\end{proof}
+
+\subsection{Strict meter growth and descent to integral domains}
+
+For $u \in k[G]$ and $r \in \mathrm{Bool}$, define the width meter $\mu_r(u) = w_{\varphi_r}(\operatorname{cut}_r(u))$ (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt meter}).
+
+\begin{theorem}[Strict meter growth and trivial units]
+\label{thm:units}
+{\normalfont (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt meter\us strict\us growth}, \leanf{Order/Flagship2/WidthDescent}{Flagship2\dt hasTrivialUnits\us of\us reflectionLifts})}
+Assume that the two reflection axes $a_s, a_t$ are transverse.
+\begin{enumerate}
+  \item Every element $u \in k[G]$ that is both left and right scalar-invertible with peak $(r, m)$ either lies in a single dihedral coset or satisfies $\mu_{\neg r}(u) < \mu_r(u)$.
+  \item Over every commutative integral domain $R$, the group ring $R[G]$ has only trivial units, so $u_R(G) = \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove (1) by induction on $m$. For $m = 0$, $u$ is supported at index~$0$, a single coset. For $m + 1$, Lemma~\ref{lem:peel} gives $f, g \in k[\Z^2]$ with $g \ne 0$ such that $z = B_r(\sigma_r(f), -g) u$ is left scalar-invertible with peak $(\neg r, m)$ and $B_r(f, g) z = \Delta_r(f, g) u$. Multiplying by $B_r(\sigma_r(f), -g)$ and the $\sigma_r$-norm of the right scalar of $u$ keeps $z$ right scalar-invertible (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt hasRightScalarInv\us block\us mul}). Left multiplication by a nonzero scalar preserves all cuts (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us scalar\us mul}), so $\mu_b(B_r(f, g) z) = \mu_b(u)$ for both $b \in \mathrm{Bool}$. Opposite cut invariance and Proposition~\ref{prop:gain} applied to $B_r(f, g) z$ give $\mu_{\neg r}(u) = \mu_{\neg r}(z)$ and
+\begin{equation}
+\label{eq:step-gain}
+  2 w_{\varphi_r}(\operatorname{cut}_{\neg r}(z)) + w_{\varphi_r}(\Delta_r(f, g))
+  \le \mu_r(z) + \mu_r(u) + 2 w_{\varphi_r}(g).
+\end{equation}
+
+Apply the induction hypothesis to $z$ at $(\neg r, m)$. First suppose $z$ lies in a single coset. If $f = 0$, then $B_r(0, g) z = \Delta_r(0, g) u$ also lies in a single coset (\leanf{Order/Flagship2/DihedralPeel}{DihedralCoords\dt isSingleCoset\us block\us zero}), and so does $u$. If $f \ne 0$, then $\operatorname{cut}_s(z) = \operatorname{cut}_t(z) = 1$, so $\mu_{\neg r}(u) = \mu_{\neg r}(z) = 0$. When $w_{\varphi_r}(g) \le w_{\varphi_r}(f)$, inequality~\eqref{eq:step-gain} and the strict part of Lemma~\ref{lem:delta} give $0 < w_{\varphi_r}(\Delta_r(f, g)) - 2 w_{\varphi_r}(g) \le \mu_r(u)$. When $w_{\varphi_r}(f) < w_{\varphi_r}(g)$, replace $z$ by the single-coset element $z' = g_{\varepsilon(r)} z$ and use $B_r(Y_r g, f) z' = Y_r B_r(f, g) z$ with $w_{\varphi_r}(f) < w_{\varphi_r}(Y_r g)$ to obtain $0 < \mu_r(u)$ (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt meter\us pos\us of\us singleCoset}).
+
+Second, suppose $\mu_r(z) < \mu_{\neg r}(z)$. Since $\operatorname{cut}_{\neg r}(z)$ is $\sigma_{\neg r}$-fixed and the axes are transverse ($\varphi_r(y_{\neg r}) \ne 0$), Lemma~\ref{lem:compare} gives $\mu_{\neg r}(z) = w_{\varphi_{\neg r}}(\operatorname{cut}_{\neg r}(z)) \le w_{\varphi_r}(\operatorname{cut}_{\neg r}(z))$ (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us width\us reflect\us le}). Combining this with $2 w_{\varphi_r}(g) \le w_{\varphi_r}(\Delta_r(f, g))$ (Lemma~\ref{lem:delta}) and~\eqref{eq:step-gain} yields
+\[
+  2 \mu_{\neg r}(z) \le 2 w_{\varphi_r}(\operatorname{cut}_{\neg r}(z)) \le \mu_r(z) + \mu_r(u) < \mu_{\neg r}(z) + \mu_r(u).
+\]
+Cancelling $\mu_{\neg r}(z)$ leaves $\mu_{\neg r}(u) = \mu_{\neg r}(z) < \mu_r(u)$, closing the induction.
+
+For (2), set $k = \Frac(R)$ and let $u \in k[G]^\times$. Then $u$ is left and right scalar-invertible, and $\operatorname{cut}_s(u) = \operatorname{cut}_t(u) = 1$, so $\mu_s(u) = \mu_t(u) = 0$. Part~(1) forces $u$ into a single coset, and Lemma~\ref{lem:peel}(3) makes $u$ a monomial in $k[G]$. Since $R \hookrightarrow \Frac(R)$ is injective, $R[G] \hookrightarrow k[G]$ preserves supports (\leanf{Order/Flagship2/WidthDescent}{Flagship2\dt hasTrivialUnits\us of\us fractionRing}), so every unit of $R[G]$ has the form $rg$ with $r \in R^\times$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:normalize} to $a_s$ and $a_t$ to obtain normalized reflection lifts $L_s, L_t$ with unchanged conjugation matrices. Proposition~\ref{prop:trace} yields transversality and $\det(u_s, u_t) \ne 0$ from $|\tr(\sigma_s\sigma_t)| > 2$. Proposition~\ref{prop:upper} gives $\kappa(G) \le 2$, Proposition~\ref{prop:nonup} gives $\kappa(G) \ge 2$ and $m_{\mathrm{unit}}(G) < \infty$, and Theorem~\ref{thm:units} gives trivial units over every commutative integral domain $R$, so $u_R(G) = \infty$.
+\end{proof}
+
+\section{Lean 4 formalization map}
+\label{sec:map}
+
+The Lean~4.35 formalization builds on the shared \leanfile{Collision} library (\leanfile{Collision/Diffuse}, \leanfile{Collision/Capacity}, \leanfile{Collision/Units}). The bridge file \leanfile{Order/CollisionBridge} proves that \leanf{Collision/Diffuse}{Collision\dt Diffuse} agrees with the repository's two earlier notions, \texttt{\footnotesize HigherRank.Diffuse} and \texttt{\footnotesize Fibres.Diffuse}. The entire proof of Theorem~\ref{thm:main} is conceptual, with no finite certificates or brute-force enumerations, and relies only on Lean's three standard axioms (\texttt{\footnotesize propext}, \texttt{\footnotesize Classical.choice}, \texttt{\footnotesize Quot.sound}). All four headline statements are restated verbatim in \leanfile{Order/Flagship2/CharterMatch} against the definitions in \leanfile{Order/Flagship2/Charter}.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.5cm}@{}}
+\toprule
+Result in this note & Lean file & Declaration name \\
+\midrule
+Theorem~\ref{thm:main} & \leanfilesm{Order/Flagship2}{Order/Flagship2.lean} & \leanfsm{Order/Flagship2}{QuantitativeCollision\dt Proofs\dt flagship2\us hyperbolic\us dihedral\us separation} \\
+Capacity/unit bridges & \leanfilesm{Order/Flagship2/CharterBridge}{Order/Flagship2/CharterBridge.lean} & \leanfsm{Order/Flagship2/CharterBridge}{uniqueProds\us iff\us capacity\us eq\us one}, \leanfsm{Order/Flagship2/CharterBridge}{mUnit\us le\us unitSupport} \\
+Coset ceiling & \leanfilesm{Order/Flagship2/CharterBridge}{Order/Flagship2/CharterBridge.lean} & \leanfsm{Order/Flagship2/CharterBridge}{flagship1a\us coset\us ceiling} \\
+Diffuseness bridges & \leanfilesm{Order/CollisionBridge}{Order/CollisionBridge.lean} & \leanfsm{Order/CollisionBridge}{Collision\dt diffuse\us iff\us higherRank}, \leanfsm{Order/CollisionBridge}{Collision\dt diffuse\us iff\us fibres} \\
+Lemma~\ref{lem:normalize} & \leanfilesm{Order/Flagship2/Reflection}{Order/Flagship2/Reflection.lean} & \leanfsm{Order/Flagship2/Reflection}{Flagship2\dt normalize\us reflection} \\
+Proposition~\ref{prop:trace} & \leanfilesm{Order/Flagship2/Reflection}{Order/Flagship2/Reflection.lean} & \leanfsm{Order/Flagship2/Reflection}{trace\us reflection\us product}, \leanfsm{Order/Flagship2/Reflection}{transverse\us of\us hyperbolic}, \leanfsm{Order/Flagship2/Reflection}{flipVec\us det\us ne\us zero} \\
+Proposition~\ref{prop:upper} & \leanfilesm{Order/Flagship2/RotationCeiling}{Order/Flagship2/RotationCeiling.lean} & \leanfsm{Order/Flagship2/RotationCeiling}{isLeftOrderable\us of\us hom}, \leanfsm{Order/Flagship2/RotationCeiling}{collisionCapacity\us le\us two\us of\us dihedral} \\
+Proposition~\ref{prop:nonup} & \leanfilesm{Order/Flagship2/TwoGlide}{Order/Flagship2/TwoGlide.lean} & \leanfsm{Order/Flagship2/TwoGlide}{not\us uniqueProds\us of\us two\us glides}, \leanfsm{Order/Flagship2/TwoGlide}{not\us uniqueProds\us of\us reflectionLifts} \\
+Lemmas~\ref{lem:width-basic}--\ref{lem:delta} & \leanfilesm{Order/Flagship2/LaurentWidth}{Order/Flagship2/LaurentWidth.lean} & \leanfsm{Order/Flagship2/LaurentWidth}{width\us mul}, \leanfsm{Order/Flagship2/LaurentWidth}{single\us of\us isUnit}, \leanfsm{Order/Flagship2/LaurentWidth}{width\us le\us of\us associated\us flip}, \leanfsm{Order/Flagship2/LaurentWidth}{delta\us mixed} \\
+Lemma~\ref{lem:peel} & \leanfilesm{Order/Flagship2/DihedralPeel}{Order/Flagship2/DihedralPeel.lean} & \leanfsm{Order/Flagship2/DihedralPeel}{dihedralOfInt}, \leanfsm{Order/Flagship2/DihedralPeel}{peel\us step}, \leanfsm{Order/Flagship2/DihedralPeel}{monomial\us of\us isSingleCoset} \\
+Section~\ref{sec:cuts} cuts & \leanfilesm{Order/Flagship2/CutInvariant}{Order/Flagship2/CutInvariant.lean} & \leanfsm{Order/Flagship2/CutInvariant}{cut\us fixed}, \leanfsm{Order/Flagship2/CutInvariant}{cut\us change\us opposite}, \leanfsm{Order/Flagship2/CutInvariant}{balance\us eqn}, \leanfsm{Order/Flagship2/CutInvariant}{margin\us bounds} \\
+Proposition~\ref{prop:gain} & \leanfilesm{Order/Flagship2/WidthDescent}{Order/Flagship2/WidthDescent.lean} & \leanfsm{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us width\us gain}, \leanfsm{Order/Flagship2/WidthDescent}{Flagship2\dt cut\us width\us reflect\us le} \\
+Theorem~\ref{thm:units} & \leanfilesm{Order/Flagship2/WidthDescent}{Order/Flagship2/WidthDescent.lean} & \leanfsm{Order/Flagship2/WidthDescent}{meter\us strict\us growth}, \leanfsm{Order/Flagship2/WidthDescent}{hasTrivialUnits\us of\us reflectionLifts} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{bm} L. Bartholdi and R. Mikhailov,
+\emph{Twisted-unitary units in the integral group ring of the Promislow group},
+\arx{2612.05945} (2026).
+\bibitem{gardam} G. Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann. of Math. (2) \textbf{194} (2021), 967--979; \arx{2102.11818}.
+\bibitem{ms} I. Mian and S. Siddique,
+\emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
+\arx{2609.22380} (2026).
+\bibitem{promislow} S. D. Promislow,
+\href{https://doi.org/10.4153/CMB-1988-028-4}{\emph{A simple example of a torsion-free, non unique product group}},
+Canad. Math. Bull. \textbf{31} (1988), 180--183.
+\bibitem{gardamnote} M. Watson,
+\emph{A torsion-free group without unique products and with only trivial units},
+\href{\repo/Gardam.pdf}{\texttt{Gardam.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}

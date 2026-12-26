@@ -1,11 +1,15 @@
 name = "uniqueproducts"
 version = "0.1.0"
-defaultTargets = ["Order", "Challenge", "Solution"]
+defaultTargets = ["Collision", "Order", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Collision"
+leanOptions = { maxSynthPendingDepth = 3 }
 
 [[lean_lib]]
 name = "Order"
