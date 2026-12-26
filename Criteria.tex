@@ -635,11 +635,244 @@ Theorem~\ref{thm:m036} & \leansm{M036}{M036.lean}, \leansm{M036Data}{M036Data.le
 
 The external (non-formalized) inputs cited in this paper are the topological identifications of the concrete matrix groups $\Gamma_{\mathrm{m016}}$, $\Gamma_{\mathrm{m036}}$, and $\Gamma_{N_5}$ with $\pi_1(\mathrm{m016}(-2,3))$, $\pi_1(\mathrm{m036}(-3,2))$, and $\pi_1(N_5)$ via their faithful geometric holonomy representations, the volumes and $b_1(N_5) = 0$ computed in SnapPy~\cite{snappy}, the cited $3$-manifold results of~\cite{agol,brw,brodskii,kr,zung}, and all computational tables and search observations in Section~\ref{sec:census}.
 
+
+\section{Minimal-polynomial dichotomy for universal Frobenius extremal ratios and higher-rank bisector failure}
+\label{sec:mupoly}
+
+The proof of the complex-trace extremal principle in Section~\ref{sec:trace} relied on a single algebraic fact about $\SL_2(\C)$, namely $g + g^{-1} = \tr(g) I$, paired with maximization of the Frobenius norm. It is natural to ask how far the same Frobenius-maximizer method reaches inside $\GL_n(\C)$ and $\GL_n(\R)$ for general $n \ge 1$, and whether Bowditch's geometric bisector separation of Section~\ref{sec:bisector} has an analogue on higher-rank symmetric spaces such as $\SL_n(\R)/\mathrm{SO}(n)$.
+
+To answer both questions sharply, fix $n \ge 1$, a field $K \in \{\R, \C\}$, and an invertible matrix $h \in \GL_n(K)$. For any pair $a, b \in \GL_n(K)$, write $\|M\|_F = (\sum_{i,j} |M_{ij}|^2)^{1/2}$ for the Frobenius norm and define the Frobenius extremal ratio
+\[
+  R_F(h; a, b) := \frac{\max\bigl(\|a h b\|_F,\; \|a h^{-1} b\|_F\bigr)}{\|a b\|_F},
+  \qquad
+  \mu_F^K(h) := \inf_{a, b \in \GL_n(K)} R_F(h; a, b).
+\]
+We write simply $\mu_F(h)$ when $K = \C$. Whenever $h$ is a collision step or midpoint witness at a shifted Frobenius maximizer, we have $R_F(h; a, b) \le 1$ for some $a, b \in \GL_n(K)$, so any lower bound on $\mu_F^K(h)$ directly constrains what matrices can appear at Frobenius peaks.
+
+The key mechanism fits in one line. Suppose the minimal polynomial $m_h(t)$ of $h$ over $\C$ has degree $2$, say $m_h(t) = (t - \alpha)(t - \beta)$ with $\alpha, \beta \in \C^\times$. Multiplying $h^2 - (\alpha + \beta)h + \alpha\beta I = 0$ by $h^{-1}$ gives the linear identity
+\begin{equation}
+\label{eq:mupoly-key}
+  h + \alpha\beta\, h^{-1} = (\alpha + \beta) I.
+\end{equation}
+Multiplying~\eqref{eq:mupoly-key} on the left by $a$ and on the right by $b$ yields $(\alpha + \beta)ab = a h b + \alpha\beta\, a h^{-1} b$, and the triangle inequality immediately produces
+\[
+  |\alpha + \beta|\,\|a b\|_F
+  \le \|a h b\|_F + |\alpha\beta|\,\|a h^{-1} b\|_F
+  \le (1 + |\alpha\beta|) \max\bigl(\|a h b\|_F,\; \|a h^{-1} b\|_F\bigr),
+\]
+hence $\mu_F(h) \ge |\alpha + \beta| / (1 + |\alpha\beta|)$.
+
+The main result of this section is that this one-line estimate is exact across all of $\GL_n(\C)$ and $\GL_n(\R)$, is strictly never attained by invertible $a$ and $b$ once $h$ is non-scalar, and collapses identically to $0$ as soon as $\deg m_h \ge 3$. This dichotomy recovers the $\SL_2(\C)$ trace principle verbatim at $n = 2$, excludes every nontrivial $2$-Jordan unipotent (including every elementary transvection) from appearing at a shifted Frobenius maximizer in any dimension, and exposes a sharp barrier in higher rank: Frobenius maximizers see only elements of minimal polynomial degree at most $2$, while the degree-$\ge 3$ basis construction destroys Bowditch bisector separation on $\SL_n(\R)/\mathrm{SO}(n)$ ($n \ge 3$) for every smooth $S_n$-invariant Finsler metric, including the $\mathrm{CAT}(0)$ Riemannian metric.
+
+\subsection{The minimal-polynomial dichotomy and strict non-attainment}
+\label{subsec:mupoly-dichotomy}
+
+\begin{thm}[Minimal-polynomial dichotomy, strict non-attainment, and real--complex invariance]
+\label{thm:mupoly-dichotomy}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\footnotesize MuPoly\dt Proved}}, Table~\ref{tab:mupoly-lean})}
+Let $n \ge 1$ and $h \in \GL_n(\C)$ with minimal polynomial $m_h \in \C[t]$.
+\begin{enumerate}
+\item[(a)] The universal Frobenius extremal ratio $\mu_F(h)$ is determined by $m_h$ alone:
+\[
+  \mu_F(h) =
+  \begin{cases}
+    \max(|\alpha|, |\alpha|^{-1}) & \text{if } m_h(t) = t - \alpha, \\[4pt]
+    \dfrac{|\alpha + \beta|}{1 + |\alpha\beta|} & \text{if } m_h(t) = (t - \alpha)(t - \beta), \\[8pt]
+    0 & \text{if } \deg m_h \ge 3.
+  \end{cases}
+\]
+The degree-$2$ formula covers both $\alpha = -\beta$ (giving $0$) and non-diagonalizable $2$-Jordan matrices $\alpha = \beta$ (giving $2|\alpha| / (1 + |\alpha|^2)$).
+\item[(b)] If $\deg m_h = 1$, then $R_F(h; a, b) = \mu_F(h)$ for every $a, b \in \GL_n(\C)$. If $\deg m_h \ge 2$, then the infimum is strictly never attained: $\mu_F(h) < R_F(h; a, b)$ for all $a, b \in \GL_n(\C)$.
+\item[(c)] If $h \in \GL_n(\R)$, restricting $(a, b)$ to $\GL_n(\R)$ yields the identical value $\mu_F^\R(h) = \mu_F^\C(h)$. In particular, if $m_h(t) = t^2 - s t + p \in \R[t]$ (including irreducible real quadratics with complex conjugate roots), then $\mu_F^\R(h) = |s| / (1 + |p|)$, and if $\deg m_h \ge 3$, then $\mu_F^\R(h) = 0$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Because $n \ge 1$ and $h \in \GL_n(K)$ is invertible, $m_h$ has degree at least $1$ and nonzero constant term, and every invertible matrix $M \in \GL_n(K)$ is nonzero with $\|M\|_F > 0$.
+
+If $m_h(t) = t - \alpha$, then $h = \alpha I$ with $\alpha \ne 0$. For every $a, b \in \GL_n(\C)$ we have $\|a h b\|_F = |\alpha|\,\|a b\|_F$ and $\|a h^{-1} b\|_F = |\alpha|^{-1}\|a b\|_F$, so $R_F(h; a, b) = \max(|\alpha|, |\alpha|^{-1})$ identically. This establishes the degree-$1$ case of~(a) and the attainment half of~(b).
+
+Now suppose $m_h(t) = (t - \alpha)(t - \beta) = t^2 - s t + p$ over $\C$, where $s = \alpha + \beta$ and $p = \alpha\beta \ne 0$. The one-line estimate from~\eqref{eq:mupoly-key} already gives $R_F(h; a, b) \ge |s| / (1 + |p|)$ for all $a, b \in \GL_n(\C)$. We show that this inequality is strict. If $s = 0$, then $|s| / (1 + |p|) = 0 < R_F(h; a, b)$ because $\|a h b\|_F > 0$. If $s \ne 0$ and equality holds at some $(a, b) \in \GL_n(\C)^2$, then both steps in
+\[
+  |s|\,\|a b\|_F = \|a h b + p\, a h^{-1} b\|_F \le \|a h b\|_F + |p|\,\|a h^{-1} b\|_F \le (1 + |p|)\max\bigl(\|a h b\|_F,\; \|a h^{-1} b\|_F\bigr)
+\]
+must be equalities. Since $p \ne 0$, equality in the second step forces $\|a h b\|_F = \|a h^{-1} b\|_F$. Because the Frobenius norm comes from a Hermitian inner product, equality in the triangle inequality $\|X + Y\|_F = \|X\|_F + \|Y\|_F$ for nonzero matrices $X = a h b$ and $Y = p\, a h^{-1} b$ forces $Y = \lambda X$ for a positive real scalar $\lambda > 0$. Comparing norms yields $\lambda = \|Y\|_F / \|X\|_F = |p|$, so $p\, a h^{-1} b = |p|\, a h b$. Cancelling the invertible matrices $a$ and $b$ on the left and right gives $h^2 = \eta I$, where $\eta = p / |p|$. Subtracting $h^2 - \eta I = 0$ from $h^2 - s h + p I = 0$ leaves $s h = (\eta + p)I$, which implies that $h$ is a scalar matrix since $s \ne 0$, contradicting $\deg m_h = 2$.
+
+To build matching approaching pairs in degree $2$, work directly over $K \in \{\R, \C\}$ with $m_h(t) = t^2 - s t + p \in K[t]$ ($p \ne 0$). Because $\deg m_h = 2$, the matrix $h$ is not scalar, so there exists a vector $v \in K^n$ that is not an eigenvector of $h$ (otherwise every pair of vectors would be linearly dependent or share the same eigenvalue, forcing $h$ to be scalar). Thus $\{v, h v\}$ is linearly independent over $K$.
+
+In the case $s = 0$, identity~\eqref{eq:mupoly-key} reads $h^{-1} v = -p^{-1} h v$. Since $\{v, h v\}$ is linearly independent (in particular $n \ge 2$), complete it to a basis $\{w_1, \dots, w_n\}$ of $K^n$ with $w_1 = v$ and $w_2 = h v$. For $\varepsilon > 0$, define $a_\varepsilon \in \GL_n(K)$ by $a_\varepsilon w_1 = e_1$, $a_\varepsilon w_2 = \varepsilon e_2$, and $a_\varepsilon w_k = e_k$ for $k \ge 3$. For $M \ge 1$, let $b_M \in \GL_n(K)$ be the matrix with columns $M w_1, M^{-1} w_2, \dots, M^{-1} w_n$. For any matrix $A \in M_n(K)$, the squared Frobenius norm $\|A b_M\|_F^2 = M^2 \|A w_1\|_2^2 + M^{-2} \sum_{k=2}^n \|A w_k\|_2^2$ satisfies $\|A b_M\|_F / M \to \|A w_1\|_2$ as $M \to \infty$. Applying this to $A = a_\varepsilon$, $a_\varepsilon h$, and $a_\varepsilon h^{-1}$ gives
+\[
+  \lim_{M \to \infty} R_F(h; a_\varepsilon, b_M)
+  = \frac{\max\bigl(\|a_\varepsilon h v\|_2,\; \|a_\varepsilon h^{-1} v\|_2\bigr)}{\|a_\varepsilon v\|_2}
+  = \frac{\max(\varepsilon,\; |p|^{-1}\varepsilon)}{1}
+  = \varepsilon \max(1, |p|^{-1}).
+\]
+Letting $\varepsilon \to 0^+$ yields $\mu_F^K(h) = 0$.
+
+In the case $s \ne 0$, set $\eta = p / |p|$ (note that when $K = \R$ we have $p \in \R^\times$ and hence $\eta = \pm 1 \in \R$, even when $m_h$ is irreducible over $\R$). Put $w_1 = h v$ and $w_2 = \eta h^{-1} v \in K^n$, so that~\eqref{eq:mupoly-key} reads $w_1 + |p|\, w_2 = h v + p\, h^{-1} v = s v$. We claim $\{w_1, w_2\}$ is linearly independent over $K$. Indeed, $w_1 = h v \ne 0$, and if $w_2 = \lambda w_1$ for some $\lambda \in K$, then $h^{-1} v = \eta^{-1}\lambda h v$, and substituting into $h v + p h^{-1} v = s v$ gives $(1 + |p|\lambda) h v = s v$, contradicting that $v$ is not an eigenvector of $h$ (since $s \ne 0$). Complete $\{w_1, w_2\}$ to a basis $\{w_1, \dots, w_n\}$ of $K^n$. Because $v = s^{-1}(w_1 + |p| w_2)$ has nonzero $w_1$-coefficient $s^{-1}$, replacing $w_1$ by $v$ gives another basis $\{v, w_2, \dots, w_n\}$ of $K^n$. For $\delta > 0$, define $a_\delta \in \GL_n(K)$ by $a_\delta w_1 = e_1$, $a_\delta w_2 = e_1 + \delta e_2$, and $a_\delta w_k = e_k$ for $k \ge 3$, and let $b_M \in \GL_n(K)$ have columns $M v, M^{-1} w_2, \dots, M^{-1} w_n$. As $M \to \infty$, the first column dominates, giving $\|a_\delta h b_M\|_F / M \to \|a_\delta w_1\|_2 = 1$, $\|a_\delta h^{-1} b_M\|_F / M \to |\eta|^{-1}\|a_\delta w_2\|_2 = \sqrt{1 + \delta^2}$, and $\|a_\delta b_M\|_F / M \to \|a_\delta v\|_2 = \|(1 + |p|)e_1 + |p|\delta e_2\|_2 / |s|$. Thus
+\[
+  \mu_F^K(h) \le \lim_{M \to \infty} R_F(h; a_\delta, b_M)
+  = \frac{|s|\sqrt{1 + \delta^2}}{\sqrt{(1 + |p|)^2 + |p|^2 \delta^2}}
+  \xrightarrow{\delta \to 0^+} \frac{|s|}{1 + |p|}.
+\]
+Combining with the lower bound proves $\mu_F(h) = |\alpha + \beta| / (1 + |\alpha\beta|)$ over $\C$ and $\mu_F^\R(h) = |s| / (1 + |p|)$ over $\R$.
+
+Finally, suppose $\deg m_h \ge 3$ over $K \in \{\R, \C\}$ (in particular $n \ge 3$). By the structure theorem for finitely generated torsion modules over the principal ideal domain $K[t]$ (equivalently, rational canonical form), there exists a vector $u \in K^n$ whose annihilator ideal in $K[t]$ is generated by $m_h$. Because $\deg m_h \ge 3$, the three vectors $u, h u, h^2 u$ are linearly independent over $K$. Putting $v = h u$, it follows that $w_1 = v$, $w_2 = h v = h^2 u$, and $w_3 = h^{-1} v = u$ are linearly independent over $K$. Complete $\{w_1, w_2, w_3\}$ to a basis $\{w_1, \dots, w_n\}$ of $K^n$. For $\varepsilon > 0$, define $T_\varepsilon \in \GL_n(K)$ by $T_\varepsilon w_1 = e_1$, $T_\varepsilon w_2 = \varepsilon e_2$, $T_\varepsilon w_3 = \varepsilon e_3$, and $T_\varepsilon w_k = e_k$ for $k \ge 4$, and let $b_M \in \GL_n(K)$ have columns $M w_1, M^{-1} w_2, \dots, M^{-1} w_n$. As $M \to \infty$, $R_F(h; T_\varepsilon, b_M) \to \max(\|T_\varepsilon w_2\|_2, \|T_\varepsilon w_3\|_2) / \|T_\varepsilon w_1\|_2 = \varepsilon$, so letting $\varepsilon \to 0^+$ gives $\mu_F^K(h) = 0$. Strict non-attainment in degree $\ge 3$ is immediate because $R_F(h; a, b) > 0$ for all $a, b \in \GL_n(\C)$.
+
+For~(c), let $h \in \GL_n(\R)$. Extending scalars along $\R \hookrightarrow \C$ leaves the minimal polynomial unchanged (if $q \in \C[t]$ annihilates $h$, so do its real and imaginary parts in $\R[t]$). Since $\GL_n(\R) \subseteq \GL_n(\C)$ we have $\mu_F^\C(h) \le \mu_F^\R(h)$, while the real constructions above in degrees $1$, $2$, and $\ge 3$ match the complex formula in every case, forcing $\mu_F^\R(h) = \mu_F^\C(h)$.
+\end{proof}
+
+\begin{remark}[Literature context and general matrix norms; paper commentary]
+\label{rem:mupoly-context}
+It is helpful to contrast $\mu_F(h)$ with classical similarity infima in matrix analysis. By Householder's theorem~\cite[Theorem~5.6.10]{hj}, the infimum of an operator norm over similarity $\inf_{S \in \GL_n(\C)} \|S h S^{-1}\|_{\mathrm{op}}$ equals the spectral radius $\rho(h)$, and by Rota and Strang~\cite{rs} (see also Ando and Shih~\cite{as}), the simultaneous infimum $\inf_{S \in \GL_n(\C)} \max(\|S h S^{-1}\|, \|S h^{-1} S^{-1}\|)$ equals the joint spectral radius $\hat{\rho}(\{h, h^{-1}\})$. Because an operator norm maximizes over unit vectors, that similarity infimum is always at least $\max(\rho(h), \rho(h^{-1})) \ge 1$. In $\mu_F(h)$, varying both $a$ and $b$ lets $b$ degenerate toward rank $1$ and is equivalent to minimizing jointly over inner-product norms $x \mapsto \|a x\|_2$ and nonzero vectors $v = b e_1$, giving $\mu_F(h) = \inf_{a \in \GL_n(\C),\, v \ne 0} \max(\|a h v\|_2, \|a h^{-1} v\|_2) / \|a v\|_2$. Quadratic operators ($\deg m_h = 2$) likewise form a distinguished class in numerical-range theory, where the degree-$2$ relation produces elliptical numerical and matricial ranges~\cite{tw}. To our knowledge, the exact minimal-polynomial formula for the two-sided ratio $\mu_F(h)$ and its strict non-attainment have not been stated in this form in the matrix-analysis or geometric-group-theory literature, though the degree-$2$ triangle estimate is elementary enough that special instances may appear in scattered sources.
+
+As a second paper observation (not formalized in Lean), because the approaching matrices $a_\delta b_M$ and $a_\delta h^{\pm 1} b_M$ in the proof of Theorem~\ref{thm:mupoly-dichotomy} approach scalar multiples of the single rank-$1$ matrix $e_1 e_1^T$ as $M \to \infty$ and $\delta \to 0$, the infimum value $\mu(h)$ is independent of the choice of norm on $M_n(\C)$ or $M_n(\R)$. Strict non-attainment at $\deg m_h = 2$, however, genuinely uses strict convexity of the Frobenius norm: for the entrywise $\ell_\infty$ norm on $M_2(\R)$, the matrix $h = \operatorname{diag}(1, 2)$ has $\mu(h) = 3/(1 + 2) = 1$, yet attains ratio $1$ at $a = \operatorname{diag}(1, 1/10)$ and $b = I$.
+\end{remark}
+
+\subsection{Collision steps, the \texorpdfstring{$2$}{2}-Jordan exclusion, and recovery of the \texorpdfstring{$\SL_2(\C)$}{SL2(C)} trace principle}
+\label{subsec:mupoly-collision}
+
+Strict non-attainment in Theorem~\ref{thm:mupoly-dichotomy} turns any shifted Frobenius maximizer into a strict bound $\mu_F(h) < 1$ on every non-scalar collision step or midpoint witness, with no torsion-free hypothesis needed to rule out equality at $\mu_F(h) = 1$.
+
+\begin{corollary}[Collision steps, ravel midpoints, $2$-Jordan exclusion, and $\GL_n(\C)$ diffuseness]
+\label{cor:mupoly-collision}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\footnotesize MuPoly\dt Proved}}, Table~\ref{tab:mupoly-lean})}
+Let $n \ge 1$, let $\Gamma \le \GL_n(\C)$ be a subgroup, and let $u, v \in \GL_n(\C)$.
+\begin{enumerate}
+\item[(a)] Suppose $A, B \subseteq \Gamma$ are finite subsets, $(a_0, b_0) \in A \times B$ maximizes $\|u (ab) v\|_F$ over $A \times B$, and $(a_1, b_1) \in A \times B$ satisfies $a_1 b_1 = a_0 b_0$. Put $h = a_0^{-1} a_1 \in \Gamma$. If $\deg m_h \ge 2$, then $\mu_F(h) < 1$. In particular, $m_h(t) \ne (t - 1)^2$.
+\item[(b)] Suppose $A \subseteq \Gamma$ is finite, $a_0 \in A$ maximizes $\|u a v\|_F$ over $A$, and $g \in \Gamma$ satisfies $g a_0 \in A$ and $g^{-1} a_0 \in A$. If $\deg m_g \ge 2$, then $\mu_F(g) < 1$. In particular, $m_g(t) \ne (t - 1)^2$.
+\item[(c)] Suppose $\Gamma$ contains no nontrivial unit-modulus scalar matrix (that is, $g \ne I \implies g \ne \alpha I$ whenever $|\alpha| = 1$) and $\mu_F(g) \ge 1$ for every $g \in \Gamma \setminus \{I\}$. Then $\Gamma$ is diffuse and has the unique product property.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~(a), the collision identity $a_1 b_1 = a_0 b_0$ gives $h = a_0^{-1} a_1 = b_0 b_1^{-1}$, so $a_1 b_0 = a_0 h b_0$ and $a_0 b_1 = a_0 h^{-1} b_0$. Setting $a = u a_0$ and $b = b_0 v$, maximality of $(a_0, b_0)$ yields $\|a h b\|_F = \|u (a_1 b_0) v\|_F \le \|a b\|_F$ and $\|a h^{-1} b\|_F = \|u (a_0 b_1) v\|_F \le \|a b\|_F$, whence $R_F(h; a, b) \le 1$. If $\deg m_h \ge 2$, strict non-attainment (Theorem~\ref{thm:mupoly-dichotomy}(b)) forces $\mu_F(h) < R_F(h; a, b) \le 1$. If $m_h(t) = (t - 1)^2$, then $\deg m_h = 2$ and Theorem~\ref{thm:mupoly-dichotomy}(a) gives $\mu_F(h) = 2 / (1 + 1) = 1$, contradicting $\mu_F(h) < 1$.
+
+Part~(b) is the same calculation with $a = u$ and $b = a_0 v$, since $u (g^{\pm 1} a_0) v = a g^{\pm 1} b$ and maximality of $a_0$ yields $R_F(g; a, b) \le 1$.
+
+For~(c), let $A \subseteq \Gamma$ be finite and nonempty, and choose $a_0 \in A$ maximizing $\|a\|_F$ over $A$. Suppose $g \in \Gamma \setminus \{I\}$ satisfies $g a_0, g^{-1} a_0 \in A$. By~(b), $\deg m_g \ge 2$ would force $\mu_F(g) < 1$, contrary to hypothesis. Hence $\deg m_g = 1$, so $g = \alpha I$ for some $\alpha \in \C^\times$. By the scalar hypothesis we have $|\alpha| \ne 1$, so $\max(|\alpha|, |\alpha|^{-1}) > 1$. Theorem~\ref{thm:mupoly-dichotomy}(a)--(b) then gives $R_F(g; I, a_0) = \max(|\alpha|, |\alpha|^{-1}) > 1$, contradicting $\max(\|g a_0\|_F, \|g^{-1} a_0\|_F) \le \|a_0\|_F$. Thus $a_0$ is extremal in $A$, proving that $\Gamma$ is diffuse and hence has UP.
+\end{proof}
+
+Specializing Theorem~\ref{thm:mupoly-dichotomy} and Corollary~\ref{cor:mupoly-collision} to $n = 2$ recovers the complex-trace extremal principle of Section~\ref{sec:trace} directly, with strict non-attainment replacing the explicit $X \ne Y$ parallelogram argument.
+
+\begin{corollary}[Specialization to $\SL_2(\C)$]
+\label{cor:mupoly-sl2}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\footnotesize MuPoly\dt Proved}}, Table~\ref{tab:mupoly-lean})}
+For every $h \in \SL_2(\C)$ (including $\pm I$), we have $\mu_F(h) = |\tr(h)| / 2$. Consequently, Corollary~\ref{cor:mupoly-collision} directly recovers all four assertions of Theorem~\ref{thm:trace-ext} for any subgroup $\Gamma \le \SL_2(\C)$ with no element of order $2$.
+\end{corollary}
+
+\begin{proof}
+Every $h \in \SL_2(\C)$ is annihilated by $P(t) = t^2 - \tr(h)t + 1$, so $m_h$ divides $P$. If $\deg m_h = 1$, then $h = \alpha I$ with $\alpha^2 = \det h = 1$, so $h = \pm I$ and $\mu_F(\pm I) = \max(1, 1) = 1 = |\tr(\pm I)| / 2$. If $\deg m_h = 2$, then $m_h = P$ factors as $(t - \alpha)(t - \beta)$ with $\alpha + \beta = \tr(h)$ and $\alpha\beta = 1$, so Theorem~\ref{thm:mupoly-dichotomy}(a) gives $\mu_F(h) = |\tr(h)| / (1 + 1) = |\tr(h)| / 2$.
+
+In $\SL_2(\C)$, the only nontrivial scalar matrix is $-I$, which has order $2$. Hence a subgroup $\Gamma \le \SL_2(\C)$ with no element of order $2$ automatically contains no nontrivial unit-modulus scalar, and Corollary~\ref{cor:mupoly-collision}(a)--(c) immediately yields all four statements of Theorem~\ref{thm:trace-ext}.
+\end{proof}
+
+\begin{remark}[Consequences of the $2$-Jordan exclusion for $\SL_3$; paper commentary]
+\label{rem:mupoly-sl3}
+Corollary~\ref{cor:mupoly-collision} cuts both ways in higher rank, and $\SL_3(\Z)$ displays the tension starkly. On one side, every elementary transvection $I + k E_{ij}$ ($i \ne j$, $k \ne 0$) and every other nontrivial $2$-Jordan unipotent in $\SL_3(\C)$ has minimal polynomial $(t - 1)^2$, so it can never serve as a collision step or midpoint witness at any shifted Frobenius maximizer. Even though the six root subgroups of $\SL_3(\Z)$ form a Heisenberg hexagon that forces ravels, no root transvection can ever cover a shifted Frobenius peak of a ravel. On the other side, the hypothesis $\mu_F(g) \ge 1$ in Corollary~\ref{cor:mupoly-collision}(c) forces $\deg m_g \le 2$ for every element $g \in \Gamma$. In $\SL_3(\C)$, every regular semisimple matrix (three distinct eigenvalues) and every regular $3$-Jordan unipotent ($m_h(t) = (t - 1)^3$) has $\deg m_h = 3$ and therefore $\mu_F(h) = 0$. Shifted Frobenius norm-maximizer arguments see only elements of minimal polynomial degree at most $2$; they are structurally blind to the generic degree-$3$ elements of $\SL_3(\Z)$ and $\SL_n(\C)$ ($n \ge 3$).
+\end{remark}
+
+\subsection{Universal failure of Bowditch bisector separation on \texorpdfstring{$\SL_n(\R)/\mathrm{SO}(n)$}{SLn(R)/SO(n)} (\texorpdfstring{$n \ge 3$}{n >= 3})}
+\label{subsec:mupoly-bowditch}
+
+In rank $1$, Bowditch's bisector separation inequality $\max(d(x, \gamma y), d(x, \gamma^{-1} y)) > d(x, y)$ holds on $\Hy^{n+1}$ whenever $\cosh \ell \ge 1 + r_A^2/2$ (Theorem~\ref{thm:bisector}), yielding geometric diffuseness criteria for lattices in $\mathrm{SO}(n, 1)$~\cite{bowditch,kr}. One might ask whether replacing the ambient Frobenius norm on $M_n(\R)$ with an intrinsic $\SL_n(\R)$-invariant metric on the symmetric space $X_n = \SL_n(\R)/\mathrm{SO}(n)$ restores a bisector threshold for elements of large translation length. Besides the $\mathrm{CAT}(0)$ Riemannian metric, $X_n$ carries a rich family of $\SL_n(\R)$-invariant Finsler metrics induced by $S_n$-invariant norms on the Cartan subspace, studied in detail by Planche~\cite{planche}, Friedland and Freitas~\cite{ff}, Kapovich and Leeb~\cite{kl}, and Haettel, Schilling, Walsh, and Wienhard~\cite{hsww}.
+
+It turns out that no translation-length or spectral-gap hypothesis can salvage Bowditch bisector separation in rank at least $2$. For $g \in \SL_n(\R)$, let $\log \sigma(g) = (\frac{1}{2}\log \lambda_i(g^T g))_{i=1}^n \in \R^n$ denote the Cartan projection (the unordered vector of log singular values of $g$), and define the $\SL_n(\R)$-invariant Riemannian distance and the first fundamental coweight by
+\[
+  d_{\mathrm{Riem}}(p, q) := \Bigl(\sum_{i=1}^n \bigl(\log \sigma_i(p^{-1} q)\bigr)^2\Bigr)^{1/2},
+  \qquad
+  \omega_1^\vee := \Bigl(1,\; -\frac{1}{n-1},\; \dots,\; -\frac{1}{n-1}\Bigr) \in \R^n.
+\]
+
+\begin{thm}[Universal failure of Bowditch bisector separation on $\SL_n(\R)/\mathrm{SO}(n)$]
+\label{thm:mupoly-bowditch}
+{\normalfont(\href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\footnotesize MuPoly\dt Proved}}, Table~\ref{tab:mupoly-lean})}
+Let $n \ge 3$.
+\begin{enumerate}
+\item[(a)] For all $p, q \in \SL_n(\R)$ and $k_1, k_2 \in \mathrm{SO}(n)$, $d_{\mathrm{Riem}}(p k_1, q k_2) = d_{\mathrm{Riem}}(p, q)$, so $d_{\mathrm{Riem}}$ descends to a well-defined $\SL_n(\R)$-invariant metric on $\SL_n(\R)/\mathrm{SO}(n)$.
+\item[(b)] Let $N : \R^n \to \R$ be any $S_n$-invariant, positively homogeneous functional ($N(t x) = t N(x)$ for $t \ge 0$) that is positive and Fr\'echet differentiable at $\omega_1^\vee$. Then for every $h \in \SL_n(\R)$ with $\deg m_h \ge 3$ and every $R \in \R$, there exist $p, q \in \SL_n(\R)$ such that
+\[
+  N\bigl(\log\sigma(p^{-1} h q)\bigr) \le N\bigl(\log\sigma(p^{-1} q)\bigr) - R
+  \qquad\text{and}\qquad
+  N\bigl(\log\sigma(p^{-1} h^{-1} q)\bigr) \le N\bigl(\log\sigma(p^{-1} q)\bigr) - R.
+\]
+\item[(c)] In particular, every $h \in \SL_n(\R)$ with $\deg m_h \ge 3$ violates Bowditch bisector separation for $d_{\mathrm{Riem}}$ by an arbitrarily large additive margin $R$: there exist $p, q \in \SL_n(\R)$ with $d_{\mathrm{Riem}}(p, h q) \le d_{\mathrm{Riem}}(p, q) - R$ and $d_{\mathrm{Riem}}(p, h^{-1} q) \le d_{\mathrm{Riem}}(p, q) - R$.
+\end{enumerate}
+\end{thm}
+
+Notice how wide the class of functionals in~(b) is. Because $n \ge 3$, every coordinate of $\omega_1^\vee$ is nonzero and the leading coordinate $1$ strictly exceeds $\frac{1}{n-1} \le \frac{1}{2}$. Consequently, the $\mathrm{CAT}(0)$ Riemannian $\ell_2$ norm, the $\ell_1$ polyhedral norm, the $\ell_\infty$ operator-norm metric, and every Schatten $\ell_p$ norm ($1 \le p \le \infty$) are smooth in a neighborhood of $\omega_1^\vee$ and satisfy the hypotheses of~(b).
+
+\begin{proof}
+For~(a), put $M = p^{-1} q$. Then $(p k_1)^{-1}(q k_2) = k_1^T M k_2$, whose Gram matrix $(k_1^T M k_2)^T (k_1^T M k_2) = k_2^T (M^T M) k_2$ is orthogonally similar to $M^T M$ and therefore has the same eigenvalues and the same $\ell_2$ norm of log singular values.
+
+For~(b), put $\alpha = 1 / (n - 1)$ and define $D_M = \operatorname{diag}(M, M^{-\alpha}, \dots, M^{-\alpha}) \in \SL_n(\R)$ for $M \ge 1$. Fix any $Z \in \SL_n(\R)$ and order the singular values of $Z D_M$ as $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_n > 0$. Since $\sigma_1^2 = \max_{\|x\|_2 = 1} \|Z D_M x\|_2^2 \ge \|Z D_M e_1\|_2^2 = M^2 \|Z e_1\|_2^2$, computing the Frobenius norm yields
+\[
+  \sigma_1^2 + \sum_{j=2}^n \sigma_j^2 = \|Z D_M\|_F^2 = M^2 \|Z e_1\|_2^2 + M^{-2\alpha} C_1,
+  \qquad C_1 := \sum_{j=2}^n \|Z e_j\|_2^2.
+\]
+Hence $M^2 \|Z e_1\|_2^2 \le \sigma_1^2 \le M^2 \|Z e_1\|_2^2 + M^{-2\alpha} C_1$ and $\sigma_j \le \sqrt{C_1}\, M^{-\alpha}$ for all $j \ge 2$. Applying the same Frobenius bound to $(Z D_M)^{-1} = D_M^{-1} Z^{-1}$ gives $\sigma_n^{-2} \le \|D_M^{-1} Z^{-1}\|_F^2 \le M^{2\alpha} \|Z^{-1}\|_F^2$ (since $M^{-1} \le M^\alpha$ for $M \ge 1$), so $\sigma_j \ge \|Z^{-1}\|_F^{-1} M^{-\alpha}$ for all $j \ge 2$.
+
+Set $L = \log M + \log \|Z e_1\|_2$. Taking logarithms gives
+\[
+  \log \sigma_1 = L + \eta_1(M),
+  \qquad
+  \log \sigma_j = -\alpha L + \eta_j(M) \quad (2 \le j \le n),
+\]
+where $0 \le \eta_1(M) \le \frac{1}{2}\log\bigl(1 + C_1 \|Z e_1\|_2^{-2} M^{-2 - 2\alpha}\bigr) = O_Z(M^{-2n/(n-1)}) \to 0$, every $|\eta_j(M)|$ ($j \ge 2$) is bounded independently of $M$, and $\sum_{j=2}^n \eta_j(M) = -\eta_1(M)$ because $\sum_{i=1}^n \log \sigma_i = \log\det(Z D_M) = 0$ while $1 - (n-1)\alpha = 0$.
+
+Let $\ell = D N(\omega_1^\vee) : \R^n \to \R$ be the Fr\'echet derivative of $N$ at $\omega_1^\vee$. Because $N$ is $S_n$-invariant and every permutation fixing coordinate $1$ fixes $\omega_1^\vee$, the linear functional $\ell$ is $S_{n-1}$-invariant on the last $n - 1$ coordinates; hence $\ell(e_2) = \dots = \ell(e_n) =: c$. Therefore the bounded errors $\eta_j(M)$ ($j \ge 2$) cancel: $\ell(\eta(M)) = \ell(e_1)\,\eta_1(M) + c\sum_{j=2}^n \eta_j(M) = (\ell(e_1) - c)\,\eta_1(M) \to 0$ as $M \to \infty$. Using $S_n$-invariance of $N$ to pass from unordered to ordered singular values, positive homogeneity for $L > 0$, and Fr\'echet differentiability at $\omega_1^\vee$ together with $\|\eta(M)\| = O_Z(1)$, we obtain
+\begin{align}
+\label{eq:cartan-asymp}
+  N\bigl(\log\sigma(Z D_M)\bigr)
+  &= L\, N\!\left(\omega_1^\vee + \frac{\eta(M)}{L}\right) \notag \\
+  &= L\left(N(\omega_1^\vee) + \frac{\ell(\eta(M))}{L} + o_Z(L^{-1})\right)
+  = N(\omega_1^\vee)\bigl(\log M + \log \|Z e_1\|_2\bigr) + o_Z(1)
+\end{align}
+as $M \to \infty$.
+
+Now let $h \in \SL_n(\R)$ satisfy $\deg m_h \ge 3$ and let $R \in \R$. Since $N(\omega_1^\vee) > 0$, choose $\varepsilon \in (0, 1)$ such that $N(\omega_1^\vee)\log(1/\varepsilon) > R$. As in the degree-$\ge 3$ proof of Theorem~\ref{thm:mupoly-dichotomy}, pick a real basis $W = [w_1, \dots, w_n] \in \GL_n(\R)$ with $w_1 = v$, $w_2 = h v$, and $w_3 = h^{-1} v$, and define $T_\varepsilon \in \GL_n(\R)$ by $T_\varepsilon w_1 = e_1$, $T_\varepsilon w_2 = \varepsilon e_2$, $T_\varepsilon w_3 = \varepsilon e_3$, and $T_\varepsilon w_k = e_k$ for $k \ge 4$. If $\det T_\varepsilon < 0$, negate the first row of $T_\varepsilon$ (an orthogonal left factor, leaving $\|T_\varepsilon x\|_2$ unchanged for all $x \in \R^n$), and divide by $|\det T_\varepsilon|^{1/n}$ to obtain $a_\varepsilon \in \SL_n(\R)$. Similarly, if $\det W < 0$, negate the first column of $W$ and divide by $|\det W|^{1/n}$ to obtain $B_0 \in \SL_n(\R)$. Put $Z_0 = a_\varepsilon B_0$, $Z_+ = a_\varepsilon h B_0$, and $Z_- = a_\varepsilon h^{-1} B_0$ in $\SL_n(\R)$. Because both scalings affect $Z_0$ and $Z_\pm$ by the same positive factor and sign flips preserve Euclidean norm, $\|Z_\pm e_1\|_2 / \|Z_0 e_1\|_2 = \|T_\varepsilon h^{\pm 1} w_1\|_2 / \|T_\varepsilon w_1\|_2 = \varepsilon$. Setting $p = a_\varepsilon^{-1}$ and $q = B_0 D_M$ in $\SL_n(\R)$ gives $p^{-1} q = Z_0 D_M$ and $p^{-1} h^{\pm 1} q = Z_\pm D_M$. Applying~\eqref{eq:cartan-asymp} to $Z_\pm$ and $Z_0$, the $N(\omega_1^\vee)\log M$ terms cancel and
+\[
+  N\bigl(\log\sigma(p^{-1} h^{\pm 1} q)\bigr) - N\bigl(\log\sigma(p^{-1} q)\bigr)
+  \xrightarrow{M \to \infty}
+  N(\omega_1^\vee)\log\frac{\|Z_\pm e_1\|_2}{\|Z_0 e_1\|_2}
+  = -N(\omega_1^\vee)\log(1/\varepsilon) < -R.
+\]
+Taking $M$ sufficiently large satisfies both inequalities simultaneously, proving~(b).
+
+For~(c), the Euclidean norm $N(x) = (\sum_{i=1}^n x_i^2)^{1/2}$ is $S_n$-invariant, positively homogeneous, positive at $\omega_1^\vee$, and smooth away from $0$, so~(b) applies directly.
+\end{proof}
+
+\subsection{Formalization map}
+\label{subsec:mupoly-lean}
+
+All twenty-two headline theorems in Theorems~\ref{thm:mupoly-dichotomy} and~\ref{thm:mupoly-bowditch} and Corollaries~\ref{cor:mupoly-collision} and~\ref{cor:mupoly-sl2} are formalized and kernel-checked in Lean~4 on top of Mathlib and \leanfile{Collision}, housed under \texttt{Order/Hyperbolic3/Extremal/} and re-exported in \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\footnotesize Proved.lean}} inside \texttt{namespace MuPoly.Proved}. Every declaration depends exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, zero \texttt{native\_decide}, zero build warnings, and zero \texttt{maxHeartbeats} overrides. Table~\ref{tab:mupoly-lean} indexes all twenty-two declarations; Remarks~\ref{rem:mupoly-context} and~\ref{rem:mupoly-sl3} (general matrix norms, the $\ell_\infty$ attainment example, and commentary on $\SL_3(\Z)$) remain unformalized paper remarks.
+
+\begin{table}[ht]
+\centering
+\caption{Formalized declarations in \texttt{Order/Hyperbolic3/Extremal/} (\texttt{MuPoly.Proved}).}
+\label{tab:mupoly-lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{9.9cm}@{}}
+\toprule
+Paper result & Module(s) & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:mupoly-dichotomy}(a)--(b) & \href{\repo/Order/Hyperbolic3/Extremal/Basic.lean}{\texttt{\scriptsize Basic.lean}}, \href{\repo/Order/Hyperbolic3/Extremal/Dichotomy.lean}{\texttt{\scriptsize Dichotomy.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us eq\us of\us minpoly\us deg\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize frobExtremalRatio\us eq\us muF\us of\us minpoly\us deg\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us eq\us of\us minpoly\us deg\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us eq\us zero\us of\us three\us le\us natDegree\us minpoly}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us lt\us frobExtremalRatio}} \\
+Theorem~\ref{thm:mupoly-dichotomy}(c) & \href{\repo/Order/Hyperbolic3/Extremal/Real.lean}{\texttt{\scriptsize Real.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us real\us eq\us complex}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us real\us eq\us of\us minpoly\us deg\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us real\us eq\us zero\us of\us three\us le\us natDegree\us minpoly}} \\
+Corollary~\ref{cor:mupoly-collision} & \href{\repo/Order/Hyperbolic3/Extremal/Collision.lean}{\texttt{\scriptsize Collision.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize collision\us step\us muF\us lt\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize not\us twoJordan\us collision\us step}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize ravel\us midpoint\us muF\us lt\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize not\us twoJordan\us ravel\us midpoint}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize diffuse\us of\us muF\us ge\us one}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize uniqueProds\us of\us muF\us ge\us one}} \\
+Corollary~\ref{cor:mupoly-sl2} & \href{\repo/Order/Hyperbolic3/Extremal/SL2.lean}{\texttt{\scriptsize SL2.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize muF\us sl2C}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize sl2C\us ravel\us trace\us lt\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize sl2C\us not\us uniqueProds\us trace\us lt\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize sl2C\us diffuse\us of\us trace\us ge\us two}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize sl2C\us uniqueProds\us of\us trace\us ge\us two}} \\
+Theorem~\ref{thm:mupoly-bowditch} & \href{\repo/Order/Hyperbolic3/Extremal/Bowditch.lean}{\texttt{\scriptsize Bowditch.lean}} & \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize symSpaceRiemannianDist\us right\us orthogonal}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize symSpaceFinsler\us bowditch\us failure}}, \href{\repo/Order/Hyperbolic3/Extremal/Proved.lean}{\texttt{\scriptsize symSpaceRiemannian\us bowditch\us failure}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{thebibliography}{99}
 \footnotesize
 \bibitem{agol} I.~Agol,
 \href{https://doi.org/10.4171/DM/421}{\emph{The virtual Haken conjecture}},
 with an appendix by I.~Agol, D.~Groves, and J.~F.~Manning, Doc. Math. \textbf{18} (2013), 1045--1087.
+\bibitem{as} T.~Ando and M.-H.~Shih,
+\href{https://doi.org/10.1137/S0895479897318812}{\emph{Simultaneous contractibility}},
+SIAM J. Matrix Anal. Appl. \textbf{19} (1998), 487--498.
 \bibitem{bowditch} B.~H.~Bowditch,
 \href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
 J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
@@ -652,12 +885,33 @@ Siberian Math. J. \textbf{25} (1984), 235--251.
 \bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks,
 \emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
 \href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{ff} S.~Friedland and P.~J.~Freitas,
+\href{https://doi.org/10.1016/S0024-3795(03)00661-X}{\emph{$p$-Metrics on $\GL(n,\C)/\mathrm{U}_n$ and their Busemann compactifications}},
+Linear Algebra Appl. \textbf{376} (2004), 1--18.
+\bibitem{hsww} T.~Haettel, A.-S.~Schilling, C.~Walsh, and A.~Wienhard,
+\emph{Horofunction compactifications of symmetric spaces},
+\arx{1705.05026} (2018).
 \bibitem{hw} C.~D.~Hodgson and J.~R.~Weeks,
 \href{https://doi.org/10.1080/10586458.1994.10504296}{\emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}},
 Experiment. Math. \textbf{3} (1994), 261--274.
+\bibitem{hj} R.~A.~Horn and C.~R.~Johnson,
+\href{https://doi.org/10.1017/CBO9781139020411}{\emph{Matrix Analysis}},
+2nd ed., Cambridge University Press, Cambridge, 2012.
+\bibitem{kl} M.~Kapovich and B.~Leeb,
+\href{https://doi.org/10.2140/gt.2018.22.2533}{\emph{Finsler bordifications of symmetric and certain locally symmetric spaces}},
+Geom. Topol. \textbf{22} (2018), 2533--2646; \arx{1505.03593}.
 \bibitem{kr} S.~Kionke and J.~Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N.~Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{planche} P.~Planche,
+\href{https://doi.org/10.13097/archive-ouverte/unige:187308}{\emph{G\'eom\'etrie de Finsler sur les espaces sym\'etriques}},
+Doctoral thesis, Universit\'e de Gen\`eve, 1995.
+\bibitem{rs} G.-C.~Rota and G.~Strang,
+\href{https://doi.org/10.1016/S1385-7258(60)50046-1}{\emph{A note on the joint spectral radius}},
+Indag. Math. \textbf{22} (1960), 379--381.
+\bibitem{tw} S.-H.~Tso and P.~Y.~Wu,
+\href{https://doi.org/10.1216/rmjm/1181071625}{\emph{Matricial ranges of quadratic operators}},
+Rocky Mountain J. Math. \textbf{29} (1999), 1139--1152.
 \bibitem{weeks} M.~Watson,
 \emph{Closed hyperbolic three-manifold groups without unique products},
 \href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).

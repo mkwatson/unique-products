@@ -1686,3 +1686,91 @@ alignment:
       lean: Spectrum.Proved.twoMonoid_inclusion_minimal
       module: Order.Kappa.Spectrum.Proved
       status: proved
+    - source: "Criteria.pdf, Theorem 7.1(a) (Minimal-polynomial dichotomy: degree-1 scalar formula)"
+      lean: MuPoly.Proved.muF_eq_of_minpoly_deg_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(b) (Degree-1 universal attainment)"
+      lean: MuPoly.Proved.frobExtremalRatio_eq_muF_of_minpoly_deg_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(a) (Minimal-polynomial dichotomy: degree-2 exact formula)"
+      lean: MuPoly.Proved.muF_eq_of_minpoly_deg_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(a) (Minimal-polynomial dichotomy: degree >= 3 vanishing)"
+      lean: MuPoly.Proved.muF_eq_zero_of_three_le_natDegree_minpoly
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(b) (Strict non-attainment for non-scalar matrices)"
+      lean: MuPoly.Proved.muF_lt_frobExtremalRatio
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(c) (Real-complex invariance of mu_F)"
+      lean: MuPoly.Proved.muF_real_eq_complex
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(c) (Real degree-2 exact formula)"
+      lean: MuPoly.Proved.muF_real_eq_of_minpoly_deg_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.1(c) (Real degree >= 3 vanishing)"
+      lean: MuPoly.Proved.muF_real_eq_zero_of_three_le_natDegree_minpoly
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(a) (Collision-step bound mu_F < 1 at Frobenius maximizers)"
+      lean: MuPoly.Proved.collision_step_muF_lt_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(a) (Exclusion of 2-Jordan unipotents as collision steps)"
+      lean: MuPoly.Proved.not_twoJordan_collision_step
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(b) (Ravel-midpoint bound mu_F < 1 at Frobenius maximizers)"
+      lean: MuPoly.Proved.ravel_midpoint_muF_lt_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(b) (Exclusion of 2-Jordan unipotents as ravel midpoints)"
+      lean: MuPoly.Proved.not_twoJordan_ravel_midpoint
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(c) (GL_n(C) diffuseness criterion from mu_F >= 1)"
+      lean: MuPoly.Proved.diffuse_of_muF_ge_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.3(c) (GL_n(C) unique-product corollary from mu_F >= 1)"
+      lean: MuPoly.Proved.uniqueProds_of_muF_ge_one
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.4 (Exact SL_2(C) formula mu_F(h) = |tr h|/2)"
+      lean: MuPoly.Proved.muF_sl2C
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.4 (SL_2(C) ravel trace < 2 recovery)"
+      lean: MuPoly.Proved.sl2C_ravel_trace_lt_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.4 (SL_2(C) non-UP trace < 2 recovery)"
+      lean: MuPoly.Proved.sl2C_not_uniqueProds_trace_lt_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.4 (SL_2(C) diffuse from |tr| >= 2 recovery)"
+      lean: MuPoly.Proved.sl2C_diffuse_of_trace_ge_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Corollary 7.4 (SL_2(C) uniqueProds from |tr| >= 2 recovery)"
+      lean: MuPoly.Proved.sl2C_uniqueProds_of_trace_ge_two
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.6(a) (Right SO(n)-invariance of symmetric-space Riemannian distance)"
+      lean: MuPoly.Proved.symSpaceRiemannianDist_right_orthogonal
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.6(b) (Bowditch bisector failure on SL_n(R)/SO(n) for S_n-invariant Finsler metrics)"
+      lean: MuPoly.Proved.symSpaceFinsler_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
+    - source: "Criteria.pdf, Theorem 7.6(c) (Bowditch bisector failure on SL_n(R)/SO(n) for the CAT(0) Riemannian metric)"
+      lean: MuPoly.Proved.symSpaceRiemannian_bowditch_failure
+      module: Order.Hyperbolic3.Extremal.Proved
+      status: proved
