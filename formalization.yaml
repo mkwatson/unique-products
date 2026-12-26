@@ -374,6 +374,49 @@ sources:
     relationship: background
     location: "Publ. Math. IHES 33 (1967), 59-137"
     note: "Congruence subgroup property for SL_3(Z), cited on paper to pass Theorem 27 to full odd-prime pro-l completions."
+  - title: "Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups"
+    type: original-proof
+    relationship: other
+    location: "Criteria.pdf, Theorems A, B, C, 2.1, 2.4, 3.1, 3.3, 4.1, 4.2, Proposition 3.2 and Corollaries 2.2, 2.3, 3.4"
+    note: >-
+      Proves all 20 headline theorems in Order.Hyperbolic3.Criteria.Census3M
+      (HyperbolicUP.Proved) on top of Mathlib and Collision: two-monoid,
+      shifted two-monoid, involution, and SL_2(K) orthogonal-axes non-UP
+      criteria; the SL_2(C) complex-trace extremal principle, complex-length
+      equivalence, and ultrametric diffuseness companion; the exact H^{n+1}
+      bisector separation threshold cosh l >= 1 + r_A^2 / 2 correcting the
+      converse of Kionke and Raimbault (Doc. Math. 21 (2016), Prop. 4.5)
+      with an explicit pi/2-rotation counterexample; failure of unique
+      products in M016MatGroup via orthogonal axes; and global trace bound
+      |tr g| >= 2, diffuseness, unique products, non-left-orderability, and
+      separation from Bowditch and Kionke-Raimbault for M036MatCover5.
+      Faithful holonomy identifications with pi_1(m016(-2,3)),
+      pi_1(m036(-3,2)) and pi_1(N_5), SnapPy volumes and Betti numbers, and
+      the computational survey of the first 114 Hodgson-Weeks manifolds in
+      Section 5 are external to Lean.
+  - title: "Structural laws for collision capacity (Section 7: Geometric upper bounds)"
+    type: original-proof
+    relationship: other
+    location: "Kappa.pdf, Section 7, Theorems 7.1, 7.2, 7.4, 7.5 and Corollary 7.3"
+    note: >-
+      Proves all 12 geometric collision-capacity theorems in
+      Order.Kappa.Geom.Proved (KappaGeom.Proved) on top of Collision and
+      Order.Kappa: the inversion-free tree-action stabilizer theorem, the
+      exact virtually free capacity law, exact evaluations kappa(SL_2(Z)) = 6
+      (diffuse index >= 12) and kappa(GL_2(Z)) = 12 (diffuse index >= 24)
+      on the bipartite Bass-Serre tree of C_2 * C_3, the SL_2(C)
+      Frobenius-trace ceiling kappa(G) <= omega_{<2}(G) and diffuseness
+      criterion, and direct cocompact finiteness omega_{<2}(G) < top and
+      kappa(G) < top. The computed trace-clique ceiling omega_{<2} = 6 on
+      Weeks and m003(-4,3), the parabolic barrier in H_0 <= SL_3(Z), and
+      the characteristic-zero virtually solvable linear proof via Malcev's
+      theorem in Section 7.3 are computational or on paper.
+  - title: "Trees"
+    authors: ["Jean-Pierre Serre"]
+    type: book
+    relationship: background
+    location: "Springer Monographs in Mathematics, Berlin, 1980"
+    note: "Bridge argument and bipartite Bass-Serre tree of C_2 * C_3 underlying the tree-action capacity law."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -1126,3 +1169,154 @@ alignment:
       module: Order.HigherRank.H0Units.Proved
       status: proved
       note: "Rules out the tree-width trivial-units criterion of UnitGen.pdf on H0."
+    - source: "Criteria.pdf, Theorem 2.1 (Two-monoid non-UP theorem)"
+      lean: HyperbolicUP.Proved.not_uniqueProds_of_twoMonoid
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Explicit cyclic-ladder witness from oppositely weighted positive cyclic relations in u and s."
+    - source: "Criteria.pdf, Corollary 2.2 (Shifted two-monoid criterion for torsion-free groups)"
+      lean: HyperbolicUP.Proved.not_uniqueProds_of_shifted_twoMonoid
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Integer-exponent shifted version with exponent gap r + 2 <= p in torsion-free groups."
+    - source: "Criteria.pdf, Corollary 2.3 (Involution / strong-inversion non-UP criterion)"
+      lean: HyperbolicUP.Proved.not_uniqueProds_of_involution
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Single positive cyclic relation suffices when an automorphism inverts u and fixes s."
+    - source: "Criteria.pdf, Theorem 2.4 (Orthogonal-axes non-UP criterion in SL_2(K))"
+      lean: HyperbolicUP.Proved.not_uniqueProds_of_orthogonalAxes
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Over any field K of char != 2, orthogonal axes 2 tr(u s) = tr(u) tr(s) with tr(s)^2 != 4 reduce failure of UP to a single positive cyclic relation."
+    - source: "Criteria.pdf, Theorem 3.1(a) (Complex-trace extremal principle for ravels in SL_2(C))"
+      lean: HyperbolicUP.Proved.sl2C_ravel_trace_lt_two
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Every ravel in a subgroup of SL_2(C) without elements of order 2 forces a nontrivial element with |tr g| < 2."
+    - source: "Criteria.pdf, Theorem 3.1(b) (Complex-trace extremal principle for UniqueProds in SL_2(C))"
+      lean: HyperbolicUP.Proved.sl2C_not_uniqueProds_trace_lt_two
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+    - source: "Criteria.pdf, Theorem 3.1(c) (Sharp complex-trace diffuseness criterion in SL_2(C))"
+      lean: HyperbolicUP.Proved.sl2C_diffuse_of_trace_ge_two
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+    - source: "Criteria.pdf, Theorem 3.1(c) (Sharp complex-trace UniqueProds corollary in SL_2(C))"
+      lean: HyperbolicUP.Proved.sl2C_uniqueProds_of_trace_ge_two
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+    - source: "Criteria.pdf, Proposition 3.2(a) (Equivalence with hyperbolic complex length)"
+      lean: HyperbolicUP.Proved.sl2C_trace_ge_two_iff_complexLength
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "2 <= |2 cosh((l + i theta) / 2)| iff 2 - cos theta <= cosh l."
+    - source: "Criteria.pdf, Proposition 3.2(b) (Ultrametric trace diffuseness theorem)"
+      lean: HyperbolicUP.Proved.sl2_ultrametric_diffuse
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Over any ultrametric normed field, |tr g| > 1 for all nontrivial g implies diffuseness."
+    - source: "Criteria.pdf, Theorem 3.3 (Exact H^{n+1} bisector separation threshold)"
+      lean: HyperbolicUP.Proved.hypBisector_iff
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Proves HypBisectorSep n l A iff 1 + r_A^2 / 2 <= cosh l for all n >= 1, l > 0, A in O(n), correcting the converse of Kionke-Raimbault (2016) Prop. 4.5."
+    - source: "Criteria.pdf, Corollary 3.4 (Counterexample to converse of Kionke-Raimbault Prop. 4.5)"
+      lean: HyperbolicUP.Proved.kr_prop45_counterexample
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Explicit witness at n = 2, A = rot90, l = log(2 + sqrt 3)."
+    - source: "Criteria.pdf, Theorem 4.1(a) (m016(-2,3) defining relators)"
+      lean: HyperbolicUP.Proved.m016MatGroup_relators
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Verifies both SnapPy defining relators of pi_1(m016(-2,3)) in M016MatGroup <= SL_2(C); holonomy identification is external to Lean."
+    - source: "Criteria.pdf, Theorem 4.1(b) (m016(-2,3) fails UniqueProds)"
+      lean: HyperbolicUP.Proved.m016MatGroup_not_uniqueProds
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Proved via not_uniqueProds_of_orthogonalAxes on u = a b^-1 a, s = a b^-1 a^2 with a 19-letter positive relation."
+    - source: "Criteria.pdf, Theorem 4.2(a) (m036(-3,2) defining relators)"
+      lean: HyperbolicUP.Proved.m036MatGroup_relators
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Verifies both SnapPy defining relators of pi_1(m036(-3,2)) in M036MatGroup <= SL_2(C); holonomy identification is external to Lean."
+    - source: "Criteria.pdf, Theorem 4.2(b) (Global trace bound |tr g| >= 2 on index-5 cover M036MatCover5)"
+      lean: HyperbolicUP.Proved.m036MatCover5_trace_ge_two
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Proved across the infinite group M036MatCover5 via mod-3 and mod-2 invariants on the Eisenstein order Z[zeta_6]{I, a, b, ab}."
+    - source: "Criteria.pdf, Theorem 4.2(c) (Diffuseness of M036MatCover5)"
+      lean: HyperbolicUP.Proved.m036MatCover5_diffuse
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+    - source: "Criteria.pdf, Theorem 4.2(c) (UniqueProds for M036MatCover5)"
+      lean: HyperbolicUP.Proved.m036MatCover5_uniqueProds
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+    - source: "Criteria.pdf, Theorem 4.2(d) (Non-left-orderability of M036MatCover5)"
+      lean: HyperbolicUP.Proved.m036MatCover5_not_isLeftOrderable
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Proved via an explicit 11-leaf sign-obstruction tree over 30 words and 97 verified identities in Order.Hyperbolic3.Criteria.M036Data."
+    - source: "Criteria.pdf, Theorem 4.2(e) (Separation of M036MatCover5 from Bowditch and Kionke-Raimbault Prop. 4.5)"
+      lean: HyperbolicUP.Proved.m036MatCover5_fails_bowditch_and_kr
+      module: Order.Hyperbolic3.Criteria.Census3M
+      status: proved
+      note: "Systole a * b^-1 in M036MatCover5 has |tr| = 2, cosh l = 1 + sqrt 3 < 3 and < 1 + sqrt(2 - 2 cos theta)."
+    - source: "Kappa.pdf, Theorem 7.1 (Tree-action stabilizer theorem)"
+      lean: KappaGeom.Proved.exists_mul_inv_mem_stabilizer_of_treeAction
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "For any inversion-free action on a nonempty tree, every finite nonempty product set admits a product whose representation ratios all fix a single vertex."
+    - source: "Kappa.pdf, Theorem 7.2 (Exact capacity law for tree actions, stabilizer form)"
+      lean: KappaGeom.Proved.collisionCapacity_eq_iSup_card_stabilizer_of_treeAction
+      module: Order.Kappa.Geom.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 7.2 (Exact capacity law for tree actions, finite-subgroup form)"
+      lean: KappaGeom.Proved.collisionCapacity_eq_iSup_finite_subgroup_of_treeAction
+      module: Order.Kappa.Geom.Proved
+      status: proved
+    - source: "Kappa.pdf, Corollary 7.3 (Exact collision capacity of SL_2(Z))"
+      lean: KappaGeom.Proved.collisionCapacity_sl2_int
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "collisionCapacity SL_2(Z) = 6 via the bipartite Bass-Serre tree of C_2 * C_3 in Order.Kappa.Geom.ModularTree."
+    - source: "Kappa.pdf, Corollary 7.3 (Diffuse-index lower bound for SL_2(Z))"
+      lean: KappaGeom.Proved.twelve_le_index_of_diffuse_sl2_int
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "Separates kappa(SL_2(Z)) = 6 < 12 <= delta(SL_2(Z))."
+    - source: "Kappa.pdf, Corollary 7.3 (Exact collision capacity of GL_2(Z))"
+      lean: KappaGeom.Proved.collisionCapacity_gl2_int
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "collisionCapacity GL_2(Z) = 12 for the amalgam D_4 *_{C_2^2} D_6."
+    - source: "Kappa.pdf, Corollary 7.3 (Diffuse-index lower bound for GL_2(Z))"
+      lean: KappaGeom.Proved.twentyfour_le_index_of_diffuse_gl2_int
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "Separates kappa(GL_2(Z)) = 12 < 24 <= delta(GL_2(Z))."
+    - source: "Kappa.pdf, Theorem 7.4(1) (SL_2(C) Frobenius-trace extremal lemma)"
+      lean: KappaGeom.Proved.sl2C_frobenius_extremal_trace
+      module: Order.Kappa.Geom.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 7.4(2) (SL_2(C) trace-clique capacity ceiling)"
+      lean: KappaGeom.Proved.collisionCapacity_le_traceCliqueNumber
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "collisionCapacity G <= traceCliqueNumber G whenever -I not in G."
+    - source: "Kappa.pdf, Theorem 7.4(3) (SL_2(C) complex-trace diffuseness criterion)"
+      lean: KappaGeom.Proved.diffuse_of_two_le_norm_trace
+      module: Order.Kappa.Geom.Proved
+      status: proved
+    - source: "Kappa.pdf, Theorem 7.5 (Cocompact finiteness of sub-2 trace-clique number)"
+      lean: KappaGeom.Proved.traceCliqueNumber_lt_top_of_cocompact
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "Direct matrix-compactness bound in Order.Kappa.Geom.Cocompact for discrete purely loxodromic subgroups with finitely many short classes."
+    - source: "Kappa.pdf, Theorem 7.5 (Cocompact finiteness of collision capacity)"
+      lean: KappaGeom.Proved.collisionCapacity_lt_top_of_cocompact
+      module: Order.Kappa.Geom.Proved
+      status: proved
+      note: "Proves collisionCapacity G < top directly without appealing to virtual diffuseness."

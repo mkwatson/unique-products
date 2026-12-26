@@ -31,5 +31,7 @@ public import Order.UnitGen.NonSolvable
 public import Order.UnitGen.Irred4D
 public import Order.HigherRank.Cocompact.Proved
 public import Order.Kappa
+public import Order.Kappa.Geom.Proved
 public import Order.Hyperbolic3.CraiLin
+public import Order.Hyperbolic3.Criteria.Census3M
 public import Order.HigherRank.H0Units.Proved

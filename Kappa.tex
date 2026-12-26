@@ -522,8 +522,188 @@ Does $\kappa(G \times H) = \kappa(G)\kappa(H)$ hold for all groups $G$ and $H$, 
 
 Theorem~\ref{thm:prod} establishes equality whenever one factor has $\kappa = \delta$, which covers $P^n$ (and $G_{A_4} \times G_{A_4}$ is still covered by Theorem~\ref{thm:up-quotient}, since its projection onto $\Z^2$ has kernel $P^2$, giving $\kappa(G_{A_4}^2) = 4$). For groups with $\kappa < \delta$ that admit no reduction to a smaller kernel via unique-product quotients, such as $(C_2 * C_3) \times (C_2 * C_3)$ where our bounds currently give only $9 \le \kappa((C_2 * C_3)^2) \le 18$, multiplicativity remains open.
 
+\section{Geometric upper bounds: tree actions and \texorpdfstring{$\SL_2(\mathbb{C})$}{SL2(C)} trace cliques}
+\label{sec:geom}
+
+The algebraic calculus of Sections~\ref{sec:strojnowski}--\ref{sec:extensions} bounds $\kappa(G)$ whenever $G$ splits as a free product or maps onto a group of smaller capacity with a diffuse-by-finite kernel. Two natural classes of linear groups sit outside that calculus: nontrivial amalgams such as $\mathrm{GL}_2(\Z) \cong D_4 *_{C_2^2} D_6$ (whose quotient $\mathrm{PGL}_2(\Z) \cong C_2^2 *_{C_2} S_3$ is not a free product), and cocompact Kleinian groups such as closed hyperbolic $3$-manifold groups, where bounding $\kappa$ through the diffuse coset ceiling requires Agol's virtual fibering theorem and yields only coarse bounds in terms of covering degree. In this section we develop two direct geometric upper-bound mechanisms: an exact stabilizer law for inversion-free actions on simplicial trees, and a Frobenius trace-clique ceiling in $\SL_2(\mathbb{C})$ that proves finiteness of $\kappa$ for cocompact Kleinian groups directly from matrix compactness. All twelve headline theorems below are formalized in Lean~4 under \texttt{Order/Kappa/Geom/} (\texttt{KappaGeom.Proved}) on top of \leanfile{Collision} and \texttt{Order/Kappa/}.
+
+\subsection{Tree actions and exact capacities of \texorpdfstring{$\SL_2(\Z)$}{SL2(Z)} and \texorpdfstring{$\mathrm{GL}_2(\Z)$}{GL2(Z)}}
+\label{sec:geom-tree}
+
+Let a group $G$ act by graph automorphisms on a nonempty simplicial tree $T = (V, E)$, and assume the action is \emph{without edge inversions}: no $g \in G$ exchanges the two endpoints of an edge of $T$. In the spirit of Serre's theory of groups acting on trees~\cite{serre}, any finite product set in $G$ admits a product whose representation ratios all fix a single vertex of $T$.
+
+\begin{thm}[Tree-action stabilizer theorem]
+\label{thm:geom-tree-stab}
+{\normalfont (\lean{Geom/Proved}{KappaGeom\dt Proved\dt exists\us mul\us inv\us mem\us stabilizer\us of\us treeAction})}
+Let $G$ act without edge inversions on a nonempty simplicial tree $T$, and let $A, B \subseteq G$ be finite nonempty subsets. Then there exist $g_0 \in AB$, $a_0 \in A$, and a vertex $z \in V(T)$ such that every representation $ab = g_0$ with $(a, b) \in A \times B$ satisfies $a a_0^{-1} \in \operatorname{Stab}_G(z)$.
+\end{thm}
+
+\begin{proof}
+Fix a base vertex $p \in V(T)$ and choose $g_0 \in AB$ maximizing the graph distance $d_T(p, g \cdot p)$ over $g \in AB$, with a base factorization $a_0 b_0 = g_0$. Put $w_0 = g_0 \cdot p$, let $\gamma = [w_0, p]$ be the unique simple path in $T$ from $w_0$ to $p$, and set $D = d_T(w_0, p)$. (Choosing a diameter pair $(p, w_0)$ in the finite orbit $(AB)\cdot v_0$ yields the same maximal-distance inequality.) We write $\gamma(0) = w_0, \gamma(1), \dots, \gamma(D) = p$ for the vertices along $\gamma$.
+
+Consider any two representations $a_1 b_1 = a_2 b_2 = g_0$ in $A \times B$, and set $h = a_1 a_2^{-1}$. Because $h \cdot w_0 = (a_1 b_2) \cdot p$ and $h^{-1} \cdot w_0 = (a_2 b_1) \cdot p$ with $a_1 b_2, a_2 b_1 \in AB$, maximality of $g_0$ gives $d_T(p, h \cdot w_0) \le D$ and $d_T(p, h^{-1} \cdot w_0) \le D$. We claim that $h$ fixes a vertex on the finite geodesic $\gamma = [w_0, p]$. Let $L = d_T(w_0, h \cdot w_0) = d_T(w_0, h^{-1} \cdot w_0)$, let $q$ be the unique tree median of $(p, w_0, h \cdot w_0)$, and let $q'$ be the tree median of $(p, w_0, h^{-1} \cdot w_0)$. Both $q$ and $q'$ lie on $\gamma$, and $d_T(p, h \cdot w_0) \le d_T(p, w_0)$ gives $d_T(q, h \cdot w_0) \le d_T(q, w_0)$, hence $L = d_T(w_0, q) + d_T(q, h \cdot w_0) \le 2 d_T(w_0, q)$; symmetrically $L \le 2 d_T(w_0, q')$. Because $h$ preserves distances and carries $[h^{-1}\cdot w_0, w_0]$ to $[w_0, h \cdot w_0]$, the vertex $h^{-1} \cdot q$ lies on $[w_0, q'] \subseteq \gamma$ at distance $L - d_T(w_0, q)$ from $w_0$, while $h \cdot q'$ lies on $[w_0, q] \subseteq \gamma$ at distance $L - d_T(w_0, q')$ from $w_0$. Therefore $h$ maps the geodesic subsegment $[h^{-1}\cdot q, q'] \subseteq \gamma$ isometrically onto $[q, h \cdot q'] \subseteq \gamma$ by the reversal
+\[
+  h \cdot \gamma(k) = \gamma(L - k)
+  \qquad\text{for all } L - d_T(w_0, q) \le k \le d_T(w_0, q').
+\]
+Since $L - d_T(w_0, q) \le \lfloor L/2 \rfloor$ and $\lceil L/2 \rceil \le d_T(w_0, q')$, this reversal covers the midpoint of $[0, L]$. If $L$ is even, then $h$ fixes $\gamma(L/2) \in \gamma$. If $L$ is odd, then $h$ exchanges the adjacent vertices $\gamma(\lfloor L/2 \rfloor)$ and $\gamma(\lfloor L/2 \rfloor + 1)$, contradicting the hypothesis of no edge inversions.
+
+Now let $R = \{a \in A : \exists b \in B,\, ab = g_0\}$ (nonempty since $a_0 \in R$). For each $a \in R$, the set of indices $I(a) = \{i \in \{0, \dots, D\} : (a a_0^{-1}) \cdot \gamma(i) = \gamma(i)\}$ is nonempty by the claim applied to $(a, a_0)$, and by geodesic convexity of fixed sets in a tree it is a discrete interval $[l(a), r(a)] \cap \Z$. We claim that $l(a_1) \le r(a_2)$ for all $a_1, a_2 \in R$. Suppose for contradiction that $i := r(a_2) < l(a_1) =: j$, and put $u = \gamma(i)$, $v = \gamma(j)$, $h_1 = a_2 a_0^{-1}$, $h_2 = a_1 a_0^{-1}$, and $k = j - i \ge 1$. Then $h_1$ fixes $u$ and moves the first step $\gamma(i + 1)$ toward $v$, while $h_2$ fixes $v$ and moves the first step $\gamma(j - 1)$ toward $u$. By Serre's bridge argument, for $h = h_1 h_2^{-1} = a_2 a_1^{-1}$ the geodesic $[h^{-1}\cdot u, h \cdot u]$ passes through $u$ with $d_T(h^{-1}\cdot u, u) = d_T(u, h \cdot u) = 2k > 0$, making it impossible for any vertex $z \in V(T)$ to satisfy $d_T(z, h \cdot u) = d_T(z, u) = d_T(z, h^{-1}\cdot u)$; hence $a_2 a_1^{-1}$ fixes no vertex of $T$, contradicting our first claim applied to $(a_2, a_1)$.
+
+By one-dimensional Helly's theorem on the finite segment $\{0, \dots, D\}$, the index $i_0 = \max_{a \in R} l(a)$ satisfies $l(a) \le i_0 \le r(a)$ for every $a \in R$. Setting $z = \gamma(i_0)$, convexity gives $(a a_0^{-1}) \cdot z = z$ for all $a \in R$.
+\end{proof}
+
+When every vertex stabilizer is finite (as happens for every graph of finite groups and in particular for every finitely generated virtually free group), Theorem~\ref{thm:geom-tree-stab} evaluates collision capacity exactly.
+
+\begin{thm}[Exact capacity law for tree actions]
+\label{thm:geom-tree-cap}
+{\normalfont (\lean{Geom/Proved}{KappaGeom\dt Proved\dt collisionCapacity\us eq\us iSup\us card\us stabilizer\us of\us treeAction}, \lean{Geom/Proved}{collisionCapacity\us eq\us iSup\us finite\us subgroup\us of\us treeAction})}
+Let $G$ act without edge inversions on a nonempty simplicial tree $T$, and suppose every vertex stabilizer $\operatorname{Stab}_G(v)$ ($v \in V(T)$) is finite. Then
+\[
+  \kappa(G) = \sup_{v \in V(T)} |\operatorname{Stab}_G(v)| = \sup\bigl\{|H| : H \le G \text{ finite subgroup}\bigr\}.
+\]
+\end{thm}
+
+\begin{proof}
+For any finite nonempty $A, B \subseteq G$ with $\HasMinMult(A, B, k)$, Theorem~\ref{thm:geom-tree-stab} provides $g_0 \in AB$, $a_0 \in A$, and $z \in V(T)$ such that $(a, b) \mapsto a a_0^{-1}$ injects the representation fiber $\{(a, b) \in A \times B : ab = g_0\}$ into $\operatorname{Stab}_G(z)$. Hence $k \le r_{A,B}(g_0) \le |\operatorname{Stab}_G(z)| \le \sup_v |\operatorname{Stab}_G(v)|$. Taking the supremum over $k$ yields $\kappa(G) \le \sup_v |\operatorname{Stab}_G(v)|$. On the other hand, every vertex stabilizer is a finite subgroup of $G$, and every finite subgroup $H \le G$ embeds into $G$ and has $\kappa(H) = |H|$ by Proposition~\ref{prop:finite}(1), giving $\sup_v |\operatorname{Stab}_G(v)| \le \sup_{H \le G\text{ finite}} |H| \le \kappa(G)$.
+\end{proof}
+
+Notice that Theorem~\ref{thm:geom-tree-cap} recovers the free-product evaluation $\kappa(C_2 * C_3) = 3$ of Corollary~\ref{cor:modular} and immediately extends it to the nontrivial linear amalgams $\SL_2(\Z)$ and $\mathrm{GL}_2(\Z)$.
+
+\begin{corollary}[Exact capacities of $\SL_2(\Z)$ and $\mathrm{GL}_2(\Z)$]
+\label{cor:geom-sl2-gl2}
+{\normalfont (\lean{Geom/Proved}{KappaGeom\dt Proved\dt collisionCapacity\us sl2\us int}, \lean{Geom/Proved}{twelve\us le\us index\us of\us diffuse\us sl2\us int}, \lean{Geom/Proved}{collisionCapacity\us gl2\us int}, \lean{Geom/Proved}{twentyfour\us le\us index\us of\us diffuse\us gl2\us int})}
+We have
+\[
+  \kappa\bigl(\SL_2(\Z)\bigr) = 6
+  \qquad\text{and}\qquad
+  \kappa\bigl(\mathrm{GL}_2(\Z)\bigr) = 12,
+\]
+while every finite-index diffuse subgroup $H \le \SL_2(\Z)$ satisfies $[\SL_2(\Z) : H] \ge 12$ and every finite-index diffuse subgroup $K \le \mathrm{GL}_2(\Z)$ satisfies $[\mathrm{GL}_2(\Z) : K] \ge 24$.
+\end{corollary}
+
+\begin{proof}
+Set $S = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$, $U = \bigl(\begin{smallmatrix} 1 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$, and $T = \bigl(\begin{smallmatrix} 1 & 1 \\ 0 & 1 \end{smallmatrix}\bigr)$ in $\SL_2(\Z)$, with $S^2 = U^3 = -I$ and $US = -T$. Reducing the $(1, 0)$-entry by the Euclidean algorithm using $S$ and $T^{\pm 1}$ proves that $S$ and $U$ generate $\SL_2(\Z)$, and a sign and $\ell^1$-norm ping-pong argument on $\Z^2$ shows that the induced homomorphism $C_2 * C_3 \to \SL_2(\Z)/\{\pm I\}$ is injective, yielding an isomorphism $\SL_2(\Z)/\{\pm I\} \cong C_2 * C_3$ (\lean{Geom/ModularTree}{Order/Kappa/Geom/ModularTree.lean}). Conjugation by the reflection $J = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr) \in \mathrm{GL}_2(\Z)$ sends $S \mapsto -S$ and $U \mapsto U^{-1}$ (fixing the $C_2$ generator and inverting the $C_3$ generator in $C_2 * C_3$), extending the quotient to a surjection $\mathrm{GL}_2(\Z) \to (C_2 * C_3) \rtimes_\sigma C_2$ with kernel $\{\pm I\}$.
+
+Both $C_2 * C_3$ and $(C_2 * C_3) \rtimes_\sigma C_2$ act without edge inversions on the bipartite Bass--Serre tree of $C_2 * C_3$ (\lean{Geom/BassSerreTree}{Order/Kappa/Geom/BassSerreTree.lean}), whose vertex sets are the left cosets of $C_2$ and $C_3$, with point stabilizers of orders $\{2, 3\}$ and $\{4, 6\}$ respectively. Pulling back along the kernel $\{\pm I\}$ of order $2$ gives inversion-free tree actions of $\SL_2(\Z) \cong C_4 *_{C_2} C_6$ with stabilizer orders $\{4, 6\}$ and of $\mathrm{GL}_2(\Z) \cong D_4 *_{C_2^2} D_6$ with stabilizer orders $\{8, 12\}$. Theorem~\ref{thm:geom-tree-cap} evaluates $\kappa(\SL_2(\Z)) = \max(4, 6) = 6$ and $\kappa(\mathrm{GL}_2(\Z)) = \max(8, 12) = 12$.
+
+Finally, any finite-index diffuse subgroup is torsion-free. By Proposition~\ref{prop:finite}(2), its index in $\SL_2(\Z)$ is divisible by both $|\langle S \rangle| = 4$ and $|\langle U \rangle| = 6$, hence by $\operatorname{lcm}(4, 6) = 12$; similarly, its index in $\mathrm{GL}_2(\Z)$ is divisible by $|\langle S, J \rangle| = 8$ and $|\langle U, J \rangle| = 12$, hence by $\operatorname{lcm}(8, 12) = 24$.
+\end{proof}
+
+As a paper remark, the preimage in $\SL_2(\Z)$ of the index-$6$ free commutator subgroup of $\PSL_2(\Z)$ is a free group of index $12$ in $\SL_2(\Z)$ and index $24$ in $\mathrm{GL}_2(\Z)$, so in fact $\delta(\SL_2(\Z)) = 12$ and $\delta(\mathrm{GL}_2(\Z)) = 24$, realizing the exact gaps $6 < 12$ and $12 < 24$. Because $\mathrm{PGL}_2(\Z) \cong C_2^2 *_{C_2} S_3$ is a nontrivial amalgamated product rather than a free product, the evaluation $\kappa(\mathrm{GL}_2(\Z)) = 12$ lies strictly outside Theorems~\ref{thm:coprod} and~\ref{thm:ext-ceiling}.
+
+\subsection{The \texorpdfstring{$\SL_2(\mathbb{C})$}{SL2(C)} trace-clique ceiling and cocompact finiteness}
+\label{sec:geom-sl2c}
+
+For a subgroup $G \le \SL_2(\mathbb{C})$, we say that a finite subset $S \subseteq G$ is a \emph{sub-$2$ trace clique} if $|\operatorname{tr}(u v^{-1})| < 2$ for every pair of distinct elements $u, v \in S$, and we define the \emph{sub-$2$ trace-clique number}
+\[
+  \omega_{<2}(G) = \sup\bigl\{|S| : S \subseteq G \text{ finite sub-$2$ trace clique}\bigr\} \in \N_\infty.
+\]
+Writing $\|M\|_F^2 = \sum_{i,j=1}^2 |M_{ij}|^2$ for the squared Frobenius norm on $M_2(\mathbb{C})$, maximizing $\|g\|_F^2$ over a product set bounds $\kappa(G)$ directly by $\omega_{<2}(G)$.
+
+\begin{thm}[Frobenius-trace ceiling in $\SL_2(\mathbb{C})$]
+\label{thm:geom-frob}
+{\normalfont (\lean{Geom/Proved}{KappaGeom\dt Proved\dt sl2C\us frobenius\us extremal\us trace}, \lean{Geom/Proved}{collisionCapacity\us le\us traceCliqueNumber}, \lean{Geom/Proved}{diffuse\us of\us two\us le\us norm\us trace})}
+Let $G \le \SL_2(\mathbb{C})$ be a subgroup.
+\begin{enumerate}
+  \item For any finite nonempty subsets $A, B \subseteq G$, there exists $g_0 \in AB$ such that whenever $a_1 b_1 = a_2 b_2 = g_0$ with $(a_1, b_1), (a_2, b_2) \in A \times B$, the ratio $h = a_1 a_2^{-1}$ satisfies $h = I$, $h = -I$, or $|\operatorname{tr}(h)| < 2$.
+  \item If $-I \notin G$ (in particular, whenever $G$ is torsion-free), then $\kappa(G) \le \omega_{<2}(G)$.
+  \item If $-I \notin G$ and $|\operatorname{tr}(g)| \ge 2$ for every $g \in G \setminus \{I\}$, then $G$ is diffuse (hence $\kappa(G) = 1$).
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For any $h, g \in \SL_2(\mathbb{C})$, Cayley--Hamilton gives $h + h^{-1} = \operatorname{tr}(h) I$, so $h g + h^{-1} g = \operatorname{tr}(h) g$. Summing the complex parallelogram law $|x + y|^2 + |x - y|^2 = 2|x|^2 + 2|y|^2$ over all four entries yields the Frobenius parallelogram identity
+\[
+  |\operatorname{tr}(h)|^2 \|g\|_F^2 + \|(h - h^{-1}) g\|_F^2 = 2\|h g\|_F^2 + 2\|h^{-1} g\|_F^2.
+\]
+If $\|h g\|_F^2 \le \|g\|_F^2$ and $\|h^{-1} g\|_F^2 \le \|g\|_F^2$, then $|\operatorname{tr}(h)|^2 \|g\|_F^2 + \|(h - h^{-1})g\|_F^2 \le 4\|g\|_F^2$. Since $\det g = 1$, we have $\|g\|_F^2 > 0$. If $|\operatorname{tr}(h)| \ge 2$, this forces $(h - h^{-1})g = 0$, hence $h = h^{-1}$ since $g$ is invertible; then $2h = h + h^{-1} = \operatorname{tr}(h) I$, so $h$ is scalar and $\det h = 1$ forces $h = \pm I$.
+
+For~(1), choose $g_0 \in AB$ maximizing $\|g\|_F^2$. For any two representations $a_1 b_1 = a_2 b_2 = g_0$, the ratio $h = a_1 a_2^{-1}$ satisfies $h g_0 = a_1 b_2 \in AB$ and $h^{-1} g_0 = a_2 b_1 \in AB$, so $\|h^{\pm 1} g_0\|_F^2 \le \|g_0\|_F^2$; the dichotomy gives $h = I$, $h = -I$, or $|\operatorname{tr}(h)| < 2$. For~(2), if $-I \notin G$, the left-factor fiber $S = \{a \in A : \exists b \in B,\, ab = g_0\}$ has cardinality $r_{A,B}(g_0)$ and forms a sub-$2$ trace clique, so $k \le r_{A,B}(g_0) \le \omega_{<2}(G)$ for every $k$ witnessed by $(A, B)$, yielding $\kappa(G) \le \omega_{<2}(G)$. For~(3), choosing $g_0 \in A$ maximizing $\|g\|_F^2$ on a finite nonempty $A \subseteq G$ applies the same dichotomy to $h g_0, h^{-1} g_0 \in A$ and forces $h = I$, showing that $g_0$ is extremal in $A$.
+\end{proof}
+
+In a discrete cocompact subgroup of $\SL_2(\mathbb{C})$ (such as the lifted fundamental group of a closed hyperbolic $3$-manifold), the trace-clique ceiling is automatically finite, yielding a direct matrix proof of $\kappa(G) < \infty$ that uses neither virtual diffuseness nor $3$-manifold topology. Say that $G \le \SL_2(\mathbb{C})$ is \emph{discrete} if every Frobenius ball $\{g \in G : \|g\|_F^2 \le R\}$ is finite, \emph{purely loxodromic} if no nontrivial $g \in G$ has real trace in $[-2, 2]$ (ruling out $-I$, elliptics, and parabolics), and has \emph{finitely many short classes} if every nontrivial $g \in G$ with $|\operatorname{tr}(g)| < 2$ is conjugate in $G$ to an element of a single finite subset $C \subseteq G$.
+
+\begin{thm}[Cocompact finiteness of $\omega_{<2}$ and $\kappa$]
+\label{thm:geom-cocompact}
+{\normalfont (\lean{Geom/Proved}{KappaGeom\dt Proved\dt traceCliqueNumber\us lt\us top\us of\us cocompact}, \lean{Geom/Proved}{collisionCapacity\us lt\us top\us of\us cocompact})}
+Let $G \le \SL_2(\mathbb{C})$ be discrete, purely loxodromic, and have finitely many short classes. Then $\omega_{<2}(G) < \infty$, and consequently $\kappa(G) < \infty$.
+\end{thm}
+
+\begin{proof}
+Let $C \subseteq G$ be a finite set of conjugacy representatives for all nontrivial elements of $G$ with $|\operatorname{tr}| < 2$. Since pure loxodromicity excludes $-I \in G$, finiteness of $\kappa(G)$ follows from $\omega_{<2}(G) < \infty$ via Theorem~\ref{thm:geom-frob}(2). Take any finite sub-$2$ trace clique $S \subseteq G$ with $|S| \ge 2$. Right-translating $S$ by an element of $S^{-1}$ and conjugating in $G$ preserve $|S|$ and all pairwise traces $\operatorname{tr}(u v^{-1})$, so we may assume $I, \gamma \in S$ for some $\gamma \in C \setminus \{I\}$ with $|\operatorname{tr}(\gamma)| < 2$. It suffices to bound $|S|$ by a finite constant depending only on $\gamma \in C$.
+
+Because $G$ is purely loxodromic, $\operatorname{tr}(\gamma) \notin [-2, 2]$, so $\gamma$ has distinct eigenvalues $\lambda, \lambda^{-1}$ with $|\lambda| > 1$ and is conjugate by a fixed matrix $P \in \mathrm{GL}_2(\mathbb{C})$ to $\operatorname{diag}(\lambda, \lambda^{-1})$. For every $v \in S$, write $P^{-1} v P = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr) \in \SL_2(\mathbb{C})$. For $v \notin \{I, \gamma\}$, the two clique inequalities $|a + d| = |\operatorname{tr}(v)| < 2$ and $|\lambda^{-1} a + \lambda d| = |\operatorname{tr}(v \gamma^{-1})| < 2$ solve linearly to
+\[
+  |a|, |d| \le M := \frac{2(|\lambda| + 1)}{|\lambda - \lambda^{-1}|},
+  \qquad
+  |bc| = |ad - 1| \le M^2 + 1.
+\]
+If $bc = 0$ while one of $b, c$ is nonzero, then $P^{-1} [\gamma, v] P$ is nontrivial upper or lower unitriangular, so $[\gamma, v] \in G \setminus \{I\}$ has trace $2$, contradicting pure loxodromicity. Thus every element of $S$ with $bc = 0$ is diagonal in the $P$-basis with $|a|, |d| \le M$, and therefore lies in a fixed Frobenius ball around $I$ depending only on $\gamma$.
+
+If $S$ contains an element $v_1$ with $b_1 c_1 \ne 0$, conjugate the entire clique $S$ by a suitable power $\gamma^k$ ($k \in \Z$). This fixes $I$ and $\gamma$, preserves the diagonal entries of every $v \in S$, and scales $(b_1, c_1) \mapsto (\lambda^{2k} b_1, \lambda^{-2k} c_1)$. Since $|\lambda| > 1$, we can choose $k \in \Z$ so that the conjugated element $v_1' = \gamma^k v_1 \gamma^{-k}$ satisfies $|\lambda|^{-2} \le |b_1' / c_1'| \le |\lambda|^2$. Together with $|b_1' c_1'| \le M^2 + 1$, this forces $|b_1'|, |c_1'| \le |\lambda|\sqrt{M^2 + 1}$, placing $v_1'$ in a fixed Frobenius ball $F_1(\gamma) \subseteq G$, which is finite by discreteness. Set
+\[
+  \delta_\gamma = \min_{u \in F_1(\gamma),\, b_u c_u \ne 0} \min(|b_u|, |c_u|) > 0,
+  \qquad
+  B_\gamma = \max_{u \in F_1(\gamma)} \max(|b_u|, |c_u|).
+\]
+Now let $v_2 \in \gamma^k S \gamma^{-k} \setminus \{I, \gamma, v_1'\}$ have $P$-coordinates $\bigl(\begin{smallmatrix} a_2 & b_2 \\ c_2 & d_2 \end{smallmatrix}\bigr)$ with $b_2 c_2 \ne 0$. Expanding $\operatorname{tr}(v_1' v_2^{-1}) = a_1' d_2 + d_1' a_2 - b_1' c_2 - c_1' b_2$ and applying $|\operatorname{tr}(v_1' v_2^{-1})| < 2$ gives
+\[
+  |b_1' c_2 + c_1' b_2| < 2 + 2M^2.
+\]
+If $|b_2| > 1$, then $|c_2| = |b_2 c_2|/|b_2| \le M^2 + 1$, so $\delta_\gamma |b_2| \le |c_1' b_2| \le |b_1' c_2| + 2M^2 + 2 \le B_\gamma(M^2 + 1) + 2M^2 + 2$; symmetrically, if $|c_2| > 1$, then $\delta_\gamma |c_2| \le B_\gamma(M^2 + 1) + 2M^2 + 2$. Hence every element of $\gamma^k S \gamma^{-k}$ lies in a single uniform Frobenius ball depending only on $\gamma \in C$. Discreteness makes this ball finite, and taking the maximum over the finite set $C$ bounds $\omega_{<2}(G) < \infty$.
+\end{proof}
+
+\subsection{Computations, conjectures, and formalization map}
+\label{sec:geom-comp}
+
+We record computational and unformalized paper observations that sharpen the open questions of Section~\ref{sec:summary}; every numerical bound below that is not listed in Table~\ref{tab:geom-lean} is computational or paper evidence, not certified in Lean.
+
+For the Weeks manifold $\mathrm{m003}(-3,1)$ and for $\mathrm{m003}(-4,3)$ (both certified to satisfy $\kappa \ge 2$ in~\cite{weeks}), the index-$25$ commutator subgroup $[\Gamma, \Gamma]$ kills every conjugacy class with $|\operatorname{tr}| < 2$ (verified against SnapPy's~\cite{snappy} length spectrum below $2.2$: the lifted systoles are at least $2.179$ and $1.804$, both above Bowditch's bound $1.76275$), giving the unconditional diffuse-index bound $\kappa \le \delta \le 25$, while no cover of degree at most $11$ (for Weeks) or $10$ (for $\mathrm{m003}(-4,3)$) has $b_1 > 0$ or $|\operatorname{tr}| \ge 2$, placing $\delta \in [12, 25]$ and $[11, 25]$. Evaluating the trace-clique ceiling of Theorem~\ref{thm:geom-frob} across $15{,}000$-element exact Cayley--Hamilton balls (containing $1{,}037$ elements with $|\operatorname{tr}| < 2$ across all $3$ short classes of Weeks and $656$ across all $4$ short classes of $\mathrm{m003}(-4,3)$) yields a computed maximum clique size $\omega_{<2} = 6$ on both manifolds, cutting the upper bound by more than a factor of four relative to $\delta \le 25$. Guided CaDiCaL SAT searches for $k = 3$ witnesses on witness-expanded, hyperbolic-displacement, and collision-degree pools of up to $320$ elements are unsatisfiable on both manifolds.
+
+For the torsion-free finite-index subgroup $H_0 \le \SL_3(\Z)$ of~\cite{hr} (where $\delta(H_0) = \infty$ by the Heisenberg hexagon criterion), a paper check establishes a parabolic barrier: in each maximal parabolic subgroup $P' \cap H_0$ ($P_{2,1}$ or $P_{1,2}^{\mathrm{low}}$), the index-$2$ determinant-$1$ subgroup projects onto a torsion-free finite-index subgroup of $\SL_2(\Z)$ (a free group, hence diffuse) with diffuse kernel $\Z^2$, so it is diffuse by extension closure and forces $\kappa(P' \cap H_0) \le 2$. Guided $k = 3$ SAT searches on non-parabolic pools of up to $320$ elements in $H_0$, as well as on pools of up to $450$ elements in Gardam's $\tilde{A}_2$ lattice $\Gamma_G$, are likewise unsatisfiable.
+
+Meanwhile, three families show what cannot bound $\kappa(G)$ in general: graphical small cancellation~\cite{rs,steenbock,as} produces $2$-dimensional torsion-free hyperbolic groups with arbitrarily large finite collision configurations (so $\operatorname{cd}(G) = 2$ does not bound $\kappa$), the lamplighter group $C_p \wr \Z \le \mathrm{GL}_2(\F_p(t))$ is finitely generated and linear in characteristic $p > 0$ with $\kappa = \infty$, and $P \wr \Z$ (Theorem~\ref{thm:wreath}) is finitely generated torsion-free solvable with $\kappa = \infty$ but non-linear over every field. By contrast, in characteristic $0$, every finitely generated virtually solvable linear group $G \le \mathrm{GL}_n(K)$ has $\kappa(G) < \infty$ on paper: Malcev's theorem~\cite{malcev} provides a finite-index triangularizable subgroup $G_2$ over $\overline{K}$, whose diagonal map $\Delta : G_2 \to (\overline{K}^\times)^n$ has torsion-free nilpotent (hence diffuse) unipotent kernel and finitely generated abelian image containing a finite-index free abelian subgroup $A \cong \Z^r$, so $\Delta^{-1}(A)$ is diffuse of finite index in $G$. Together with Theorems~\ref{thm:geom-tree-cap} and~\ref{thm:geom-cocompact}, these cases motivate two conjectures refining the open questions of Section~\ref{sec:summary}.
+
+\begin{question}[Conjecture: Characteristic-zero linear capacity finiteness]
+\label{conj:geom-linear}
+We conjecture that every finitely generated linear group $G \le \mathrm{GL}_n(K)$ over a field $K$ of characteristic $0$ satisfies $\kappa(G) < \infty$.
+\end{question}
+
+The sharpest open test case for Conjecture~\ref{conj:geom-linear} is $H_0 \le \SL_3(\Z)$: because $\delta(H_0) = \infty$, proving $\kappa(H_0) < \infty$ would exhibit an infinite separation $\kappa(H_0) < \infty = \delta(H_0)$. Note that Conjecture~\ref{conj:geom-linear} is logically distinct from Problem~1.4 of Bengi and Wise~\cite{bw} (virtual UP for finitely generated linear groups), since virtual UP alone does not yield a diffuse coset ceiling.
+
+\begin{question}[Conjecture: Hyperbolic $3$-manifold capacity]
+\label{conj:geom-hyp3}
+We conjecture that every closed hyperbolic $3$-manifold group $\Gamma$ satisfies $\kappa(\Gamma) \le 2$ (equivalently, every non-UP closed hyperbolic $3$-manifold group has $\kappa(\Gamma) = 2$), or more weakly that $\kappa(\Gamma)$ is bounded by a universal constant independent of volume and diffuse index $\delta(\Gamma)$.
+\end{question}
+
+Our computation $\omega_{<2} = 6$ on the Weeks manifold and $\mathrm{m003}(-4,3)$ identifies the exact barrier of Theorem~\ref{thm:geom-frob}: closing the gap from $6$ to $2$ would require exploiting either simultaneous ellipsoid constraints across pairs of ratios $(h_i, h_j)$ or the full two-sided product structure of $AB$ beyond a single extremal product $g_0$.
+
+Table~\ref{tab:geom-lean} lists all twelve certified declarations in \texttt{Order/Kappa/Geom/} (\texttt{KappaGeom.Proved}), built on Lean and Mathlib~4.35.0 on top of \leanfile{Collision} and \texttt{Order/Kappa/}, using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} bumps.
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4 formalization map for the $12$ certified geometric theorems under \texttt{Order/Kappa/Geom/} (\texttt{KappaGeom.Proved}).}
+\label{tab:geom-lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.9cm}@{}}
+\toprule
+Result & Lean file & Declaration name(s) \\
+\midrule
+Theorem~\ref{thm:geom-tree-stab} & \leansm{Geom/TreeAction}{Order/Kappa/Geom/TreeAction.lean} & \leansm{Geom/Proved}{exists\us mul\us inv\us mem\us stabilizer\us of\us treeAction} \\
+Theorem~\ref{thm:geom-tree-cap} & \leansm{Geom/TreeAction}{Order/Kappa/Geom/TreeAction.lean} & \leansm{Geom/Proved}{collisionCapacity\us eq\us iSup\us card\us stabilizer\us of\us treeAction}, \leansm{Geom/Proved}{collisionCapacity\us eq\us iSup\us finite\us subgroup\us of\us treeAction} \\
+Corollary~\ref{cor:geom-sl2-gl2} & \leansm{Geom/ModularTree}{Order/Kappa/Geom/ModularTree.lean} (with \leansm{Geom/BassSerreTree}{BassSerreTree.lean}) & \leansm{Geom/Proved}{collisionCapacity\us sl2\us int}, \leansm{Geom/Proved}{twelve\us le\us index\us of\us diffuse\us sl2\us int}, \leansm{Geom/Proved}{collisionCapacity\us gl2\us int}, \leansm{Geom/Proved}{twentyfour\us le\us index\us of\us diffuse\us gl2\us int} \\
+Theorem~\ref{thm:geom-frob} & \leansm{Geom/SL2C}{Order/Kappa/Geom/SL2C.lean} & \leansm{Geom/Proved}{sl2C\us frobenius\us extremal\us trace}, \leansm{Geom/Proved}{collisionCapacity\us le\us traceCliqueNumber}, \leansm{Geom/Proved}{diffuse\us of\us two\us le\us norm\us trace} \\
+Theorem~\ref{thm:geom-cocompact} & \leansm{Geom/Cocompact}{Order/Kappa/Geom/Cocompact.lean} & \leansm{Geom/Proved}{traceCliqueNumber\us lt\us top\us of\us cocompact}, \leansm{Geom/Proved}{collisionCapacity\us lt\us top\us of\us cocompact} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{thebibliography}{99}
 \small
+\bibitem{as} G. Arzhantseva and M. Steenbock,
+\emph{Rips construction without unique product},
+\arx{1407.2441} (2014).
 \bibitem{bm} L. Bartholdi and R. Mikhailov,
 \emph{Twisted-unitary units in the integral group ring of the Promislow group},
 \arx{2612.05945} (2026).
@@ -533,12 +713,18 @@ Theorem~\ref{thm:prod} establishes equality whenever one factor has $\kappa = \d
 \bibitem{bowditch} B. H. Bowditch,
 \href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
 J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{snappy} M. Culler, N. M. Dunfield, M. Goerner, and J. R. Weeks,
+\emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
+\href{https://snappy.computop.org}{snappy.computop.org}.
 \bibitem{gardam} G. Gardam,
 \href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
 Ann. of Math. (2) \textbf{194} (2021), 967--979; \arx{2102.11818}.
 \bibitem{kionke} S. Kionke and J. Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{malcev} A. I. Malcev,
+\emph{On certain classes of infinite solvable groups},
+Mat. Sb. (N.S.) \textbf{28(70)} (1951), 567--588; English transl. in Amer. Math. Soc. Transl. (2) \textbf{2} (1956), 1--21.
 \bibitem{ms} I. Mian and S. Siddique,
 \emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
 \arx{2609.22380} (2026).
@@ -548,6 +734,15 @@ with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1
 \bibitem{promislow} S. D. Promislow,
 \href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
 Bull. London Math. Soc. \textbf{20} (1988), 302--304.
+\bibitem{rs} E. Rips and Y. Segev,
+\href{https://doi.org/10.1016/0021-8693(87)90125-6}{\emph{Torsion-free group without unique product property}},
+J. Algebra \textbf{108} (1987), 116--126.
+\bibitem{serre} J.-P. Serre,
+\emph{Trees},
+Springer Monographs in Mathematics, Springer-Verlag, Berlin, 1980.
+\bibitem{steenbock} M. Steenbock,
+\href{https://doi.org/10.1016/j.jalgebra.2015.05.008}{\emph{Rips--Segev torsion-free groups without the unique product property}},
+J. Algebra \textbf{438} (2015), 337--378; \arx{1307.0981}.
 \bibitem{strojnowski} A. Strojnowski,
 \href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p. groups}},
 Comm. Algebra \textbf{8} (1980), 231--234.
@@ -563,6 +758,9 @@ Comm. Algebra \textbf{8} (1980), 231--234.
 \bibitem{ug} M. Watson,
 \emph{Trees, Newton polygons and trivial units beyond solvable groups},
 \href{\repo/UnitGen.pdf}{\texttt{UnitGen.pdf}} (2026).
+\bibitem{weeks} M. Watson,
+\emph{Closed hyperbolic three-manifold groups without unique products},
+\href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
 \end{thebibliography}
 
 \end{document}

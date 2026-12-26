@@ -1,0 +1,669 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\newtheorem{question}[thm]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\cdir}{\repo/Order/Hyperbolic3/Criteria}
+\newcommand{\lean}[2]{\href{\cdir/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leansm}[2]{\href{\cdir/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+We establish general structural criteria on both sides of the unique product and diffuseness boundary for subgroups of $\SL_2(\C)$ and isometry groups of real hyperbolic space $\Hy^n$, and apply them to closed orientable arithmetic hyperbolic $3$-manifolds from the Hodgson--Weeks census. On the obstruction side, any group containing nontrivial elements $u, s$ that satisfy two oppositely weighted positive cyclic relations $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = 1$ and $(u^{-q_0} s)\cdots(u^{-q_{k-1}} s) = 1$ ($p_i, q_j \ge 1$) fails the unique product property, with explicit cyclic-ladder supports and no distinctness checks beyond $u, s \ne 1$. In $\SL_2(K)$ ($\operatorname{char} K \ne 2$), whenever $u$ and $s$ have orthogonal axes ($2\tr(us) = \tr(u)\tr(s)$, $\tr(s)^2 \ne 4$), a single positive relation suffices; this yields an immediate $19 \times 19$ non-unique-product witness in $\pi_1(\mathrm{m016}(-2,3))$. On the positive side, the Frobenius parallelogram law proves that every ravel and every failure of unique products in a subgroup $\Gamma \le \SL_2(\C)$ without elements of order $2$ requires a nontrivial element with $|\tr(g)| < 2$, equivalently $\cosh \ell(g) < 2 - \cos \theta(g)$. In every dimension $n \ge 1$, we show that an axial isometry $\gamma$ of $\Hy^{n+1}$ with translation length $\ell > 0$ and rotation part $A \in O(n)$ ($r_\gamma = \|A - I\|_{\mathrm{op}}$) satisfies Bowditch's bisector separation property if and only if $\cosh \ell \ge 1 + r_\gamma^2/2$, correcting the converse of Proposition~4.5 of Kionke and Raimbault (whose forward implication and corollaries remain valid). Applying the complex-trace criterion to the index-$5$ cyclic cover $N_5$ of $\mathrm{m036}(-3,2)$ gives a closed orientable arithmetic hyperbolic $3$-manifold of volume $10.1494$ (smaller than Dunfield's $14.2485$ record) whose fundamental group is diffuse and has unique products yet is not left-orderable, even though its systole strictly violates both Bowditch's bound and Kionke and Raimbault's published threshold. All twenty headline theorems are kernel-checked in Lean~4 under \texttt{Order/Hyperbolic3/Criteria/} (\texttt{HyperbolicUP.Proved}); we conclude with a computational survey of the first $114$ Hodgson--Weeks manifolds and the resulting barriers.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (UP) if every pair of finite nonempty subsets $A, B \subseteq G$ admits at least one element $g \in AB$ with a unique factorization $g = ab$ ($a \in A$, $b \in B$). Following Bowditch~\cite{bowditch}, a finite nonempty subset $A \subseteq G$ is a \emph{ravel} if for every $a \in A$ there exists $g \in G \setminus \{1\}$ such that both $ga$ and $g^{-1}a$ belong to $A$, and $G$ is \emph{diffuse} if it contains no ravel. Left-orderability implies diffuseness, diffuseness implies UP, and UP implies torsion-freeness together with the absence of zero divisors and nontrivial units in every group ring over an integral domain.
+
+For closed orientable hyperbolic $3$-manifolds, the hierarchy between left-orderability, diffuseness, and unique products is subtle. Kionke and Raimbault~\cite{kr} proved that the fundamental group of the Weeks manifold $\mathrm{m003}(-3,1)$ is not diffuse, while every compact $3$-manifold group is virtually diffuse by Agol's virtual fibering theorem~\cite{agol}. In Appendix~B of~\cite{kr}, Dunfield constructed a closed arithmetic hyperbolic $3$-manifold (the $(\Z/3)^2$-cover of $\mathrm{m007}(3,2)$, of volume approximately $14.2485$) whose fundamental group is not left-orderable yet remains diffuse by Bowditch's systole bound $\ell_{\mathrm{sys}} > 2\log(1 + \sqrt{2}) \approx 1.76275$. In a companion paper~\cite{weeks}, we exhibited explicit finite non-UP pairs ($24 \times 55$ and $15 \times 21$) proving that $\pi_1(\mathrm{m003}(-3,1))$ and $\pi_1(\mathrm{m003}(-4,3))$ fail the unique product property.
+
+Individual computer-found witnesses settle single manifolds, but they leave open what algebraic or geometric structures actually force unique products to fail or to hold across hyperbolic $3$-manifold groups. The purpose of this paper is to supply clean, general criteria on both sides of the divide and to test them against the Hodgson--Weeks census~\cite{hw}.
+
+On the obstruction side, dissecting the peripheral chain structure of our witness in $\mathrm{m003}(-4,3)$ led to an elementary group-theoretic mechanism that produces explicit non-UP pairs directly from two short relations, with no distinctness verification beyond checking that two elements are nontrivial.
+
+\begin{theorem}[Two-monoid and orthogonal-axes non-UP criteria]
+\label{thm:A}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Let $G$ be a group and let $u, s \in G \setminus \{1\}$. If there exist nonempty lists of positive integers $(p_0, \dots, p_{m-1})$ and $(q_0, \dots, q_{k-1})$ such that
+\[
+  (u^{p_0} s)(u^{p_1} s)\cdots(u^{p_{m-1}} s) = 1
+  \qquad\text{and}\qquad
+  (u^{-q_0} s)(u^{-q_1} s)\cdots(u^{-q_{k-1}} s) = 1,
+\]
+then $G$ fails the unique product property.
+\item[(b)] Let $K$ be a field with $\operatorname{char}(K) \ne 2$, and let $\Gamma \le \SL_2(K)$. Suppose $u, s \in \Gamma \setminus \{I\}$ satisfy $\tr(s)^2 \ne 4$, the orthogonal-axes condition $2\tr(us) = \tr(u)\tr(s)$, and a single positive cyclic relation $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = I$ with all $p_i \ge 1$. Then $\Gamma$ fails the unique product property.
+\end{enumerate}
+\end{theorem}
+
+On the positive side, a six-line matrix identity combining Cayley--Hamilton with the complex parallelogram law governs both ravels and unique products in $\SL_2(\C)$ and sharpens the known geometric bisector criteria in every dimension.
+
+\begin{theorem}[Complex-trace extremal principle and sharp $\Hy^n$ bisector threshold]
+\label{thm:B}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Let $\Gamma \le \SL_2(\C)$ contain no element of order $2$. Every ravel in $\Gamma$, and every failure of the unique product property in $\Gamma$, requires a nontrivial element $g \in \Gamma$ with $|\tr(g)| < 2$. Consequently, if $|\tr(g)| \ge 2$ for every $g \in \Gamma \setminus \{I\}$ (equivalently, $\cosh\ell(g) \ge 2 - \cos\theta(g)$ in terms of complex length $\ell + i\theta$), then $\Gamma$ is diffuse and has unique products.
+\item[(b)] Over any ultrametric normed field $K$, if a subgroup $\Gamma \le \SL_2(K)$ satisfies $|\tr(g)| > 1$ for every $g \in \Gamma \setminus \{I\}$, then $\Gamma$ is diffuse.
+\item[(c)] For every integer $n \ge 1$, real $\ell > 0$, and orthogonal matrix $A \in O(n)$ with absolute rotation $r_A = \|A - I\|_{\mathrm{op}}$, the axial isometry $\gamma(y, y_0) = (e^\ell A y, e^\ell y_0)$ of upper half-space $\Hy^{n+1} = \R^n \times \R_{>0}$ satisfies Bowditch's bisector separation property
+\[
+  \max\bigl(d(x, \gamma y),\, d(x, \gamma^{-1} y)\bigr) > d(x, y)
+  \qquad\text{for all } x, y \in \Hy^{n+1}
+\]
+if and only if $\cosh \ell \ge 1 + r_A^2/2$.
+\end{enumerate}
+\end{theorem}
+
+Part~(c) of Theorem~\ref{thm:B} improves and clarifies Proposition~4.5 of Kionke and Raimbault~\cite{kr}, which stated the equivalence with $\cosh \ell \ge 1 + r_\gamma$. Since $1 + r_\gamma^2/2 < 1 + r_\gamma$ whenever $0 < r_\gamma < 2$, the sufficiency direction used throughout~\cite{kr} and all of its corollaries are valid; only the converse fails, owing to a sign slip in one inner-product comparison that we locate in Section~\ref{sec:trace}. In $\Hy^3$, the exact threshold $\cosh \ell \ge 1 + r_\gamma^2/2 = 2 - \cos\theta$ coincides identically with the algebraic inequality $|\tr(\gamma)| \ge 2$ of Part~(a).
+
+Applying Theorems~\ref{thm:A} and~\ref{thm:B} to two concrete closed orientable arithmetic hyperbolic $3$-manifolds demonstrates both criteria in action.
+
+\begin{theorem}[Applications to $\mathrm{m016}(-2,3)$ and the index-$5$ cover $N_5$ of $\mathrm{m036}(-3,2)$]
+\label{thm:C}
+\leavevmode
+\begin{enumerate}
+\item[(a)] The explicit subgroup $\Gamma_{\mathrm{m016}} = \langle a, b \rangle \le \SL_2(\C)$ defined over $\Q(\zeta_{12}, u_0)$ in Section~\ref{sec:m016} satisfies both SnapPy defining relators of $\pi_1(\mathrm{m016}(-2,3))$ and fails the unique product property via Theorem~\ref{thm:A}(b) on the orthogonal-axes pair $u = a b^{-1} a$, $s = a b^{-1} a^2$ with the single $19$-letter positive relation $(u^2 s)(us)(u^4 s)(us)(u^2 s)(us)^2 = I$.
+\item[(b)] The explicit subgroup $\Gamma_{\mathrm{m036}} = \langle a, b \rangle \le \SL_2(\C)$ defined over $\Q(\zeta_6, u_1)$ in Section~\ref{sec:m036} satisfies both SnapPy defining relators of $\pi_1(\mathrm{m036}(-3,2))$. Its index-$5$ subgroup $\Gamma_{N_5} = \langle a^5, a^{-1}b, ab a^{-2}, a^2 b a^{-3}, a^3 b a^{-4}, a^4 b \rangle$ contains no element of order $2$, satisfies $|\tr(g)| \ge 2$ for every nontrivial $g \in \Gamma_{N_5}$, is diffuse and has the unique product property, is not left-orderable, and contains the element $a b^{-1}$ of trace $2\zeta_6 - 2$ whose hyperbolic length $\ell = \arcosh(1 + \sqrt{3}) \approx 1.66289$ and twist $\cos\theta = 1 - \sqrt{3}$ strictly violate both Bowditch's threshold $\cosh\ell \ge 3$ and Kionke and Raimbault's published bound $\cosh\ell \ge 1 + \sqrt{2 - 2\cos\theta}$.
+\end{enumerate}
+\end{theorem}
+
+Via their faithful geometric holonomy representations (an external topological input, not formalized in Lean), $\Gamma_{\mathrm{m016}} \cong \pi_1(\mathrm{m016}(-2,3))$ (volume $2.029883$) and $\Gamma_{N_5} \cong \pi_1(N_5)$ for the index-$5$ cyclic cover $N_5 \to \mathrm{m036}(-3,2)$ of volume $10.149416$ and $b_1(N_5) = 0$. Thus $N_5$ improves Dunfield's volume record of $14.2485$ for a closed hyperbolic $3$-manifold with diffuse, non-left-orderable fundamental group by $29\%$, and shows that the gap between $1 + r_\gamma^2/2$ and $1 + r_\gamma$ is realized geometrically by actual closed hyperbolic $3$-manifolds.
+
+All twenty headline algebraic and geometric assertions inside Theorems~\ref{thm:A}, \ref{thm:B}, and~\ref{thm:C} are formalized and kernel-checked in Lean~4 on top of Mathlib and the shared \leanfile{Collision} library, using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Section~\ref{sec:twomonoid} proves Theorem~\ref{thm:A} together with its torsion-free shifted and involution variants. Section~\ref{sec:trace} proves Theorem~\ref{thm:B} and discusses Proposition~4.5 of~\cite{kr}. Section~\ref{sec:manifolds} develops the algebraic proofs for $\mathrm{m016}(-2,3)$ and $N_5$. Section~\ref{sec:census} presents computational evidence across the first $114$ manifolds of the Hodgson--Weeks census together with structural barriers, plainly separated from the formalized theorems. Section~\ref{sec:lean} records the Lean module map and external inputs.
+
+\section{The two-monoid theorem and orthogonal axes in \texorpdfstring{$\SL_2$}{SL2}}
+\label{sec:twomonoid}
+
+Before giving the proof of Theorem~\ref{thm:A}(a), it helps to picture why two oppositely weighted positive relations in $u$ and $s$ leave no room for a unique product. Imagine building a left set $A$ as a cyclic ladder of $m$ rungs, where the $i$-th rung is a right $u$-chain $x_i, x_i u, \dots, x_i u^{p_i}$ of length $p_i$, and multiplying the top of rung $i$ by $s$ lands directly on the bottom $x_{i+1}$ of rung $i + 1$ modulo $m$. Symmetrically, build a right set $B$ as a cyclic ladder of $k$ rungs, where the $j$-th rung is a left $u$-chain $y_j, u y_j, \dots, u^{q_j} y_j$ of length $q_j$, and multiplying the bottom of rung $j + 1$ on the left by $s$ lands directly on the top $u^{q_j} y_j$ of rung $j$ modulo $k$.
+
+Now form any product $ab = (x_i u^r)(u^t y_j) = x_i u^{r+t} y_j$ in $AB$, where $(r, t)$ sits inside the rectangle $\{0, \dots, p_i\} \times \{0, \dots, q_j\}$. Whenever $(r, t)$ is neither the bottom-left corner $(0, 0)$ nor the top-right corner $(p_i, q_j)$, we can simply slide one power of $u$ across the boundary between $a$ and $b$: either decrease $r$ by $1$ and increase $t$ by $1$, or increase $r$ by $1$ and decrease $t$ by $1$. Because $p_i \ge 1$ and $q_j \ge 1$, every point of the rectangle except the two opposite corners $(0, 0)$ and $(p_i, q_j)$ admits at least one such $u$-slide, and since $u \ne 1$ the shifted factor $a'$ differs from $a$. At the two extreme corners, the $u$-chains run out of slack on both sides simultaneously, and that is where the two cyclic relations act in concert: at $(p_i, q_j)$ we have $x_i u^{p_i} \cdot u^{q_j} y_j = (x_i u^{p_i} s) y_{j+1} = x_{i+1} y_{j+1}$, jumping forward across both $s$-seams at once; at $(0, 0)$ we reverse the jump, writing $x_i y_j = (x_{i-1} u^{p_{i-1}}) (s y_j) = (x_{i-1} u^{p_{i-1}})(u^{q_{j-1}} y_{j-1})$. Since $s \ne 1$, both seam jumps change the left factor. Remarkably, no distinctness condition among the vertices of $A$ or $B$ is ever needed: even if rungs collide or collapse inside $G$, the resulting finite sets $A$ and $B$ still have no unique product.
+
+\begin{thm}[Two-monoid non-UP theorem]
+\label{thm:twomonoid}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt not\us uniqueProds\us of\us twoMonoid})}
+Let $G$ be a group with $u, s \in G \setminus \{1\}$, and let $(p_0, \dots, p_{m-1})$ ($m \ge 1$) and $(q_0, \dots, q_{k-1})$ ($k \ge 1$) be lists of positive integers satisfying
+\[
+  \prod_{i=0}^{m-1} (u^{p_i} s) = 1
+  \qquad\text{and}\qquad
+  \prod_{j=0}^{k-1} (u^{-q_j} s) = 1.
+\]
+Then $G$ fails the unique product property, via explicit finite nonempty subsets $A, B \subseteq G$ with $|A| \le \sum_{i=0}^{m-1} (p_i + 1)$ and $|B| \le \sum_{j=0}^{k-1} (q_j + 1)$.
+\end{thm}
+
+\begin{proof}
+Define the prefix products $x_i = \prod_{l=0}^{i-1} (u^{p_l} s)$ for $i \in \{0, \dots, m - 1\}$ (with $x_0 = 1$) and the suffix products $y_j = \prod_{l=j}^{k-1} (u^{-q_l} s)$ for $j \in \{0, \dots, k - 1\}$ (with $y_0 = 1$ by the second relation). Writing indices modulo $m$ and $k$ respectively, the two cyclic relations read
+\[
+  x_i u^{p_i} s = x_{i+1}
+  \qquad\text{and}\qquad
+  u^{q_j} y_j = s y_{j+1}.
+\]
+Set
+\[
+  A = \{x_i u^r : 0 \le i < m,\; 0 \le r \le p_i\},
+  \qquad
+  B = \{u^t y_j : 0 \le j < k,\; 0 \le t \le q_j\}.
+\]
+Both sets are finite and nonempty ($1 = x_0 u^0 \in A$ and $1 = u^0 y_0 \in B$), with cardinalities bounded by $\sum_i (p_i + 1)$ and $\sum_j (q_j + 1)$. Take any $a = x_i u^r \in A$ and $b = u^t y_j \in B$; we produce $(a', b') \in A \times B$ with $a' b' = ab$ and $a' \ne a$ by examining the position of $(r, t) \in \{0, \dots, p_i\} \times \{0, \dots, q_j\}$.
+\begin{enumerate}
+\item[(1)] If $r = 0$ and $t = 0$, set $a' = x_{i-1} u^{p_{i-1}} \in A$ and $b' = u^{q_{j-1}} y_{j-1} \in B$. Then $a' b' = x_{i-1} u^{p_{i-1}} (s y_j) = x_i y_j = ab$. If $a' = a$, then $x_{i-1} u^{p_{i-1}} s = x_i = x_{i-1} u^{p_{i-1}}$, forcing $s = 1$, a contradiction.
+\item[(2)] If $r = 0$ and $t > 0$, then $1 \le p_i$ gives $a' = x_i u \in A$ and $b' = u^{t-1} y_j \in B$, with $a' b' = ab$ and $a' \ne a$ since $u \ne 1$.
+\item[(3)] If $r > 0$ and $t < q_j$, take $a' = x_i u^{r-1} \in A$ and $b' = u^{t+1} y_j \in B$; then $a' b' = ab$ and $a' \ne a$ since $u \ne 1$.
+\item[(4)] If $0 < r < p_i$ and $t = q_j$, then $t \ge 1$ so $a' = x_i u^{r+1} \in A$ and $b' = u^{t-1} y_j \in B$ satisfy $a' b' = ab$ and $a' \ne a$ since $u \ne 1$.
+\item[(5)] If $r = p_i$ and $t = q_j$, take $a' = x_{i+1} \in A$ and $b' = y_{j+1} \in B$. Then $a' b' = (x_i u^{p_i} s) y_{j+1} = x_i u^{p_i} (u^{q_j} y_j) = ab$. If $a' = a$, then $x_i u^{p_i} s = x_i u^{p_i}$, again forcing $s = 1$, a contradiction.
+\end{enumerate}
+Because $p_i \ge 1$ and $q_j \ge 1$, these five cases exhaust all pairs $(r, t)$. Hence no product in $AB$ has a unique representation, so $G$ fails UP.
+\end{proof}
+
+Note that the upper bounds on $|A|$ and $|B|$ are in fact slightly sharper when $x_i$ and $y_j$ are distinct: the endpoints $x_i u^0 = x_i$ and $u^0 y_j = y_j$ are included once per rung, giving at most $\sum_i (p_i + 1)$ and $\sum_j (q_j + 1)$ elements. In practice, shifting the origin of $s$ in a torsion-free group removes both the sign restriction on the exponents and the hypothesis $s \ne 1$.
+
+\begin{corollary}[Shifted two-monoid criterion for torsion-free groups]
+\label{cor:shifted}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt not\us uniqueProds\us of\us shifted\us twoMonoid})}
+Let $G$ be a torsion-free group and let $u, s \in G$ with $u \ne 1$. Suppose there exist nonempty lists of integers $(p_0, \dots, p_{m-1})$ and $(r_0, \dots, r_{k-1})$ with $r_j + 2 \le p_i$ for all $i, j$, such that
+\[
+  \prod_{i=0}^{m-1} (u^{p_i} s) = 1
+  \qquad\text{and}\qquad
+  \prod_{j=0}^{k-1} (u^{r_j} s) = 1.
+\]
+Then $G$ fails the unique product property.
+\end{corollary}
+
+\begin{proof}
+Set $c = 1 + \max_j r_j \in \Z$ and $s' = u^c s \in G$. For every $i$ we have $p_i' := p_i - c \ge 1$, and for every $j$ we have $q_j' := c - r_j \ge 1$, while $u^{p_i} s = u^{p_i'} s'$ and $u^{r_j} s = u^{-q_j'} s'$. If $s' = 1$, then the first relation collapses to $u^{\sum_i p_i'} = 1$ with $\sum_i p_i' \ge m \ge 1$, contradicting torsion-freeness of $G$ since $u \ne 1$. Hence $s' \ne 1$, and Theorem~\ref{thm:twomonoid} applied to $(u, s')$ yields failure of UP.
+\end{proof}
+
+Whenever a symmetry of $G$ inverts $u$ while fixing $s$, a single positive cyclic relation generates its oppositely weighted twin automatically.
+
+\begin{corollary}[Involution / strong-inversion criterion]
+\label{cor:involution}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt not\us uniqueProds\us of\us involution})}
+Let $G$ be a group admitting an automorphism $\tau \in \operatorname{Aut}(G)$ and elements $u, s \in G \setminus \{1\}$ with $\tau(u) = u^{-1}$ and $\tau(s) = s$. If $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = 1$ for some nonempty list of positive integers $p_0, \dots, p_{m-1} \ge 1$, then $G$ fails the unique product property.
+\end{corollary}
+
+\begin{proof}
+Applying $\tau$ to the relation produces $(u^{-p_0} s)\cdots(u^{-p_{m-1}} s) = 1$, and Theorem~\ref{thm:twomonoid} applies directly.
+\end{proof}
+
+In $\SL_2(K)$, the required inversion $\tau$ need not be an automorphism of the subgroup $\Gamma$ itself: it suffices for an ambient matrix $J \in \GL_2(K)$ to conjugate $u$ to $u^{-1}$ and fix $s$. Geometrically in $\SL_2(\C)$, this says precisely that the axes of $u$ and $s$ in $\Hy^3$ meet orthogonally, where $J$ represents the half-turn around the axis of $s$. Algebraically, orthogonality is captured by the single trace equation $2\tr(us) = \tr(u)\tr(s)$, valid over every field of characteristic different from $2$.
+
+\begin{thm}[Orthogonal-axes criterion in $\SL_2(K)$]
+\label{thm:ortho}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt not\us uniqueProds\us of\us orthogonalAxes})}
+Let $K$ be a field with $2 \ne 0$, let $\Gamma \le \SL_2(K)$, and let $u, s \in \Gamma \setminus \{I\}$ satisfy
+\[
+  \tr(s)^2 \ne 4
+  \qquad\text{and}\qquad
+  2\tr(us) = \tr(u)\tr(s).
+\]
+If $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = I$ for some nonempty list of positive integers $p_0, \dots, p_{m-1} \ge 1$, then $\Gamma$ fails the unique product property.
+\end{thm}
+
+\begin{proof}
+Set $J = 2s - \tr(s)I \in M_2(K)$. Since $s \in \SL_2(K)$ satisfies $s^2 - \tr(s)s + I = 0$, we have
+\[
+  J^2 = 4s^2 - 4\tr(s)s + \tr(s)^2 I = (\tr(s)^2 - 4) I.
+\]
+Because $\tr(s)^2 \ne 4$, the matrix $J$ is invertible in $M_2(K)$, with $J^{-1} = (\tr(s)^2 - 4)^{-1} J$, and $J$ commutes with $s$ so $J s J^{-1} = s$.
+
+For any $u, s \in \SL_2(K)$, expanding the $2 \times 2$ Cayley--Hamilton identity $(u + s)^2 - \tr(u + s)(u + s) + \det(u + s)I = 0$ and subtracting the identities for $u$ and $s$ gives the standard polarization relation
+\[
+  us + su = \tr(u)s + \tr(s)u + \bigl(\tr(us) - \tr(u)\tr(s)\bigr)I.
+\]
+Using $u + u^{-1} = \tr(u)I$ together with $2\tr(us) = \tr(u)\tr(s)$, we compute
+\begin{align*}
+  2(su - u^{-1}s)
+  &= 2(su + us - \tr(u)s) \\
+  &= 2\tr(s)u + \bigl(2\tr(us) - 2\tr(u)\tr(s)\bigr)I \\
+  &= 2\tr(s)u - \tr(u)\tr(s)I \\
+  &= \tr(s)(u - u^{-1}).
+\end{align*}
+Rearranging gives $(2s - \tr(s)I)u = u^{-1}(2s - \tr(s)I)$, that is, $Ju = u^{-1}J$, or $J u J^{-1} = u^{-1}$. Conjugating the matrix identity $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = I$ by $J$ inside $M_2(K)$ yields $(u^{-p_0} s)\cdots(u^{-p_{m-1}} s) = I$, which holds in $\Gamma$ since $u^{-1}, s \in \Gamma$. Applying Theorem~\ref{thm:twomonoid} to $(u, s)$ inside $\Gamma$ completes the proof.
+\end{proof}
+
+Notice that $J$ need not lie in $\Gamma$ nor normalize $\Gamma$: only the single relation $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = I$ is conjugated by $J$, and the resulting relation already lives inside the subgroup generated by $u$ and $s$.
+
+\section{The complex-trace extremal principle and the exact \texorpdfstring{$\Hy^n$}{Hn} bisector threshold}
+\label{sec:trace}
+
+We now turn to the opposite direction: proving diffuseness and unique products from lower bounds on traces or translation lengths.
+
+\subsection{The Frobenius parallelogram proof in \texorpdfstring{$\SL_2(\C)$}{SL2(C)} and the ultrametric companion}
+
+In $\SL_2(\C)$, every matrix $g$ satisfies the Cayley--Hamilton identity $g + g^{-1} = \tr(g) I$. For a finite subset $A \subset \Gamma \le \SL_2(\C)$, this turns a ravel midpoint $(ga, a, g^{-1}a)$ into the linear relation $ga + g^{-1}a = \tr(g)a$, and similarly turns a product collision $a_1 b_1 = a_0 b_0$ into $a_1 b_0 + a_0 b_1 = \tr(a_0^{-1} a_1)\, a_0 b_0$. Maximizing the squared Frobenius norm
+\[
+  F(M) = \sum_{i,j=1}^2 |M_{ij}|^2
+\]
+converts that linear relation into an immediate bound on $|\tr(g)|$.
+
+\begin{thm}[Complex-trace extremal principle]
+\label{thm:trace-ext}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt sl2C\us ravel\us trace\us lt\us two}, \lean{Census3M}{sl2C\us not\us uniqueProds\us trace\us lt\us two}, \lean{Census3M}{sl2C\us diffuse\us of\us trace\us ge\us two}, \lean{Census3M}{sl2C\us uniqueProds\us of\us trace\us ge\us two})}
+Let $\Gamma \le \SL_2(\C)$ be a subgroup containing no element of order $2$ (that is, $g^2 = I \implies g = I$ for $g \in \Gamma$).
+\begin{enumerate}
+\item[(a)] If $A \subseteq \Gamma$ is a ravel, then there exists $g \in \Gamma \setminus \{I\}$ with $|\tr(g)| < 2$.
+\item[(b)] If $\Gamma$ fails the unique product property, then there exists $g \in \Gamma \setminus \{I\}$ with $|\tr(g)| < 2$.
+\item[(c)] Consequently, if $|\tr(g)| \ge 2$ for every $g \in \Gamma \setminus \{I\}$, then $\Gamma$ is diffuse and has the unique product property.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For any two complex $2 \times 2$ matrices $X, Y \in M_2(\C)$, summing the complex parallelogram identity $|z + w|^2 + |z - w|^2 = 2|z|^2 + 2|w|^2$ over the four entries gives
+\[
+  F(X + Y) + F(X - Y) = 2F(X) + 2F(Y).
+\]
+Suppose $M \in \SL_2(\C)$ and $X, Y \in M_2(\C)$ satisfy $X + Y = c M$ for some $c \in \C$, with $X \ne Y$, $F(X) \le F(M)$, and $F(Y) \le F(M)$. Since $\det M = 1$, $M$ is nonzero so $F(M) > 0$; since $X \ne Y$, we also have $F(X - Y) > 0$. Substituting $X + Y = c M$ into the parallelogram identity yields
+\[
+  |c|^2 F(M) + F(X - Y) = 2F(X) + 2F(Y) \le 4 F(M),
+\]
+so $|c|^2 F(M) < 4 F(M)$, whence $|c| < 2$.
+
+To prove~(a), let $A \subseteq \Gamma$ be a ravel and choose $a_0 \in A$ maximizing $F(a)$ over $a \in A$. By definition of a ravel, there exists $g \in \Gamma \setminus \{I\}$ such that $g a_0 \in A$ and $g^{-1} a_0 \in A$. Because $\Gamma$ has no element of order $2$, $g \ne g^{-1}$, so $X = g a_0$ and $Y = g^{-1} a_0$ are distinct matrices. By Cayley--Hamilton,
+\[
+  X + Y = (g + g^{-1}) a_0 = \tr(g)\, a_0,
+\]
+while $F(X) \le F(a_0)$ and $F(Y) \le F(a_0)$ by maximality of $a_0$. The parallelogram estimate gives $|\tr(g)| < 2$.
+
+To prove~(b), let $A, B \subseteq \Gamma$ be finite nonempty subsets with no unique product, and choose $(a_0, b_0) \in A \times B$ maximizing $F(ab)$ over $A \times B$. Since $a_0 b_0$ is not uniquely represented, there exists $(a_1, b_1) \in A \times B$ distinct from $(a_0, b_0)$ with $a_1 b_1 = a_0 b_0$. Put $g = a_0^{-1} a_1 = b_0 b_1^{-1} \in \Gamma$; since $(a_1, b_1) \ne (a_0, b_0)$, cancellation forces $g \ne I$. Set $X = a_1 b_0$ and $Y = a_0 b_1$. Then $X = a_0 g b_0$ and $Y = a_0 g^{-1} b_0$, so $X \ne Y$ (as $g \ne g^{-1}$) and
+\[
+  X + Y = a_0 (g + g^{-1}) b_0 = \tr(g)\, a_0 b_0,
+\]
+while $F(X) \le F(a_0 b_0)$ and $F(Y) \le F(a_0 b_0)$ by maximality of $(a_0, b_0)$. The parallelogram estimate again gives $|\tr(g)| < 2$. Part~(c) follows immediately from~(a) and the fact that every diffuse group has unique products.
+\end{proof}
+
+Notice that the proof of Theorem~\ref{thm:trace-ext} uses nothing beyond elementary linear algebra on $M_2(\C)$: it requires no discreteness, no hyperbolic metric, and no completeness. In particular, it applies equally well to every Galois conjugate $\rho^\sigma : \Gamma \to \SL_2(\C)$ of a hyperbolic $3$-manifold holonomy representation. In geometric coordinates, the condition $|\tr(g)| \ge 2$ takes a simple trigonometric form, and over a non-Archimedean field the parallelogram identity is replaced by the ultrametric triangle inequality.
+
+\begin{proposition}[Complex length equivalence and ultrametric companion]
+\label{prop:length-ultra}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt sl2C\us trace\us ge\us two\us iff\us complexLength}, \lean{Census3M}{sl2\us ultrametric\us diffuse})}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For any $\ell, \theta \in \R$, the trace of a loxodromic element with complex length $\ell + i\theta$ satisfies
+\[
+  \Bigl|2 \cosh\Bigl(\frac{\ell + i\theta}{2}\Bigr)\Bigr| \ge 2
+  \qquad\Longleftrightarrow\qquad
+  \cosh \ell \ge 2 - \cos \theta = 1 + 2\sin^2\!\Bigl(\frac{\theta}{2}\Bigr).
+\]
+\item[(b)] Let $K$ be an ultrametric normed field and let $\Gamma \le \SL_2(K)$. If $|\tr(g)| > 1$ for every $g \in \Gamma \setminus \{I\}$, then $\Gamma$ is diffuse.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), expanding $\cosh((\ell + i\theta)/2) = \cosh(\ell/2)\cos(\theta/2) + i\sinh(\ell/2)\sin(\theta/2)$ yields
+\begin{align*}
+  \Bigl|2\cosh\Bigl(\frac{\ell + i\theta}{2}\Bigr)\Bigr|^2
+  &= 4\bigl(\cosh^2(\ell/2)\cos^2(\theta/2) + \sinh^2(\ell/2)\sin^2(\theta/2)\bigr) \\
+  &= 2(\cosh \ell + \cos\theta),
+\end{align*}
+using $2\cosh^2(\ell/2) = \cosh\ell + 1$, $2\sinh^2(\ell/2) = \cosh\ell - 1$, and $\cos^2(\theta/2) - \sin^2(\theta/2) = \cos\theta$. Comparing $2(\cosh\ell + \cos\theta)$ with $4$ gives $\cosh\ell + \cos\theta \ge 2$, i.e., $\cosh\ell \ge 2 - \cos\theta$.
+
+For~(b), equip $M_2(K)$ with the sup norm $\|M\|_\infty = \max_{i,j} |M_{ij}|$. Given a finite nonempty $A \subseteq \Gamma$, pick $a_0 \in A$ maximizing $\|a\|_\infty$ (note $\|a_0\|_\infty > 0$ since $\det a_0 = 1$). If $g \in \Gamma \setminus \{I\}$ satisfies $g a_0, g^{-1} a_0 \in A$, then $g a_0 + g^{-1} a_0 = \tr(g) a_0$ and the ultrametric inequality give
+\[
+  |\tr(g)|\,\|a_0\|_\infty = \|g a_0 + g^{-1} a_0\|_\infty \le \max\bigl(\|g a_0\|_\infty, \|g^{-1} a_0\|_\infty\bigr) \le \|a_0\|_\infty,
+\]
+forcing $|\tr(g)| \le 1$, contrary to hypothesis. Thus $a_0$ is extremal in $A$, so $\Gamma$ is diffuse.
+\end{proof}
+
+\subsection{Exact bisector separation in \texorpdfstring{$\Hy^{n+1}$}{H(n+1)} and Proposition~4.5 of Kionke and Raimbault}
+\label{sec:bisector}
+
+In real hyperbolic space $\Hy_\R^n$, Bowditch's geometric diffuseness criterion~\cite{bowditch} asks when an isometry $\gamma$ satisfies the bisector separation inequality $\max(d(x, \gamma y), d(x, \gamma^{-1} y)) > d(x, y)$ for all $x, y \in \Hy_\R^n$: if every nontrivial element of a group $\Gamma$ acting freely on $\Hy_\R^n$ has this property, then any point maximizing distance from a basepoint in a finite orbit is extremal, so $\Gamma$ is diffuse. Bowditch showed that translation length $\ell > 2\log(1 + \sqrt{2})$ (equivalently $\cosh \ell > 3$) always suffices, regardless of the rotational part.
+
+Kionke and Raimbault refined Bowditch's bound to account for the rotation angle. In~\cite[Section~4, Proposition~4.5]{kr} (p.~894; \arx{1411.6449}), they state verbatim:
+\begin{quote}
+\textbf{Proposition 4.5.} An axial transformation $\gamma$ of $\Hy_\R^n$ has the property
+\[
+  \max\bigl(d(x, \gamma y),\, d(x, \gamma^{-1} y)\bigr) > d(x, y) \quad \text{for all } x, y \in \Hy_\R^n
+\]
+if and only if the translation length $\min(\gamma)$ satisfies
+\[
+  \min(\gamma) \ge \arcosh(1 + r_\gamma).
+\]
+\end{quote}
+Here $\gamma$ is conjugated in the upper half-space model to $x \mapsto k A x$ with $k = e^{\min(\gamma)} > 1$, $A \in O(n - 1)$ acting on the horizontal coordinates, and $r_\gamma = \|A - I\|_{\mathrm{op}}$ is the absolute rotation. In Remark~(2) immediately following Proposition~4.5, they note that in $\Hy_\R^3$ for a loxodromic element with complex length $\ell + i\theta$, this condition reads $\cosh\ell \ge 1 + \sqrt{2 - 2\cos\theta}$.
+
+Compare this with Proposition~\ref{prop:length-ultra}(a): for $A = \operatorname{rot}_\theta \in O(2)$ we have $r_\gamma = \sqrt{2 - 2\cos\theta}$, so $2 - \cos\theta = 1 + r_\gamma^2/2$, whereas $1 + r_\gamma$ lacks the squaring and factor of $1/2$. Because $0 \le r_\gamma \le 2$ for every orthogonal matrix $A$, we always have
+\[
+  1 + \frac{r_\gamma^2}{2} \le 1 + r_\gamma,
+\]
+with strict inequality whenever $0 < r_\gamma < 2$. It follows that the \emph{if} direction of Kionke and Raimbault's Proposition~4.5, which is the direction used to prove all of their diffuseness corollaries in~\cite{kr}, is entirely true. Only the \emph{only if} (converse) direction fails when $0 < r_\gamma < 2$.
+
+The slip in the converse proof of~\cite[Proposition~4.5]{kr} is small and easy to locate. In upper half-space coordinates, the authors choose a unit horizontal vector $y$ attaining $\|Ay - y\| = r_\gamma$, set $x = r_\gamma^{-1}(Ay - y)$, and claim
+\[
+  \frac{\|x - k^{-1} A^{-1} y\|^2}{k^{-1}} \le \frac{\|x - k A y\|^2}{k} < \|x - y\|^2,
+\]
+justifying the first inequality from $\langle x, A^{-1} y \rangle \le \langle x, y \rangle + r_\gamma = \langle x, A y \rangle$. However, expanding the numerators gives
+\[
+  \frac{\|x - k A y\|^2}{k} = k^{-1}\|x\|^2 + k\|y\|^2 - 2\langle x, A y \rangle,
+  \qquad
+  \frac{\|x - k^{-1} A^{-1} y\|^2}{k^{-1}} = k\|x\|^2 + k^{-1}\|y\|^2 - 2\langle x, A^{-1} y \rangle.
+\]
+With $\|x\| = \|y\| = 1$, both expressions carry a \emph{minus} sign in front of the inner product, so $\langle x, A^{-1} y \rangle \le \langle x, A y \rangle$ implies the reverse inequality $\|x - k^{-1} A^{-1} y\|^2 / k^{-1} \ge \|x - k A y\|^2 / k$. Choosing instead $x$ antipodal to $y$ ($\bar x = -v$, $\bar y = v$) equalizes $\langle \bar x, A \bar y \rangle = \langle \bar x, A^{-1} \bar y \rangle$ and yields the exact threshold in every dimension.
+
+\begin{thm}[Exact $\Hy^{n+1}$ bisector separation threshold]
+\label{thm:bisector}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt hypBisector\us iff})}
+Let $n \ge 1$, $\ell > 0$, and $A \in O(n)$ with $r_A = \|A - I\|_{\mathrm{op}}$, and let $\gamma(y, y_0) = (e^\ell A y, e^\ell y_0)$ on $\Hy^{n+1} = \R^n \times \R_{>0}$. Then
+\[
+  \max\bigl(d(x, \gamma y),\, d(x, \gamma^{-1} y)\bigr) > d(x, y)
+  \quad \text{for all } x, y \in \Hy^{n+1}
+  \qquad\Longleftrightarrow\qquad
+  \cosh \ell \ge 1 + \frac{r_A^2}{2}.
+\]
+\end{thm}
+
+\begin{proof}
+Write $x = (\bar x, x_0)$ and $y = (\bar y, y_0)$ with $\bar x, \bar y \in \R^n$ and $x_0, y_0 > 0$, and put $k = e^\ell > 1$. In upper half-space, the hyperbolic distance satisfies
+\[
+  \cosh d(x, y) = \frac{\|\bar x - \bar y\|^2 + x_0^2 + y_0^2}{2 x_0 y_0},
+\]
+which is strictly increasing in $d \ge 0$. Multiplying by $2 x_0 y_0 > 0$ and using $\|A\bar y\| = \|A^{-1}\bar y\| = \|\bar y\|$, we obtain
+\begin{align*}
+  2 x_0 y_0 \cosh d(x, y) &= (\|\bar x\|^2 + x_0^2) + (\|\bar y\|^2 + y_0^2) - 2\langle \bar x, \bar y \rangle, \\
+  2 x_0 y_0 \cosh d(x, \gamma y) &= k^{-1}(\|\bar x\|^2 + x_0^2) + k(\|\bar y\|^2 + y_0^2) - 2\langle \bar x, A\bar y \rangle, \\
+  2 x_0 y_0 \cosh d(x, \gamma^{-1} y) &= k(\|\bar x\|^2 + x_0^2) + k^{-1}(\|\bar y\|^2 + y_0^2) - 2\langle \bar x, A^{-1}\bar y \rangle.
+\end{align*}
+Adding the last two equations and subtracting twice the first gives
+\begin{align*}
+  2 x_0 y_0 \bigl(\cosh d(x, \gamma y) &+ \cosh d(x, \gamma^{-1} y) - 2\cosh d(x, y)\bigr) \\
+  &= 2(\cosh \ell - 1)\bigl(\|\bar x\|^2 + x_0^2 + \|\bar y\|^2 + y_0^2\bigr) + 2\langle \bar x, (2I - A - A^T)\bar y \rangle.
+\end{align*}
+Because $A^T A = I$, we have $2I - A - A^T = (A - I)^T (A - I)$, so Cauchy--Schwarz and $x_0, y_0 > 0$ yield
+\begin{align*}
+  \bigl|\langle \bar x, (2I - A - A^T)\bar y \rangle\bigr|
+  &= \bigl|\langle (A - I)\bar x, (A - I)\bar y \rangle\bigr| \\
+  &\le r_A^2 \|\bar x\| \|\bar y\|
+  \le \frac{r_A^2}{2}\bigl(\|\bar x\|^2 + \|\bar y\|^2\bigr)
+  < \frac{r_A^2}{2}\bigl(\|\bar x\|^2 + x_0^2 + \|\bar y\|^2 + y_0^2\bigr).
+\end{align*}
+Notice the strict inequality holds even when $r_A = 0$, because $\cosh \ell - 1 > 0$ and $x_0^2 + y_0^2 > 0$. Therefore, whenever $\cosh\ell \ge 1 + r_A^2/2$, we obtain
+\[
+  \cosh d(x, \gamma y) + \cosh d(x, \gamma^{-1} y) > 2\cosh d(x, y),
+\]
+forcing $\max(d(x, \gamma y), d(x, \gamma^{-1} y)) > d(x, y)$ for all $x, y \in \Hy^{n+1}$.
+
+Conversely, suppose $\cosh \ell < 1 + r_A^2/2$. By definition of the operator norm $r_A = \|A - I\|_{\mathrm{op}}$, there exists a unit vector $v \in \R^n$ such that $\|A v - v\|^2 > 2(\cosh \ell - 1)$. Expanding $\|A v - v\|^2 = 2 - 2\langle v, A v \rangle$ gives
+\[
+  \langle v, A v \rangle = \langle v, A^{-1} v \rangle = 1 - \frac{\|A v - v\|^2}{2}.
+\]
+Set $\bar x = -v$, $\bar y = v$, and $x_0 = y_0 = \varepsilon > 0$. Since $\|\bar x\|^2 + x_0^2 = \|\bar y\|^2 + y_0^2 = 1 + \varepsilon^2$ and $\langle \bar x, A^{\pm 1} \bar y \rangle = -\langle v, A v \rangle$, both signs give the identical value
+\begin{align*}
+  2\varepsilon^2\bigl(\cosh d(x, \gamma^{\pm 1} y) - \cosh d(x, y)\bigr)
+  &= (k + k^{-1} - 2)(1 + \varepsilon^2) - 2\bigl(\langle \bar x, A^{\pm 1} \bar y \rangle - \langle \bar x, \bar y \rangle\bigr) \\
+  &= 2(\cosh \ell - 1)(1 + \varepsilon^2) - \|A v - v\|^2 \\
+  &= \bigl(2(\cosh \ell - 1) - \|A v - v\|^2\bigr) + 2(\cosh \ell - 1)\varepsilon^2.
+\end{align*}
+Because $2(\cosh \ell - 1) - \|A v - v\|^2 < 0$, choosing $\varepsilon > 0$ sufficiently small makes $\cosh d(x, \gamma^{\pm 1} y) < \cosh d(x, y)$ for both signs simultaneously, so bisector separation fails.
+\end{proof}
+
+\begin{corollary}[Explicit counterexample to the converse of Kionke--Raimbault Prop.~4.5]
+\label{cor:kr-ce}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt kr\us prop45\us counterexample})}
+In $\Hy^3$ ($n = 2$), let $A = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr) \in O(2)$ be rotation by $\pi/2$ and let $\ell = \log(2 + \sqrt{3}) > 0$. Then $r_A = \sqrt{2}$, $\cosh\ell = 2 = 1 + r_A^2/2$, so $\gamma(y, y_0) = (e^\ell A y, e^\ell y_0)$ satisfies Bowditch's bisector separation property for all $x, y \in \Hy^3$, whereas $\cosh \ell = 2 < 1 + \sqrt{2} = 1 + r_A$.
+\end{corollary}
+
+\begin{proof}
+For every $v = (v_1, v_2) \in \R^2$, we have $\|(A - I)v\|^2 = (-v_2 - v_1)^2 + (v_1 - v_2)^2 = 2\|v\|^2$, so $r_A = \sqrt{2}$ and $1 + r_A^2/2 = 2$. Since $(2 + \sqrt{3})^{-1} = 2 - \sqrt{3}$, we have $\cosh\ell = \frac{1}{2}((2 + \sqrt{3}) + (2 - \sqrt{3})) = 2 = 1 + r_A^2/2 < 1 + \sqrt{2} = 1 + r_A$. Theorem~\ref{thm:bisector} gives bisector separation.
+\end{proof}
+
+\section{Closed hyperbolic three-manifolds: \texorpdfstring{$\mathrm{m016}(-2,3)$}{m016(-2,3)} and the cover \texorpdfstring{$N_5$}{N5} of \texorpdfstring{$\mathrm{m036}(-3,2)$}{m036(-3,2)}}
+\label{sec:manifolds}
+
+We now apply Theorems~\ref{thm:ortho} and~\ref{thm:trace-ext} to two closed orientable arithmetic hyperbolic $3$-manifolds in the Hodgson--Weeks census, both of volume $2 V_{\mathrm{tet}} \approx 2.029883$ (and an index-$5$ cyclic cover of the second).
+
+\subsection{Failure of unique products in \texorpdfstring{$\mathrm{m016}(-2,3)$}{m016(-2,3)} via orthogonal axes}
+\label{sec:m016}
+
+The closed orientable arithmetic hyperbolic $3$-manifold $\mathrm{m016}(-2,3)$ (Hodgson--Weeks census ID~$46$, volume $2.029883$, $H_1 \cong \Z/56\Z$, invariant trace field $\Q(\sqrt{-3})$) has SnapPy default two-generator presentation
+\[
+  \pi_1(\mathrm{m016}(-2,3)) = \langle a, b \mid a b^2 a^{-2} b a^{-2} b^2 = 1,\; a b^2 a b a^3 b a b^2 a b = 1 \rangle.
+\]
+Let $\zeta_{12} = (\sqrt{3} + i)/2$ and $\zeta_6 = \zeta_{12}^2 = (1 + i\sqrt{3})/2$, so $\zeta_{12}^3 = i$ and $\zeta_{12}^4 = \zeta_{12}^2 - 1$. Choose a root $u_0 \in \C^\times$ of $u_0^2 - \zeta_6 u_0 + 1 = 0$ (explicitly $u_0 = (\zeta_6 + \sqrt{\zeta_6^2 - 4})/2$), and define the matrices
+\[
+  a = \begin{pmatrix} \zeta_{12} & -1 \\ 1 & 0 \end{pmatrix},
+  \qquad
+  b = \begin{pmatrix} 0 & u_0 \\ -u_0^{-1} & -i \end{pmatrix}
+  \in \SL_2(\C),
+\]
+and the subgroup $\Gamma_{\mathrm{m016}} = \langle a, b \rangle \le \SL_2(\C)$ (\lean{Statement}{M016MatGroup}). Their traces lie in the cyclotomic ring $\Z[\zeta_{12}]$: $\tr(a) = \zeta_{12}$, $\tr(b) = -i = -\zeta_{12}^3$, and $\tr(ab) = u_0 + u_0^{-1} = \zeta_6 = \zeta_{12}^2$. By the Cayley--Hamilton relations for $a$, $b$, and $ab$, the $\Z[\zeta_{12}]$-span of $\{I, a, b, ab\}$ inside $M_2(\C)$ is closed under multiplication and $\SL_2$-inversion $M \mapsto \tr(M)I - M$.
+
+\begin{thm}[$\mathrm{m016}(-2,3)$ via orthogonal axes]
+\label{thm:m016}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt m016MatGroup\us relators}, \lean{Census3M}{m016MatGroup\us not\us uniqueProds})}
+The generators $a, b$ of $\Gamma_{\mathrm{m016}}$ satisfy both SnapPy defining relators of $\pi_1(\mathrm{m016}(-2,3))$. Moreover, the elements $u = a b^{-1} a$ and $s = a b^{-1} a^2$ in $\Gamma_{\mathrm{m016}}$ satisfy $\tr(u) = \zeta_{12} - i$, $\tr(s) = 2\zeta_6$, $2\tr(us) = \tr(u)\tr(s)$, and the $19$-letter positive relation
+\[
+  (u^2 s)(u s)(u^4 s)(u s)(u^2 s)(u s)(u s) = I.
+\]
+Consequently, $\Gamma_{\mathrm{m016}}$ fails the unique product property.
+\end{thm}
+
+\begin{proof}
+We form the explicit rank-$4$ algebra $A_{12}$ over $\Z[z]/(z^4 - z^2 + 1) \cong \Z[\zeta_{12}]$ with basis $\{e_0, e_a, e_b, e_{ab}\}$ whose multiplication table encodes the Cayley--Hamilton products of $\{I, a, b, ab\}$ in $M_2(\C)$ (in Lean, \lean{M016Data}{M016Alg}). The evaluation map $A_{12} \to M_2(\C)$ is a ring homomorphism sending $e_a \mapsto a$, $e_b \mapsto b$, and preserving trace. Inside $A_{12}$, exact integer arithmetic (discharged by \texttt{decide +kernel} in \lean{M016Data}{m016\us algebraic\us cert}) verifies that both defining relators evaluate to $e_0$, that $\tr(u) = \zeta_{12} - i$ and $\tr(s) = 2\zeta_6$, that $2\tr(us) = \tr(u)\tr(s)$, and that $(u^2 s)(u s)(u^4 s)(u s)(u^2 s)(u s)^2 = e_0$.
+
+Mapping forward to $M_2(\C)$ verifies both relators and the cyclic relation in $\Gamma_{\mathrm{m016}}$. Because $\operatorname{Im}(\tr(u)) = \frac{1}{2} - 1 = -\frac{1}{2} \ne 0$, we have $\tr(u) \ne 2$ and hence $u \ne I$; because $\operatorname{Re}(\tr(s)) = 1 \ne 2$, we have $s \ne I$; and because $\operatorname{Re}(\tr(s)^2) = \operatorname{Re}(4\zeta_6^2) = -2 \ne 4$, we have $\tr(s)^2 \ne 4$. Theorem~\ref{thm:ortho} now implies that $\Gamma_{\mathrm{m016}}$ fails UP.
+\end{proof}
+
+Because the exponent list $p = (2, 1, 4, 1, 2, 1, 1)$ has $\sum_{i=0}^6 (p_i + 1) = 19$ (indeed, the $19$ elements $x_i u^r$ are pairwise distinct, with $x_i u^{p_i}$ distinct from $x_{i+1}$), Theorem~\ref{thm:twomonoid} supplies an immediate $19 \times 19$ non-UP pair with $|AB| = 156$, compared to the $29 \times 170$ pair produced earlier by SAT search. As a paper and computational note, the faithful geometric holonomy representation identifies $\Gamma_{\mathrm{m016}} \cong \pi_1(\mathrm{m016}(-2,3))$, and a second Hodgson--Weeks census manifold, $\mathrm{m017}(-4,3)$ (ID~$96$, volume $2.343017$), satisfies Theorem~\ref{thm:ortho} with exponent list $p = (2, 5, 2, 1, 2, 2, 1)$, giving a $22 \times 22$ non-UP pair with $|AB| = 204$.
+
+\subsection{The diffuse, non-left-orderable index-\texorpdfstring{$5$}{5} cyclic cover \texorpdfstring{$N_5$}{N5} of \texorpdfstring{$\mathrm{m036}(-3,2)$}{m036(-3,2)}}
+\label{sec:m036}
+
+In Appendix~B of~\cite{kr}, Dunfield proved that not every non-left-orderable closed hyperbolic $3$-manifold group fails diffuseness: he constructed the $(\Z/3)^2$-cover $N$ of $\mathrm{m007}(3,2)$, a closed orientable arithmetic hyperbolic $3$-manifold of volume approximately $14.2485$ with $b_1(N) = 0$ and systole $\ell_{\mathrm{sys}}(N) \approx 1.8020 > 2\log(1 + \sqrt{2}) \approx 1.76275$. Its systole clears Bowditch's threshold, making $\pi_1(N)$ diffuse (and UP), while an explicit finite relation check proves that $\pi_1(N)$ is not left-orderable.
+
+Using the complex-trace criterion of Theorem~\ref{thm:trace-ext}, we obtain a smaller-volume example that lives strictly below both Bowditch's threshold and Kionke and Raimbault's published Proposition~4.5. The closed orientable arithmetic hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$ (census ID~$44$, volume $2.029883$, $H_1 \cong \Z/3\Z \oplus \Z/15\Z$, invariant trace field $\Q(\sqrt{-3})$) has SnapPy presentation
+\[
+  \pi_1(\mathrm{m036}(-3,2)) = \langle a, b \mid a^2 b a^2 b^{-2} a^{-1} b^{-2} = 1,\; a b^2 a b^3 a b^2 a b a^2 b = 1 \rangle.
+\]
+Put $Z = 1 - \zeta_6 = (1 - i\sqrt{3})/2$, choose a root $u_1 \in \C^\times$ of $u_1^2 - Z u_1 + 1 = 0$, and define
+\[
+  a = \begin{pmatrix} \zeta_6 & -1 \\ 1 & 0 \end{pmatrix},
+  \qquad
+  b = \begin{pmatrix} 0 & u_1 \\ -u_1^{-1} & \zeta_6 \end{pmatrix}
+  \in \SL_2(\C),
+\]
+with $\Gamma_{\mathrm{m036}} = \langle a, b \rangle \le \SL_2(\C)$ (\lean{Statement}{M036MatGroup}). Here $\tr(a) = \tr(b) = \zeta_6$ and $\tr(ab) = 1 - \zeta_6$, so every element of $\Gamma_{\mathrm{m036}}$ lies in the rank-$4$ Eisenstein order
+\[
+  R_0 = \Z[\zeta_6] I + \Z[\zeta_6] a + \Z[\zeta_6] b + \Z[\zeta_6] ab \subset M_2(\C),
+\]
+which is closed under multiplication and $\SL_2$-inversion. Both defining relators have exponent sum $0 \pmod 5$ in $a$ and $b$ together (namely $3 - 3 = 0$ and $6 + 9 = 15$), so $\chi(a) = \chi(b) = 1$ defines a surjection $\pi_1(\mathrm{m036}(-3,2)) \to \Z/5\Z$ whose kernel is the fundamental group of an index-$5$ cyclic cover $N_5 \to \mathrm{m036}(-3,2)$ of volume $5 \times 2.029883 = 10.149416$ (29\% smaller than Dunfield's $14.2485$) and $b_1(N_5) = 0$. Inside $\Gamma_{\mathrm{m036}}$, the six Schreier generators of $\ker \chi$ generate the subgroup
+\[
+  \Gamma_{N_5} = \langle a^5,\; a^{-1}b,\; a b a^{-2},\; a^2 b a^{-3},\; a^3 b a^{-4},\; a^4 b \rangle \le \Gamma_{\mathrm{m036}}
+\]
+(\lean{Statement}{M036MatCover5}).
+
+What makes $\Gamma_{N_5}$ remarkable is that the trace bound $|\tr(g)| \ge 2$ holds across the \emph{entire infinite group} by a purely finite congruence argument on $R_0$, with no Minkowski enumeration of short geodesics.
+
+\begin{thm}[The index-$5$ cover $N_5$ of $\mathrm{m036}(-3,2)$]
+\label{thm:m036}
+{\normalfont(\lean{Census3M}{HyperbolicUP\dt Proved\dt m036MatGroup\us relators}, \lean{Census3M}{m036MatCover5\us trace\us ge\us two}, \lean{Census3M}{m036MatCover5\us diffuse}, \lean{Census3M}{m036MatCover5\us uniqueProds}, \lean{Census3M}{m036MatCover5\us not\us isLeftOrderable}, \lean{Census3M}{m036MatCover5\us fails\us bowditch\us and\us kr})}
+\leavevmode
+\begin{enumerate}
+\item[(a)] The generators $a, b$ satisfy both SnapPy defining relators of $\pi_1(\mathrm{m036}(-3,2))$.
+\item[(b)] The subgroup $\Gamma_{N_5}$ contains no element of order $2$, and every nontrivial $g \in \Gamma_{N_5}$ satisfies $|\tr(g)| \ge 2$.
+\item[(c)] Consequently, $\Gamma_{N_5}$ is diffuse and has the unique product property.
+\item[(d)] The group $\Gamma_{N_5}$ is not left-orderable.
+\item[(e)] The element $g_0 = a b^{-1}$ belongs to $\Gamma_{N_5}$ and has trace $2\zeta_6 - 2$ ($|\tr(g_0)| = 2$), corresponding to $\cosh \ell = 1 + \sqrt{3}$ ($\ell \approx 1.66289$) and $\cos \theta = 1 - \sqrt{3}$ ($\theta \approx 137.06^\circ$). Thus $\cosh \ell < 3$ and $\cosh \ell < 1 + \sqrt{2 - 2\cos\theta}$, while $\cosh \ell = 2 - \cos\theta$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+Part~(a) is checked directly in the rank-$4$ algebra $A_6 \cong R_0$ over $\Z[\zeta_6]$ (\lean{M036Data}{M036Alg}).
+
+For~(b), write an arbitrary element $x \in A_6$ as $x = x_0 I + x_1 a + x_2 b + x_3 ab$ with $x_k = x_{k,a} + x_{k,b} \zeta_6 \in \Z[\zeta_6]$. Its trace is
+\[
+  \tr(x) = 2x_0 + \zeta_6(x_1 + x_2) + (1 - \zeta_6)x_3 \in \Z[\zeta_6].
+\]
+We combine two congruence invariants on $A_6$:
+\begin{enumerate}
+\item[(1)] \emph{Modulo $3$ (the ramified prime $1 + \zeta_6$):} Define $\phi_3 : A_6 \to \Z/3\Z$ by $\phi_3(x) = \sum_{k=0}^3 (x_{k,a} - x_{k,b}) \bmod 3$. Since $\zeta_6 \equiv -1 \pmod{1 + \zeta_6}$ and $(x_a + x_b\zeta_6) \mapsto (x_a - x_b) \bmod 3$ is the ring quotient $\Z[\zeta_6] \to \Z[\zeta_6]/(1 + \zeta_6) \cong \Z/3\Z$, checking the $16$ basis products verifies that $\phi_3$ is a ring homomorphism sending $a \mapsto 1$ and $b \mapsto 1$. Moreover, for every $x \in A_6$ we have $\tr(x) \equiv 2 x_0 - x_1 - x_2 + 2 x_3 \equiv 2\phi_3(x) \pmod{1 + \zeta_6}$, so $\SL_2$-inversion satisfies $\phi_3(\tr(x)I - x) = 2\phi_3(x) - \phi_3(x) = \phi_3(x)$. All six generators of $\Gamma_{N_5}$ satisfy $\phi_3(g) \equiv 1 \pmod 3$, hence every $g \in \Gamma_{N_5}$ satisfies $\phi_3(g) \equiv 1 \pmod 3$ and therefore
+\[
+  \tr(g) \equiv 2 \pmod{1 + \zeta_6}.
+\]
+This immediately rules out $\tr(g) = 0$ and $\tr(g) = -2$ (since $-2 \equiv 1 \not\equiv 2 \pmod 3$). In $\SL_2(\C)$, any element $g$ with $g^2 = I$ has minimal polynomial dividing $t^2 - 1$, so either $g = I$, $g = -I$ (trace $-2$), or $\tr(g) = 0$; hence $\Gamma_{N_5}$ has no element of order $2$, and every $g \in \Gamma_{N_5}$ has $\tr(g) \ne 0$.
+
+\item[(2)] \emph{Modulo $2$ (over $\Z[\zeta_6]/2\Z[\zeta_6] \cong \F_4$):} Consider the $16$-element subset
+\[
+  S_2 = \bigl\{(1 + c_3,\; c_1,\; c_1 + \zeta_6 c_3,\; c_3) : c_1, c_3 \in \F_4\bigr\} \subset A_6 / 2 A_6,
+\]
+cut out by $x_0 + x_3 \equiv 1$ and $x_1 + x_2 + \zeta_6 x_3 \equiv 0 \pmod 2$. Direct verification on all six generators and all $16 \times 16$ products (discharged by \texttt{decide +kernel} in \lean{M036Data}{m036\us algebraic\us cert}) shows that $S_2$ contains every generator of $\Gamma_{N_5}$ and is closed under multiplication and $\SL_2$-inversion. For every $x \in S_2$, substituting $x_1 + x_2 \equiv \zeta_6 x_3 \pmod 2$ into the trace formula gives
+\[
+  \tr(x) \equiv 0 + \zeta_6(\zeta_6 x_3) + (1 + \zeta_6)x_3 = (\zeta_6^2 + \zeta_6 + 1) x_3 = 2\zeta_6 x_3 \equiv 0 \pmod 2.
+\]
+\end{enumerate}
+Combining~(1) and~(2), every $g \in \Gamma_{N_5}$ has $\tr(g) = 2(u + v\zeta_6)$ for some $(u, v) \in \Z^2 \setminus \{(0, 0)\}$. Since $u^2 + uv + v^2$ is a positive integer for every nonzero $(u, v) \in \Z^2$, we obtain
+\[
+  |\tr(g)|^2 = 4(u^2 + uv + v^2) \ge 4,
+\]
+so $|\tr(g)| \ge 2$, proving~(b). Part~(c) follows immediately from Theorem~\ref{thm:trace-ext}(c).
+
+For~(d), suppose $\Gamma_{N_5}$ admits a left-invariant linear order $<$. Reversing the order via the order dual if needed, we may assume $1 < w_0$ for a fixed nontrivial word $w_0 \in \Gamma_{N_5}$. In \lean{M036Data}{M036Alg}, we list $30$ explicit nontrivial words $w_0, \dots, w_{29} \in \Gamma_{N_5}$ (represented inside $A_6$) and $97$ verified multiplication identities of the form $w_i^{\pm 1} w_j^{\pm 1} = w_k^{\pm 1}$, together with an $11$-leaf binary case-splitting tree: at each branch node we split on $1 < w_v$ versus $1 < w_v^{-1}$, propagate positivity across the listed multiplication triples, and reach a contradiction $1 < w_c$ and $1 < w_c^{-1}$ at every leaf. Every multiplication identity and every branch step is verified in $A_6$ by \texttt{decide +kernel}, proving $\neg \mathrm{IsLeftOrderable}(\Gamma_{N_5})$.
+
+For~(e), using the first defining relator $a^2 b a^2 b^{-2} a^{-1} b^{-2} = 1$, the product of five of the six Schreier generators simplifies to
+\[
+  (a^2 b a^{-3})(a^5)(a^4 b)^{-1}(a^3 b a^{-4})^{-1}(a b a^{-2})^{-1} = a^2 b a^2 b^{-2} a^{-1} b^{-1} a^{-1} = b a^{-1},
+\]
+so $g_0 = a b^{-1} = (b a^{-1})^{-1} \in \Gamma_{N_5}$. Direct trace evaluation in $A_6$ yields $\tr(g_0) = \tr(a)\tr(b) - \tr(ab) = \zeta_6^2 - (1 - \zeta_6) = 2\zeta_6 - 2$, which has $|\tr(g_0)| = 2|\zeta_6 - 1| = 2$. Writing $\tr(g_0) = \pm 2\cosh((\ell + i\theta)/2)$ gives $\cosh\ell + \cos\theta = \frac{1}{2}|\tr(g_0)|^2 = 2$ and $\cosh\ell - \cos\theta = \frac{1}{2}|\tr(g_0)^2 - 4| = \frac{1}{2}|-4(1 + \zeta_6)| = 2\sqrt{3}$, hence $\cosh\ell = 1 + \sqrt{3} < 3$ and $\cos\theta = 1 - \sqrt{3}$. Finally,
+\[
+  1 + \sqrt{2 - 2\cos\theta} = 1 + \sqrt{2\sqrt{3}} > 1 + \sqrt{3} = \cosh\ell = 2 - \cos\theta,
+\]
+since $2\sqrt{3} > 3$ (squaring gives $12 > 9$).
+\end{proof}
+
+Via the faithful geometric holonomy representations of $\mathrm{m036}(-3,2)$ and its index-$5$ cyclic cover $N_5$ (external to Lean), $\Gamma_{N_5} \cong \pi_1(N_5)$, yielding a closed orientable arithmetic hyperbolic $3$-manifold of volume $10.149416$ (smaller than Dunfield's $14.2485$) and $b_1(N_5) = 0$ whose fundamental group is diffuse, has unique products, is not left-orderable, and strictly violates both Bowditch's systole bound and Kionke and Raimbault's published Proposition~4.5.
+
+\section{Census evidence and structural barriers (computational and paper observations)}
+\label{sec:census}
+
+To understand how far Theorems~\ref{thm:A} and~\ref{thm:B} reach across small-volume closed hyperbolic $3$-manifolds, we tabulated all $114$ closed orientable hyperbolic $3$-manifolds at the start of the Hodgson--Weeks census~\cite{hw} against geometric, topological, and arithmetic invariants, combining SnapPy~\cite{snappy} with exact rational trace-field computations and SAT searches for ravels and non-UP pairs. Everything in this section is computational evidence or unformalized paper commentary; none of the census counts or SAT bounds below are certified in Lean.
+
+\subsection{Invariant predictors across the first \texorpdfstring{$114$}{114} Hodgson--Weeks manifolds}
+
+The $114$ manifolds split cleanly into $52$ left-orderable manifolds (all non-L-spaces, diffuse, and UP) and $62$ non-left-orderable manifolds (all Heegaard Floer L-spaces, and every one of the $62$ admits an explicit computer-found ravel, hence fails diffuseness). Among the $62$ non-left-orderable manifolds, word-level search found non-UP candidate pairs in $25$ manifolds (including the three certified examples $\mathrm{m003}(-3,1)$, $\mathrm{m003}(-4,3)$ from~\cite{weeks}, and $\mathrm{m016}(-2,3)$ from Theorem~\ref{thm:m016}), leaving $37$ open in search. Table~\ref{tab:predictors} summarizes how geometric and arithmetic predicates correlate with detected failure of UP across the $62$ non-left-orderable entries, and Table~\ref{tab:landmarks} displays selected landmark manifolds illustrating the extreme values and barriers.
+
+\begin{table}[ht]
+\centering
+\caption{Computational invariant predictors across the $62$ non-left-orderable manifolds in the first $114$ entries of the Hodgson--Weeks census (uncertified search evidence).}
+\label{tab:predictors}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.6cm}rr>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Predicate (on the $62$ non-LO manifolds) & True $\to$ non-UP & False $\to$ non-UP & Remark \\
+\midrule
+Volume $< 1.90$ & $14 / 19$ ($73.7\%$) & $11 / 43$ ($25.6\%$) & Strongest search predictor \\
+First ravel in $B_4$ & $7 / 9$ ($77.8\%$) & $18 / 53$ ($34.0\%$) & Open exceptions: $\mathrm{m017}(-1,3)$, $\mathrm{m017}(-1,4)$ \\
+Invariant trace field degree $[k\Gamma : \Q] \le 3$ & $12 / 19$ ($63.2\%$) & $13 / 43$ ($30.2\%$) & Includes Weeks, $\mathrm{m016}(-2,3)$ \\
+$H_1$ non-cyclic (rank $\ge 2$) & $9 / 15$ ($60.0\%$) & $16 / 47$ ($34.0\%$) & Correlates with small quotient fibers \\
+Arithmetic ($r_2 = 1$, integral traces, all real places $\SU(2)$) & $17 / 32$ ($53.1\%$) & $8 / 30$ ($26.7\%$) & $8$ non-arithmetic non-UP candidates \\
+No $\PSL_2(\R)$ real place of $k\Gamma$ & $22 / 49$ ($44.9\%$) & $3 / 13$ ($23.1\%$) & $3$ non-UP have $\SL_2(\R)$ places \\
+Single-generator generalized torsion in a relator & $12 / 25$ ($48.0\%$) & $13 / 37$ ($35.1\%$) & Also occurs in $10/52$ LO manifolds \\
+$\#\{\text{conjugacy classes with } |\tr(g)| < 2\} \ge 2$ & $25 / 61$ ($41.0\%$) & $0 / 1$ ($0.0\%$) & Unique $1$-class entry: $\mathrm{m036}(-3,2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Selected landmark manifolds from the first $114$ Hodgson--Weeks census entries (computational data, except for certified UP failures in~\cite{weeks} and Theorem~\ref{thm:m016}).}
+\label{tab:landmarks}
+\scriptsize
+\begin{tabular}{@{}rlrrrrccccc@{}}
+\toprule
+ID & Manifold & Vol. & $\ell_{\mathrm{sys}}$ & $|\theta_{\mathrm{sys}}|$ & $\min |\tr|$ & $\#(|\tr|<2)$ & Arith. & LO & UP & Role \\
+\midrule
+$0$ & $\mathrm{m003}(-3,1)$ & $0.9427$ & $0.5846$ & $143.0^\circ$ & $0.8688$ & $3$ & yes & no & no (cert.) & Weeks ($W_2$) \\
+$1$ & $\mathrm{m003}(-2,3)$ & $0.9814$ & $0.5781$ & $122.2^\circ$ & $0.9404$ & $6$ & yes & yes & yes & LO with $b^5$ gen.\ torsion \\
+$3$ & $\mathrm{m003}(-4,3)$ & $1.2637$ & $0.5751$ & $100.0^\circ$ & $0.7488$ & $4$ & yes & no & no (cert.) & Peripheral chain $15\times 21$ \\
+$5$ & $\mathrm{m004}(1,2)$ & $1.3985$ & $0.3661$ & $178.4^\circ$ & $0.3692$ & $5$ & no & yes & yes & Smallest $|\tr|$ (yet LO) \\
+$40$ & $\mathrm{m017}(-1,3)$ & $1.9627$ & $0.5781$ & $122.2^\circ$ & $0.9404$ & $4$ & yes & no & open & $W_3$ (open past $B_{10}$) \\
+$44$ & $\mathrm{m036}(-3,2)$ & $2.0299$ & $0.8626$ & $153.6^\circ$ & $1.0000$ & $1$ & yes & no & open & Unique $\#(|\tr|<2)=1$ \\
+$46$ & $\mathrm{m016}(-2,3)$ & $2.0299$ & $0.5435$ & $130.6^\circ$ & $1.0000$ & $5$ & yes & no & no (cert.) & Ortho.\ axes ($19\times 19$) \\
+$70$ & $\mathrm{m010}(-5,3)$ & $2.1934$ & $0.3030$ & $137.3^\circ$ & $0.7895$ & $9$ & no & yes & yes & Shortest $\ell_{\mathrm{sys}}$ (yet LO) \\
+$71$ & $\mathrm{m034}(-4,1)$ & $2.1960$ & $0.5742$ & $82.7^\circ$ & $1.0000$ & $5$ & no & no & open & Index-$5$ cover $N_{71}$ cand. \\
+$96$ & $\mathrm{m017}(-4,3)$ & $2.3430$ & $0.3075$ & $103.8^\circ$ & $0.7862$ & $6$ & yes & no & no (comp.) & Ortho.\ axes ($22\times 22$) \\
+$107$ & $\mathrm{m019}(3,4)$ & $2.4256$ & $0.3556$ & $99.2^\circ$ & $0.7932$ & $9$ & no & no & no (comp.) & Non-integral traces \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Necessary conditions and structural barriers}
+
+Combining three-manifold topology with Theorem~\ref{thm:trace-ext} yields four necessary conditions for a finite-volume orientable hyperbolic $3$-manifold $M$ to have non-UP fundamental group: $M$ must be closed with $b_1(M) = 0$ (since every irreducible orientable $3$-manifold with $b_1 \ge 1$ or nonempty torus boundary has locally indicable $\pi_1$ by Boyer, Rolfsen, and Wiest~\cite[Theorem~1.1]{brw}, hence is left-orderable, diffuse, and UP); $\pi_1(M)$ must fail left-orderability; $\pi_1(M)$ must fail diffuseness; and every faithful representation $\rho : \pi_1(M) \to \SL_2(\C)$ (including every Galois conjugate of the geometric holonomy) must contain a nontrivial element with $|\tr(\rho(g))| < 2$.
+
+At the same time, the census and classical theorems erect sharp barriers against overly simple sufficient conditions for failure of UP.
+
+First, \emph{no upper bound on the systole length $\ell_{\mathrm{sys}}(M)$ or on $\min_{g \ne 1} |\tr(g)|$ can force failure of UP or left-orderability.} Every one of the $52$ left-orderable census manifolds has $\ell_{\mathrm{sys}} < 0.80$, dropping to $\ell_{\mathrm{sys}} = 0.3030$ in $\mathrm{m010}(-5,3)$ (shorter than every non-UP census manifold), while $\min_{g \ne 1} |\tr(g)|$ falls to $0.3692$ in the left-orderable manifold $\mathrm{m004}(1,2)$. In fact, by Zung~\cite[Corollary~1.3]{zung}, every nontrivial Dehn surgery on the figure-eight knot $\mathrm{m004}$ has left-orderable (hence UP) fundamental group; along the sequence $\mathrm{m004}(2n + 1, 2)$ as $n \to \infty$, Thurston's hyperbolic Dehn surgery theorem drives $\ell_{\mathrm{sys}} \to 0$ and $\theta_{\mathrm{sys}} \to \pi$, sending $\min_{g \ne 1}|\tr(g)| \to 0$ through left-orderable closed hyperbolic $3$-manifolds.
+
+Second, \emph{no single generalized-torsion relation can force failure of UP.} By Brodskii's theorem~\cite{brodskii}, every torsion-free one-relator group is locally indicable, hence left-orderable and UP. In the census itself, $10$ of the $52$ left-orderable manifolds carry explicit order-$5$, order-$6$, or order-$7$ single-generator generalized torsion directly in a SnapPy defining relator (for example $\mathrm{m003}(-2,3)$ and $\mathrm{m006}(-5,1)$). Similarly, arithmeticity is not necessary: $8$ of the $25$ non-UP candidate manifolds are non-arithmetic, including $\mathrm{m019}(3,4)$ whose traces are not even algebraic integers, and $3$ have $\SL_2(\R)$ real places while $5$ have $r_1 = 0$ (no $\SU(2)$ place).
+
+Third, \emph{non-left-orderability, non-diffuseness, arithmeticity, and $|\tr| = 1$ still leave stubbornly resistant groups.} The manifold $\mathrm{m036}(-3,2)$ (ID~$44$, volume $2.0299$) is arithmetic over $\Q(\sqrt{-3})$, non-left-orderable, and non-diffuse (via an $8$-element ravel), yet it is the unique manifold among all $114$ census entries with only a single conjugacy class of trace modulus below $2$ (namely the class of $a$, with $|\tr(a)| = 1$), and exhaustive non-UP searches have found no witness. By contrast, its two commensurable cousins of the exact same volume $2 V_{\mathrm{tet}} = 2.0299$ in the census, $\mathrm{m010}(4,1)$ ($4$ short classes) and $\mathrm{m016}(-2,3)$ ($5$ short classes), both fail UP. Likewise, the Weeks manifold $\mathrm{m003}(-3,1)$ and the open manifold $\mathrm{m017}(-1,3)$ (ID~$40$, excluded by SAT search through the radius-$10$ ball of $99{,}949$ elements) are the $k = 2$ and $k = 3$ instances of the symmetric generalized-torsion family
+\[
+  W_k = \langle a, b \mid a^k b^2 a^k b^{-1} a b^{-1} = 1,\; a^2 b^k a^{-1} b a^{-1} b^k = 1 \rangle
+\]
+with $H_1(W_k) \cong (\Z/(2k+1)\Z)^2$.
+
+Finally, scanning abelian covers of index at most $30$ across the $62$ non-left-orderable census manifolds via the complex-trace inequality $|\tr(g)| \ge 2$ identified $67$ candidate trace-$2$ diffuse covers ($66$ with $b_1 = 0$). Alongside the certified arithmetic cover $N_5$ of Theorem~\ref{thm:m036} and the $(\Z/3)^2$-cover of $\mathrm{m036}(-3,2)$ (volume $18.269$, verified non-LO in $91$ branching nodes), this scan turned up a \emph{non-arithmetic} candidate $N_{71}$: the index-$5$ cyclic cover of $\mathrm{m034}(-4,1)$ (volume $10.9798$, systole $1.5285$, twist $110.5^\circ$, failing both Bowditch and Kionke--Raimbault's published Proposition~4.5, with $|\tr(g)| \ge 2$ verified on the first $2{,}000$ group elements and non-left-orderability checked in $51$ branching nodes). Certifying a global trace bound for $N_{71}$ and constructing an infinite family of closed hyperbolic $3$-manifolds without unique products (for instance via Dehn fillings carrying an orthogonal-axes relation) remain natural open problems.
+
+\section{Lean formalization}
+\label{sec:lean}
+
+The Lean~4 development runs on Lean and Mathlib~4.35.0 on top of the shared \leanfile{Collision} library, with modules housed under \texttt{Order/Hyperbolic3/Criteria/} in \texttt{github.com/mkwatson/unique-products}. All twenty headline theorems on the definitions of \lean{Statement}{Statement.lean} are proved in \lean{TwoMonoid}{TwoMonoid.lean}, \lean{TraceExtremal}{TraceExtremal.lean}, \lean{HypBisector}{HypBisector.lean}, \lean{M016}{M016.lean} (with \lean{M016Data}{M016Data.lean}), and \lean{M036}{M036.lean} (with \lean{M036Data}{M036Data.lean}), and collected in \lean{Census3M}{Census3M.lean} inside \texttt{namespace HyperbolicUP.Proved}. Every declaration depends exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}, zero \texttt{native\_decide}, zero build warnings, and zero \texttt{maxHeartbeats} bumps. Table~\ref{tab:lean} indexes all twenty declarations.
+
+\begin{table}[ht]
+\centering
+\caption{Formalized declarations in \texttt{Order/Hyperbolic3/Criteria/} (\texttt{HyperbolicUP.Proved}).}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\toprule
+Paper result & Module & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:twomonoid}, Cor.~\ref{cor:shifted}, Cor.~\ref{cor:involution}, Theorem~\ref{thm:ortho} & \leansm{TwoMonoid}{TwoMonoid.lean} & \leansm{Census3M}{not\us uniqueProds\us of\us twoMonoid}, \leansm{Census3M}{not\us uniqueProds\us of\us shifted\us twoMonoid}, \leansm{Census3M}{not\us uniqueProds\us of\us involution}, \leansm{Census3M}{not\us uniqueProds\us of\us orthogonalAxes} \\
+Theorem~\ref{thm:trace-ext}, Prop.~\ref{prop:length-ultra} & \leansm{TraceExtremal}{TraceExtremal.lean} & \leansm{Census3M}{sl2C\us ravel\us trace\us lt\us two}, \leansm{Census3M}{sl2C\us not\us uniqueProds\us trace\us lt\us two}, \leansm{Census3M}{sl2C\us diffuse\us of\us trace\us ge\us two}, \leansm{Census3M}{sl2C\us uniqueProds\us of\us trace\us ge\us two}, \leansm{Census3M}{sl2C\us trace\us ge\us two\us iff\us complexLength}, \leansm{Census3M}{sl2\us ultrametric\us diffuse} \\
+Theorem~\ref{thm:bisector}, Cor.~\ref{cor:kr-ce} & \leansm{HypBisector}{HypBisector.lean} & \leansm{Census3M}{hypBisector\us iff}, \leansm{Census3M}{kr\us prop45\us counterexample} \\
+Theorem~\ref{thm:m016} & \leansm{M016}{M016.lean}, \leansm{M016Data}{M016Data.lean} & \leansm{Census3M}{m016MatGroup\us relators}, \leansm{Census3M}{m016MatGroup\us not\us uniqueProds} \\
+Theorem~\ref{thm:m036} & \leansm{M036}{M036.lean}, \leansm{M036Data}{M036Data.lean} & \leansm{Census3M}{m036MatGroup\us relators}, \leansm{Census3M}{m036MatCover5\us trace\us ge\us two}, \leansm{Census3M}{m036MatCover5\us diffuse}, \leansm{Census3M}{m036MatCover5\us uniqueProds}, \leansm{Census3M}{m036MatCover5\us not\us isLeftOrderable}, \leansm{Census3M}{m036MatCover5\us fails\us bowditch\us and\us kr} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The external (non-formalized) inputs cited in this paper are the topological identifications of the concrete matrix groups $\Gamma_{\mathrm{m016}}$, $\Gamma_{\mathrm{m036}}$, and $\Gamma_{N_5}$ with $\pi_1(\mathrm{m016}(-2,3))$, $\pi_1(\mathrm{m036}(-3,2))$, and $\pi_1(N_5)$ via their faithful geometric holonomy representations, the volumes and $b_1(N_5) = 0$ computed in SnapPy~\cite{snappy}, the cited $3$-manifold results of~\cite{agol,brw,brodskii,kr,zung}, and all computational tables and search observations in Section~\ref{sec:census}.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{agol} I.~Agol,
+\href{https://doi.org/10.4171/DM/421}{\emph{The virtual Haken conjecture}},
+with an appendix by I.~Agol, D.~Groves, and J.~F.~Manning, Doc. Math. \textbf{18} (2013), 1045--1087.
+\bibitem{bowditch} B.~H.~Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{brw} S.~Boyer, D.~Rolfsen, and B.~Wiest,
+\href{https://doi.org/10.5802/aif.2111}{\emph{Orderable $3$-manifold groups}},
+Ann. Inst. Fourier (Grenoble) \textbf{55} (2005), 243--288.
+\bibitem{brodskii} S.~D.~Brodskii,
+\emph{Equations over groups, and groups with one defining relation},
+Siberian Math. J. \textbf{25} (1984), 235--251.
+\bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks,
+\emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
+\href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{hw} C.~D.~Hodgson and J.~R.~Weeks,
+\href{https://doi.org/10.1080/10586458.1994.10504296}{\emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}},
+Experiment. Math. \textbf{3} (1994), 261--274.
+\bibitem{kr} S.~Kionke and J.~Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N.~Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{weeks} M.~Watson,
+\emph{Closed hyperbolic three-manifold groups without unique products},
+\href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
+\bibitem{zung} J.~Zung,
+\emph{Taut foliations, left-orders, and pseudo-Anosov mapping tori},
+\arx{2007.01937} (2020).
+\end{thebibliography}
+
+\end{document}
