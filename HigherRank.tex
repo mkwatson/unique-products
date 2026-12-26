@@ -580,6 +580,134 @@ Burger--Mozes lattices in products of trees and cocompact lattices in Euclidean
 $\tilde A_2$ or $\tilde B_2$ buildings, contains a Heisenberg hexagon or a $B_2$
 octagon.
 
+\section{A subgroup of finite index in \texorpdfstring{$\SL_3(\Z)$}{SL3(Z)} without unique products}\label{sec:sl3up}
+
+Bengi and Wise~\cite[Problem~1.4]{bw} ask whether every finitely generated linear
+group has a subgroup of finite index with unique products. Some torsion-free
+subgroup of finite index in $\SL_3(\Z)$ does not. For $g=I+2X\in\Gamma(2)\le\SL_3(\Z)$ the identity
+$(I+2X)(I+2Y)=I+2(X+Y)+4XY$ makes $g\mapsto X\bmod 2$ a homomorphism to
+$(M_3(\mathbb F_2),+)$ with kernel $\Gamma(4)$. With matrix units $E_{ij}$ put
+$X_1=E_{21}$, $X_2=E_{11}+E_{31}+E_{33}$, $X_3=X_1+X_2$, and let $H_0\le\Gamma(2)$
+be the preimage of $V=\{0,X_1,X_2,X_3\}$. Equivalently, $H_0$ is the preimage
+modulo $4$ of the four-group $\{I,I+2X_1,I+2X_2,I+2X_3\}\le\SL_3(\Z/4)$, which is
+the definition used in Lean.
+
+\begin{theorem}\label{thm:sl3up}
+The group $H_0$ has finite index in $\SL_3(\Z)$, is torsion-free, and does not have
+unique products.
+\end{theorem}
+
+In Lean this is \lean{SL3UP.Proved.exists\_torsionFree\_finiteIndex\_not\_uniqueProds}{SL3UP/Proved}.
+
+\begin{proof}
+Clearly $\Gamma(4)\le H_0$. If $g\in H_0$ has finite order,
+then $g^2\in\Gamma(4)$, since $V$ has exponent $2$, and $\Gamma(4)$ is torsion-free
+by Minkowski's theorem (proved in Lean by a $2$-adic descent,
+\lean{SL3UP.gamma4\_torsionFree}{SL3UP/Gamma4}); so $g^2=I$. Writing $g=I+2X$ gives
+$4(X^2+X)=0$, so $X\bmod2$ is idempotent. As $X_1^2=0$, $X_2^2=E_{11}+E_{33}$ and
+$X_3^2=E_{11}+E_{21}+E_{33}$, no nonzero element of $V$ is idempotent, so
+$g\in\Gamma(4)$ and $g=I$. For unique products, write
+$[L,v]=\left(\begin{smallmatrix}L&0\\ v&\det L\end{smallmatrix}\right)$ with a
+$2\times2$ block $L$ and a row vector $v$, and put $r_1=\mathrm{diag}(-1,1)$,
+$r_2=\left(\begin{smallmatrix}3&-4\\2&-3\end{smallmatrix}\right)$. The set $A$
+consists of the twelve matrices $[I,(0,\pm4)]$, $[I,(\pm4,-4)]$, $[r_1,(\pm2,\pm4)]$,
+$[r_2,(2,-4)]$, $[r_1r_2r_1,(-2,-4)]$, $[r_1r_2,(4,-4)]$ and $[r_2r_1,(-4,-4)]$.
+Each lies in $H_0$, and each of the $144$ products $ab$ with $a,b\in A$ equals a
+second product $a'b'$ with $(a',b')\ne(a,b)$. Lean checks the membership and the
+coincidences by \term{decide} (\lean{SL3UP.h0\_not\_uniqueProds}{SL3UP/WitnessData}).
+\end{proof}
+
+\begin{remark}[Where the failure comes from; paper argument]\label{rem:poly}
+The set $A$ lies in a maximal parabolic subgroup, with blocks $L$ in the group
+$D_\infty=\langle r_1,r_2\rangle$, $\operatorname{tr}(r_1r_2)=-6$. The elements of
+$Q=\langle A\rangle$ with $L=I$ form a subgroup $N$ of finite index in $\Z^2$, so
+$Q$ is a torsion-free polycyclic extension of $N$ by $D_\infty$. As
+$\det(I-r_1r_2)=8$, $Q$ has finite abelianization; it is not locally indicable, and
+by Theorem~3 of
+\href{https://github.com/mkwatson/unique-products/blob/main/Polycyclic.pdf}{Polycyclic.pdf}
+it cannot have unique products. So the failure comes from $Q$, and $A$ certifies it.
+\end{remark}
+
+This is why we work at level $2$. By Craig and Linnell~\cite[Cor.~2.7]{cl}, a
+subgroup of a uniform pro-$p$ group without nonabelian free subgroups has unique
+products, and $\Gamma(4)$ and $\Gamma(p)$, $p$ odd, lie in the uniform kernels of
+reduction of $\mathrm{GL}_3(\Z_2)$ modulo $4$ and of $\mathrm{GL}_3(\Z_p)$ modulo
+$p$~\cite[Thm.~5.2]{ddms}. So no polycyclic subgroup of $\Gamma(4)$ or
+$\Gamma(p)$ fails unique products, and $H_0$ lies in no uniform pro-$p$ group.
+Whether $\Gamma(3)$, $\Gamma(4)$ or any subgroup of finite index in $\SL_3(\Z)$ has
+unique products is open, and so is Problem~1.4 of~\cite{bw} for $\SL_3(\Z)$.
+
+Gardam's torsion-free $\tilde A_2$ building lattice (checked in Lean by Mian and
+Siddique~\cite{ms}) also fails unique products, but by Theorem~\ref{thm:dist}(b)
+it is not commensurable with $\SL_3(\Z)$.
+
+For $n\ge4$ a shorter route limits our claim. Promislow's group~\cite{promislow}
+of affine maps of $\mathbb R^3$, conjugated by $x\mapsto4x$, lies in
+$\Gamma(2)\le\SL_4(\Z)$ with classes $X\bmod2$ forming a four-group without nonzero
+idempotents, hence, as above, in a torsion-free subgroup of finite index in
+$\SL_n(\Z)$ for each $n\ge4$ (elementary, though we have not seen it stated). It fails for $n=3$, since
+Promislow's group contains $\Z^3$ and abelian subgroups of $\SL_3(\Z)$ have rank at
+most $2$ (they span commutative subalgebras of $M_3(\mathbb Q)$ of dimension $\le3$). So we claim priority only for $n=3$: as far as we know, $H_0$ is the first
+subgroup of finite index in $\SL_3(\Z)$ shown to fail unique products.
+
+\section{Rank one: \texorpdfstring{$\SL_2^1(\Z_5)$}{SL2(Z5)} is not diffuse}\label{sec:rankone}
+
+Craig and Linnell~\cite{cl} conjecture that uniform pro-$p$ groups have unique
+products. Diffuseness fails for $\SL_n^1(\Z_p)\supseteq\Gamma(p)$, $n\ge3$
+(Corollary~\ref{cor:sl}), and for $\Sp_{2n}^1(\Z_p)$. Uniform groups of dimension
+$\le2$ are soluble, hence locally indicable~\cite{cl}; dimension $3$ is open.
+
+\begin{theorem}\label{thm:rankone}
+The uniform pro-$5$ group $\SL_2^1(\Z_5)=\ker(\SL_2(\Z_5)\to\SL_2(\mathbb F_5))$
+contains a ravel with $20$ elements, so it is not diffuse.
+\end{theorem}
+
+These are \lean{sl2PadicGamma1\_five\_exists\_ravel}{RankOne/Proved} and
+\lean{sl2PadicGamma1\_five\_not\_diffuse}{RankOne/Proved} in
+\term{Collision.BW14.Proved}, with \term{SL2PadicGamma1 5} the kernel of
+\term{PadicInt.toZMod}.
+
+\begin{proof}[Construction]
+Let $\theta\in\Z_5$ be the root of $F(t)=t^4-t^3-t^2+t-1$ with
+$\theta\equiv2\pmod5$ (Hensel: $F(2)=5$, $F'(2)=17$), put $x=\theta$,
+$y=1+2\theta-\theta^3$, $z=-1+\theta+\theta^2-\theta^3$,
+$a=\left(\begin{smallmatrix}1&1\\x-2&x-1\end{smallmatrix}\right)$ and
+$b=\left(\begin{smallmatrix}1&q\\(y-2)/q&y-1\end{smallmatrix}\right)$, with $q\in\Z_5^\times$, $q\equiv4\pmod5$, chosen by Hensel's lemma so that
+$\operatorname{tr}(ab)=z$. Then $a\equiv e_{12}(1)$, $b\equiv e_{12}(4)\pmod5$, so
+words with exponent sums $s_a+4s_b\equiv0\pmod5$ lie in $\SL_2^1(\Z_5)$. The ravel is a set of twenty such words $W_i$, each with
+$W_j\ne W_i$ and $W_iW_j^{-1}W_i$ in the set. By Cayley--Hamilton every word is
+a $\Z[\theta]$-combination of $I,a,b,ab$, so each identity is one between four
+coefficients in $\Z[\theta]/(F)$, checked by \term{decide}; the twenty matrices are
+distinct modulo $25$.
+\end{proof}
+
+\begin{remark}[The mechanism; paper argument]\label{rem:quadric}
+The numbers $x,y,z$ are the traces of $a$, $b$, $ab$ for the holonomy of the closed
+hyperbolic manifold \texttt{m003(-4,3)} of SnapPy~\cite{snappy}, with
+volume $1.2637\ldots$ and trace field $\mathbb Q(\theta)$. The
+holonomy is absolutely irreducible, so $a,b\mapsto a,b$ is faithful, being
+conjugate over $\overline{\mathbb Q}_5$ to a Galois conjugate of it. The ravel lies
+in the index-$5$ subgroup $K=\ker(a\mapsto1,\,b\mapsto4\in\Z/5)$. In $\SL_2$ the relation $XY^{-1}X=Z$ means $Y=g^{-1}X$, $Z=gX$ with
+$g=XY^{-1}$, and $g+g^{-1}=\operatorname{tr}(g)I$ turns it into the linear relation
+$Y+Z=\operatorname{tr}(g)X$ on the quadric $\det=1$. In our ravel every translator
+$g$ has trace $\operatorname{tr}(ab)$, so all twenty relations have the same
+coefficient; $ab$ is a shortest closed geodesic of the cover. Kionke and
+Raimbault~\cite[Thm.~2.3]{kr} showed that the Weeks manifold \texttt{m003(-3,1)}
+has non-diffuse fundamental group; ours is a different manifold. As they also show that finitely generated
+Kleinian groups are virtually diffuse, the point is that a non-diffuse $K$ embeds in a uniform group.
+\end{remark}
+
+So diffuseness cannot prove the conjecture of Craig and Linnell, even in dimension
+$3$; unique products for $\SL_2^1(\Z_5)$ remain open. That $\SL_2^1(\Z_p)$ is not left-orderable follows from Lifschitz and Witte
+Morris~\cite{lwm2}, as $\SL_2(\Z[1/q])\cap\SL_2^1(\Z_p)$ has finite index in
+$\SL_2(\Z[1/q])$ for primes $q\ne p$.
+
+Lean also proves two lemmas on residually-$p$ groups, relevant because $\Gamma(M)$
+is residually-$p$ for $p\mid M$:
+\lean{isResiduallyP\_exists\_surj\_zmod}{RankOne/Proved} and
+\lean{biPrime\_isMulTorsionFree}{RankOne/Proved}. All five theorems use only the
+standard axioms.
+
 \section{What is checked in Lean}\label{sec:lean}
 
 The modules are under \href{https://github.com/mkwatson/unique-products/tree/main/Order/HigherRank}{\term{Order/HigherRank}}
@@ -624,18 +752,33 @@ virtually have the unique product property}, \arx{2602.11819} (2026).
 J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
 \bibitem{bh} M. R. Bridson and A. Haefliger, \emph{Metric Spaces of Non-Positive
 Curvature}, Grundlehren Math. Wiss. 319, Springer, Berlin, 1999.
+\bibitem{cl} W. Craig and P. A. Linnell,
+\href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
+J. Algebra Appl. \textbf{21} (2022), 2250025.
+\bibitem{snappy} M. Culler, N. M. Dunfield, M. Goerner and J. R. Weeks, \emph{SnapPy},
+\href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{ddms} J. D. Dixon, M. P. F. du Sautoy, A. Mann and D. Segal,
+\emph{Analytic Pro-$p$ Groups}, 2nd ed., Cambridge Univ. Press, 1999.
 \bibitem{kr} S. Kionke and J. Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915.
 \bibitem{lwm} P. Linnell and D. Witte Morris,
 \href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
 Groups Geom. Dyn. \textbf{8} (2014), 467--478.
+\bibitem{lwm2} A. Lifschitz and D. Witte Morris,
+\href{https://doi.org/10.1016/j.crma.2004.07.012}{\emph{Isotropic nonarchimedean $S$-arithmetic groups are not left orderable}},
+C. R. Math. Acad. Sci. Paris \textbf{339} (2004), 417--420.
 \bibitem{lmr} A. Lubotzky, S. Mozes and M. S. Raghunathan,
 \href{https://doi.org/10.1007/BF02698740}{\emph{The word and Riemannian metrics on lattices of semisimple groups}},
 Publ. Math. IH\'ES \textbf{91} (2000), 5--53.
+\bibitem{ms} I. Mian and S. Siddique, \emph{A machine-checked proof that Gardam's
+$\tilde A_2$ lattice does not have unique products}, \arx{2609.22380} (2026).
 \bibitem{milnor} J. Milnor, \emph{Introduction to Algebraic K-Theory}, Ann. of
 Math. Stud. 72, Princeton University Press, 1971.
 \bibitem{ng} A. Ng, \emph{Virtual first Betti number of GGS groups}, \arx{2505.23269} (2025).
+\bibitem{promislow} S. D. Promislow,
+\href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
+Bull. London Math. Soc. \textbf{20} (1988), 302--304.
 \bibitem{witte} D. Witte,
 \href{https://doi.org/10.2307/2161021}{\emph{Arithmetic groups of higher $\mathbb Q$-rank cannot act on $1$-manifolds}},
 Proc. Amer. Math. Soc. \textbf{122} (1994), 333--340.

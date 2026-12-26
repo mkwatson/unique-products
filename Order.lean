@@ -24,3 +24,5 @@ public import Order.HigherRank.Octagon.HexGen
 public import Order.CollisionBridge
 public import Order.Flagship2
 public import Order.Flagship2.CharterMatch
+public import Order.HigherRank.RankOne.Proved
+public import Order.HigherRank.SL3UP.Proved

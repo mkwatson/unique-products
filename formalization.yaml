@@ -180,6 +180,32 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "Standard distortion of unipotent elements in higher-rank lattices."
+  - title: "Heisenberg hexagons and diffuse groups (SL_3(Z) without unique products; rank one)"
+    type: original-proof
+    relationship: other
+    location: "HigherRank.pdf, Theorems 13 and 15 and Remarks 14 and 16"
+    note: >-
+      Theorem 13, a torsion-free subgroup H_0 of finite index in SL_3(Z)
+      without unique products, is proved in Order.HigherRank.SL3UP against
+      Mathlib's UniqueProds. Theorem 15, a 20-element ravel in SL_2^1(Z_5),
+      and two lemmas on residually-p groups are proved in
+      Order.HigherRank.RankOne on the Collision library. Remarks 14 and 16,
+      the discussion of uniform pro-p groups, the remark on Promislow's group
+      for n >= 4 and the remark on left orders are on paper.
+  - title: "Unique product groups and congruence subgroups"
+    authors: ["Will Craig", "Peter A. Linnell"]
+    id: "https://doi.org/10.1142/S0219498822500256"
+    type: article
+    relationship: background
+    location: "Section 1 and Corollary 2.7"
+    note: "Conjectures that uniform pro-p groups have unique products and proves it for their subgroups without nonabelian free subgroups."
+  - title: "Isotropic nonarchimedean S-arithmetic groups are not left orderable"
+    authors: ["Lucy Lifschitz", "Dave Witte Morris"]
+    id: "https://doi.org/10.1016/j.crma.2004.07.012"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Gives non-left-orderability of SL_2^1(Z_p), weaker than the non-diffuseness proved here."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -594,4 +620,26 @@ alignment:
     - source: "HigherRank.pdf, Theorem 12(b)"
       lean: Collision.HexGen.Proved.not_isB2Octagon_of_pos_translation_length
       module: Order.HigherRank.Octagon.HexGen
+      status: proved
+    - source: "HigherRank.pdf, Theorem 13"
+      lean: SL3UP.Proved.exists_torsionFree_finiteIndex_not_uniqueProds
+      module: Order.HigherRank.SL3UP.Proved
+      status: proved
+      note: "Uses Mathlib's Subgroup.FiniteIndex, IsMulTorsionFree and UniqueProds; the subgroup is SL3UP.H0."
+    - source: "HigherRank.pdf, Theorem 15, ravel"
+      lean: Collision.BW14.Proved.sl2PadicGamma1_five_exists_ravel
+      module: Order.HigherRank.RankOne.Proved
+      status: proved
+      note: "SL2PadicGamma1 5 is the kernel of Matrix.SpecialLinearGroup.map along PadicInt.toZMod."
+    - source: "HigherRank.pdf, Theorem 15, not diffuse"
+      lean: Collision.BW14.Proved.sl2PadicGamma1_five_not_diffuse
+      module: Order.HigherRank.RankOne.Proved
+      status: proved
+    - source: "HigherRank.pdf, Section 8, residually-p groups map onto Z/p"
+      lean: Collision.BW14.Proved.isResiduallyP_exists_surj_zmod
+      module: Order.HigherRank.RankOne.Proved
+      status: proved
+    - source: "HigherRank.pdf, Section 8, residually-p and residually-q groups are torsion-free"
+      lean: Collision.BW14.Proved.biPrime_isMulTorsionFree
+      module: Order.HigherRank.RankOne.Proved
       status: proved
