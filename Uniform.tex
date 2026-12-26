@@ -412,6 +412,234 @@ Theorem~\ref{thm:nonsplit}(c) & \leansm{TwoAdic}{Order/Uniform/TwoAdic.lean} & \
 
 The external (paper) arguments not formalized in Lean are the uniformity of $\SL_n^k(\Z_p)$ (Proposition~\ref{prop:uniform}) via~\cite{ddms}, the overgroup and dimension-at-most-$5$ remarks (Remark~\ref{rem:overgroups}) via Lazard's correspondence~\cite{ddms} and Craig--Linnell~\cite[Theorem~2.6]{cl}, the numerical computation in Remark~\ref{rem:sl23-comp}, and the literature discussion in Section~\ref{sec:discussion}.
 
+\section{Degree-\texorpdfstring{$3$}{3} division algebras and finite-automorphism two-chain ravels}
+\label{sec:d3}
+
+Question~\ref{q:anisotropic} highlights the main anisotropic obstacle left open by the Cayley-transform construction of Section~\ref{sec:cayley}: the $8$-dimensional uniform pro-$p$ congruence subgroups $\SL_1^k(\mathcal{O}_{D_3})$ of a degree-$3$ $p$-adic division algebra $D_3$. The involution-based mechanism of Sections~\ref{sec:twomonoid}--\ref{sec:cayley} breaks down completely in this setting, because every nontrivial element $g \in \SL_1(D_3)$ generates a cubic field extension of $\Q_p$ and therefore has an irreducible cubic minimal polynomial with constant term $-1$. Such a polynomial cannot be self-reciprocal (as $1$ is not a root), so no nontrivial element of $\SL_1(D_3)$ is conjugate to its inverse even in $\GL_3(\overline{\Q}_p)$.
+
+We resolve the diffuseness side of this obstruction at the test primes $p = 7, 5, 3, 2$, and for every congruence depth $k \ge 1$ at $p = 7$, by replacing the inverting involution with a finite subgroup $H \le \operatorname{Aut}(G)$ of odd order. Acting by $H$ on two arithmetic progressions collapses a bare ravel to an exactly square system of $24$ scalar equations in $24$ unknowns, with no assumption that $H$ be abelian or contain involutions. All eleven headline theorems of this section are kernel-checked in Lean~4 under \texttt{Order/Uniform/D3/} (\texttt{Collision.D3.Proved}); the general-prime remarks, the comparison with global arithmetic lattices, and the barriers on the unique product side are explicitly marked as unformalized paper remarks.
+
+\subsection{The finite-automorphism two-chain ravel criterion}
+\label{subsec:d3-criterion}
+
+In a torsion-free group $G$ of $p$-adic dimension $d = 8$, gluing the endpoints of a small collection of arithmetic progressions directly into their interiors produces an overdetermined system of group equations. Introducing a finite subgroup $H \le \operatorname{Aut}(G)$ with trivial centralizer in $\mathrm{PGL}_3$ allows us to take just two base progressions,
+\[
+  P_{\mathrm{int}} = \{ x g^m : 1 \le m < L \}, \qquad
+  Q_{\mathrm{int}} = \{ y h^n : 1 \le n < M \},
+\]
+and close all four boundary points of their $H$-orbit back into interior points using four endpoint equations. Eliminating $x = y h^{n_1}$ leaves three group equations in the three unknowns $(y, g, h) \in G^3$, namely $24$ scalar equations in $24$ unknowns. Inverting every element of the $H$-orbit converts the right-shift step relations into the left-shift midpoint witnesses required by the definition of a ravel.
+
+\begin{thm}[Finite-Automorphism Two-Chain Ravel Criterion]
+\label{thm:d3-criterion}
+Let $G$ be a group, let $H \le \operatorname{Aut}(G)$ be a finite subgroup, let $\tau_1, \tau_2 \in H$, and let $y, g, h \in G$ satisfy $g \ne 1$ and $h \ne 1$. Suppose integers $L, M, m_1, m_2, n_1, n_2$ satisfy $1 \le m_1, m_2 < L$ and $1 \le n_1, n_2 < M$, and put $x = y h^{n_1}$. If
+\begin{equation}
+\label{eq:d3-gluing}
+  y = \tau_1(x g^{m_1}), \qquad
+  x g^L = \tau_2(y h^{n_2}), \qquad
+  y h^M = (\tau_1 \tau_2)(x g^{m_2}),
+\end{equation}
+then $G$ contains a finite ravel $A$ of cardinality at most $|H|(L + M - 2)$, and hence $G$ is not diffuse.
+\end{thm}
+
+\begin{proof}
+Set $B = \{ x g^m : 1 \le m < L \} \cup \{ y h^n : 1 \le n < M \}$, form its $H$-orbit $A_{\mathrm{right}} = \bigcup_{\alpha \in H} \alpha(B)$, and invert every element to define $A = \{ w^{-1} : w \in A_{\mathrm{right}} \}$. Since $1 \le m_1 < L$, the element $(x g^{m_1})^{-1}$ lies in $A$, so $A$ is finite and nonempty with $|A| \le |A_{\mathrm{right}}| \le |H|\,|B| \le |H|(L + M - 2)$. To verify that $A$ has no extremal point, take any $a = \alpha(w)^{-1} \in A$ with $\alpha \in H$ and $w \in B$. If $w = x g^m$ with $1 \le m < L$, put $s = \alpha(g)$; since $\alpha$ is an automorphism and $g \ne 1$, we have $s \ne 1$, while
+\[
+  s a = \alpha(g)\,\alpha(x g^m)^{-1} = \alpha(x g^{m-1})^{-1}, \qquad
+  s^{-1} a = \alpha(g)^{-1}\,\alpha(x g^m)^{-1} = \alpha(x g^{m+1})^{-1}.
+\]
+Both shifts remain in $\alpha(B)^{-1} \subseteq A$ unless $m = 1$ or $m + 1 = L$; when $m = 1$ we have $\alpha(x g^0) = \alpha(y h^{n_1}) \in \alpha(B)$ by definition of $x$ and $1 \le n_1 < M$, and when $m + 1 = L$ the second relation in~\eqref{eq:d3-gluing} gives $\alpha(x g^L) = (\alpha \tau_2)(y h^{n_2}) \in (\alpha \tau_2)(B) \subseteq A_{\mathrm{right}}$. Symmetrically, if $w = y h^n$ with $1 \le n < M$, take $s = \alpha(h) \ne 1$: then $s a = \alpha(y h^{n-1})^{-1}$ and $s^{-1} a = \alpha(y h^{n+1})^{-1}$ stay in $\alpha(B)^{-1}$ for $1 < n < M - 1$, while at $n = 1$ the first relation in~\eqref{eq:d3-gluing} gives $\alpha(y) = (\alpha \tau_1)(x g^{m_1}) \in (\alpha \tau_1)(B)$, and at $n + 1 = M$ the third relation gives $\alpha(y h^M) = (\alpha \tau_1 \tau_2)(x g^{m_2}) \in (\alpha \tau_1 \tau_2)(B)$. Thus every $a \in A$ admits $s \in G \setminus \{1\}$ with both $s a$ and $s^{-1} a$ in $A$, so $A$ is a ravel and $G$ is not diffuse.
+\end{proof}
+
+\subsection{Galois-descent model of \texorpdfstring{$\SL_1^k(\mathcal{O}_{D_3})$}{SL1\^{}k(OD3)} and finite automorphism groups}
+\label{subsec:d3-model}
+
+For a prime $p$ and parameters $c_0, c_1 \in \Z_p$ such that $X^3 + c_1 X + c_0$ is irreducible modulo $p$, let $\mathcal{O}_E = \Z_p[w]/(w^3 + c_1 w + c_0)$ be the ring of integers of the unramified cubic extension $E/\Q_p$, represented explicitly as triples $a_0 + a_1 w + a_2 w^2$ over $\Z_p$. A \emph{Frobenius lift} on $\mathcal{O}_E$ is a $\Z_p$-linear ring automorphism $\sigma : \mathcal{O}_E \xrightarrow{\sim} \mathcal{O}_E$ of order $3$ ($\sigma^3 = \mathrm{id}$) that agrees with the $p$-th power map modulo $p$ on the generator $w$. By Hensel lifting of the defining cubic polynomial over $\mathcal{O}_E$, each of our four explicit unramified models,
+\[
+  w^3 - 2 \ (p = 7), \qquad
+  w^3 + w + 1 \ (p = 5), \qquad
+  w^3 - w + 1 \ (p = 3), \qquad
+  w^3 + w + 1 \ (p = 2),
+\]
+admits a Frobenius lift $\sigma$. At $p = 7$, $\Z_7$ contains a primitive cube root of unity $\zeta$ with $\zeta^2 + \zeta + 1 = 0$ and $\zeta \equiv 4 \pmod 7$, and $\sigma$ diagonalizes explicitly as $\sigma(a_0 + a_1 w + a_2 w^2) = a_0 + \zeta a_1 w + \zeta^2 a_2 w^2$.
+
+Let $D_3 = (E/\Q_p, \sigma, p)$ be the degree-$3$ cyclic division algebra over $\Q_p$ with maximal order $\mathcal{O}_{D_3} = \mathcal{O}_E \oplus \mathcal{O}_E \Pi \oplus \mathcal{O}_E \Pi^2$, where $\Pi^3 = p$ and $\Pi x = \sigma(x)\Pi$ for $x \in \mathcal{O}_E$. By Galois descent, $\mathcal{O}_{D_3}$ embeds into $M_3(\mathcal{O}_E)$ as the subalgebra of matrices commuting with the semilinear Frobenius twist $\Pi A = A^\sigma \Pi$, where $A^\sigma$ denotes entrywise application of $\sigma$ and
+\begin{equation}
+\label{eq:d3-model}
+  \Pi = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ p & 0 & 0 \end{pmatrix},
+  \qquad
+  A(a, b, c) = \begin{pmatrix}
+    a & b & c \\
+    p\,\sigma(c) & \sigma(a) & \sigma(b) \\
+    p\,\sigma^2(b) & p\,\sigma^2(c) & \sigma^2(a)
+  \end{pmatrix}
+  \qquad (a, b, c \in \mathcal{O}_E).
+\end{equation}
+The reduced norm $\operatorname{Nrd}_{D_3/\Q_p}(a + b\Pi + c\Pi^2)$ coincides with the matrix determinant
+\[
+  \det A(a, b, c) = a\,\sigma(a)\,\sigma^2(a) + p\,b\,\sigma(b)\,\sigma^2(b) + p^2\,c\,\sigma(c)\,\sigma^2(c)
+    - p\bigl(a\,\sigma(b)\,\sigma^2(c) + b\,\sigma(c)\,\sigma^2(a) + c\,\sigma(a)\,\sigma^2(b)\bigr),
+\]
+which is fixed by $\sigma$ and therefore lies in $\Z_p$. The norm-one group $\SL_1(\mathcal{O}_{D_3})$ is the subgroup of $\SL_3(\mathcal{O}_E)$ cut out by $\Pi A = A^\sigma \Pi$, and for $k \ge 1$ the $k$-th principal congruence subgroup is
+\[
+  \SL_1^k(\mathcal{O}_{D_3}) = \bigl\{ A \in \SL_3(\mathcal{O}_E) : \Pi A = A^\sigma \Pi \text{ and } A \equiv I_3 \pmod{p^k} \bigr\}.
+\]
+In the uniform range ($k \ge 1$ for odd $p$, $k \ge 2$ for $p = 2$), $\SL_1^k(\mathcal{O}_{D_3})$ is torsion-free by the exact $p$-adic binomial argument of Section~\ref{subsec:tf} applied in the free rank-$27$ $\Z_p$-algebra $M_3(\mathcal{O}_E)$.
+
+Two natural conjugation automorphisms preserve $\SL_1^k(\mathcal{O}_{D_3})$ for every $k \ge 1$:
+\begin{enumerate}
+\item[(i)] Conjugation by $\Pi$ is entrywise Galois twist $\tau_2(A) = \Pi A \Pi^{-1} = A^\sigma$, which acts on $(a, b, c)$ by $(\sigma(a), \sigma(b), \sigma(c))$ and satisfies $\tau_2^3 = 1$.
+\item[(ii)] For any unit $\omega \in \mathcal{O}_E^\times$, the diagonal matrix $\Omega(\omega) = \operatorname{diag}(\omega, \sigma(\omega), \sigma^2(\omega))$ satisfies $\Pi \Omega(\omega) = \Omega(\omega)^\sigma \Pi$, so conjugation $\tau_1(A) = \Omega(\omega) A \Omega(\omega)^{-1}$ preserves both $\SL_1(\mathcal{O}_{D_3})$ and congruence modulo $p^k$, acting on coordinates by
+\[
+  \tau_1\bigl(A(a, b, c)\bigr) = A\bigl(a,\; \omega\sigma(\omega)^{-1} b,\; \omega\sigma^2(\omega)^{-1} c\bigr).
+\]
+\end{enumerate}
+A direct computation gives the semidirect relation $\tau_2 \tau_1 \tau_2^{-1} = \operatorname{Ad}(\Omega(\sigma(\omega)))$, while any base scalar $\omega \in \Z_p^\times$ acts trivially. This produces two families of finite subgroups $H = \langle \tau_1, \tau_2 \rangle \le \operatorname{Aut}(\SL_1^k(\mathcal{O}_{D_3}))$:
+\begin{itemize}
+\item At $p = 7$ ($\mathcal{O}_E = \Z_7[w]/(w^3 - 2)$), taking $\omega = w$ gives $\omega^3 = 2 \in \Z_7^\times$ and $\sigma(\omega) = \zeta \omega$ with $\zeta \in \Z_7^\times$. Hence $\tau_1^3 = 1$ and $\tau_2 \tau_1 \tau_2^{-1} = \tau_1$, generating the abelian group $H \cong C_3 \times C_3$ of order $9$.
+\item At $p = 5, 3, 2$, Hensel lifting of $X^{p^2+p+1} - 1$ over $\mathcal{O}_E$ produces a primitive Teichm\"uller root of unity $\omega \in \mathcal{O}_E^\times$ of order $N = p^2 + p + 1$ ($31, 13, 7$, respectively), which automatically satisfies $\sigma(\omega) = \omega^p$. Thus $\tau_1^N = \tau_2^3 = 1$ and $\tau_2 \tau_1 \tau_2^{-1} = \tau_1^p$, generating the non-abelian Frobenius group $H \cong C_{p^2+p+1} \rtimes C_3$ of order $3(p^2 + p + 1)$ ($93$, $39$, and $21$).
+\end{itemize}
+
+To cast the gluing equations~\eqref{eq:d3-gluing} as a square polynomial system over $\Z_p$, write $y = I + \delta_y$, $g = I + \delta_g$, $h = I + \delta_h$ in the $27$ scalar $\Z_p$-coordinates of the three triples $(a, b, c)$. The reduced-norm conditions $\det(y) = \det(g) = \det(h) = 1$ contribute $3$ polynomial equations (taking the $\Z_p$-constant coordinate of $\det A - 1$, which suffices because $\det A$ is $\sigma$-invariant). In each of the three group equations~\eqref{eq:d3-gluing}, the reduced norm already locks one scalar coordinate of the $a$-component once the remaining $8$ coordinates match. More precisely, if $A(a_1, b, c)$ and $A(a_2, b, c)$ lie in $\SL_1^k(\mathcal{O}_{D_3})$ and $a_1 - a_2 = t u_0$ for some $t \in p\Z_p$ and $u_0 \in \mathcal{O}_E$, then
+\[
+  0 = \det A(a_1, b, c) - \det A(a_2, b, c) = t \cdot \bigl(\operatorname{Tr}_{E/\Q_p}(u_0) + p\,\varepsilon\bigr)
+\]
+for some $\varepsilon \in \mathcal{O}_E$; whenever $\operatorname{Tr}_{E/\Q_p}(u_0) \in \Z_p^\times$, the second factor is a unit in $\Z_p$ and forces $t = 0$. For $p \ne 3$ we take $u_0 = 1$ (since $\operatorname{Tr}_{E/\Q_p}(1) = 3 \in \Z_p^\times$) and drop the $a_0$-coordinate from each of the three gluing residuals. At $p = 3$ the trace of $1$ is divisible by $3$, so we instead take $u_0 = w^2$ in $\Z_3[w]/(w^3 - w + 1)$, whose trace satisfies $\operatorname{Tr}_{E/\Q_3}(w^2) \equiv 2 \pmod 3$, and drop the $a_2$-coordinate. In every case, eliminating $x = y h^{n_1}$ yields a square polynomial map $F : \Z_p^{27} \to \Z_p^{27}$ whose roots congruent to $0 \pmod{p^k}$ with $g, h \ne I$ feed directly into Theorem~\ref{thm:d3-criterion}.
+
+\subsection{Main results, finite-precision witnesses, and the all-\texorpdfstring{$k$}{k} family at \texorpdfstring{$p = 7$}{p = 7}}
+\label{subsec:d3-results}
+
+\begin{thm}[Torsion-freeness and non-diffuseness in $\SL_1^k(\mathcal{O}_{D_3})$]
+\label{thm:d3-main}
+\begin{enumerate}
+\item[(a)] For every prime $p$, every $c_0, c_1 \in \Z_p$, every $\sigma \in \operatorname{Aut}(\mathcal{O}_E)$ on $\mathcal{O}_E = \Z_p[w]/(w^3 + c_1 w + c_0)$, and every $k \ge 1$ ($p$ odd) or $k \ge 2$ ($p = 2$), the congruence subgroup $\SL_1^k(\mathcal{O}_{D_3})$ is torsion-free.
+\item[(b)] For $p = 7$, $\mathcal{O}_E = \Z_7[w]/(w^3 - 2)$, every Frobenius lift $\sigma$, and every $k \ge 1$, the group $\SL_1^k(\mathcal{O}_{D_3})$ fails diffuseness and is not left-orderable.
+\item[(c)] For each of $(p, k) = (5, 1)$ with $w^3 + w + 1$, $(3, 1)$ with $w^3 - w + 1$, and $(2, 2)$ with $w^3 + w + 1$, and for every Frobenius lift $\sigma$, the group $\SL_1^k(\mathcal{O}_{D_3})$ fails diffuseness (and hence is not left-orderable).
+\end{enumerate}
+\end{thm}
+
+To solve $F(v) = 0$ in $\Z_p^{27}$, we use an $n$-dimensional $p$-adic Newton contraction theorem formalized in \lean{D3/Newton}{Order/Uniform/D3/Newton.lean}: if $F : \Z_p^n \to \Z_p^n$ has Jacobian $J$ satisfying the algebraic $C^2$ Taylor and Lipschitz divisibilities, and if $x_0 \in \Z_p^n$ and $B \in M_n(\Z_p)$ satisfy
+\begin{equation}
+\label{eq:d3-newton}
+  F(x_0) \equiv 0 \pmod{p^s}, \qquad J(x_0) B \equiv p^r I_n \pmod{p^{r+1}}, \qquad s \ge 2r + 1,
+\end{equation}
+then Newton iteration $x_{m+1} = x_m - p^{-r} B F(x_m)$ converges $p$-adically to an exact root $x \in \Z_p^n$ with $F(x) = 0$ and $x \equiv x_0 \pmod{p^{s-r}}$.
+
+For the four fixed-depth cases $(p, k) = (7, 1)$, $(5, 1)$, $(3, 1)$, and $(2, 2)$, we exhibit an explicit modular certificate $(x_0, J, B)$ satisfying~\eqref{eq:d3-newton} together with $x_0 \equiv 0 \pmod{p^k}$ and nonzero $g$- and $h$-coordinates modulo $p^{r+1}$ (since $s - r \ge r + 1$, congruence $x \equiv x_0 \pmod{p^{s-r}}$ guarantees $x \equiv 0 \pmod{p^k}$ and $g, h \ne I$). Because $L$ and $M$ reach $10^7$, evaluating $F(x_0)$ and $J(x_0)$ directly by binary exponentiation inside the Lean kernel is replaced by supplying explicit power-chain and dual-number witness lists checked in linear time by kernel \texttt{decide}. Table~\ref{tab:d3-witnesses} records the exact certified parameters.
+
+\begin{table}[ht]
+\centering
+\caption{Certified finite-precision Newton witnesses for Theorem~\ref{thm:d3-main}(b)--(c).}
+\label{tab:d3-witnesses}
+\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$(p, k)$ & Defining cubic & $H$ & $(L, M)$ & $(m_1, m_2, n_1, n_2)$ & $(r, s)$ & Dropped coord. \\
+\midrule
+$(7, 1)$ & $w^3 - 2$ & $C_3 \times C_3$ & $(16073136,\; 13326370)$ & $(1, 2, 1, 2)$ & $(7, 15)$ & $a_0$ \\
+$(5, 1)$ & $w^3 + w + 1$ & $C_{31} \rtimes C_3$ & $(22802,\; 21506)$ & $(1, 3, 2, 3)$ & $(5, 11)$ & $a_0$ \\
+$(3, 1)$ & $w^3 - w + 1$ & $C_{13} \rtimes C_3$ & $(13630935,\; 8842228)$ & $(1, 1, 1, 2)$ & $(12, 25)$ & $a_2$ \\
+$(2, 2)$ & $w^3 + w + 1$ & $C_7 \rtimes C_3$ & $(4698558,\; 3)$ & $(1336351, 1, 2, 1)$ & $(17, 35)$ & $a_0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\emph{The all-$k$ bifurcation family at $p = 7$ ($k \ge 2$).}
+Obtaining a witness at every congruence depth $k \ge 2$ cannot rely on a per-$k$ numerical certificate; instead, we construct a single parametric $7$-adic bifurcation family that yields a unit-Jacobian Newton lift ($r = 0$, $s = 1$) uniformly for all $k \ge 2$.
+
+Fix $(m_1, m_2, n_1, n_2) = (1, 2, 1, 2)$ at $p = 7$, where $\sigma(a_0 + a_1 w + a_2 w^2) = a_0 + \zeta a_1 w + \zeta^2 a_2 w^2$ ($\zeta^2 + \zeta + 1 = 0$, $\zeta \equiv 4 \pmod 7$) and $\tau_1$ multiplies $(a, b, c)$ by $(1, \zeta^2, \zeta)$. The Lie algebra $\mathfrak{sl}_1(D_3)$ decomposes into the eight nontrivial $1$-dimensional character spaces of $H = C_3 \times C_3$, so the linearization $D F(0)$ of the $27$-variable system at the identity decouples completely into eight $3 \times 3$ blocks (one per nontrivial character) plus the three scalar determinant equations. Requiring two non-commuting character modes to lie in the kernel of $D F(0)$ forces $(L, M)$ to satisfy a pair of algebraic equations whose solutions in $\Z_7$ are
+\[
+  L_\infty = \frac{1 - 3\zeta + r}{2}, \qquad M_\infty = \frac{1 - 3\zeta - r}{2},
+\]
+where $r \in \Z_7$ is the unique root of $r^2 + 4 + 11\zeta = 0$ with $r \equiv 1 \pmod 7$ (giving $L_\infty \equiv 2$ and $M_\infty \equiv 1 \pmod 7$, and modulo $49$ we have $\zeta \equiv 18$ and $r \equiv 22$). At $(L_\infty, M_\infty)$, the linearized operator $D F(0)$ has rank $25$ modulo $7$: removing the two free coordinates corresponding to the two kernel modes (coordinates $19$ and $21$ in the $27$-vector encoding $\delta_h$) and rows $16$ and $18$ leaves a $25 \times 25$ submatrix $A_{\mathrm{ind}}$ that is invertible modulo $7$. The two left-null functionals of $D F(0)$ are
+\[
+  \ell_0(F) = F_{16} - F_8 - \frac{1 + \zeta + r}{2}\,F_0, \qquad
+  \ell_1(F) = F_{18} - F_2 + M_\infty F_{10}.
+\]
+
+Parametrize the two kernel modes by $(x_0, x_1) = (7^k X_0, 7^k X_1)$ and solve the $25$ independent equations order by order in $(X_0, X_1)$ over the ring $\Z[\zeta, r]$. This yields an exact degree-$7$ bivariate formal polynomial vector $V_0(X_0, X_1)$ with $95$ nonzero coefficients whose common denominator $D = 51840$ is a $7$-adic unit ($51840 \equiv 5 \pmod 7$), and whose binomial expansion factor $S_7 = 92160$ is likewise a $7$-adic unit. Substituting $V_0$ into $F$ at $(L_\infty, M_\infty)$ cancels all $25$ independent residuals through degree $7$, so they enter at scale $7^{8k}$; along the two left-null directions $\ell_0$ and $\ell_1$, all nonlinear terms vanish through degree $6$, leaving pure degree-$7$ remainders proportional to $x_0^4 x_1^3$ (with an extra factor of $7$ in its coefficient modulo $49$) and $x_0^6 x_1$, respectively.
+
+Now choose positive integers $L_k, M_k > 2$ satisfying the $7$-adic congruences
+\[
+  L_k \equiv L_\infty - 9 \cdot 7^{6k} \pmod{7^{7k+2}}, \qquad
+  M_k \equiv M_\infty + 2 \cdot 7^{6k} \pmod{7^{7k+2}}.
+\]
+The linear perturbation $(L_k - L_\infty, M_k - M_\infty)$ injects linear terms at exact scales $7^{7k+1}$ and $7^{7k}$ into $\ell_0(F(V_0))$ and $\ell_1(F(V_0))$, matching the degree-$7$ nonlinear terms:
+\[
+  \ell_0\bigl(F(V_0)\bigr) \equiv 7^{7k+1}\,(X_0 - X_0^4 X_1^3) \pmod{7^{7k+2}},
+  \qquad
+  \ell_1\bigl(F(V_0)\bigr) \equiv 7^{7k}\,(X_0^6 X_1 - X_1) \pmod{7^{7k+1}}.
+\]
+Adding a $25$-variable correction $\Delta V = 7^{7k} W$ on the dependent coordinates and dividing out the respective powers $7^{7k}$, $7^{7k+1}$, and $7^{7k}$ produces a rescaled polynomial system $\Phi : \Z_7^{27} \to \Z_7^{27}$ in $(X_0, X_1, W)$ whose mod-$7$ reduction at $(1, 1, W_0)$ vanishes (with $W_0$ uniquely determined modulo $7$ by $A_{\mathrm{ind}}^{-1}$). The mod-$7$ Jacobian of $\Phi$ at $(1, 1, W_0)$ is block triangular, with invertible blocks $A_{\mathrm{ind}}$ on the $W$-variables and
+\[
+  \begin{pmatrix}
+    1 - 4 & -3 \\
+    6 & 1 - 1
+  \end{pmatrix}
+  \equiv
+  \begin{pmatrix}
+    4 & 4 \\
+    6 & 0
+  \end{pmatrix}
+  \pmod 7
+\]
+of determinant $-24 \equiv 4 \not\equiv 0 \pmod 7$ on $(X_0, X_1)$. Applying the multivariate Newton contraction theorem with $r = 0$ and $s = 1$ lifts $(1, 1, W_0)$ to an exact root $z^* = (X_0^*, X_1^*, W^*)$ with $X_0^* \equiv 1 \pmod 7$. Evaluating $V = V_0 + 7^{7k} W^*$ at $z^*$ gives an exact root of $F$ in $\SL_1^k(\mathcal{O}_{D_3})$ with $v^*_{19} = 7^k X_0^* \ne 0$ and $v^*_{10} \equiv -7^k X_0^* \pmod{7^{k+1}}$ (so $g, h \ne I$). Theorem~\ref{thm:d3-criterion} then proves Theorem~\ref{thm:d3-main}(b) for every $k \ge 2$, and since every left-orderable group is diffuse, non-left-orderability follows immediately.
+
+\subsection{Comparison with earlier mechanisms, prior work, and unique-product barriers}
+\label{subsec:d3-discussion}
+
+In Sections~\ref{sec:twomonoid}--\ref{sec:cayley}, the proofs for $\SL_2^k(\Z_p)$, $\SL_1^{2k}(\mathcal{O}_{D_p})$, and $\SL_1^k(\Lambda_2)$ exploit an anticommuting pair $(X, Y)$ in the ambient algebra: conjugation by $Y$ inverts $u$ while fixing $s$ (Corollary~\ref{cor:involution}), and conjugation by $Z = XY$ inverts both $u$ and $s$, forcing the $Z$-coordinate of a palindromic word to vanish identically (Lemma~\ref{lem:pal}). That order-$2$ symmetry halves both the number of group relations and the scalar equation count, producing a two-monoid non-UP pair $(A, B)$ whose blocks all share the single abelian shift $u$.
+
+As noted at the beginning of this section, no nontrivial element of $\SL_1(D_3)$ is conjugate to its inverse even over $\overline{\Q}_p$, so strong inversion and palindrome symmetry are structurally absent. Replacing the involution by a finite automorphism group $H$ of odd order still achieves a square $24 \times 24$ system for a two-chain ravel, settling non-diffuseness. However, distinct $H$-orbits of chains step by distinct conjugates $\alpha(g)$ ($\alpha \in H$), so the product of two distinct blocks has no automatic bulk collisions. Consequently, Theorem~\ref{thm:d3-criterion} yields ravels rather than non-UP pairs.
+
+\medskip
+\noindent\emph{Prior literature on orderability and diffuseness of arithmetic groups.}
+For arithmetic groups of $\Q$-rank at least $2$, Witte~\cite{witte} proved that no finite-index subgroup can act nontrivially on a $1$-manifold (hence none is left-orderable); Lifschitz and Witte Morris~\cite{lwm2,lwm3} extended non-left-orderability to isotropic nonarchimedean $S$-arithmetic groups and to lattices with bounded generation by unipotents. Those unipotent arguments do not reach anisotropic division-algebra groups. Subsequently, Deroin and Hurtado~\cite{dh} proved that every irreducible lattice in a connected semisimple Lie group of real rank at least $2$ with finite center is not left-orderable, covering cocompact arithmetic lattices in $\SL_3(\R)$. Because one can choose a global degree-$3$ division algebra $\mathcal{D}$ over $\Q$ split at $\infty$ and ramified at $p$ (and one auxiliary prime) so that congruence subgroups of the cocompact lattice $\SL_1(\mathcal{O}_{\mathcal{D}}) \le \SL_3(\R)$ embed into $\SL_1^k(\mathcal{O}_{D_3})$ for every $k \ge 1$, the non-left-orderability of $\SL_1^k(\mathcal{O}_{D_3})$ for all primes $p$ and all $k \ge 1$ already follows indirectly from~\cite{dh}. Our proof at $p = 7$ supplies an elementary, finite-witness proof of non-left-orderability without stationary measures or boundary dynamics, and establishes the strictly stronger conclusion of non-diffuseness.
+
+Indeed, as Dunfield's appendix to Kionke and Raimbault~\cite{kr} shows, non-left-orderability does not imply non-diffuseness. In higher rank, Heisenberg-hexagon ravels~\cite{hr} prove non-diffuseness for finite-index subgroups of $\SL_n(\Z)$ ($n \ge 3$), relying on commuting unipotent root subgroups. To our knowledge (checked through December 2026 via live web and arXiv searches), non-diffuseness of $\SL_1^k(\mathcal{O}_{D_3})$ was not previously known. Just as in Section~\ref{sec:discussion}, our Newton-lifted witnesses $(y, g, h)$ lie in the $p$-adic group $\SL_1^k(\mathcal{O}_{D_3})$ rather than in a fixed global arithmetic lattice, so non-diffuseness of cocompact arithmetic lattices in $\SL_3(\R)$ itself remains open.
+
+\medskip
+\noindent\emph{Implications for the uniform pro-$p$ dichotomy and unique-product barriers.}
+Theorem~\ref{thm:d3-main} breaks the degree-$3$ anisotropic barrier on the diffuseness side at $p = 7, 5, 3, 2$; at $p = 7$ it holds for every $k \ge 1$, showing that $\SL_1^k(\mathcal{O}_{D_3})$ is not even virtually diffuse. Extending this formal proof uniformly to all primes $p$ and all odd prime degrees $\ell \ge 3$ (where the same architecture uses $H = C_{(p^\ell - 1)/(p - 1)} \rtimes C_\ell$) remains open. On the unique product side, whether $\SL_1^k(\mathcal{O}_{D_3})$ has UP remains open, and several structural obstructions explain why standard constructions fail in both directions.
+
+\begin{remark}[Barriers to settling unique products in $\SL_1^k(\mathcal{O}_{D_3})$ (unformalized paper remarks)]
+\label{rem:d3-up-barriers}
+The following four barriers are paper arguments (backed by local computations) and are not formalized in Lean.
+\begin{enumerate}
+\item[(1)] \emph{Separated-chain and torus-triangle overdetermination.} Let $G$ be a $D$-dimensional $p$-adic analytic group ($D = 8$ here) with an order-$d$ automorphism $\tau$ ($d \ge 1$) fixing a nontrivial element $u$ ($\dim G^\tau = c \ge 1$). Suppose a $\tau$-invariant separated $u$-chain non-UP pair $A = \bigcup_{x \in X} x\{1, u, \dots, u^{p_x}\}$, $B = \bigcup_{y \in Y} \{1, u, \dots, u^{q_y}\} y$ covers all top endpoints via a $\tau$-invariant transition set $S \subset G \setminus G^\tau$, where $X, Y, S$ consist of $m, n, r \ge 1$ free $\tau$-orbits. Writing $a_k, b_k \ge 1$ for the $A$- and $B$-degrees of a representative of the $k$-th orbit of $S$ ($S_A = \sum a_k = m + \Delta_A$, $S_B = \sum b_k = n + \Delta_B$), counting covered pairs $(x, y) \in X \times Y$ forces $\sum_{k=1}^r a_k b_k \ge d m n$. Meanwhile, after quotienting by the gauge action of $(G^\tau)^3$ (for $d \ge 2$) or left/right translations (for $d = 1$), requiring at most as many scalar equations as effective parameters forces $\Delta_A + \Delta_B \le r - 1$ for $d \ge 2$ (and $\le r - 2$ for $d = 1$). Writing $a_k = 1 + p_k$, $b_k = 1 + q_k$ then bounds $\sum_{k=1}^r a_k b_k \le m n$ for $d \ge 2$ (and $\le m n - 2$ for $d = 1$), contradicting $d m n \le \sum a_k b_k$. The same $d = 3$ calculation blocks replacing $1$-dimensional intervals by $\tau_2$-invariant equilateral triangles in the $2$-dimensional torus $\SL_1^k(\mathcal{O}_E)$. Only an inverting order-$2$ automorphism $\tau(u) = u^{-1}$ escapes by identifying the $B$-graph with $\tau(\Gamma_A)$ and halving the equation count, which is impossible in $\SL_1(D_3)$.
+\item[(2)] \emph{Rips--Segev and unstructured $H$-orbit overdetermination.} For any finite non-UP pair $(A, B)$, partitioning $A$ into left cosets of $H_B = \langle B B^{-1} \rangle$ yields a slice with $A, B \subseteq H_B$. Thus any Rips--Segev or Steenbock pair~\cite{rs,steenbock} with $B = \{1, u, b, ub\}$ forces at least $N + 1 \ge 2$ independent relations on the $2$-generator subgroup $\langle u, b \rangle$ (at least $16$ scalar equations on $8$ conjugacy-quotient variables in $\SL_1(D_3)$); its $\tau_1$-invariant generalization $B = \{1, u\} S$ ($|S| = 3r$, $3m$ chains in $A$) forces $8m(3r - 1) > 8r$ net scalar equations. Likewise, an unstructured $H$-orbit union $A = \bigcup_{i=1}^a H(x_i)$, $B = \bigcup_{j=1}^b H(y_j)$ with $|H| \ge 3$ and $|A|, |B| \ge 4$ requires at least $\frac{1}{2} a b |H| > a + b$ group equations on $a + b$ group variables.
+\item[(3)] \emph{Burnside-basis pro-$p$ embedding barrier and $\tilde{A}_2$ lattice obstructions.} By Burnside's basis theorem for pro-$p$ groups, any finitely generated group $\Gamma$ with $\dim_{\F_p}(\Gamma^{\mathrm{ab}} \otimes \F_p) \le 1$ has pro-cyclic (hence abelian) image under every homomorphism into a pro-$p$ group. In particular, Gardam's torsion-free non-UP $\tilde{A}_2$ building lattice $\Gamma = \langle a, b \mid a b a^2 b^{-1} a^2 b^{-2},\; a b^3 a b^4 a^{-1} b \rangle$ (whose non-UP witness was recently formalized in Lean~4 by Mian and Siddique~\cite{ms26}) has cyclic abelianization $\Z/42\Z$, and therefore admits only the trivial homomorphism into any uniform pro-$p$ group. Virtually abelian non-UP groups are likewise excluded because every virtually abelian subgroup of $\SL_1^k(\mathcal{O}_{D_3})$ is abelian~\cite[Theorem~2.4]{cl}. Even the $7$-generator Fano $\tilde{A}_2$ lattice $\Gamma_{\mathrm{Fano}} = \langle x_0, \dots, x_6 \mid x_{i+1} x_{i+2} x_{i+4} = 1 \rangle$, which passes the Burnside test at $p = 2$ ($\Gamma_{\mathrm{Fano}}^{\mathrm{ab}} \cong (\Z/2)^3 \times \Z/3$), admits no nontrivial $C_7$-equivariant solution ($x_i = \tau_1^i(x_0)$) in $\SL_1^k(\mathcal{O}_{D_3}(\Q_2))$ for any $k \ge 1$: on the $E\Pi^2$ block the linearized multiplier $\alpha = \omega^{-3} + \omega^{-6} + \omega^{-5} = (-1 + \sqrt{-7})/2 \in \Z_2$ has valuation $v_2(\alpha) = 1$, placing the linear term at valuation $k + 1$ strictly below the lowest nonlinear $E\Pi^2$ feedback (valuation at least $2k + 2$).
+\item[(4)] \emph{Obstructions to affirmative UP proofs.} Every standard criterion for UP is unavailable for $\SL_1^k(\mathcal{O}_{D_3})$: the group is non-left-orderable, virtually non-diffuse (at $p = 7$), non-solvable, and nondiscrete, and its irreducible cubic minimal polynomials obstruct linear extremal norms and symmetric-space bisector separation. Because congruence subgroups of cocompact arithmetic lattices in $\SL_3(\R)$ embed into $\SL_1^k(\mathcal{O}_{D_3})$, settling UP for $\SL_1^k(\mathcal{O}_{D_3})$ sits directly on the higher-rank Bengi--Wise Problem~1.4 frontier~\cite{bw}.
+\end{enumerate}
+\end{remark}
+
+\subsection{Lean formalization of the degree-\texorpdfstring{$3$}{3} results}
+\label{subsec:d3-lean}
+
+All eleven headline theorems of this section are formalized in Lean~4 (Lean and Mathlib~4.35.0, importing \leanfile{Collision}) under \texttt{Order/Uniform/D3/}, with definitions in \lean{D3/Statement}{Order/Uniform/D3/Statement.lean} (\texttt{namespace Collision.D3}) and certified re-exports in \lean{D3/Proved}{Order/Uniform/D3/Proved.lean} (\texttt{namespace Collision.D3.Proved}). Every declaration uses only the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, \texttt{native\_decide}, or \texttt{maxHeartbeats} increases. Large numeric and polynomial certificates are isolated in data modules (\leansm{D3/SevenK1Data}{SevenK1Data.lean}, \leansm{D3/FiveData}{FiveData.lean}, \leansm{D3/ThreeData}{ThreeData.lean}, \leansm{D3/TwoData}{TwoData.lean}, \leansm{D3/SevenPolyData}{SevenPolyData.lean}) behind the polymorphic polynomial engine (\leansm{D3/CubicRing}{CubicRing.lean}, \leansm{D3/Poly27}{Poly27.lean}, \leansm{D3/Newton}{Newton.lean}, \leansm{D3/CertVerify}{CertVerify.lean}, \leansm{D3/SevenPoly}{SevenPoly.lean}, \leansm{D3/SevenPolyApprox}{SevenPolyApprox.lean}, \leansm{D3/SevenBifurc}{SevenBifurc.lean}). Table~\ref{tab:d3-lean} maps each theorem to its proof module and declaration name.
+
+\begin{table}[ht]
+\centering
+\caption{Declarations in \texttt{Order/Uniform/D3/} (\texttt{namespace Collision.D3.Proved}).}
+\label{tab:d3-lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+Paper result & Lean proof file & Declaration(s) in \texttt{Collision.D3.Proved} \\
+\midrule
+Theorem~\ref{thm:d3-criterion} & \leansm{D3/Criterion}{Order/Uniform/D3/Criterion.lean} & \leansm{D3/Proved}{not\us diffuse\us of\us twoChain\us aut} \\
+Frobenius lifts (\S\ref{subsec:d3-model}) & \leansm{D3/Frobenius}{Order/Uniform/D3/Frobenius.lean} & \leansm{D3/Proved}{exists\us frobeniusLift\us seven}, \leansm{D3/Proved}{exists\us frobeniusLift\us five}, \leansm{D3/Proved}{exists\us frobeniusLift\us three}, \leansm{D3/Proved}{exists\us frobeniusLift\us two} \\
+Theorem~\ref{thm:d3-main}(a) & \leansm{D3/TorsionFree}{Order/Uniform/D3/TorsionFree.lean} & \leansm{D3/Proved}{sl1D3GammaK\us isMulTorsionFree} \\
+Theorem~\ref{thm:d3-main}(b) & \leansm{D3/Seven}{Order/Uniform/D3/Seven.lean} & \leansm{D3/Proved}{sl1D3GammaK\us seven\us not\us diffuse}, \leansm{D3/Proved}{sl1D3GammaK\us seven\us not\us isLeftOrderable} \\
+Theorem~\ref{thm:d3-main}(c) ($p = 5$) & \leansm{D3/Five}{Order/Uniform/D3/Five.lean} & \leansm{D3/Proved}{sl1D3GammaK\us five\us not\us diffuse} \\
+Theorem~\ref{thm:d3-main}(c) ($p = 3$) & \leansm{D3/Three}{Order/Uniform/D3/Three.lean} & \leansm{D3/Proved}{sl1D3GammaK\us three\us not\us diffuse} \\
+Theorem~\ref{thm:d3-main}(c) ($p = 2$) & \leansm{D3/Two}{Order/Uniform/D3/Two.lean} & \leansm{D3/Proved}{sl1D3GammaK\us two\us not\us diffuse} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The external (paper) arguments in this section not formalized in Lean are the global lattice comparison via Deroin--Hurtado~\cite{dh}, the general-prime $C_{(p^\ell - 1)/(p - 1)} \rtimes C_\ell$ heuristic, and the four unique-product barriers in Remark~\ref{rem:d3-up-barriers}.
+
 \begin{thebibliography}{99}
 \footnotesize
 \bibitem{bw} T.~Bengi and D.~T.~Wise,
@@ -430,17 +658,38 @@ PhD thesis, Heinrich-Heine-Universit\"at D\"usseldorf, 2023 (published 2024),
 \bibitem{cl} W.~Craig and P.~A.~Linnell,
 \href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
 J. Algebra Appl. \textbf{21} (2022), 2250025; \arx{2003.04945}.
+\bibitem{dh} B.~Deroin and S.~Hurtado,
+\emph{Non left-orderability of lattices in higher rank semi-simple Lie groups},
+\arx{2008.10687} (2020), to appear in Ann. of Math.
 \bibitem{ddms} J.~D.~Dixon, M.~P.~F.~du~Sautoy, A.~Mann and D.~Segal,
 \emph{Analytic Pro-$p$ Groups}, 2nd ed., Cambridge Univ. Press, 1999.
 \bibitem{kr} S.~Kionke and J.~Raimbault,
 \href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
 with an appendix by N.~Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{lwm2} L.~Lifschitz and D.~Witte Morris,
+\href{https://doi.org/10.1016/j.crma.2004.07.012}{\emph{Isotropic nonarchimedean $S$-arithmetic groups are not left orderable}},
+C. R. Math. Acad. Sci. Paris \textbf{339} (2004), 417--420; \arx{math/0405536}.
+\bibitem{lwm3} L.~Lifschitz and D.~Witte Morris,
+\href{https://doi.org/10.4310/PAMQ.2008.v4.n1.a4}{\emph{Bounded generation and lattices that cannot act on the line}},
+Pure Appl. Math. Q. \textbf{4} (2008), 99--126; \arx{math/0604612}.
+\bibitem{ms26} I.~Mian and S.~Siddique,
+\emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
+\arx{2609.22380} (2026).
+\bibitem{rs} E.~Rips and Y.~Segev,
+\href{https://doi.org/10.1016/0021-8693(87)90125-6}{\emph{Torsion-free group without unique product property}},
+J. Algebra \textbf{108} (1987), 116--126.
+\bibitem{steenbock} M.~Steenbock,
+\href{https://doi.org/10.1016/j.jalgebra.2015.05.004}{\emph{Rips--Segev torsion-free groups without the unique product property}},
+J. Algebra \textbf{438} (2015), 337--378.
 \bibitem{hr} M.~Watson,
 \emph{Heisenberg hexagons and diffuse groups},
 \href{\repo/HigherRank.pdf}{\texttt{HigherRank.pdf}} (2026).
 \bibitem{weeks} M.~Watson,
 \emph{Closed hyperbolic three-manifold groups without unique products},
 \href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
+\bibitem{witte} D.~Witte,
+\href{https://doi.org/10.2307/2161021}{\emph{Arithmetic groups of higher $\Q$-rank cannot act on $1$-manifolds}},
+Proc. Amer. Math. Soc. \textbf{122} (1994), 333--340.
 \end{thebibliography}
 
 \end{document}

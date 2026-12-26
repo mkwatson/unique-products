@@ -1898,3 +1898,54 @@ alignment:
       lean: PadicMu.Proved.divisionAlgebra_bt_bowditch_failure
       module: Order.Hyperbolic3.Extremal.Padic.Proved
       status: proved
+    - source: "Uniform.pdf, Theorem 7.1 (Finite-automorphism two-chain ravel criterion)"
+      lean: Collision.D3.Proved.not_diffuse_of_twoChain_aut
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Explicit ravel of cardinality at most |H|(L + M - 2) and failure of Collision.Diffuse from a finite subgroup H <= MulAut G and three two-chain gluing relations."
+    - source: "Uniform.pdf, Section 7.2 (Existence of Frobenius lift on Z_7[w]/(w^3 - 2))"
+      lean: Collision.D3.Proved.exists_frobeniusLift_seven
+      module: Order.Uniform.D3.Proved
+      status: proved
+    - source: "Uniform.pdf, Section 7.2 (Existence of Frobenius lift on Z_5[w]/(w^3 + w + 1))"
+      lean: Collision.D3.Proved.exists_frobeniusLift_five
+      module: Order.Uniform.D3.Proved
+      status: proved
+    - source: "Uniform.pdf, Section 7.2 (Existence of Frobenius lift on Z_3[w]/(w^3 - w + 1))"
+      lean: Collision.D3.Proved.exists_frobeniusLift_three
+      module: Order.Uniform.D3.Proved
+      status: proved
+    - source: "Uniform.pdf, Section 7.2 (Existence of Frobenius lift on Z_2[w]/(w^3 + w + 1))"
+      lean: Collision.D3.Proved.exists_frobeniusLift_two
+      module: Order.Uniform.D3.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem 7.2(a) (Torsion-freeness of SL_1^k(O_{D_3}) in the uniform range)"
+      lean: Collision.D3.Proved.sl1D3GammaK_isMulTorsionFree
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Holds for every prime p, cubic parameters c0, c1, automorphism sigma, and k >= 1 (odd p) or k >= 2 (p = 2)."
+    - source: "Uniform.pdf, Theorem 7.2(b) (Non-diffuseness of SL_1^k(O_{D_3}) at p = 7 for all k >= 1)"
+      lean: Collision.D3.Proved.sl1D3GammaK_seven_not_diffuse
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Via H = C_3 x C_3, a finite-precision Newton certificate at k = 1, and an exact degree-7 bivariate bifurcation family with r = 0, s = 1 Newton lift for all k >= 2."
+    - source: "Uniform.pdf, Theorem 7.2(c) (Non-diffuseness of SL_1^1(O_{D_3}) at p = 5)"
+      lean: Collision.D3.Proved.sl1D3GammaK_five_not_diffuse
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Via H = C_31 rtimes C_3 and a kernel-checked Newton certificate (r = 5, s = 11)."
+    - source: "Uniform.pdf, Theorem 7.2(c) (Non-diffuseness of SL_1^1(O_{D_3}) at p = 3)"
+      lean: Collision.D3.Proved.sl1D3GammaK_three_not_diffuse
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Via H = C_13 rtimes C_3 and a kernel-checked Newton certificate (r = 12, s = 25)."
+    - source: "Uniform.pdf, Theorem 7.2(c) (Non-diffuseness of SL_1^2(O_{D_3}) at p = 2)"
+      lean: Collision.D3.Proved.sl1D3GammaK_two_not_diffuse
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Via H = C_7 rtimes C_3 and a kernel-checked Newton certificate (r = 17, s = 35)."
+    - source: "Uniform.pdf, Theorem 7.2(b) (Non-left-orderability of SL_1^k(O_{D_3}) at p = 7 for all k >= 1)"
+      lean: Collision.D3.Proved.sl1D3GammaK_seven_not_isLeftOrderable
+      module: Order.Uniform.D3.Proved
+      status: proved
+      note: "Non-left-orderability already follows indirectly from Deroin-Hurtado via global cocompact lattices in SL_3(R); non-diffuseness is new. The global lattice comparison, general-prime heuristic, and unique-product barriers in Remark 7.3 are on paper."
