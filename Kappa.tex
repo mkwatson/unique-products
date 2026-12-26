@@ -1,0 +1,568 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Structural laws for collision capacity},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\newtheorem{question}[thm]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\St}{\mathrm{St}}
+\newcommand{\Aff}{\mathrm{Aff}}
+\newcommand{\HasMinMult}{\mathrm{HasMinMult}}
+\newcommand{\munit}{m_{\mathrm{unit}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\kap}{\repo/Order/Kappa}
+\newcommand{\lean}[2]{\href{\kap/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leansm}[2]{\href{\kap/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanf}[2]{\href{\repo/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leanfsm}[2]{\href{\repo/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Structural laws for collision capacity}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+A group fails the unique product property when some finite product set $AB$ covers every element at least twice. Collision capacity $\kappa(G) \in \N_\infty$ replaces this binary distinction by the largest minimum multiplicity $k$ that finite nonempty product sets in $G$ can sustain. As a sequel to our note on hyperbolic dihedral-affine groups over the \leanfile{Collision} library, we establish a four-part structural calculus for $\kappa(G)$ and the two-sided collision spectrum $m_2(G; k)$: a quantitative Strojnowski (two-floor) theorem giving $2 m_2(G; 2) \le \munit(G)^2$, an exact free-product law $\kappa(G * H) = \max(\kappa(G), \kappa(H))$, exact invariance under unique-product quotients together with a diffuse-subgroup extension ceiling $\kappa(G) \le [\ker \varphi : D]\,\kappa(Q)$, and an exact direct-product formula $\kappa(G \times H) = \kappa(G)\kappa(H)$ whenever $G$ attains its diffuse index. We evaluate $\kappa$ on Promislow's group ($\kappa(P) = 2$, $m_2(P; 2) \le 24$), its direct powers ($\kappa(P^n) = 2^n$, separating infinitely many torsion-free Bieberbach groups that agree on every qualitative property), all odd-dimensional generalized Hantzsche--Wendt groups ($\kappa(G_{2m+1}) = 2$, refuting $\kappa = |\text{holonomy}|$), a $4$-dimensional $A_4$ Bieberbach group ($\kappa(G_{A_4}) = 2 < 4 = \delta(G_{A_4})$, refuting $\kappa = \delta$ among torsion-free groups), the modular model $C_2 * C_3$ ($\kappa = 3 < 6 = \delta$), and the wreath product $P \wr \Z$ ($\kappa = \infty$, obstructing virtual diffuseness). All $23$ headline theorems are formalized in Lean~4 on top of the \leanfile{Collision} library.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The literature around Kaplansky's unit conjecture treats the unique product property as a yes-or-no attribute: a torsion-free group either has unique products or it does not. That binary lens misses the quantitative structure of non-unique-product groups. Consider Promislow's $3$-dimensional Bieberbach group $P$~\cite{promislow} together with its direct powers $P^n$ for $n \ge 1$. Every $P^n$ is a torsion-free Bieberbach group, hence virtually abelian and virtually left-orderable. Every $P^n$ fails diffuseness and fails the unique product property. By the results of Gardam~\cite{gardam} and Bartholdi and Mikhailov~\cite{bm}, every $P^n$ has nontrivial units over $\F_2$ and over $\Z$. Every qualitative property in the subject returns the exact same answer on $P, P^2, P^3, \dots$.
+
+Collision capacity tells them apart. In the shared \leanfile{Collision} library introduced alongside our companion note~\cite{f2} (and used in~\cite{ug} to establish $\kappa(G) = 2$ with trivial units on a non-solvable $\Z^2$-by-$(C_2 * C_2 * C_2)$ affine group and an irreducible rank-$4$ $\Z^4$-by-$D_\infty$ group), we record the ordered representation count $r_{A,B}(g) = |\{(a, b) \in A \times B : ab = g\}|$ for finite nonempty subsets $A, B \subseteq G$, write $\HasMinMult(A, B, k)$ when $r_{A,B}(g) \ge k$ for every $g \in AB$, and define the symmetric and two-sided $k$-fold collision numbers
+\[
+  m_1(G; k) = \inf\bigl\{|A| : \HasMinMult(A, A, k)\bigr\},
+  \qquad
+  m_2(G; k) = \inf\bigl\{|A| + |B| : \HasMinMult(A, B, k)\bigr\}
+\]
+in $\N_\infty = \N \cup \{\infty\}$, together with the \emph{collision capacity}
+\[
+  \kappa(G) = \sup\bigl\{k \in \N : m_2(G; k) < \infty\bigr\} \in \N_\infty.
+\]
+We recall from \leanfile{Collision/Capacity} and \leanfile{Collision/Units} (whose definitions and proofs we do not repeat here) that $\kappa(G) = 1$ if and only if $G$ has the unique product property, that $\kappa(H) \le \kappa(G)$ whenever $H$ embeds into $G$, that the unit-defect number $\munit(G)$ minimizes $|A| + |B|$ over $|A|, |B| \ge 2$ with at most one uniquely represented product in $AB$ and satisfies $\munit(G) \le m_2(G; 2)$, and that any finite-index diffuse subgroup $H \le G$ imposes the diffuse coset ceiling $\kappa(G) \le [G : H]$. Writing
+\[
+  \delta(G) = \inf\bigl\{[G : H] : H \le G \text{ is diffuse}\bigr\} \in \N_\infty
+\]
+for the \emph{diffuse index} of $G$, the coset ceiling reads $\kappa(G) \le \delta(G)$.
+
+Thus $\kappa(G)$ measures how badly unique products fail in $G$: it is the highest multiplicity floor that finite product sets can enforce everywhere in $AB$. What makes $\kappa(G)$ more than an isolated numerical curiosity is that it obeys clean algebraic laws across the standard constructions of group theory. This paper develops that calculus and uses it to evaluate $\kappa$ on explicit torsion-free families, proving $\kappa(P^n) = 2^n$ and refuting the two most natural guesses about what $\kappa(G)$ ought to be.
+
+\begin{theorem}[Structural calculus]
+\label{thm:calculus}
+Let $G$, $H$, and $Q$ be arbitrary groups.
+\begin{enumerate}
+  \item \emph{Quantitative Strojnowski (two-floor) law.} If $A, B \subseteq G$ are finite nonempty subsets with $|AB| \ge 2$ such that every element of $AB$ except at most one satisfies $r_{A,B}(g) \ge k + 1$, then $G$ admits finite nonempty $A', B'$ with $\HasMinMult(A', B', k + 1)$ and $|A'|, |B'| \le |A||B|$. In particular,
+  \[
+    2 m_2(G; 2) \le \munit(G)^2.
+  \]
+  \item \emph{Exact free-product law.} $\kappa(G * H) = \max(\kappa(G), \kappa(H))$.
+  \item \emph{Extension laws.} If $\varphi : G \to Q$ is a homomorphism into a unique-product group $Q$, then $m_2(G; k) = m_2(\ker \varphi; k)$ for every $k \in \N$ and $\kappa(G) = \kappa(\ker \varphi)$. For an arbitrary homomorphism $\varphi : G \to Q$ and a finite-index diffuse subgroup $D \le \ker \varphi$,
+  \[
+    \kappa(G) \le [\ker \varphi : D]\,\kappa(Q);
+  \]
+  in particular, $\kappa(G) \le \kappa(Q)$ whenever $\ker \varphi$ is diffuse.
+  \item \emph{Direct-product law.} Always $\kappa(G)\kappa(H) \le \kappa(G \times H)$. If $G$ contains a finite-index diffuse subgroup $D$ with $[G : D] = \kappa(G)$, then
+  \[
+    \kappa(G \times H) = \kappa(G)\kappa(H).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Once the diffuse coset ceiling $\kappa(G) \le \delta(G)$ is known and $\kappa(P) = 2$ is established for Promislow's group (whose holonomy is $C_2^2$ of order $4$ and whose diffuse index is $2$), two naive conjectures suggest themselves: first, that for a Bieberbach group $\kappa(G)$ might track the holonomy order (or at least grow with it); second, that $\kappa(G)$ might always equal the diffuse index $\delta(G)$, making the diffuse coset ceiling sharp. Both conjectures are false, even among torsion-free Bieberbach groups.
+
+\begin{theorem}[Evaluations and separations]
+\label{thm:evals}
+\leavevmode
+\begin{enumerate}
+  \item For Promislow's group $P$, $\kappa(P) = 2$ and $m_2(P; 2) \le 24$.
+  \item For every integer $m \ge 1$, the $(2m + 1)$-dimensional generalized Hantzsche--Wendt Bieberbach group $G_{2m+1}$ (whose holonomy $(\Z/2\Z)^{2m}$ has order $4^m$) is torsion-free and satisfies $\kappa(G_{2m+1}) = 2$.
+  \item The $4$-dimensional Bieberbach group $G_{A_4} = P \rtimes_{C_3} \Z$ (with holonomy $A_4$ of order $12$) is torsion-free and satisfies $\kappa(G_{A_4}) = 2$, while every finite-index diffuse subgroup $H \le G_{A_4}$ has $[G_{A_4} : H] \ge 4$. Likewise, the modular group model $C_2 * C_3 \cong \PSL_2(\Z)$ satisfies $\kappa(C_2 * C_3) = 3$, while every finite-index diffuse subgroup $K \le C_2 * C_3$ has $[C_2 * C_3 : K] \ge 6$.
+  \item For every $n \ge 0$, the $3n$-dimensional Bieberbach group $P^n$ satisfies $\kappa(P^n) = 2^n$.
+  \item The restricted wreath product $P \wr \Z = (\bigoplus_\Z P) \rtimes \Z$ is finitely generated, torsion-free, and solvable of derived length $3$, with $\kappa(P \wr \Z) = \infty$; consequently $P \wr \Z$ has no finite-index diffuse subgroup.
+\end{enumerate}
+\end{theorem}
+
+Four short ideas carry the entire development. First, Strojnowski's classic trick~\cite{strojnowski} (forming $B^{-1}A$ and $BA^{-1}$ after normalizing the exceptional product to $1$) works at every multiplicity floor $k + 1$, not just $k = 1$. That quantitative two-floor theorem is the engine behind the free-product law: in a minimum-length counterexample $(X, Y)$ in $G * H$, the local boundary slices inside the colliding factor can have at most one low-multiplicity product (namely $1$, where cancellation hides lower-length terms), so the two-floor law collapses every boundary slice to a single pair $\{u\}, \{u^{-1}\}$ that cancels globally and shrinks the word length. Second, a unique-product quotient freezes a witness completely onto a single pair of fibers, while a general quotient with a diffuse-by-finite kernel bounds the representations of an extremal fiber element by quotient multiplicity times coset index. Third, in $G_{2m+1}$ the parity subset $S(g) \subseteq \{0, \dots, 2m - 1\}$ of generators occurring oddly many times determines both the diagonal signs and the mod-$2$ translations, which simultaneously gives torsion-freeness and a reverse-order poly-$\Z$ filtration of the index-$2$ coordinate-$0$ stabilizer. Fourth, in $G_{A_4}$ the projection onto $\Z$ keeps $\kappa(G_{A_4}) = \kappa(P) = 2$, while the $C_3$ conjugation kills index-$2$ diffuse subgroups and three explicit odd-power self-embeddings of $P$ rule out index-$3$ diffuse subgroups.
+
+As of December 2026, a literature search confirms that no prior work defines or computes $\kappa(G)$ or $m_2(G; k)$ for $k \ge 3$ on infinite torsion-free groups. Recent computational and formal papers address the $k = 2$ threshold and unit supports: Tabei~\cite{tabei} determines $m_1(P; 2) = 14$ and studies minimal non-UP subsets and units in balls, Mian and Siddique~\cite{ms} formalize a $32 \times 28$ non-UP witness in Gardam's $\tilde{A}_2$ lattice, Bartholdi and Mikhailov~\cite{bm} construct a unit in $\Z[P]$, and Ng~\cite{ng} and Bengi and Wise~\cite{bw} construct finitely generated torsion-free residually finite groups that are not virtually diffuse or not virtually unique-product. None of the structural laws of Theorem~\ref{thm:calculus} appear in those works.
+
+All $23$ headline theorems in Theorems~\ref{thm:calculus} and~\ref{thm:evals} are formalized in Lean~4.35 in the \texttt{Order/Kappa/} modules on top of \leanfile{Collision}, using only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no \texttt{sorry} and no \texttt{native\_decide}. Throughout the paper we state the Lean declaration name beside each theorem and distinguish strictly between kernel-checked results and the paper or experimental computations recorded in Section~\ref{sec:summary}.
+
+\section{Quantitative Strojnowski (two-floor) theorem}
+\label{sec:strojnowski}
+
+Strojnowski~\cite{strojnowski} showed that every unique-product group automatically has the two-unique-products property: if $|A| + |B| > 2$ and $AB$ has at most one uniquely represented product, then some other pair $(A', B')$ has no unique products at all. The same symmetrization repairs a single low-multiplicity defect at any floor $k + 1$ and keeps explicit quadratic control on the witness size.
+
+\begin{thm}[Quantitative Strojnowski theorem]
+\label{thm:strojnowski}
+{\normalfont (\lean{Strojnowski}{Kappa\dt exists\us hasMinMult\us of\us at\us most\us one\us low})}
+Let $G$ be a group, $k \in \N$, and $A, B \subseteq G$ finite nonempty subsets with $|AB| \ge 2$. Suppose there exists $g_0 \in G$ such that $r_{A,B}(g) \ge k + 1$ for every $g \in AB$ with $g \ne g_0$. Then there exist finite nonempty subsets $A', B' \subseteq G$ satisfying $\HasMinMult(A', B', k + 1)$ with $|A'| \le |A||B|$ and $|B'| \le |A||B|$.
+\end{thm}
+
+\begin{proof}
+If $g_0 \notin AB$, then $(A, B)$ already satisfies $\HasMinMult(A, B, k + 1)$ and has $|A|, |B| \le |A||B|$ because both sets are nonempty. Assume therefore that $g_0 = a_0 b_0$ for some $a_0 \in A$ and $b_0 \in B$, and form the translates $U = a_0^{-1} A$ and $V = B b_0^{-1}$. Left and right translation preserve cardinalities and representation counts, place $1$ in both $U$ and $V$, and move the exceptional element to $1$, so $|UV| = |AB| \ge 2$ and $r_{U,V}(w) \ge k + 1$ for all $w \in (UV) \setminus \{1\}$. Choosing any $w \in (UV) \setminus \{1\}$, distinct representations $u_i v_i = w$ in $U \times V$ have distinct right factors $v_i$ by right cancellation, so $|V| \ge r_{U,V}(w) \ge k + 1$.
+
+Now set $A' = V^{-1} U$ and $B' = V U^{-1}$. Both sets are nonempty (containing $1$) and have cardinality at most $|U||V| = |A||B|$. Take an arbitrary product $g = (v_1^{-1} u_1)(v_2 u_2^{-1}) \in A' B'$ with $u_1, u_2 \in U$ and $v_1, v_2 \in V$. If $u_1 v_2 \ne 1$, then $u_1 v_2 \in (UV) \setminus \{1\}$ has at least $k + 1$ factorizations $x_i y_i = u_1 v_2$ in $U \times V$ with pairwise distinct $x_i \in U$; multiplying on the left by $v_1^{-1}$ and on the right by $u_2^{-1}$ gives pairwise distinct left factors $v_1^{-1} x_i \in A'$ with $(v_1^{-1} x_i)(y_i u_2^{-1}) = g$, so $r_{A',B'}(g) \ge k + 1$. If $u_1 v_2 = 1$ and $g = 1$, then the pairs $(v^{-1} \cdot 1, v \cdot 1^{-1}) \in A' \times B'$ for $v \in V$ provide $|V| \ge k + 1$ distinct factorizations of $1$. Finally, if $u_1 v_2 = 1$ and $g \ne 1$, then $g^{-1} = u_2 v_1 \in (UV) \setminus \{1\}$ admits at least $k + 1$ factorizations $x_i y_i = u_2 v_1$ with pairwise distinct $y_i \in V$; inverting yields $(y_i^{-1} \cdot 1)(1 \cdot x_i^{-1}) = y_i^{-1} x_i^{-1} = g$ with pairwise distinct left factors $y_i^{-1} \in A'$, again giving $r_{A',B'}(g) \ge k + 1$. Thus $\HasMinMult(A', B', k + 1)$.
+\end{proof}
+
+At $k = 1$, Theorem~\ref{thm:strojnowski} yields a quantitative converse to the inequality $\munit(G) \le m_2(G; 2)$ from \leanfile{Collision/Units}.
+
+\begin{corollary}[Quadratic comparison with unit-defect number]
+\label{cor:munit}
+{\normalfont (\lean{Strojnowski}{Kappa\dt two\us mul\us m2\us two\us le\us mUnit\us sq})}
+For every group $G$,
+\[
+  2 m_2(G; 2) \le \munit(G)^2.
+\]
+\end{corollary}
+
+\begin{proof}
+If $\munit(G) = \infty$ the bound is immediate. Otherwise the infimum in $\munit(G)$ is attained by finite subsets $A, B \subseteq G$ with $|A|, |B| \ge 2$, at most one uniquely represented product in $AB$, and $|A| + |B| = \munit(G)$. Since $|B| \ge 2$, left multiplication by any $a \in A$ shows $|AB| \ge |B| \ge 2$. Every product in $AB$ other than the single possible unique product has representation count at least $2$. Applying Theorem~\ref{thm:strojnowski} at $k = 1$ produces a witness $(A', B')$ to $\HasMinMult(A', B', 2)$ with $|A'|, |B'| \le |A||B|$. By the arithmetic-geometric mean inequality,
+\[
+  2 m_2(G; 2) \le 2(|A'| + |B'|) \le 4 |A| |B| \le (|A| + |B|)^2 = \munit(G)^2. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Because $\munit(G) \le u_R(G)$ for every integral domain $R$ (\leanf{Collision/Units}{Collision\dt mUnit\us le\us unitSupport}), Corollary~\ref{cor:munit} also gives $\sqrt{2 m_2(G; 2)} \le u_R(G)$, converting any lower bound on the two-sided collision number $m_2(G; 2)$ into a lower bound on the total support of every nontrivial unit in $R[G]$.
+\end{remark}
+
+\section{The exact free-product law and the modular model}
+\label{sec:coprod}
+
+In a free product $G * H$, every element admits a unique reduced alternating normal form as a word of letters alternating between $G \setminus \{1\}$ and $H \setminus \{1\}$; in the formalization, \leanfile{Order/Kappa/CoprodWord} constructs this normal form via van der Waerden's left-multiplication permutation action and proves the boundary-merge lemmas for word concatenation. Writing $\ell(w)$ for the reduced word length of $w \in G * H$, collision capacity behaves as a pure maximum on free products.
+
+\begin{thm}[Exact free-product law]
+\label{thm:coprod}
+{\normalfont (\lean{Coprod}{Kappa\dt collisionCapacity\us coprod})}
+For arbitrary groups $G$ and $H$,
+\[
+  \kappa(G * H) = \max\bigl(\kappa(G), \kappa(H)\bigr).
+\]
+\end{thm}
+
+\begin{proof}
+Because the canonical inclusions $G \hookrightarrow G * H$ and $H \hookrightarrow G * H$ are injective, monotonicity of capacity gives $\max(\kappa(G), \kappa(H)) \le \kappa(G * H)$. For the reverse inequality, we may assume $k = \max(\kappa(G), \kappa(H)) < \infty$, with $k \ge 1$ since every group is nonempty. Suppose for contradiction that $G * H$ admits nonempty finite subsets $X, Y$ satisfying $\HasMinMult(X, Y, k + 1)$. Among all such pairs, choose $(X, Y)$ minimizing $r + s$, where $r = \max_{x \in X} \ell(x)$ and $s = \max_{y \in Y} \ell(y)$. Neither $r$ nor $s$ can be $0$: if $r = 0$, then $X = \{1\}$, and every product in $XY = Y$ has representation count $1 < k + 1$.
+
+Let $X_{\max} = \{x \in X : \ell(x) = r\}$ and $Y_{\max} = \{y \in Y : \ell(y) = s\}$. If some $x \in X_{\max}$ ends in a letter from one free factor while some $y \in Y_{\max}$ begins with a letter from the opposite factor, then the reduced word of $xy$ is simply the concatenation of the reduced words of $x$ and $y$, of length $r + s$. No other pair $(x', y') \in X \times Y$ can produce this word because $\ell(x') \le r$ and $\ell(y') \le s$ force $\ell(x') = r$ and $\ell(y') = s$ with no cancellation, pinning $x' = x$ and $y' = y$ by uniqueness of normal form. That would give $r_{X,Y}(xy) = 1 < k + 1$, a contradiction. By symmetry between $G$ and $H$, all elements of $X_{\max}$ end in $G$ and all elements of $Y_{\max}$ start in $G$.
+
+For any reduced word $x_0$ of length $r - 1$ not ending in $G$ and any reduced word $y_0$ of length $s - 1$ not starting in $G$, define the boundary slices in $G$ by
+\[
+  U(x_0) = \{u \in G : x_0 u \in X\},
+  \qquad
+  V(y_0) = \{v \in G : v y_0 \in Y\}.
+\]
+We claim that whenever $U(x_0)$ and $V(y_0)$ are both nonempty, there exists $u \in G$ with $U(x_0) = \{u\}$ and $V(y_0) = \{u^{-1}\}$. Take any $w \in U(x_0) V(y_0)$ with $w \ne 1$. Since $x_0$ does not end in $G$ and $y_0$ does not start in $G$, the product $x_0 w y_0$ is already reduced of length $r + s - 1$. Conversely, any factorization $x' y' = x_0 w y_0$ with $(x', y') \in X \times Y$ must have $\ell(x') + \ell(y') \ge r + s - 1$, which leaves three possibilities: either $\ell(x') = r$ and $\ell(y') = s$ with a boundary merge in $G$ (forcing $x' = x_0 u$ and $y' = v y_0$ with $uv = w$), or $\ell(x') = r - 1$ and $\ell(y') = s$ with no cancellation (forcing $x' = x_0$, so $1 \in U(x_0)$, and $y' = w y_0$, so $w \in V(y_0)$), or $\ell(x') = r$ and $\ell(y') = s - 1$ with no cancellation (forcing $x' = x_0 w$ and $y' = y_0$). In all cases the factorizations of $x_0 w y_0$ in $X \times Y$ correspond bijectively to the factorizations of $w$ in $U(x_0) \times V(y_0)$, so $r_{U(x_0), V(y_0)}(w) = r_{X,Y}(x_0 w y_0) \ge k + 1$. Thus every element of $U(x_0) V(y_0)$ except possibly $1$ has representation count at least $k + 1$. Since $\kappa(G) \le k$, Theorem~\ref{thm:strojnowski} rules out $|U(x_0) V(y_0)| \ge 2$. Therefore $|U(x_0) V(y_0)| = 1$, forcing $U(x_0) = \{u\}$ and $V(y_0) = \{v\}$ to be singletons. If $uv \ne 1$, then $r_{U(x_0), V(y_0)}(uv) = 1 < k + 1$, impossible; hence $v = u^{-1}$.
+
+Now fix one $x_0^*$ occurring as the length-$(r - 1)$ prefix of some $x^* \in X_{\max}$ and one $y_0^*$ occurring as the length-$(s - 1)$ suffix of some $y^* \in Y_{\max}$. Both $U(x_0^*)$ and $V(y_0^*)$ contain nontrivial elements of $G$, so $U(x_0^*) = \{u\}$ and $V(y_0^*) = \{u^{-1}\}$ for a single $u \in G \setminus \{1\}$. For any other length-$(r - 1)$ prefix $x_0$ not ending in $G$ with $U(x_0) \ne \emptyset$, pairing $x_0$ with $y_0^*$ forces $U(x_0) = \{u\}$; likewise, every nonempty $V(y_0)$ equals $\{u^{-1}\}$. Notice that this also excludes any $x' \in X$ of length $r - 1$ that does not end in $G$: if such an $x'$ existed, then $1 \in U(x')$, whereas $U(x') = \{u\}$ with $u \ne 1$, a contradiction. Similarly, no $y' \in Y$ of length $s - 1$ fails to start in $G$.
+
+Finally, replace $(X, Y)$ by $(X u^{-1}, u Y)$. This middle translation preserves $\HasMinMult(\cdot, \cdot, k + 1)$. Every $x \in X_{\max}$ has the form $x_0 u$ and shortens to $x_0$ of length $r - 1$; every $x \in X$ of length $r - 1$ ends in $G$, so right-multiplying by $u^{-1}$ merges or cancels its last letter and keeps length at most $r - 1$; every $x \in X$ of length at most $r - 2$ gains at most one letter and stays at length at most $r - 1$. The same check applies to $u Y$, lowering both maximum lengths to at most $r - 1$ and $s - 1$, contradicting the minimality of $r + s$.
+\end{proof}
+
+Combining Theorem~\ref{thm:coprod} with the elementary evaluation of finite groups already separates $\kappa$ from the diffuse index $\delta$ in the presence of torsion.
+
+\begin{proposition}[Finite groups and torsion-free index divisibility]
+\label{prop:finite}
+{\normalfont (\lean{Modular}{Kappa\dt collisionCapacity\us of\us fintype}, \lean{Modular}{Kappa\dt card\us dvd\us index\us of\us torsionFree})}
+\begin{enumerate}
+  \item Every finite group $G$ satisfies $\kappa(G) = |G|$.
+  \item If $K \le G$ is a finite-index torsion-free subgroup and a finite group $H$ embeds into $G$, then $|H|$ divides $[G : K]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), the trivial subgroup $\{1\} \le G$ is diffuse of index $|G|$, so the diffuse coset ceiling gives $\kappa(G) \le |G|$; conversely, taking $A = B = G$ gives $r_{G,G}(g) = |G|$ for every $g \in G$, so $\kappa(G) \ge |G|$. For (2), let $H$ act on the finite coset space $G/K$ by left multiplication. If $h \in H$ fixes a coset $gK$, then $g^{-1} h g \in K$ has order dividing $|H|$, forcing $g^{-1} h g = 1$ since $K$ is torsion-free and hence $h = 1$. Every $H$-orbit in $G/K$ therefore has cardinality $|H|$, so $|H|$ divides $|G/K| = [G : K]$.
+\end{proof}
+
+\begin{corollary}[The modular model $C_2 * C_3$]
+\label{cor:modular}
+{\normalfont (\lean{Modular}{Kappa\dt collisionCapacity\us zmod2\us coprod\us zmod3}, \lean{Modular}{Kappa\dt six\us le\us index\us of\us diffuse\us zmod2\us coprod\us zmod3})}
+The free product $C_2 * C_3 \cong \PSL_2(\Z)$ satisfies $\kappa(C_2 * C_3) = 3$, whereas every finite-index diffuse subgroup $K \le C_2 * C_3$ satisfies $[C_2 * C_3 : K] \ge 6$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:coprod} and Proposition~\ref{prop:finite}(1) give $\kappa(C_2 * C_3) = \max(2, 3) = 3$. On the other hand, every diffuse subgroup $K$ is torsion-free (\leanf{Collision/Diffuse}{Collision\dt Diffuse\dt toIsMulTorsionFree}). Because both $C_2$ and $C_3$ embed into $C_2 * C_3$, Proposition~\ref{prop:finite}(2) implies that both $2$ and $3$ divide $[C_2 * C_3 : K]$, so $6 \mid [C_2 * C_3 : K]$ and hence $[C_2 * C_3 : K] \ge 6$.
+\end{proof}
+
+As a paper remark, the commutator subgroup of $C_2 * C_3$ is a free group of rank $2$ and index $6$ (hence bi-orderable and diffuse), so in fact $\delta(C_2 * C_3) = 6$, giving the clean gap $\kappa(C_2 * C_3) = 3 < 6 = \delta(C_2 * C_3)$. In Section~\ref{sec:bieberbachA4} we establish an analogous gap without any torsion at all.
+
+\section{Extension laws and direct products}
+\label{sec:extensions}
+
+Homomorphisms interact with collision capacity in two dual ways: unique-product quotients leave both $m_2$ and $\kappa$ unchanged, while diffuse-by-finite kernels multiply the quotient's capacity by at most the diffuse index inside the kernel.
+
+\begin{thm}[Unique-product quotient invariance]
+\label{thm:up-quotient}
+{\normalfont (\lean{Extensions}{Kappa\dt m2\us eq\us ker\us of\us uniqueProds}, \lean{Extensions}{Kappa\dt collisionCapacity\us eq\us ker\us of\us uniqueProds})}
+Let $\varphi : G \to Q$ be a group homomorphism into a unique-product group $Q$. Then for every $k \in \N$,
+\[
+  m_2(G; k) = m_2(\ker \varphi; k),
+  \qquad\text{and consequently}\qquad
+  \kappa(G) = \kappa(\ker \varphi).
+\]
+\end{thm}
+
+\begin{proof}
+Monotonicity along the inclusion $\ker \varphi \hookrightarrow G$ gives $m_2(G; k) \le m_2(\ker \varphi; k)$. For the reverse inequality, let $A, B \subseteq G$ be finite nonempty subsets satisfying $\HasMinMult(A, B, k)$. Since $Q$ has the unique product property, the nonempty finite images $\varphi(A), \varphi(B) \subseteq Q$ admit a uniquely represented product $q_A q_B \in \varphi(A)\varphi(B)$. Restrict to the fibers $A_1 = \{a \in A : \varphi(a) = q_A\}$ and $B_1 = \{b \in B : \varphi(b) = q_B\}$, and fix representatives $a_0 \in A_1$ and $b_0 \in B_1$. Pulling back the translated fibers $A_0 = a_0^{-1} A_1$ and $B_0 = B_1 b_0^{-1}$ gives nonempty subsets of $\ker \varphi$ with $|A_0| + |B_0| = |A_1| + |B_1| \le |A| + |B|$. Take any $x \in A_0$ and $y \in B_0$, and put $g = a_0 x y b_0 \in A_1 B_1 \subseteq AB$. Every factorization $g = ab$ with $(a, b) \in A \times B$ satisfies $\varphi(a)\varphi(b) = \varphi(g) = q_A q_B$, which by uniqueness of $q_A q_B$ forces $\varphi(a) = q_A$ and $\varphi(b) = q_B$, so $a \in A_1$ and $b \in B_1$. Thus the factorizations of $xy$ in $A_0 \times B_0$ are in bijection with those of $g$ in $A \times B$, giving $r_{A_0, B_0}(xy) = r_{A,B}(g) \ge k$. Hence $\HasMinMult(A_0, B_0, k)$ in $\ker \varphi$, proving $m_2(\ker \varphi; k) \le |A| + |B|$. Taking the infimum over $(A, B)$ yields $m_2(G; k) = m_2(\ker \varphi; k)$, and taking the supremum over $k$ yields $\kappa(G) = \kappa(\ker \varphi)$.
+\end{proof}
+
+\begin{thm}[Diffuse-subgroup extension ceiling]
+\label{thm:ext-ceiling}
+{\normalfont (\lean{Extensions}{Kappa\dt collisionCapacity\us le\us index\us mul\us quotient}, \lean{Extensions}{Kappa\dt collisionCapacity\us le\us of\us diffuse\us ker})}
+Let $\varphi : G \to Q$ be a group homomorphism and let $D \le \ker \varphi$ be a finite-index diffuse subgroup of $\ker \varphi$. Then
+\[
+  \kappa(G) \le [\ker \varphi : D]\,\kappa(Q).
+\]
+In particular, if $\ker \varphi$ is diffuse, then $\kappa(G) \le \kappa(Q)$.
+\end{thm}
+
+\begin{proof}
+If $\kappa(Q) = \infty$, the right-hand side is $\infty$ because $[\ker \varphi : D] \ge 1$. Assume therefore that $\kappa(Q) = c < \infty$, and let $A, B \subseteq G$ be finite nonempty subsets satisfying $\HasMinMult(A, B, m)$. We must show $m \le [\ker \varphi : D] c$. Since $\kappa(Q) = c$, the product set $\varphi(A)\varphi(B) \subseteq Q$ contains an element $q_0$ with $r_{\varphi(A), \varphi(B)}(q_0) \le c$. Pick $a_0 \in A$ and $b_0 \in B$ with $\varphi(a_0)\varphi(b_0) = q_0$, and set $r = a_0 b_0 \in AB$. Consider the nonempty finite subset $W = \{d \in D : d r \in AB\} \subseteq D$. Because $D$ is diffuse, $W$ contains an extremal element $h^* \in W$; set $g_0 = h^* r \in AB$, so $\varphi(g_0) = q_0$.
+
+Let $F_Q = \{(q, p) \in \varphi(A) \times \varphi(B) : qp = q_0\}$ be the quotient fiber (so $|F_Q| \le c$), and for each $(q, p) \in F_Q$ fix a base lift $a_{(q,p)} \in A$ with $\varphi(a_{(q,p)}) = q$. Let $S = \{(a, b) \in A \times B : ab = g_0\}$, and define a map
+\[
+  \psi : S \longrightarrow F_Q \times (\ker \varphi / D),
+  \qquad
+  \psi(a, b) = \Bigl((\varphi(a), \varphi(b)),\; \bigl(a\,a_{(\varphi(a), \varphi(b))}^{-1}\bigr)^{-1} D\Bigr).
+\]
+We check that $\psi$ is injective. Suppose $\psi(a_1, b_1) = \psi(a_2, b_2)$. Then $(\varphi(a_1), \varphi(b_1)) = (\varphi(a_2), \varphi(b_2))$, so both pairs use the same base lift $a_*$, and the second component equality gives $(a_1 a_*^{-1})(a_2 a_*^{-1})^{-1} = a_1 a_2^{-1} \in D$. Put $u = a_1 a_2^{-1} \in D$. Then
+\[
+  u h^* r = a_1 a_2^{-1} g_0 = a_1 a_2^{-1} (a_2 b_2) = a_1 b_2 \in AB,
+  \qquad
+  u^{-1} h^* r = a_2 a_1^{-1} g_0 = a_2 a_1^{-1} (a_1 b_1) = a_2 b_1 \in AB,
+\]
+so both $u h^*$ and $u^{-1} h^*$ lie in $W$. Extremality of $h^*$ in $W$ forces $u = 1$, hence $a_1 = a_2$ and by cancellation $b_1 = b_2$. Injectivity of $\psi$ gives $m \le r_{A,B}(g_0) = |S| \le |F_Q| [\ker \varphi : D] \le c [\ker \varphi : D]$. Taking the supremum over $m$ completes the proof; taking $D = \ker \varphi$ yields the diffuse-kernel special case.
+\end{proof}
+
+Notice that Theorem~\ref{thm:ext-ceiling} generalizes the diffuse coset ceiling from \leanfile{Collision/Capacity} (which corresponds to taking $Q$ trivial) to arbitrary, possibly infinite, quotients $Q$. Combining it with Cartesian products of witnesses gives the direct-product calculus.
+
+\begin{thm}[Direct-product supermultiplicativity and exact formula]
+\label{thm:prod}
+{\normalfont (\lean{Extensions}{Kappa\dt collisionCapacity\us mul\us le\us prod}, \lean{Extensions}{Kappa\dt collisionCapacity\us prod\us eq\us of\us diffuse\us index})}
+For any groups $G$ and $H$,
+\[
+  \kappa(G)\kappa(H) \le \kappa(G \times H).
+\]
+Moreover, if $G$ contains a finite-index diffuse subgroup $D \le G$ with $[G : D] = \kappa(G)$, then
+\[
+  \kappa(G \times H) = \kappa(G)\kappa(H).
+\]
+\end{thm}
+
+\begin{proof}
+For finite subsets $A_1, B_1 \subseteq G$ and $A_2, B_2 \subseteq H$, ordered factorizations in $(A_1 \times A_2) \times (B_1 \times B_2)$ split componentwise, giving
+\[
+  r_{A_1 \times A_2,\, B_1 \times B_2}(g, h) = r_{A_1, B_1}(g)\, r_{A_2, B_2}(h).
+\]
+Thus $\HasMinMult(A_1, B_1, k_1)$ and $\HasMinMult(A_2, B_2, k_2)$ imply $\HasMinMult(A_1 \times A_2, B_1 \times B_2, k_1 k_2)$. For any finite integers $k_1 \le \kappa(G)$ and $k_2 \le \kappa(H)$, both $m_2(G; k_1)$ and $m_2(H; k_2)$ are finite, so $k_1 k_2 \le \kappa(G \times H)$. Checking the infinite cases in $\N_\infty$ (using $\kappa(G), \kappa(H) \ge 1$) gives $\kappa(G)\kappa(H) \le \kappa(G \times H)$.
+
+When $G$ has a finite-index diffuse subgroup $D$ with $[G : D] = \kappa(G)$, apply Theorem~\ref{thm:ext-ceiling} to the second projection $\mathrm{pr}_2 : G \times H \to H$, whose kernel is canonically isomorphic to $G$. Identifying $D$ with its image $D' \le \ker \mathrm{pr}_2$ yields $\kappa(G \times H) \le [\ker \mathrm{pr}_2 : D']\kappa(H) = [G : D]\kappa(H) = \kappa(G)\kappa(H)$, matching the lower bound.
+\end{proof}
+
+\section{Exact evaluations and refutation of the two naive conjectures}
+\label{sec:evals}
+
+We now apply the calculus to explicit torsion-free groups. Along the way, we need one elementary closure property of diffuseness, proved in \leanfile{Order/Kappa/DiffuseExt}: if $\varphi : G \to Q$ is a homomorphism whose kernel and codomain are both diffuse, then $G$ is diffuse (\lean{DiffuseExt}{Kappa\dt diffuse\us of\us ker\us and\us quotient}). Indeed, for any nonempty finite $A \subseteq G$, choosing an extremal element $q \in \varphi(A)$ and then an extremal element inside the translated fiber $A \cap \varphi^{-1}(q)$ produces an extremal point of $A$. Since $\Z$ is diffuse, every poly-$\Z$ group is diffuse.
+
+\subsection{Promislow's group and its direct powers}
+\label{sec:promislow}
+
+Promislow's group~\cite{promislow} is the $3$-dimensional orientable Hantzsche--Wendt Bieberbach group, given by the presentation
+\[
+  P = \langle a, b \mid a b^2 a^{-1} b^2 = 1,\; b a^2 b^{-1} a^2 = 1 \rangle.
+\]
+In \leanfile{Order/Kappa/Promislow}, we embed $P$ into the $3$-dimensional crystallographic group $\Aff_3 = \Z^3 \rtimes C_2^2$ whose elements are tuples $(s, x, y, z) \in \mathrm{Fin}\ 4 \times \Z^3$ with Klein-four multiplication on $s$ and diagonal sign action $(\varepsilon_x(s), \varepsilon_y(s), \varepsilon_z(s)) \in \{(1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1)\}$, sending $a \mapsto (1, 1, 1, 0)$ and $b \mapsto (2, 0, 1, 1)$. Using the normal form $X^i Y^j Z^k r$ with $X = a^2$, $Y = b^2$, $Z = (ab)^2$, and $r \in \{1, a, b, ab\}$, the homomorphism $P \to \Aff_3$ is injective. Each nontrivial element in a non-identity coset squares to a pure translation with one odd doubled coordinate (hence nonzero), which immediately proves that $P$ is torsion-free (\lean{Promislow}{Kappa\dt promislow\us torsionFree}).
+
+\begin{thm}[Promislow's group and its direct powers]
+\label{thm:promislow}
+{\normalfont (\lean{PromislowData}{Kappa\dt collisionCapacity\us promislow}, \lean{PromislowData}{Kappa\dt m2\us promislow\us two\us le}, \lean{Powers}{Kappa\dt collisionCapacity\us promislow\us pow})}
+Promislow's group $P$ satisfies
+\[
+  \kappa(P) = 2
+  \qquad\text{and}\qquad
+  m_2(P; 2) \le 24.
+\]
+Moreover, for every $n \in \N$, the $3n$-dimensional Bieberbach group $P^n$ satisfies $\kappa(P^n) = 2^n$.
+\end{thm}
+
+\begin{proof}
+In the affine model $\Aff_3$, projection onto the second bit of $s \in \mathrm{Fin}\ 4$ (sending $s \in \{0, 1\}$ to $0$ and $s \in \{2, 3\}$ to $1$) defines a surjection $P \to C_2$ whose kernel $D$ has index $2$ in $P$ and acts trivially on the first coordinate $x$. Reading off $x$ therefore defines a homomorphism $\chi : D \to \Z$. Every element with $s = 1$ has odd $x$-coordinate $2i + 1 \ne 0$, so every element of $\ker \chi$ has $s = 0$ and embeds into $\Z^2$ via $(y, z)$. By extension closure of diffuseness, $D$ is diffuse of index $2$, so the diffuse coset ceiling gives $\kappa(P) \le 2$.
+
+For the lower bound and the spectrum estimate, \leanfile{Order/Kappa/PromislowData} certifies an asymmetric $12 \times 12$ pair $(A, B)$ in $P$ (found by a SAT search in the word-length ball $B(4)$) via an explicit $12 \times 12$ partner table mapping each $(i, j)$ to a distinct $(i', j')$ with $a_i b_j = a_{i'} b_{j'}$ in $\Aff_3$. Thus $\HasMinMult(A, B, 2)$, giving $m_2(P; 2) \le |A| + |B| = 24$ and $\kappa(P) \ge 2$, hence $\kappa(P) = 2$.
+
+Finally, we evaluate $\kappa(P^n)$ by induction on $n$. The base case $n = 0$ is the trivial group, which has capacity $1 = 2^0$ by Proposition~\ref{prop:finite}(1). Since $D \le P$ is diffuse of index $2 = \kappa(P)$, Theorem~\ref{thm:prod} gives
+\[
+  \kappa(P^{n+1}) = \kappa(P \times P^n) = \kappa(P)\,\kappa(P^n) = 2 \cdot 2^n = 2^{n+1}. \qedhere
+\]
+\end{proof}
+
+Two remarks highlight what Theorem~\ref{thm:promislow} does. First, the certified asymmetric bound $m_2(P; 2) \le 24$ is strictly smaller than the symmetric benchmark $2 m_1(P; 2) = 28$ (where $m_1(P; 2) = 14$ is Tabei's theorem~\cite{tabei}). The $12 \times 12$ pair produces $60$ distinct products in $P$, with $47$ products of multiplicity $2$, $4$ of multiplicity $3$, $8$ of multiplicity $4$, and $1$ of multiplicity $6$. Taking $n$-fold Cartesian powers of this pair gives the explicit bound $m_2(P^n; 2^n) \le 2 \cdot 12^n$. Second, the powers $P^n$ ($n \ge 1$) provide the promised infinite family of torsion-free Bieberbach groups that agree on every qualitative property yet are completely separated by $\kappa(P^n) = 2^n$.
+
+\subsection{Odd-dimensional generalized Hantzsche--Wendt groups}
+\label{sec:hw}
+
+For every integer $m \ge 1$, the $(2m + 1)$-dimensional generalized Hantzsche--Wendt group $G_{2m+1}$ acts on doubled integer coordinates $\Z^{2m+1}$ by the $2m$ glide reflections $a_k$ ($0 \le k < 2m$) and the $2m + 1$ doubled lattice translations $t_j$ ($0 \le j \le 2m$), defined by
+\[
+  (a_k v)_i = \begin{cases}
+    v_i + 1 & \text{if } i = k, \\
+    -v_i + 1 & \text{if } i = k + 1, \\
+    -v_i & \text{otherwise},
+  \end{cases}
+  \qquad\qquad
+  (t_j v)_i = \begin{cases}
+    v_i + 2 & \text{if } i = j, \\
+    v_i & \text{otherwise}
+  \end{cases}
+\]
+(\lean{Statement}{KappaLaws\dt hwGen}, \lean{Statement}{KappaLaws\dt hwTrans}, \lean{Statement}{KappaLaws\dt HantzscheWendt}). Its holonomy is the elementary abelian $2$-group $(\Z/2\Z)^{2m}$ of order $4^m$ (for $m = 1$, $G_3 \cong P$). If collision capacity tracked holonomy order on Bieberbach groups, $\kappa(G_{2m+1})$ would grow with $m$. Instead, it stays pinned at $2$.
+
+\begin{thm}[Odd-dimensional generalized Hantzsche--Wendt groups]
+\label{thm:hw}
+{\normalfont (\lean{HantzscheWendt}{Kappa\dt hantzscheWendt\us torsionFree}, \lean{HantzscheWendt}{Kappa\dt collisionCapacity\us hantzscheWendt})}
+For every integer $m \ge 1$, the group $G_{2m+1}$ is torsion-free and satisfies
+\[
+  \kappa(G_{2m+1}) = 2.
+\]
+\end{thm}
+
+\begin{proof}
+Every $g \in G_{2m+1}$ is diagonal affine on $\Z^{2m+1}$, acting by $(gv)_i = \varepsilon_i(g) v_i + \tau_i(g)$ with $\varepsilon_i(g) \in \{1, -1\}$ and $\tau_i(g) \in \Z$. Define the parity subset $S(g) \subseteq \{0, \dots, 2m - 1\}$ recording which generators $a_k$ appear an odd number of times in a word for $g$. By induction on words, $S(g)$ is well-defined (with $S(g_1 g_2) = S(g_1) \triangle S(g_2)$) and determines both the sign vector and the translation vector modulo $2$:
+\[
+  \varepsilon_i(g) = (-1)^{|\{k \in S(g) : k \ne i\}|},
+  \qquad
+  \tau_i(g) \equiv |\{k \in S(g) : k = i \text{ or } k + 1 = i\}| \pmod 2.
+\]
+To see that $G_{2m+1}$ is torsion-free, let $g \ne 1$ and suppose $g^n = 1$ with $n \ge 1$. If $S(g) = \emptyset$, then $\varepsilon_i(g) = 1$ for all $i$, so $g$ is a nontrivial pure translation and $\tau_i(g^n) = n \tau_i(g) \ne 0$ for some $i$. If $S(g) \ne \emptyset$, pick $i^* = \min S(g)$ when $|S(g)|$ is odd and $i^* = \max S(g) + 1$ when $|S(g)|$ is even. In the odd case, $i^* \in S(g)$ gives $\varepsilon_{i^*}(g) = (-1)^{|S(g)| - 1} = 1$, and no $k \in S(g)$ can satisfy $k + 1 = i^*$, so $\tau_{i^*}(g) \equiv 1 \pmod 2$. In the even case, no $k \in S(g)$ equals $i^*$, so $\varepsilon_{i^*}(g) = (-1)^{|S(g)|} = 1$, while $k = \max S(g)$ is the unique element of $S(g)$ with $k + 1 = i^*$, again giving $\tau_{i^*}(g) \equiv 1 \pmod 2$. In both cases $\tau_{i^*}(g) \ne 0$ and $\varepsilon_{i^*}(g) = 1$, so $\tau_{i^*}(g^n) = n \tau_{i^*}(g) \ne 0$, contradiction.
+
+For $\kappa(G_{2m+1}) \ge 2$, the first two generators $a_0, a_1$ satisfy the Promislow relations $a_0 a_1^2 a_0^{-1} a_1^2 = 1$ and $a_1 a_0^2 a_1^{-1} a_0^2 = 1$, and restricting the diagonal action to coordinates $(0, 1, 2)$ maps $\langle a_0, a_1 \rangle$ onto the faithful affine copy of $P$ in $\Aff_3$. Thus $P$ embeds into $G_{2m+1}$, giving $\kappa(G_{2m+1}) \ge \kappa(P) = 2$.
+
+For the upper bound $\kappa(G_{2m+1}) \le 2$, let $H = \{g \in G_{2m+1} : \varepsilon_0(g) = 1\}$ be the coordinate-$0$ orientation stabilizer. Since $\varepsilon_0(a_1) = -1$, $H$ has index $2$ in $G_{2m+1}$, and $\chi_0(g) = \tau_0(g)$ defines a homomorphism $\chi_0 : H \to \Z$. For any $g \in \ker \chi_0$, we have $\tau_0(g) = 0 \equiv 0 \pmod 2$, which forces $0 \notin S(g)$; then $1 = \varepsilon_0(g) = (-1)^{|S(g)|}$ forces $|S(g)|$ to be even. Filter $\ker \chi_0$ by the subgroups
+\[
+  K_d = \bigl\{g \in \ker \chi_0 : S(g) \subseteq \{0, \dots, d - 1\}\bigr\}
+  \qquad (0 \le d \le 2m),
+\]
+so $K_{2m} = \ker \chi_0$ and $K_0$ consists of pure translations (embedding into $\Z^{2m+1}$, hence diffuse). On $K_{d+1}$, no $k \in S(g)$ can equal $d + 1$, so $\varepsilon_{d+1}(g) = (-1)^{|S(g)|} = 1$, making $\chi_{d+1}(g) = \tau_{d+1}(g)$ a homomorphism $K_{d+1} \to \Z$. Any $g \in \ker \chi_{d+1}$ has even $\tau_{d+1}(g)$ and no $k \in S(g)$ equal to $d + 1$, which excludes $d \in S(g)$ and places $g \in K_d$. By induction on $d$ using extension closure of diffuseness, every $K_d$ is diffuse, hence $\ker \chi_0$ and $H$ are diffuse. The diffuse coset ceiling yields $\kappa(G_{2m+1}) \le [G_{2m+1} : H] = 2$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$4$}{4}-dimensional \texorpdfstring{$A_4$}{A4} Bieberbach group}
+\label{sec:bieberbachA4}
+
+Corollary~\ref{cor:modular} separated $\kappa$ from the diffuse index $\delta$ using a group with torsion. To refute $\kappa(G) = \delta(G)$ among torsion-free Bieberbach groups, consider the $4$-dimensional group $G_{A_4} = P \rtimes_{C_3} \Z$ acting on $\Z^4$ by the three generators
+\begin{align*}
+  a(v_0, v_1, v_2, v_3) &= (v_0 + 1,\; -v_1 + 1,\; -v_2,\; v_3), \\
+  b(v_0, v_1, v_2, v_3) &= (-v_0,\; v_1 + 1,\; -v_2 + 1,\; v_3), \\
+  c(v_0, v_1, v_2, v_3) &= (v_1,\; v_2,\; v_0,\; v_3 + 1)
+\end{align*}
+(\lean{Statement}{KappaLaws\dt a4GenA}, \lean{Statement}{KappaLaws\dt a4GenB}, \lean{Statement}{KappaLaws\dt a4GenC}, \lean{Statement}{KappaLaws\dt BieberbachA4}). Direct computation verifies the conjugation relations
+\[
+  c b c^{-1} = a,
+  \qquad
+  c a c^{-1} = (ab)^{-1},
+\]
+so $c$ normalizes $\langle a, b \rangle \cong P$ by an order-$3$ outer automorphism cyclically permuting the three axes of $P$, while shifting coordinate $3$ by $+1$. Its holonomy is the alternating group $A_4 \cong C_2^2 \rtimes C_3$ of order $12$.
+
+\begin{thm}[Torsion-free separation of $\kappa$ from $\delta$]
+\label{thm:a4}
+{\normalfont (\lean{BieberbachA4}{Kappa\dt bieberbachA4\us torsionFree}, \lean{BieberbachA4}{Kappa\dt collisionCapacity\us bieberbachA4}, \lean{BieberbachA4}{Kappa\dt four\us le\us index\us of\us diffuse\us bieberbachA4})}
+The group $G_{A_4}$ is torsion-free and satisfies $\kappa(G_{A_4}) = 2$, whereas every finite-index diffuse subgroup $H \le G_{A_4}$ has $[G_{A_4} : H] \ge 4$.
+\end{thm}
+
+\begin{proof}
+Coordinate $3$ is fixed by $a$ and $b$ and shifted by $+1$ by $c$, defining a homomorphism $\pi_3 : G_{A_4} \to \Z$ whose kernel is $\langle a, b \rangle$. Restricting $\langle a, b \rangle$ to coordinates $(0, 1, 2)$ identifies $\ker \pi_3$ with the faithful affine copy of $P$ in $\Aff_3$, so $\ker \pi_3 \cong P$. Since both $\Z$ and $P$ are torsion-free, $G_{A_4}$ is torsion-free. Since $\Z$ has the unique product property, Theorem~\ref{thm:up-quotient} gives $m_2(G_{A_4}; k) = m_2(P; k)$ for all $k$ and $\kappa(G_{A_4}) = \kappa(P) = 2$.
+
+Now suppose for contradiction that $H \le G_{A_4}$ is a diffuse subgroup of index $d \le 3$. If $d = 1$, then $H = G_{A_4}$ is diffuse, contradicting $\kappa(G_{A_4}) = 2$. If $d = 2$, then $H$ is normal with quotient $Q = G_{A_4}/H \cong C_2$, which is abelian of exponent $2$. Writing $q : G_{A_4} \to Q$ for the quotient map, the relation $c b c^{-1} = a$ gives $q(a) = q(b)$, and then $c a c^{-1} = (ab)^{-1}$ gives $q(a) = (q(a) q(b))^{-1} = q(b)^{-2} = 1$, hence $q(a) = q(b) = 1$. Thus $\ker \pi_3 = \langle a, b \rangle \le H$, making $P$ embed into the diffuse group $H$, impossible.
+
+Finally, suppose $d = 3$. Put $K = H \cap \ker \pi_3$, pulled back to a subgroup of $P$. Because $\ker \pi_3$ is normal in $G_{A_4}$, $[P : K]$ divides $[G_{A_4} : H] = 3$, and $K$ is diffuse as a subgroup of $H$. If $[P : K] = 1$, then $P$ is diffuse, impossible. If $[P : K] = 3$, let $P$ act by left multiplication on the $3$-element coset space $P/K$, giving a homomorphism $\rho : P \to S_3$ whose point stabilizers are the conjugates of $K$. Checking all pairs $(s, t) \in S_3 \times S_3$ satisfying the Promislow relations $s t^2 s^{-1} t^2 = 1$ and $t s^2 t^{-1} s^2 = 1$ shows that there is always a point $x \in P/K$ fixed by at least one of the three pairs $(a, b^3)$, $(a^3, b)$, or $(a, (ab)^3)$. Each of these three pairs satisfies the Promislow relations and generates an injective endomorphism of $P$ (verified directly in $\Aff_3$, where $(X, Y, Z)$ map to $(X, Y^3, Z)$, $(X^3, Y, Z)$, and $(X, Z^3, Y)$ respectively). Conjugating into the stabilizer of $x$ embeds $P$ into $K$, contradicting diffuseness of $K$. Hence $[G_{A_4} : H] \ge 4$.
+\end{proof}
+
+As a paper observation, the index-$4$ translation lattice $L = \langle a^2, b^2, (ab)^2 \rangle \cong \Z^3$ of $P$ is preserved under conjugation by $c$ (since $c a^2 c^{-1} = (ab)^{-2}$, $c b^2 c^{-1} = a^2$, and $c(ab)^2 c^{-1} = b^{-2}$). Therefore $L \rtimes \langle c \rangle$ is a $\Z^3$-by-$\Z$ subgroup of $G_{A_4}$ of index $4$, hence poly-$\Z$ and diffuse. Together with Theorem~\ref{thm:a4}, this gives $\delta(G_{A_4}) = 4$ and the torsion-free separation $\kappa(G_{A_4}) = 2 < 4 = \delta(G_{A_4})$.
+
+\subsection{Unbounded torsion-free capacity and virtual diffuseness}
+\label{sec:wreath}
+
+Every virtually diffuse group has finite collision capacity by the diffuse coset ceiling. Turning that implication around gives a direct quantitative obstruction to virtual diffuseness. Let $P \wr \Z = (\bigoplus_\Z P) \rtimes \Z$ be the restricted wreath product of Promislow's group with $\Z$, where $\bigoplus_\Z P$ consists of finitely supported functions $\Z \to P$ and $k \in \Z$ acts by the shift $(k \cdot f)(i) = f(i - k)$ (\lean{Statement}{KappaLaws\dt PromislowWreath}).
+
+\begin{thm}[Unbounded torsion-free capacity]
+\label{thm:wreath}
+{\normalfont (\lean{Wreath}{Kappa\dt promislowWreath\us torsionFree}, \lean{Wreath}{Kappa\dt promislowWreath\us fg}, \lean{Wreath}{Kappa\dt collisionCapacity\us promislowWreath}, \lean{Wreath}{Kappa\dt not\us virtually\us diffuse\us promislowWreath})}
+The restricted wreath product $P \wr \Z$ is torsion-free and finitely generated, satisfies
+\[
+  \kappa(P \wr \Z) = \infty,
+\]
+and contains no finite-index diffuse subgroup.
+\end{thm}
+
+\begin{proof}
+Because $P$ is torsion-free, the direct sum $\bigoplus_\Z P$ is torsion-free; since $P \wr \Z$ maps onto the torsion-free group $\Z$ with kernel $\bigoplus_\Z P$, $P \wr \Z$ is torsion-free. It is generated by three elements: the two generators of $P$ placed at coordinate $0$ of the base together with the shift $(1, 1) \in (\bigoplus_\Z P) \rtimes \Z$, because conjugating the coordinate-$0$ generators by $(1, k)$ produces every single-coordinate element at $k \in \Z$, and every finitely supported function is a finite product of single-coordinate elements.
+
+For every $n \in \N$, placing the $n$ coordinates of $P^n$ into positions $0, 1, \dots, n - 1$ of $\bigoplus_\Z P$ defines an injective homomorphism $P^n \hookrightarrow P \wr \Z$. By monotonicity and Theorem~\ref{thm:promislow}, $\kappa(P \wr \Z) \ge \kappa(P^n) = 2^n$ for all $n \in \N$, which forces $\kappa(P \wr \Z) = \infty$. Finally, if $H \le P \wr \Z$ were a finite-index diffuse subgroup, the diffuse coset ceiling would force $\kappa(P \wr \Z) \le [P \wr \Z : H] < \infty$, a contradiction.
+\end{proof}
+
+Note that $P$ is metabelian (its index-$4$ subgroup $L \cong \Z^3$ is abelian and $P/L \cong C_2^2$ is abelian), so $\bigoplus_\Z P$ has derived length $2$ and $P \wr \Z$ is solvable of derived length $3$.
+
+\section{Computations, formalization map, and open questions}
+\label{sec:summary}
+
+Table~\ref{tab:computations} gathers the certified evaluations from Corollary~\ref{cor:modular} and Theorems~\ref{thm:promislow}--\ref{thm:wreath} alongside paper and computational observations recorded in our investigation. The upper block consists exclusively of kernel-checked Lean~4 theorems (with the remark that $\delta = 6$ for $C_2 * C_3$ and $\delta = 4$ for $G_{A_4}$ are equalities via the paper upper bounds, while Lean certifies the lower bounds $6 \le \delta$ and $4 \le \delta$). The lower block records unformalized paper arguments and SAT experiments on Bieberbach groups, building lattices, and higher-rank groups: in particular, the four $6$-dimensional $S_4$ Bieberbach groups (whose index-$2$ preimage of $A_4$ is diffuse), a $7$-dimensional irreducible $C_2^3$ Bieberbach group, an $8$-dimensional silent $C_3 \times C_3$ Bieberbach group $G_{3,3}$ (where an index-$3$ cyclic-holonomy subgroup gives $\kappa \le 3$ and a $709 \times 709$ $\F_2$-unit support gives $m_2(G_{3,3}; 2) \le 1418$), Gardam's $\tilde{A}_2$ lattice $\Gamma_G$ (where a $17 \times 28$ witness gives $m_2(\Gamma_G; 2) \le 45$, while $k = 3$ is unsatisfiable on all tested balls), the torsion-free finite-index subgroup $H_0 \le \SL_3(\Z)$ constructed in~\cite{hr} (where a $12$-element symmetric witness gives $m_2(H_0; 2) \le 24$ and $\kappa(H_0) \ge 2$), and the Steinberg group $\St_3(\Z)$ (where the preimage of $S_4 \subset \SL_3(\Z)$ is the binary octahedral group $2O$ of order $48$, forcing $\kappa(\St_3(\Z)) \ge 48$ and $m_2(\St_3(\Z); 48) \le 96$).
+
+\begin{table}[ht]
+\centering
+\caption{Known collision capacities and spectra, separating kernel-checked theorems from paper and computational bounds. For $G_{A_4}$ and $C_2 * C_3$, Lean certifies the lower bounds $\delta \ge 4$ and $\delta \ge 6$; the equalities $\delta = 4, 6$, the bound $m_2(P^n; 2^n) \le 2 \cdot 12^n$, and $m_2(C_2 * C_3; 3) = 6$ are immediate paper consequences.}
+\label{tab:computations}
+\footnotesize
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Group $G$ & Type / holonomy & $\delta(G)$ & $\kappa(G)$ & $m_2$ bound & Status \\
+\midrule
+Promislow $P$ & $3$D Bieberbach, $C_2^2$ ($4$) & $2$ & $2$ & $m_2(P; 2) \le 24$ & Kernel-checked \\
+Odd HW $G_{2m+1}$ ($m \ge 1$) & $(2m+1)$D, $C_2^{2m}$ ($4^m$) & $2$ & $2$ & $m_2(\cdot; 2) \le 24$ & Kernel-checked \\
+$4$D $A_4$ Bieberbach $G_{A_4}$ & $P \rtimes_{C_3} \Z$, $A_4$ ($12$) & $4$ ($\ge 4$) & $2$ & $m_2(\cdot; 2) \le 24$ & Kernel-checked \\
+Direct power $P^n$ ($n \ge 0$) & $3n$D, $C_2^{2n}$ ($4^n$) & $2^n$ & $2^n$ & $m_2(\cdot; 2^n) \le 2 \cdot 12^n$ & Kernel-checked ($\kappa$) \\
+Wreath product $P \wr \Z$ & f.g.\ torsion-free solvable & $\infty$ & $\infty$ & finite for all $k$ & Kernel-checked \\
+Modular model $C_2 * C_3$ & $\PSL_2(\Z)$ & $6$ ($\ge 6$) & $3$ & $m_2(\cdot; 3) = 6$ & Kernel-checked ($\kappa$) \\
+\midrule
+Four $6$D $S_4$ Bieberbach & $6$D, $S_4$ ($24$) & $2$ & $2$ & $m_2(\cdot; 3) = \infty$ & Paper \\
+$7$D irred.\ $C_2^3$ Bieberbach & $7$D, $C_2^3$ ($8$) & $2$ & $2$ & $m_2(\cdot; 3) = \infty$ & Paper \\
+$8$D silent $C_3^2$ group $G_{3,3}$ & $8$D, $C_3^2$ ($9$) & $3$ & $\in \{2, 3\}$ & $m_2(\cdot; 2) \le 1418$ & Paper / computed \\
+Gardam $\tilde{A}_2$ lattice $\Gamma_G$ & $\mathrm{CAT}(0)$ building lattice & open & $\ge 2$ & $m_2(\cdot; 2) \le 45$ & Computed \\
+$H_0 \le \SL_3(\Z)$ & torsion-free, finite index & $\infty$ & $\ge 2$ & $m_2(\cdot; 2) \le 24$ & Certified UP~\cite{hr} \\
+Steinberg $\St_3(\Z)$ & central ext.\ of $\SL_3(\Z)$ & $\ge 48$ & $\ge 48$ & $m_2(\cdot; 48) \le 96$ & Paper \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lean} indexes all $23$ certified headline theorems across the \texttt{Order/Kappa/} modules in Lean~4.35 on top of \leanfile{Collision}. The barrel file \leanfile{Order/Kappa} re-exports all $23$ theorems (with explicit group definitions in \leanfile{Order/Kappa/Statement}), and every declaration depends solely on Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4 formalization map for the $23$ certified headline theorems under \texttt{Order/Kappa/}.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Result & Lean file & Declaration name(s) \\
+\midrule
+Theorem~\ref{thm:strojnowski}, Cor.~\ref{cor:munit} & \leansm{Strojnowski}{Order/Kappa/Strojnowski.lean} & \leansm{Strojnowski}{exists\us hasMinMult\us of\us at\us most\us one\us low}, \leansm{Strojnowski}{two\us mul\us m2\us two\us le\us mUnit\us sq} \\
+Theorem~\ref{thm:coprod} & \leansm{Coprod}{Order/Kappa/Coprod.lean} & \leansm{Coprod}{collisionCapacity\us coprod} (with \leansm{CoprodWord}{CoprodWord.lean}) \\
+Prop.~\ref{prop:finite}, Cor.~\ref{cor:modular} & \leansm{Modular}{Order/Kappa/Modular.lean} & \leansm{Modular}{collisionCapacity\us zmod2\us coprod\us zmod3}, \leansm{Modular}{six\us le\us index\us of\us diffuse\us zmod2\us coprod\us zmod3} \\
+Theorem~\ref{thm:up-quotient} & \leansm{Extensions}{Order/Kappa/Extensions.lean} & \leansm{Extensions}{m2\us eq\us ker\us of\us uniqueProds}, \leansm{Extensions}{collisionCapacity\us eq\us ker\us of\us uniqueProds} \\
+Theorem~\ref{thm:ext-ceiling} & \leansm{Extensions}{Order/Kappa/Extensions.lean} & \leansm{Extensions}{collisionCapacity\us le\us index\us mul\us quotient}, \leansm{Extensions}{collisionCapacity\us le\us of\us diffuse\us ker} \\
+Theorem~\ref{thm:prod} & \leansm{Extensions}{Order/Kappa/Extensions.lean} & \leansm{Extensions}{collisionCapacity\us mul\us le\us prod}, \leansm{Extensions}{collisionCapacity\us prod\us eq\us of\us diffuse\us index} \\
+Theorem~\ref{thm:promislow} ($P$) & \leansm{PromislowData}{Order/Kappa/PromislowData.lean} & \leansm{PromislowData}{collisionCapacity\us promislow}, \leansm{PromislowData}{m2\us promislow\us two\us le} (with \leansm{Promislow}{Promislow.lean}) \\
+Theorem~\ref{thm:promislow} ($P^n$) & \leansm{Powers}{Order/Kappa/Powers.lean} & \leansm{Powers}{collisionCapacity\us promislow\us pow} \\
+Theorem~\ref{thm:hw} & \leansm{HantzscheWendt}{Order/Kappa/HantzscheWendt.lean} & \leansm{HantzscheWendt}{hantzscheWendt\us torsionFree}, \leansm{HantzscheWendt}{collisionCapacity\us hantzscheWendt} \\
+Theorem~\ref{thm:a4} & \leansm{BieberbachA4}{Order/Kappa/BieberbachA4.lean} & \leansm{BieberbachA4}{bieberbachA4\us torsionFree}, \leansm{BieberbachA4}{collisionCapacity\us bieberbachA4}, \leansm{BieberbachA4}{four\us le\us index\us of\us diffuse\us bieberbachA4} \\
+Theorem~\ref{thm:wreath} & \leansm{Wreath}{Order/Kappa/Wreath.lean} & \leansm{Wreath}{promislowWreath\us torsionFree}, \leansm{Wreath}{promislowWreath\us fg}, \leansm{Wreath}{collisionCapacity\us promislowWreath}, \leansm{Wreath}{not\us virtually\us diffuse\us promislowWreath} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We close with five open questions that mark the current boundary of the theory.
+
+\begin{question}[Building and higher-rank lattices]
+What are the exact collision capacities of Gardam's $\tilde{A}_2$ lattice $\Gamma_G$ and of the torsion-free finite-index subgroup $H_0 \le \SL_3(\Z)$ from~\cite{hr}?
+\end{question}
+
+Both groups satisfy $\kappa \ge 2$, and $H_0$ is not virtually diffuse~\cite{hr}, so the diffuse coset ceiling gives no finite upper bound on $\kappa(H_0)$. Even deciding whether $\kappa(\Gamma_G)$ and $\kappa(H_0)$ are finite or infinite, or whether either group admits a $k = 3$ witness, is open, as are the capacities of the other non-diffuse higher-rank lattices studied in~\cite{hr} (including $\Gamma(3) \le \SL_3(\Z)$, finite-index subgroups of $\mathrm{Sp}_{2n}(\Z)$, Rattaggi's simple $\mathrm{CAT}(0)$ lattice $\Sigma_0$, and the cocompact $\PSL_2(\R) \times \PSL_2(\R)$ quaternion lattice).
+
+\begin{question}[Hyperbolic $3$-manifold groups]
+What is the collision capacity of the Weeks manifold group $\pi_1(\mathrm{m003}(-3, 1))$?
+\end{question}
+
+Kionke and Raimbault~\cite{kionke} proved that the Weeks group is not diffuse, while every compact $3$-manifold group is virtually diffuse (Theorem~D of~\cite{kionke}). Its collision capacity is therefore finite, and determining its exact value (alongside its unique-product status, currently under investigation elsewhere) would give the first evaluation of $\kappa$ on a non-diffuse hyperbolic $3$-manifold group.
+
+\begin{question}[Finiteness for linear and finitely presented groups]
+Does every finitely generated torsion-free linear group $G$ have finite collision capacity $\kappa(G) < \infty$? More generally, is $\kappa(G) < \infty$ for every finitely presented torsion-free group $G$?
+\end{question}
+
+Theorem~\ref{thm:wreath} shows that finitely generated torsion-free solvable groups can have $\kappa(G) = \infty$, but $P \wr \Z$ is neither finitely presented nor linear (by the Lie--Kolchin theorem, every solvable linear group over any field has a finite-index subgroup with nilpotent derived subgroup, whereas every finite-index subgroup of $P \wr \Z$ has non-nilpotent derived subgroup). This question sits directly beside Bengi and Wise's Problem~1.4~\cite{bw} asking whether every finitely generated linear group has a finite-index unique-product subgroup: a finite-index diffuse subgroup forces $\kappa(G) < \infty$, while $\kappa(G) = \infty$ in a finitely generated linear group would obstruct virtual diffuseness quantitatively.
+
+\begin{question}[The torsion-free capacity spectrum]
+What is the set of values $\{\kappa(G) : G \text{ torsion-free}\} \subseteq \N_\infty$? In particular, does there exist a torsion-free group with $\kappa(G) = 3$, or with any odd finite capacity at least $3$?
+\end{question}
+
+Every certified finite capacity of a torsion-free group so far is a power of $2$ (realized by $P^n$ here, and at $\kappa = 2$ by the hyperbolic dihedral-affine, non-solvable universal Coxeter, and rank-$4$ irreducible affine groups of~\cite{f2,ug}), together with $\infty$ (realized by $P \wr \Z$). The $8$-dimensional silent $C_3 \times C_3$ Bieberbach group $G_{3,3}$, for which $2 \le \kappa(G_{3,3}) \le 3$, is the sharpest concrete test case for $\kappa = 3$.
+
+\begin{question}[Unconditional multiplicativity on direct products]
+Does $\kappa(G \times H) = \kappa(G)\kappa(H)$ hold for all groups $G$ and $H$, without assuming that one factor attains its diffuse index?
+\end{question}
+
+Theorem~\ref{thm:prod} establishes equality whenever one factor has $\kappa = \delta$, which covers $P^n$ (and $G_{A_4} \times G_{A_4}$ is still covered by Theorem~\ref{thm:up-quotient}, since its projection onto $\Z^2$ has kernel $P^2$, giving $\kappa(G_{A_4}^2) = 4$). For groups with $\kappa < \delta$ that admit no reduction to a smaller kernel via unique-product quotients, such as $(C_2 * C_3) \times (C_2 * C_3)$ where our bounds currently give only $9 \le \kappa((C_2 * C_3)^2) \le 18$, multiplicativity remains open.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{bm} L. Bartholdi and R. Mikhailov,
+\emph{Twisted-unitary units in the integral group ring of the Promislow group},
+\arx{2612.05945} (2026).
+\bibitem{bw} T. Bengi and D. T. Wise,
+\emph{Residually finite groups that do not virtually have the unique product property},
+\arx{2602.11819} (2026).
+\bibitem{bowditch} B. H. Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{gardam} G. Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann. of Math. (2) \textbf{194} (2021), 967--979; \arx{2102.11818}.
+\bibitem{kionke} S. Kionke and J. Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N. Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{ms} I. Mian and S. Siddique,
+\emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
+\arx{2609.22380} (2026).
+\bibitem{ng} T. Ng,
+\emph{Groups that are not virtually diffuse},
+\arx{2505.23269} (2025).
+\bibitem{promislow} S. D. Promislow,
+\href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
+Bull. London Math. Soc. \textbf{20} (1988), 302--304.
+\bibitem{strojnowski} A. Strojnowski,
+\href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p. groups}},
+Comm. Algebra \textbf{8} (1980), 231--234.
+\bibitem{tabei} M. Tabei,
+\emph{Least sizes of non-unique-product sets: the Promislow group and a Heisenberg-type candidate},
+\arx{2607.18346} (2026).
+\bibitem{f2} M. Watson,
+\emph{Collision capacity and trivial units in hyperbolic $D_\infty$-affine groups},
+\href{\repo/Flagship2.pdf}{\texttt{Flagship2.pdf}} (2026).
+\bibitem{hr} M. Watson,
+\emph{Heisenberg hexagons and diffuse groups},
+\href{\repo/HigherRank.pdf}{\texttt{HigherRank.pdf}} (2026).
+\bibitem{ug} M. Watson,
+\emph{Trees, Newton polygons and trivial units beyond solvable groups},
+\href{\repo/UnitGen.pdf}{\texttt{UnitGen.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}

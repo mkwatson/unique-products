@@ -251,6 +251,39 @@ sources:
     relationship: background
     location: "Main theorem"
     note: "Proves non-left-orderability of irreducible higher-rank real lattices, which does not imply non-diffuseness."
+  - title: "Structural laws for collision capacity"
+    type: original-proof
+    relationship: other
+    location: "Kappa.pdf, Theorems A and B, Theorems 2.1, 3.1, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4, Proposition 3.2 and Corollaries 2.2 and 3.3"
+    note: >-
+      Proves all 23 headline theorems on the structural calculus for
+      collision capacity and m2 and exact evaluations on Promislow's group P,
+      direct powers P^n, odd-dimensional generalized Hantzsche-Wendt groups
+      G_{2m+1}, the 4-dimensional A_4 Bieberbach group G_{A_4}, the modular
+      model C_2 * C_3 and the wreath product P wr Z in Order.Kappa on top of
+      the Collision library. The lower block of Table 1 and the paper upper
+      bounds delta(G_{A_4}) = 4 and delta(C_2 * C_3) = 6 are on paper.
+  - title: "A note on u.p. groups"
+    authors: ["Andrzej Strojnowski"]
+    id: "https://doi.org/10.1080/00927878008822456"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Shows that unique products imply two unique products; generalized quantitatively to arbitrary multiplicity floors in Theorem 2.1."
+  - title: "A simple example of a torsion-free, non unique product group"
+    authors: ["S. D. Promislow"]
+    id: "https://doi.org/10.1112/blms/20.4.302"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Introduces the 3-dimensional Hantzsche-Wendt Bieberbach group P."
+  - title: "Least sizes of non-unique-product sets: the Promislow group and a Heisenberg-type candidate"
+    authors: ["Masaki Tabei"]
+    id: "https://arxiv.org/abs/2607.18346"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Determines m_1(P; 2) = 14, giving the symmetric benchmark 2 m_1(P; 2) = 28 compared with m_2(P; 2) <= 24."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -769,3 +802,111 @@ alignment:
       lean: Collision.Cocompact.Proved.psl2x2Lattice_not_diffuse
       module: Order.HigherRank.Cocompact.Proved
       status: proved
+    - source: "Kappa.pdf, Theorem 2.1 (Quantitative Strojnowski two-floor theorem)"
+      lean: Kappa.exists_hasMinMult_of_at_most_one_low
+      module: Order.Kappa.Strojnowski
+      status: proved
+      note: "Repairs a single low-multiplicity product at any floor k + 1 with witness factors of size at most |A| * |B|."
+    - source: "Kappa.pdf, Corollary 2.2 (Quadratic comparison with unit-defect number)"
+      lean: Kappa.two_mul_m2_two_le_mUnit_sq
+      module: Order.Kappa.Strojnowski
+      status: proved
+      note: "2 * m2 G 2 <= mUnit G * mUnit G for every group G."
+    - source: "Kappa.pdf, Theorem 3.1 (Exact free-product law)"
+      lean: Kappa.collisionCapacity_coprod
+      module: Order.Kappa.Coprod
+      status: proved
+      note: "collisionCapacity (Monoid.Coprod G H) = max (collisionCapacity G) (collisionCapacity H) using reduced alternating words in Order.Kappa.CoprodWord."
+    - source: "Kappa.pdf, Corollary 3.3 (Modular model capacity)"
+      lean: Kappa.collisionCapacity_zmod2_coprod_zmod3
+      module: Order.Kappa.Modular
+      status: proved
+      note: "collisionCapacity (C_2 * C_3) = 3."
+    - source: "Kappa.pdf, Corollary 3.3 (Modular model diffuse index lower bound)"
+      lean: Kappa.six_le_index_of_diffuse_zmod2_coprod_zmod3
+      module: Order.Kappa.Modular
+      status: proved
+      note: "Every finite-index diffuse subgroup of C_2 * C_3 has index at least 6."
+    - source: "Kappa.pdf, Theorem 4.1 (Unique-product quotient invariance for m2)"
+      lean: Kappa.m2_eq_ker_of_uniqueProds
+      module: Order.Kappa.Extensions
+      status: proved
+      note: "m2 G k = m2 phi.ker k for any homomorphism phi : G ->* Q into a UniqueProds group Q."
+    - source: "Kappa.pdf, Theorem 4.1 (Unique-product quotient invariance for collisionCapacity)"
+      lean: Kappa.collisionCapacity_eq_ker_of_uniqueProds
+      module: Order.Kappa.Extensions
+      status: proved
+    - source: "Kappa.pdf, Theorem 4.2 (Diffuse-subgroup extension ceiling)"
+      lean: Kappa.collisionCapacity_le_index_mul_quotient
+      module: Order.Kappa.Extensions
+      status: proved
+      note: "collisionCapacity G <= D.index * collisionCapacity Q for any finite-index diffuse subgroup D <= phi.ker."
+    - source: "Kappa.pdf, Theorem 4.2 (Diffuse-kernel ceiling)"
+      lean: Kappa.collisionCapacity_le_of_diffuse_ker
+      module: Order.Kappa.Extensions
+      status: proved
+    - source: "Kappa.pdf, Theorem 4.3 (Direct-product supermultiplicativity)"
+      lean: Kappa.collisionCapacity_mul_le_prod
+      module: Order.Kappa.Extensions
+      status: proved
+    - source: "Kappa.pdf, Theorem 4.3 (Exact direct-product formula)"
+      lean: Kappa.collisionCapacity_prod_eq_of_diffuse_index
+      module: Order.Kappa.Extensions
+      status: proved
+      note: "Exact multiplicativity when G contains a finite-index diffuse subgroup D with D.index = collisionCapacity G."
+    - source: "Kappa.pdf, Theorem 5.1 (Exact capacity of Promislow's group)"
+      lean: Kappa.collisionCapacity_promislow
+      module: Order.Kappa.PromislowData
+      status: proved
+      note: "collisionCapacity PromislowGroup = 2 via an index-2 diffuse subgroup in Order.Kappa.Promislow and an explicit 12 x 12 witness."
+    - source: "Kappa.pdf, Theorem 5.1 (Asymmetric non-UP witness bound for Promislow's group)"
+      lean: Kappa.m2_promislow_two_le
+      module: Order.Kappa.PromislowData
+      status: proved
+      note: "m2 PromislowGroup 2 <= 24, strictly below 2 * m1(P; 2) = 28."
+    - source: "Kappa.pdf, Theorem 5.2 (Torsion-freeness of generalized Hantzsche-Wendt groups)"
+      lean: Kappa.hantzscheWendt_torsionFree
+      module: Order.Kappa.HantzscheWendt
+      status: proved
+      note: "For every m >= 1, HantzscheWendt m (dimension 2m + 1, holonomy C_2^{2m}) is torsion-free."
+    - source: "Kappa.pdf, Theorem 5.2 (Exact capacity of generalized Hantzsche-Wendt groups)"
+      lean: Kappa.collisionCapacity_hantzscheWendt
+      module: Order.Kappa.HantzscheWendt
+      status: proved
+      note: "collisionCapacity (HantzscheWendt m) = 2 for every m >= 1, refuting kappa = |holonomy|."
+    - source: "Kappa.pdf, Theorem 5.3 (Torsion-freeness of 4D A_4 Bieberbach group)"
+      lean: Kappa.bieberbachA4_torsionFree
+      module: Order.Kappa.BieberbachA4
+      status: proved
+    - source: "Kappa.pdf, Theorem 5.3 (Exact capacity of 4D A_4 Bieberbach group)"
+      lean: Kappa.collisionCapacity_bieberbachA4
+      module: Order.Kappa.BieberbachA4
+      status: proved
+    - source: "Kappa.pdf, Theorem 5.3 (Diffuse index lower bound for 4D A_4 Bieberbach group)"
+      lean: Kappa.four_le_index_of_diffuse_bieberbachA4
+      module: Order.Kappa.BieberbachA4
+      status: proved
+      note: "Every finite-index diffuse subgroup of BieberbachA4 has index at least 4, separating kappa = 2 from delta >= 4 among torsion-free Bieberbach groups."
+    - source: "Kappa.pdf, Theorem 5.1 (Direct powers of Promislow's group)"
+      lean: Kappa.collisionCapacity_promislow_pow
+      module: Order.Kappa.Powers
+      status: proved
+      note: "collisionCapacity (Fin n -> PromislowGroup) = 2^n for every n : Nat."
+    - source: "Kappa.pdf, Theorem 5.4 (Torsion-freeness of P wr Z)"
+      lean: Kappa.promislowWreath_torsionFree
+      module: Order.Kappa.Wreath
+      status: proved
+    - source: "Kappa.pdf, Theorem 5.4 (Finite generation of P wr Z)"
+      lean: Kappa.promislowWreath_fg
+      module: Order.Kappa.Wreath
+      status: proved
+    - source: "Kappa.pdf, Theorem 5.4 (Unbounded capacity of P wr Z)"
+      lean: Kappa.collisionCapacity_promislowWreath
+      module: Order.Kappa.Wreath
+      status: proved
+      note: "collisionCapacity PromislowWreath = top."
+    - source: "Kappa.pdf, Theorem 5.4 (Capacity obstruction to virtual diffuseness)"
+      lean: Kappa.not_virtually_diffuse_promislowWreath
+      module: Order.Kappa.Wreath
+      status: proved
+      note: "PromislowWreath has no finite-index diffuse subgroup."
