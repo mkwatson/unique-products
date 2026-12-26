@@ -37,3 +37,4 @@ public import Order.Hyperbolic3.Criteria.Census3M
 public import Order.HigherRank.H0Units.Proved
 public import Order.TwoSided.Proved
 public import Order.Amen.Proved
+public import Order.Uniform.Proved

@@ -1,0 +1,446 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Uniform pro-p groups without unique products},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\newtheorem{question}[thm]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\udir}{\repo/Order/Uniform}
+\newcommand{\lean}[2]{\href{\udir/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leansm}[2]{\href{\udir/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Uniform pro-$p$ groups without unique products}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+We refute the conjecture of Craig and Linnell that every uniform pro-$p$ group has the unique product property. For every odd prime $p$ and $k \ge 1$, and for $p = 2$ and $k \ge 2$, the uniform pro-$p$ group $\SL_2^k(\Z_p) = \ker(\SL_2(\Z_p) \to \SL_2(\Z/p^k\Z))$ is torsion-free and contains a $2$-generated subgroup failing unique products; hence $\SL_n^k(\Z_p)$ ($n \ge 2$) fails both the unique product property and diffuseness. The same construction proves torsion-freeness and failure of unique products and diffuseness for congruence subgroups of the norm-one group of a $p$-adic quaternion division algebra, namely $\SL_1^{2k}(\mathcal{O}_{D_p})$ ($p$ odd, $k \ge 1$) and $\SL_1^k(\Lambda_2)$ ($p = 2$, $k \ge 2$, where $\Lambda_2$ is the Lipschitz order). The proof combines the two-monoid non-UP criterion with a palindromic Cayley-transform relation of length $p^{2k}$ (or $16 \cdot 4^k$ for $p = 2$) lifted by two-variable Hensel's lemma. All thirteen headline theorems are kernel-checked in Lean~4 under \texttt{Order/Uniform/} (\texttt{Collision.Uniform.Proved}); uniformity of $\SL_n^k(\Z_p)$ is cited from Dixon, du Sautoy, Mann, and Segal.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (UP) if for any two finite nonempty subsets $A, B \subseteq G$ some element of $AB$ has only one representation $ab$ with $a \in A$, $b \in B$. A finite nonempty subset $A \subseteq G$ is a \emph{ravel} if for every $a \in A$ there exists $g \in G \setminus \{1\}$ with both $ga$ and $g^{-1}a$ in $A$; following Bowditch~\cite{bowditch}, $G$ is \emph{diffuse} if it contains no ravel. Every left- or right-orderable group is diffuse, every diffuse group has UP, and every UP group is torsion-free with only trivial units and no zero divisors in its group rings over integral domains.
+
+Following Dixon, du Sautoy, Mann, and Segal~\cite[Definition~4.1]{ddms}, a finitely generated pro-$p$ group $G$ is \emph{uniform} if it is torsion-free and powerful ($[G, G] \subseteq \overline{G^p}$ for odd $p$, or $\overline{G^4}$ for $p = 2$). In Section~1 of~\cite{cl}, after noting the standard congruence examples $\{A \in \GL_n(\Z_p) : A \equiv I \pmod p\}$ ($p$ odd) and $\{A \in \GL_n(\Z_2) : A \equiv I \pmod 4\}$, Craig and Linnell posed the following conjecture verbatim:
+\begin{quote}
+``Conjecture. If $G$ is a uniform pro-$p$ group, then $G$ is a unique product group.''
+\end{quote}
+The same statement is restated as Conjecture~2 in Martina Conte's thesis~\cite{conte}. Craig and Linnell proved~\cite[Theorems~2.4 and 2.6, Corollary~2.7]{cl} that every virtually solvable subgroup (and every subgroup containing no nonabelian free subgroup) of a uniform pro-$p$ group has nilpotent Fitting subgroup with torsion-free abelian quotient, and hence has UP. Conte~\cite[Theorem~4]{conte} extended the virtually solvable theorem to all saturable pro-$p$ groups, showing that their virtually soluble subgroups are right-orderable and UP.
+
+To our knowledge, the Craig--Linnell conjecture remained open prior to this work. Literature searches through December 2026 covered Semantic Scholar, OpenAlex, zbMATH Open citations, and arXiv metadata (titles and abstracts), but not MathSciNet or arXiv full text.
+
+In an earlier paper~\cite{weeks}, we showed that the saturable analogue of the Craig--Linnell conjecture fails at $p = 5$ in both $3$-dimensional simple forms: the Sylow pro-$5$ Iwahori subgroup $I_5 \le \SL_2(\Z_5)$ and the first $\mathfrak{P}$-congruence subgroup $\SL_1^1(\mathcal{O}_{D_5})$ of the $5$-adic quaternion division algebra contain non-UP arithmetic hyperbolic $3$-manifold groups. Those embeddings left the uniform conjecture open, because passing to the index-$5$ uniform subgroup $\SL_2^1(\Z_5) \trianglelefteq I_5$ or the index-$25$ congruence subgroup $\SL_1^2(\mathcal{O}_{D_5}) \trianglelefteq \SL_1^1(\mathcal{O}_{D_5})$ eliminates the short order-$5$ relators of the $3$-manifold groups. Even though $\SL_2^1(\Z_5)$~\cite[\S8]{hr} and $\SL_2^1(\Z_3)$~\cite{weeks} were known to fail diffuseness, unique products remained open for every non-solvable uniform pro-$p$ group.
+
+We refute the Craig--Linnell conjecture for every prime $p$, every rank $n \ge 2$, and every congruence depth $k$ in the uniform range, and we prove the corresponding failure of unique products and diffuseness in congruence subgroups of the norm-one group of $p$-adic quaternion division algebras. For $n \ge 2$, a prime $p$, and $k \ge 1$, put
+\[
+  \GL_n^k(\Z_p) = \ker\bigl(\GL_n(\Z_p) \to \GL_n(\Z/p^k\Z)\bigr), \qquad
+  \SL_n^k(\Z_p) = \ker\bigl(\SL_n(\Z_p) \to \SL_n(\Z/p^k\Z)\bigr).
+\]
+
+\begin{theorem}
+\label{thm:split}
+Let $p$ be a prime and let $k \ge 1$ if $p$ is odd, or $k \ge 2$ if $p = 2$.
+\begin{enumerate}
+\item[(a)] For every $n \in \N$, the principal congruence subgroup $\SL_n^k(\Z_p)$ is torsion-free.
+\item[(b)] The group $\SL_2^k(\Z_p)$ fails the unique product property and contains a $2$-generated subgroup $\langle u, s \rangle$ that fails the unique product property. In particular, $\SL_2^1(\Z_5)$ and $\SL_2^1(\Z_3)$ fail unique products.
+\item[(c)] For every $n \ge 2$, $\SL_n^k(\Z_p)$ fails the unique product property and is not diffuse.
+\end{enumerate}
+\end{theorem}
+
+The depth condition is sharp: $-I \in \SL_2^1(\Z_2)$, so $\SL_2^1(\Z_2)$ has $2$-torsion and is not uniform. Uniformity of $\SL_n^k(\Z_p)$ is the standard paper fact recorded in Proposition~\ref{prop:uniform} below, whereas torsion-freeness and the failure of unique products and diffuseness in Theorems~\ref{thm:split} and~\ref{thm:nonsplit} are kernel-checked in Lean. Because Theorem~5.2 of~\cite{ddms} is stated explicitly for $\GL_n$, we record the two-step derivation for $\SL_n^k(\Z_p)$.
+
+\begin{prop}[Uniformity of $\SL_n^k(\Z_p)$, paper fact]
+\label{prop:uniform}
+Let $n \ge 2$, let $p$ be a prime, and put $e = 0$ if $p$ is odd and $e = 1$ if $p = 2$. For every $k \ge 1 + e$, $\SL_n^k(\Z_p)$ is a uniform pro-$p$ group of dimension $n^2 - 1$.
+\end{prop}
+
+\begin{proof}
+By~\cite[Theorem~5.2]{ddms}, $G = \GL_n^{1+e}(\Z_p)$ is uniform with lower $p$-series $P_i(G) = \GL_n^{i+e}(\Z_p)$ for all $i \ge 1$. Every term $P_i(G)$ of the lower $p$-series of a uniform group is uniform~\cite[Theorem~3.6 and Definition~4.1]{ddms}, so $\GL_n^k(\Z_p) = P_{k-e}(G)$ is uniform for all $k \ge 1 + e$. The determinant maps $\GL_n^k(\Z_p)$ continuously onto $1 + p^k\Z_p \cong \Z_p$ (uniform of dimension $1$) with closed normal kernel $\SL_n^k(\Z_p)$, so $\SL_n^k(\Z_p)$ is uniform of dimension $n^2 - 1$ by~\cite[Proposition~4.31(ii)]{ddms}.
+\end{proof}
+
+Our construction works in any $4$-dimensional associative $\Z_p$-algebra generated by two anticommuting elements with squares in $\Z_p$, so it also covers congruence subgroups of the norm-one group of a $p$-adic quaternion division algebra. For an odd prime $p$ and a non-square $a \in \Z_p$ modulo $p$, let $\mathcal{O}_{D_p} = \Z_p + \Z_p i + \Z_p j + \Z_p k$ ($i^2 = a$, $j^2 = p$, $ij = -ji = k$) be the maximal order of the $p$-adic quaternion division algebra $D_p = (a, p/\Q_p)$, and set $\SL_1^{2k}(\mathcal{O}_{D_p}) = \{q \in \mathcal{O}_{D_p}^\times : q\bar{q} = 1,\; q \equiv 1 \pmod{p^k}\}$ for $k \ge 1$ (where $2k$ denotes the $\mathfrak{P}$-adic depth, as $\mathfrak{P}^2 = p\mathcal{O}_{D_p}$). For $p = 2$, let $\Lambda_2 = \Z_2 + \Z_2 i + \Z_2 j + \Z_2 k$ ($i^2 = j^2 = -1$, $ij = -ji = k$) be the Lipschitz order in the $2$-adic quaternion division algebra $D_2 = (-1, -1/\Q_2)$, and set $\SL_1^k(\Lambda_2) = \{q \in \Lambda_2^\times : q\bar{q} = 1,\; q \equiv 1 \pmod{2^k}\}$ for $k \ge 2$.
+
+\begin{theorem}
+\label{thm:nonsplit}
+Let $p$ be a prime.
+\begin{enumerate}
+\item[(a)] For every $a, c \in \Z_p$ and every $k \ge 1$ ($p$ odd) or $k \ge 2$ ($p = 2$), the congruence subgroup $\{q \in \mathcal{O}^\times : q\bar{q} = 1,\; q \equiv 1 \pmod{p^k}\}$ of the $\Z_p$-quaternion order $\mathcal{O} = \Z_p + \Z_p i + \Z_p j + \Z_p k$ ($i^2 = a$, $j^2 = c$, $ij = -ji = k$) is torsion-free.
+\item[(b)] For every odd prime $p$, every $a \in \Z_p$ that is not a square modulo $p$, and every $k \ge 1$, the congruence subgroup $\SL_1^{2k}(\mathcal{O}_{D_p})$ of the norm-one group of the $p$-adic quaternion division algebra $D_p$ fails the unique product property and is not diffuse.
+\item[(c)] For $p = 2$ and every $k \ge 2$, the congruence subgroup $\SL_1^k(\Lambda_2)$ of the norm-one group of the Lipschitz order in $D_2$ fails the unique product property and is not diffuse.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Overgroups and low-dimensional uniform pro-$p$ groups (paper remarks)]
+\label{rem:overgroups}
+The following consequences are paper remarks and are not formalized in Lean. Because failure of unique products and diffuseness passes to overgroups, Theorem~\ref{thm:split} implies that $\GL_n^k(\Z_p)$ ($n \ge 2$, $k \ge 1$ for odd $p$ and $k \ge 2$ for $p = 2$) and every open subgroup of $\SL_n(\Z_p)$ or $\GL_n(\Z_p)$ fail unique products and diffuseness; similarly, Theorem~\ref{thm:nonsplit} implies that every open subgroup of $\SL_1(\mathcal{O}_{D_p})$ fails unique products and diffuseness. Combined with Craig and Linnell's Theorem~2.6~\cite{cl} and Lazard's correspondence~\cite[Chapter~9]{ddms}, this gives a dichotomy in dimensions at most $5$: a uniform pro-$p$ group $G$ of dimension at most $5$ has unique products if and only if it is solvable. Indeed, if $G$ is non-solvable of dimension $d \le 5$, then the $\Q_p$-Lie algebra $\mathfrak{g} = L_G \otimes_{\Z_p} \Q_p$ of its $\Z_p$-Lie lattice $L_G$ has a nonzero semisimple Levi factor $\mathfrak{s}$ of dimension at most $5$. Since simple Lie algebras over $\overline{\Q}_p$ have dimension $3$ or at least $8$, and any nontrivial extension $[F : \Q_p] \ge 2$ at least doubles the $\Q_p$-dimension, $\mathfrak{s}$ must be a $3$-dimensional $\Q_p$-form of $\mathfrak{sl}_2$, hence isomorphic to $\mathfrak{sl}_2(\Q_p)$ or $\mathfrak{sl}_1(D_p)$. Scaling $L_G \cap \mathfrak{s}$ by a large power of $p$ embeds a congruence subgroup $\SL_2^k(\Z_p)$, $\SL_1^{2k}(\mathcal{O}_{D_p})$, or $\SL_1^k(\Lambda_2)$ into $G$, which fails unique products by Theorem~\ref{thm:split} or Theorem~\ref{thm:nonsplit}.
+\end{remark}
+
+The reason powerfulness ($[G, G] \subseteq G^p$) does not obstruct non-UP witnesses is visible in a cyclic relation $(u^{p_0} s)\cdots(u^{p_{m-1}} s) = I$ for elements $u, s \in \SL_2^k(\Z_p)$ at depth $q = p^k$ pointing along orthogonal traceless directions $X$ and $Y$. At linear order $q$, the product moves by $(\sum p_i)X + mY$, forcing $p \mid m$ and $p \mid \sum p_i$. At quadratic order $q^2$, $[X, Y]$ points along the orthogonal direction $Z = XY$ and cancels identically for palindromic exponents. Nonlinear feedback back into $\operatorname{span}(X, Y)$ enters only at cubic order $q^3$. Powerfulness thus imposes a length threshold $m \ge q^2 = p^{2k}$ rather than an obstruction: at $m = q^2$ and $\sum p_i = 2q^2$, the linear terms $mqY = q^3 Y$ and $(\sum p_i)qX = 2q^3 X$ balance the cubic terms at scale $q^3$ with a nonvanishing mod-$p$ Jacobian, so two-variable Hensel lifting yields an exact identity in $\SL_2^k(\Z_p)$.
+
+\section{The two-monoid criterion}
+\label{sec:twomonoid}
+
+\begin{thm}[Two-Monoid Non-UP Theorem]
+\label{thm:twomonoid}
+Let $G$ be a group and let $u, s \in G$ satisfy $u \ne 1$ and $s \ne 1$. Suppose there exist nonempty finite lists of positive integers $(p_0, \dots, p_{m-1})$ and $(q_0, \dots, q_{\ell-1})$ ($p_i, q_j \ge 1$) such that
+\begin{equation}
+\label{eq:twomonoid}
+  \prod_{i=0}^{m-1} (u^{p_i} s) = 1
+  \qquad\text{and}\qquad
+  \prod_{j=0}^{\ell-1} (u^{-q_j} s) = 1.
+\end{equation}
+Define the prefixes $x_i = \prod_{a=0}^{i-1} (u^{p_a} s)$ ($0 \le i < m$, $x_0 = 1$) and suffixes $y_j = \prod_{b=j}^{\ell-1} (u^{-q_b} s)$ ($0 \le j < \ell$, $y_0 = 1$). Then the finite nonempty subsets
+\begin{equation}
+\label{eq:supports}
+  A = \bigl\{ x_i u^r : 0 \le i < m,\; 0 \le r \le p_i \bigr\},
+  \qquad
+  B = \bigl\{ u^t y_j : 0 \le j < \ell,\; 0 \le t \le q_j \bigr\}
+\end{equation}
+of $\langle u, s \rangle \le G$ have no unique product. In particular, neither $\langle u, s \rangle$ nor $G$ has unique products.
+\end{thm}
+
+\begin{proof}
+Index $i \in \Z/m\Z$ and $j \in \Z/\ell\Z$ cyclically. By~\eqref{eq:twomonoid}, the prefixes and suffixes obey the cyclic step identities
+\begin{equation}
+\label{eq:steps}
+  x_i u^{p_i} s = x_{i+1}
+  \qquad\text{and}\qquad
+  u^{q_j} y_j = s y_{j+1}
+\end{equation}
+for all $i, j$: at $i = m - 1$ the first product is $\prod_{a=0}^{m-1}(u^{p_a} s) = 1 = x_0$, and at $j = \ell - 1$ we have $y_{\ell-1} = u^{-q_{\ell-1}} s$, so $u^{q_{\ell-1}} y_{\ell-1} = s = s y_0$, while for $j < \ell - 1$ we have $y_j = u^{-q_j} s y_{j+1}$.
+
+Take any $(a, b) \in A \times B$ and write $a = x_i u^r$ ($0 \le r \le p_i$), $b = u^t y_j$ ($0 \le t \le q_j$). We exhibit $(a', b') \in A \times B$ with $a' b' = ab$ and $a' \ne a$. If $r = 0$ and $t = 0$, take $a' = x_{i-1} u^{p_{i-1}} \in A$ and $b' = u^{q_{j-1}} y_{j-1} \in B$; then~\eqref{eq:steps} gives $a' b' = x_{i-1} u^{p_{i-1}} s y_j = x_i y_j = ab$, and $a' = a$ would yield $x_{i-1} u^{p_{i-1}} = x_i = x_{i-1} u^{p_{i-1}} s$, contradicting $s \ne 1$. If $r = 0$ and $t > 0$, then $p_i \ge 1$ allows $a' = x_i u \in A$ and $b' = u^{t-1} y_j \in B$, which satisfy $a' b' = ab$ and $a' \ne a$ (as $u \ne 1$). If $r > 0$ and $t < q_j$, take $a' = x_i u^{r-1} \in A$ and $b' = u^{t+1} y_j \in B$; again $a' b' = ab$ and $a' \ne a$. If $0 < r < p_i$ and $t = q_j$, then $q_j \ge 1$ allows $a' = x_i u^{r+1} \in A$ and $b' = u^{t-1} y_j \in B$, with $a' b' = ab$ and $a' \ne a$. Finally, if $r = p_i$ and $t = q_j$, take $a' = x_{i+1} u^0 \in A$ and $b' = u^0 y_{j+1} \in B$; by~\eqref{eq:steps}, $a' b' = x_i u^{p_i} s y_{j+1} = x_i u^{p_i} u^{q_j} y_j = ab$, and $a' = a$ would yield $x_i u^{p_i} s = x_i u^{p_i}$, contradicting $s \ne 1$. Every product in $AB$ therefore occurs at least twice.
+\end{proof}
+
+\begin{corollary}[Strong-inversion criterion]
+\label{cor:involution}
+Let $G \le \widetilde{G}$, let $u, s \in G \setminus \{1\}$, and suppose some $h \in \widetilde{G}$ satisfies $h u h^{-1} = u^{-1}$ and $h s h^{-1} = s$. If $\prod_{i=0}^{m-1}(u^{p_i} s) = 1$ for positive integers $p_0, \dots, p_{m-1}$, then $\langle u, s \rangle$ (and hence $G$) fails the unique product property.
+\end{corollary}
+
+\begin{proof}
+Conjugating the relation by $h$ in $\widetilde{G}$ yields $\prod_{i=0}^{m-1}(u^{-p_i} s) = 1$, and Theorem~\ref{thm:twomonoid} applies with $q_j = p_j$.
+\end{proof}
+
+\section{The Cayley-transform construction and two-variable Hensel lift}
+\label{sec:cayley}
+
+\subsection{Cayley transforms and palindrome symmetry}
+\label{subsec:pal}
+For a commutative ring $R$ and $c \in R$, consider the matrices in $M_2(R)$ given by
+\[
+  X = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+  Y(c) = \begin{pmatrix} 0 & 1 \\ c & 0 \end{pmatrix}, \qquad
+  Z(c) = X Y(c) = \begin{pmatrix} 0 & 1 \\ -c & 0 \end{pmatrix}.
+\]
+They satisfy $X^2 = I$, $Y(c)^2 = cI$, $Z(c)^2 = -cI$, $XY(c) = -Y(c)X = Z(c)$, $Y(c)Z(c) = -cX$, and $Z(c)Y(c) = cX$. Fix $q = p^k$ ($k \ge 1$ for $p$ odd, $k \ge 2$ for $p = 2$). For $(t, c) \in \Z_p^2$, define the Cayley-transform matrices
+\begin{equation}
+\label{eq:cayley}
+  u(t) = \frac{I + q t X}{I - q t X} = \operatorname{diag}\!\left(\frac{1 + q t}{1 - q t},\; \frac{1 - q t}{1 + q t}\right),
+  \qquad
+  s(c) = \frac{I + q Y(c)}{I - q Y(c)} = \frac{(1 + c q^2) I + 2 q Y(c)}{1 - c q^2}.
+\end{equation}
+Because $1 - q^2 t^2$ and $1 - c q^2$ lie in $1 + q^2\Z_p \subseteq \Z_p^\times$, we have $u(t), s(c) \in \SL_2(\Z_p)$ (as $(1 + c q^2)^2 - c(2q)^2 = (1 - c q^2)^2$) and $u(t) \equiv s(c) \equiv I \pmod{2q}$, so $u(t), s(c) \in \SL_2^k(\Z_p)$. Whenever $t, c \in \Z_p^\times$, $u(t) \not\equiv I$ and $s(c) \not\equiv I \pmod{2pq}$, so $u(t), s(c) \ne I$. Moreover, $Y(c) \in \GL_2(\Z_p)$ satisfies $Y(c) u(t) Y(c)^{-1} = u(t)^{-1}$ and $Y(c) s(c) Y(c)^{-1} = s(c)$, while $Z(c) \in \GL_2(\Z_p)$ anticommutes with $X$ and $Y(c)$, giving
+\begin{equation}
+\label{eq:Z-inv}
+  Z(c) u(t) Z(c)^{-1} = u(t)^{-1}, \qquad Z(c) s(c) Z(c)^{-1} = s(c)^{-1}.
+\end{equation}
+To obtain genuine integer polynomials, also define the cleared-denominator matrices
+\[
+  \widetilde{u}(t) = (1 + q^2 t^2) I + 2 q t X = (1 - q^2 t^2) u(t), \qquad
+  \widetilde{s}(c) = (1 + c q^2) I + 2 q Y(c) = (1 - c q^2) s(c).
+\]
+
+Given a palindromic list of positive integers $(p_1, \dots, p_{m-1})$ ($p_{m-j} = p_j$) and an integer $a_0 \ge 1$, put $p_0 = 2 a_0$, $P = 2 a_0 + \sum_{j=1}^{m-1} p_j$, and form the palindromic word
+\begin{equation}
+\label{eq:pal}
+  W(t, c) = u(t)^{a_0} s(c) u(t)^{p_1} s(c) \cdots s(c) u(t)^{p_{m-1}} s(c) u(t)^{a_0},
+\end{equation}
+together with $\widetilde{W}(t, c) = (1 - q^2 t^2)^P (1 - c q^2)^m W(t, c)$. Decompose $W = w_0 I + w_1 X + w_2 Y(c) + w_3 Z(c)$ and $\widetilde{W} = \widetilde{w}_0 I + \widetilde{w}_1 X + \widetilde{w}_2 Y(c) + \widetilde{w}_3 Z(c)$, where $\widetilde{w}_0, \widetilde{w}_1, \widetilde{w}_2, \widetilde{w}_3 \in \Z[t, c]$.
+
+\begin{lemma}[Palindrome symmetry]
+\label{lem:pal}
+For every palindromic exponent list $(p_1, \dots, p_{m-1})$ and every $(t, c) \in \Z_p^2$, we have $w_3(t, c) = \widetilde{w}_3(t, c) = 0$. If $q \ge 3$ and $\widetilde{w}_1(t, c) = \widetilde{w}_2(t, c) = 0$, then $W(t, c) = I$.
+\end{lemma}
+
+\begin{proof}
+Because $W(t, c)$ is a palindrome, its inverse $W(t, c)^{-1}$ is obtained by inverting every factor $u(t)$ and $s(c)$, which by~\eqref{eq:Z-inv} equals $Z(c) W(t, c) Z(c)^{-1}$ whenever $c \in \Z_p^\times$. On the one hand, $Z(c)$ commutes with $I$ and $Z(c)$ and anticommutes with $X$ and $Y(c)$, so $Z(c) W Z(c)^{-1} = w_0 I - w_1 X - w_2 Y(c) + w_3 Z(c)$. On the other hand, any $M \in \SL_2(\Z_p)$ with trace $2 w_0$ satisfies $M^{-1} = 2 w_0 I - M = w_0 I - w_1 X - w_2 Y(c) - w_3 Z(c)$. Comparing $Z(c)$-coordinates gives $2 w_3(t, c) = 0$, hence $w_3(t, c) = 0$ on $\Z_p \times \Z_p^\times$; since $\widetilde{w}_3 \in \Z[t, c]$, it vanishes identically.
+
+If $\widetilde{w}_1(t, c) = \widetilde{w}_2(t, c) = 0$, then $w_1(t, c) = w_2(t, c) = w_3(t, c) = 0$, so $W(t, c) = w_0 I$ with $w_0^2 = \det W = 1$ and $w_0 \equiv 1 \pmod{2q}$. Since $2q \ge 6$ does not divide $2$, $w_0 = 1$ and $W(t, c) = I$.
+\end{proof}
+
+\subsection{The modulo-\texorpdfstring{$q^4$}{q\^{}4} expansion for odd primes}
+\label{subsec:odd-exp}
+Fix an odd prime $p$ and $k \ge 1$, and put $q = p^k \ge 3$, $m = q^2$ (odd), $r = (q^2 - 1)/2 \ge 4$, and $P = 2 q^2$. Define the symmetric integer positions $y_0 = 0$, $y_i = i$ ($1 \le i \le r - 4$), and $y_i = i + 2$ ($r - 3 \le i \le r$), arranged in increasing order as
+\[
+  (\xi_0, \xi_1, \dots, \xi_{m-1}) = (-y_r, \dots, -y_1, 0, y_1, \dots, y_r).
+\]
+Set $p_j = \xi_j - \xi_{j-1} \ge 1$ ($1 \le j \le m - 1$) and $a_0 = q^2 - y_r = (q^2 - 3)/2 \ge 3$. Then $(p_1, \dots, p_{m-1})$ is palindromic (all entries equal to $1$ except two gaps equal to $3$), and $2 a_0 + \sum_{j=1}^{m-1} p_j = 2 q^2 = P$. Writing $g_j = u(t)^{\xi_j} s(c) u(t)^{-\xi_j}$, the telescoping identities $u^{a_0} = u^{q^2} u^{\xi_0}$, $u^{p_j} = u^{-\xi_{j-1}} u^{\xi_j}$, and $u^{a_0} = u^{-\xi_{m-1}} u^{q^2}$ rewrite~\eqref{eq:pal} as
+\begin{equation}
+\label{eq:conj-prod}
+  W(t, c) = u(t)^{q^2} \left( \prod_{j=0}^{m-1} g_j \right) u(t)^{q^2}.
+\end{equation}
+
+We expand~\eqref{eq:conj-prod} in $M_2\bigl((\Z/q^4\Z)[t, c]\bigr)$, where $1 - q^2 t^2$ and $1 - c q^2$ are units with polynomial inverses $1 + q^2 t^2$ and $1 + c q^2$.
+
+\begin{proposition}[Modulo-$q^4$ expansion for odd $p$]
+\label{prop:modq4}
+Let $p$ be an odd prime, $k \ge 1$, $q = p^k$, $m = q^2$, and let $(\xi_0, \dots, \xi_{m-1})$ be any antisymmetric integer sequence ($\xi_{m-1-j} = -\xi_j$) with $a_0 = q^2 - \xi_{m-1} \ge 1$ and $p_j = \xi_j - \xi_{j-1} \ge 1$. Put $S_2 = \sum_{j=0}^{m-1} \xi_j^2$ and $S_1 = \sum_{j=0}^{m-1} (2j - m + 1)\xi_j$. Then in $M_2\bigl((\Z/q^4\Z)[t, c]\bigr)$,
+\begin{equation}
+\label{eq:modq4}
+  \widetilde{W}(t, c) \equiv W(t, c) \equiv I + q^3 \Bigl( (4t - 16 S_1 c t) X + (2 + 16 S_2 t^2) Y(c) \Bigr) \pmod{q^4}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $P = 2 q^2$ and $m = q^2$ are divisible by $q^2$, $(1 - q^2 t^2)^P \equiv (1 - c q^2)^m \equiv 1 \pmod{q^4}$, so $\widetilde{W} \equiv W \pmod{q^4}$. Put $\lambda = (1 + qt)(1 - qt)^{-1} \equiv 1 + 2qt + 2q^2 t^2 + 2q^3 t^3 \pmod{q^4}$, $\gamma = (1 + cq^2)(1 - cq^2)^{-1} \equiv 1 + 2cq^2 \pmod{q^4}$, and $\delta = 2q(1 - cq^2)^{-1} \equiv 2q + 2cq^3 \pmod{q^4}$. Since $u(t) = \operatorname{diag}(\lambda, \lambda^{-1})$,
+\[
+  g_j = \begin{pmatrix} \gamma & \delta \lambda^{2\xi_j} \\ c \delta \lambda^{-2\xi_j} & \gamma \end{pmatrix}
+      = \gamma I + \delta \cdot \frac{\lambda^{2\xi_j} + \lambda^{-2\xi_j}}{2}\,Y(c)
+                 + \delta \cdot \frac{\lambda^{2\xi_j} - \lambda^{-2\xi_j}}{2}\,Z(c).
+\]
+Modulo $q^3$, we have $\lambda^{2\xi_j} \equiv (1 + 2qt + 2q^2 t^2)^{2\xi_j} \equiv 1 + 2\xi_j(2qt + 2q^2 t^2) + \binom{2\xi_j}{2}(4 q^2 t^2) = 1 + 4\xi_j qt + 8\xi_j^2 q^2 t^2$, whence $\frac{1}{2}(\lambda^{2\xi_j} + \lambda^{-2\xi_j}) \equiv 1 + 8\xi_j^2 q^2 t^2$ and $\frac{1}{2}(\lambda^{2\xi_j} - \lambda^{-2\xi_j}) \equiv 4\xi_j qt \pmod{q^3}$. Multiplying by $\delta \equiv 2q + 2cq^3 \pmod{q^4}$ gives $g_j \equiv I + A_j \pmod{q^4}$, where
+\[
+  A_j = 2q Y(c) + 2c q^2 I + 8\xi_j q^2 t Z(c) + (2c + 16\xi_j^2 t^2) q^3 Y(c).
+\]
+
+Now expand $\prod_{j=0}^{m-1} (I + A_j)$ modulo $q^4$. Since $q \mid A_j$, all products of four or more factors vanish modulo $q^4$. At degree $1$, using $\sum_j \xi_j = 0$, $m = q^2$, and $S_2 = \sum_j \xi_j^2$, we obtain $\sum_{j=0}^{m-1} A_j = 2 q^3 Y(c) + 2c q^4 I + (2c q^5 + 16 S_2 q^3 t^2) Y(c) \equiv (2 + 16 S_2 t^2) q^3 Y(c) \pmod{q^4}$. At degree $2$, for $0 \le j < k < m$ we have $A_j A_k \equiv 4c q^2 I + 8c q^3 Y(c) + 16 q^3 t(\xi_k Y(c) Z(c) + \xi_j Z(c) Y(c)) \pmod{q^4}$. Because $\binom{q^2}{2} = q^2(q^2 - 1)/2$ is divisible by $q^2$, the $I$- and $Y(c)$-terms sum to $0 \pmod{q^4}$; using $Y(c)Z(c) = -cX$ and $Z(c)Y(c) = cX$, the cross-term sums to
+\[
+  16 c q^3 t \sum_{0 \le j < k \le m-1} (\xi_j - \xi_k) X
+  = 16 c q^3 t \sum_{r=0}^{m-1} (m - 1 - 2r) \xi_r X
+  = -16 S_1 c q^3 t X.
+\]
+At degree $3$, $A_j A_k A_l \equiv (2q Y(c))^3 = 8c q^3 Y(c) \pmod{q^4}$, and summing over all $\binom{q^2}{3}$ triples yields $\frac{4}{3} c q^5 (q^2 - 1)(q^2 - 2) Y(c) \equiv 0 \pmod{q^4}$: for $p \ge 5$, $3$ is invertible and $q^4 \mid q^5$, while for $p = 3$, $v_3(q^5/3) = 5k - 1 \ge 4k$ for every $k \ge 1$. Collecting degrees $1$ through $3$ gives $\prod_{j=0}^{m-1} g_j \equiv I + q^3(-16 S_1 c t X + (2 + 16 S_2 t^2) Y(c)) \pmod{q^4}$.
+
+Finally, writing $\lambda = 1 + \varepsilon$ with $\varepsilon \equiv 2qt \pmod{q^2}$, the expansion $\lambda^{q^2} = 1 + q^2 \varepsilon + \binom{q^2}{2}\varepsilon^2 + \binom{q^2}{3}\varepsilon^3 + \cdots$ has $\binom{q^2}{2}\varepsilon^2 \equiv 0$, $\binom{q^2}{3}\varepsilon^3 \equiv 0$ (again as $5k - 1 \ge 4k$ at $p = 3$), and $\varepsilon^n \equiv 0 \pmod{q^4}$ for $n \ge 4$. Hence $\lambda^{q^2} \equiv 1 + 2 q^3 t$ and $u(t)^{q^2} \equiv I + 2 q^3 t X \pmod{q^4}$. Multiplying the three factors in~\eqref{eq:conj-prod} (each $\equiv I \pmod{q^3}$) adds their $q^3$-terms and gives~\eqref{eq:modq4}.
+\end{proof}
+
+\subsection{The two-variable Hensel step and proof of Theorem~\ref{thm:split} for odd \texorpdfstring{$p$}{p}}
+\label{subsec:hensel}
+For the universal sequence $y_i = i$ ($1 \le i \le r - 4$), $y_i = i + 2$ ($r - 3 \le i \le r$), we have $\sum_{i=1}^r i^2 = (q^2 - 1)(q^2 + 1) q^2 / 24 \equiv 0 \pmod p$ for every odd prime $p$ and $k \ge 1$ (since $v_3(q^2/24) = 2k - 1 \ge 1$ at $p = 3$). Using $2r = q^2 - 1 \equiv -1 \pmod p$ and $2(r \pm i) - m + 1 = \pm 2i$, we evaluate
+\begin{align*}
+  S_2 &= 2\sum_{i=1}^r i^2 + 2\sum_{i=r-3}^r (4i + 4) \equiv 2\bigl(4(4r - 6) + 16\bigr) = 16(2r - 1) \equiv -32 \pmod p, \\
+  S_1 &= 4\sum_{i=1}^r i^2 + 8\sum_{i=r-3}^r i \equiv 8(4r - 6) = 16(2r - 3) \equiv -64 \pmod p.
+\end{align*}
+By Proposition~\ref{prop:modq4}, $q^3$ divides every coefficient of $\widetilde{w}_1, \widetilde{w}_2 \in \Z[t, c]$, so $f_1 = q^{-3}\widetilde{w}_1$ and $f_2 = q^{-3}\widetilde{w}_2$ lie in $\Z[t, c]$ and reduce modulo $p$ to
+\[
+  f_1(t, c) \equiv 4t(1 + 256 c) \pmod p, \qquad
+  f_2(t, c) \equiv 2(1 - 256 t^2) \pmod p.
+\]
+At $(t_0, c_0) = (16^{-1}, -256^{-1}) \in (\F_p^\times)^2$, both vanish modulo $p$, and the Jacobian of $F = (f_1, f_2)$ is
+\[
+  J_F(t, c) \equiv \begin{pmatrix} 4(1 + 256 c) & 1024 t \\ -1024 t & 0 \end{pmatrix} \pmod p,
+  \qquad
+  J_F(t_0, c_0) \equiv \begin{pmatrix} 0 & 64 \\ -64 & 0 \end{pmatrix} \pmod p,
+\]
+with $\det J_F(t_0, c_0) \equiv 64^2 = 2^{12} \not\equiv 0 \pmod p$.
+
+By the multivariate Hensel lemma over $\Z_p$ (Newton iteration $x_{n+1} = x_n - J_F(x_n)^{-1} F(x_n)$ in $\Z_p^2$; see~\cite[Chapter~III, \S4.5, Corollary~2]{bourbaki}), whenever $F \in \Z_p[t, c]^2$ and $x_0 \in \Z_p^2$ satisfy $v_p(F(x_0)) > 2 v_p(\det J_F(x_0))$ (where $v_p(u, v) = \min(v_p(u), v_p(v))$), there is a unique root $x \in \Z_p^2$ of $F(x) = 0$ with $v_p(x - x_0) \ge v_p(F(x_0)) - v_p(\det J_F(x_0))$. Here $v_p(F(t_0, c_0)) \ge 1$ and $v_p(\det J_F(t_0, c_0)) = 0$, so $(t_0, c_0)$ lifts to $(t, c) \in (\Z_p^\times)^2$ with $\widetilde{w}_1(t, c) = \widetilde{w}_2(t, c) = 0$.
+
+By Lemma~\ref{lem:pal}, $W(t, c) = I$. Conjugating by $u^{a_0}$ yields $(u^{p_0} s)(u^{p_1} s)\cdots(u^{p_{m-1}} s) = I$ with $u = u(t), s = s(c) \in \SL_2^k(\Z_p) \setminus \{I\}$ and $p_i \ge 1$. Since $Y(c) \in \GL_2(\Z_p)$ conjugates $u \mapsto u^{-1}$ and $s \mapsto s$, Corollary~\ref{cor:involution} shows that $\langle u, s \rangle \le \SL_2^k(\Z_p)$ fails UP. Embedding $\SL_2^k(\Z_p) \hookrightarrow \SL_n^k(\Z_p)$ via $M \mapsto \operatorname{diag}(M, I_{n-2})$ proves Theorem~\ref{thm:split}(b)--(c) for every odd prime $p$ (with torsion-freeness in Section~\ref{subsec:tf}).
+
+\subsection{Modifications for \texorpdfstring{$p = 2$}{p = 2} and for the quaternion congruence subgroups}
+\label{subsec:other}
+
+\emph{Split pro-$2$ groups $\SL_2^k(\Z_2)$ ($k \ge 2$).}
+Set $q = 2^k \ge 4$, $m = 16 q^2$, $h = m/2 = 8 q^2$ (so $32 \mid h$), and $P = 3 m = 48 q^2$. Since $m$ is even, omit $0$ and define $y_i = i$ ($1 \le i \le h - 2$), $y_{h-1} = h$, $y_h = h + 4$, with $\xi = (-y_h, \dots, -y_1, y_1, \dots, y_h)$, $p_j = \xi_j - \xi_{j-1} \ge 1$, and $a_0 = P/2 - y_h = 16 q^2 - 4 \ge 252$. The Cayley matrices~\eqref{eq:cayley} lie in $\SL_2^{k+1}(\Z_2) \le \SL_2^k(\Z_2)$. Because $32 \mid h$, the unshifted sums $\sum_{i=1}^h i^2$ and $\sum_{i=1}^h (2i - 1)i$ vanish modulo $8$, so the shifts at $h - 1$ ($+1$) and $h$ ($+4$) yield
+\[
+  \sum_{i=1}^h y_i^2 \equiv (2h - 1) + (8h + 16) \equiv -1 \pmod 8,
+  \qquad
+  \sum_{i=1}^h (2i - 1) y_i \equiv (2h - 3) + 4(2h - 1) \equiv 1 \pmod 8.
+\]
+Here $S_2 = 2\sum_{i=1}^h y_i^2$ and $S_1 = 2\sum_{i=1}^h (2i - 1) y_i$, and the leading scale in $\widetilde{W}(t, c)$ is $2 m q = 32 q^3 = 2^{3k+5}$. Every higher-order term has $2$-adic valuation at least $5k + 5$ (for instance $\binom{16 q^2}{3} \cdot 8 q^3$ has valuation $5k + 7$), and $5k + 5 \ge 3k + 9 > 3k + 8$ for all $k \ge 2$. Dividing $\widetilde{w}_1, \widetilde{w}_2$ by $32 q^3$ produces $f_1, f_2 \in \Z[t, c]$ satisfying
+\[
+  f_1(t, c) \equiv t\Bigl(3 - c \sum_{i=1}^h (2i - 1) y_i\Bigr) \equiv t(3 - c) \pmod 8,
+  \qquad
+  f_2(t, c) \equiv 1 + \Bigl(\sum_{i=1}^h y_i^2\Bigr) t^2 \equiv 1 - t^2 \pmod 8.
+\]
+At $(t_0, c_0) = (1, 3)$, we have $v_2(F(1, 3)) \ge 3$ and $J_F(1, 3) \equiv \bigl(\begin{smallmatrix} 0 & 7 \\ 6 & 0 \end{smallmatrix}\bigr) \pmod 8$, so $v_2(\det J_F(1, 3)) = 1$. Since $3 > 2 \cdot 1$, multivariate Hensel's lemma lifts $(1, 3)$ to $(t, c) \in (\Z_2^\times)^2$ with $(t, c) \equiv (1, 3) \pmod 4$. Lemma~\ref{lem:pal} and Corollary~\ref{cor:involution} complete Theorem~\ref{thm:split} for $p = 2$. (In the Lean proof, taking $K = k + 2 \ge 4$ places all degree-$5$ error terms inside the same modulo-$(q^4, q^5, q^5, q^4)$ expansion engine.)
+
+\medskip
+\noindent\emph{Odd-$p$ quaternion congruence subgroups $\SL_1^{2k}(\mathcal{O}_{D_p})$ ($p$ odd, $k \ge 1$).}
+Let $a \in \Z_p$ be a non-square modulo $p$, and let $a_0 \in \{3, 5, \dots, 2p - 1\}$ be the unique odd integer with $a_0 \equiv a \pmod p$. Put $q = p^k$, $m = a_0 q^2 \ge 27$, $r = (m - 1)/2 \ge 13$, $P = 2 a_0 p q^2$, and use the same tail shift $y_i = i$ ($1 \le i \le r - 4$), $y_i = i + 2$ ($r - 3 \le i \le r$), with $a_{\mathrm{out}} = P/2 - y_r \ge 1$. Since $q^2 \mid m$, we still have $S_2 \equiv -32$ and $S_1 \equiv -64 \pmod p$.
+
+Work in the formal quaternion algebra $(a, p\tilde{c}/\Z_p)$ ($X^2 = a$, $Y^2 = c = p\tilde{c}$, $XY = -YX = Z$) with $\widetilde{u}(t) = (1 + a q^2 t^2) + 2 q t X$ and $\widetilde{s}(\tilde{c}) = (1 + p\tilde{c} q^2) + 2 q Y$. Replacing $X^2 = 1$ by $X^2 = a$ multiplies the quadratic term of $g_j$ by $a$, while $\widetilde{w}_1$ involves only odd powers of $q$ and enters at scale $p q^3$ (every $q^5$-term has valuation $5k \ge 3k + 2 > 3k + 1$). Setting $f_1 = (p q^3)^{-1} \widetilde{w}_1$ and $f_2 = q^{-3} \widetilde{w}_2$ gives polynomials in $\Z_p[t, \tilde{c}]$ with
+\[
+  f_1(t, \tilde{c}) \equiv 4t(a_0 + 256\tilde{c}) \pmod p,
+  \qquad
+  f_2(t, \tilde{c}) \equiv 2 a_0(1 - 256 t^2) \pmod p.
+\]
+At $(t_0, \tilde{c}_0) = (16^{-1}, -a_0 \cdot 256^{-1}) \in (\F_p^\times)^2$, both vanish modulo $p$ and $\det J_F(t_0, \tilde{c}_0) \equiv 2^{12} a_0 \not\equiv 0 \pmod p$, lifting to $(t, \tilde{c}) \in (\Z_p^\times)^2$ with $\widetilde{w}_1 = \widetilde{w}_2 = 0$. To realize $(X, Y)$ inside $\mathcal{O}_{D_p}$, set $X = i$ and $Y = xj + yk$ ($x, y \in \Z_p$), which automatically satisfies $iY = -Yi$ and $Y^2 = p(x^2 - a y^2)$. Over $\F_p$, the sets $\{x^2\}$ and $\{\tilde{c} + a y^2\}$ each have $(p + 1)/2$ elements and therefore meet at a nonzero pair $(x_0, y_0) \in \F_p^2$; univariate Hensel's lemma on the nonzero coordinate lifts this to $(x, y) \in \Z_p^2$ with $x^2 - a y^2 = \tilde{c}$. Then $u = (1 - a q^2 t^2)^{-1} \widetilde{u}(t)$ and $s = (1 - p\tilde{c} q^2)^{-1} \widetilde{s}(\tilde{c})$ lie in $\SL_1^{2k}(\mathcal{O}_{D_p}) \setminus \{1\}$, satisfy $W(t, \tilde{c}) = 1$ by the quaternion analogue of Lemma~\ref{lem:pal}, and $Y \in D_p^\times$ ($Y^{-1} = (p\tilde{c})^{-1} Y$) conjugates $u \mapsto u^{-1}$ and $s \mapsto s$. Corollary~\ref{cor:involution} proves Theorem~\ref{thm:nonsplit}(b).
+
+\medskip
+\noindent\emph{$2$-adic Lipschitz quaternion congruence subgroups $\SL_1^k(\Lambda_2)$ ($p = 2$, $k \ge 2$).}
+In the Lipschitz order $\Lambda_2$ ($X = i$, $a = -1$), take $q = 2^k$, $m = 16 q^2$, $h = 8 q^2$, $P = 9 m$, and $y_i = i$ ($1 \le i \le h - 1$), $y_h = h + 1$. Then $\sum_{i=1}^h y_i^2 \equiv 2h + 1 \equiv 1 \pmod 8$ and $\sum_{i=1}^h (2i - 1)y_i \equiv 2h - 1 \equiv -1 \pmod 8$. Because $a = -1$ negates the $t^2$-term of $f_2$, dividing $\widetilde{w}_1, \widetilde{w}_2$ by $32 q^3 = 2^{3k+5}$ yields
+\[
+  f_1(t, c) \equiv t(9 + c) \equiv t(1 + c) \pmod 8,
+  \qquad
+  f_2(t, c) \equiv 1 - t^2 \pmod 8.
+\]
+At $(t_0, c_0) = (1, 7)$, $v_2(F(1, 7)) \ge 3$ and $J_F(1, 7) \equiv \bigl(\begin{smallmatrix} 0 & 1 \\ 6 & 0 \end{smallmatrix}\bigr) \pmod 8$ ($v_2(\det J_F) = 1$), lifting to $(t, c) \in (\Z_2^\times)^2$. Reducing the exact identity $f_1(t, c) = 0$ modulo $8$ with $t$ odd forces $c \equiv 7 \pmod 8$, so $-c \equiv 1 \pmod 8$ has a square root $\beta \in \Z_2^\times$. Taking $Y = \beta j \in \Lambda_2$ gives $Y^2 = c$, $iY = -Yi$, and $u, s \in \SL_1^k(\Lambda_2) \setminus \{1\}$ with $Y \in \Lambda_2^\times$ inverting $u$ and fixing $s$, proving Theorem~\ref{thm:nonsplit}(c).
+
+\subsection{Torsion-freeness}
+\label{subsec:tf}
+Let $R$ be a finite-rank free $\Z_p$-algebra ($M_n(\Z_p)$, $\mathcal{O}_{D_p}$, or $\Lambda_2$), and suppose $g = 1 + x \in R^\times$ satisfies $g \ne 1$, $x \in p^k R$ ($k \ge 1$ for $p$ odd, $k \ge 2$ for $p = 2$), and $g^\ell = 1$ for a prime $\ell$. Choose the largest $m \ge k$ with $x = p^m y \in p^m R$ ($y \in R \setminus pR$). Expanding $(1 + p^m y)^\ell = 1$ gives $\ell p^m y + \sum_{r=2}^\ell \binom{\ell}{r} p^{rm} y^r = 0$. If $\ell \ne p$, every term in the sum lies in $p^{2m} R \subseteq p^{m+1} R$, forcing $\ell y \in pR$ and $y \in pR$. If $\ell = p$, each term with $2 \le r \le p - 1$ lies in $p^{2m + 1} R \subseteq p^{m+2} R$, and $p^{pm} y^p \in p^{m+2} R$ because $(p - 1)m \ge 2$ ($m \ge 1$ for $p \ge 3$, $m \ge 2$ for $p = 2$), forcing $p^{m+1} y \in p^{m+2} R$ and again $y \in pR$, a contradiction. This proves Theorems~\ref{thm:split}(a) and~\ref{thm:nonsplit}(a).
+
+\section{An explicit witness in \texorpdfstring{$\SL_2^1(\Z_3)$}{SL2\^{}1(Z3)}}
+\label{sec:sl23}
+
+At the smallest uniform parameter $p = 3$, $k = 1$ ($q = 3$, $m = 9$, $P = 18$), an even cleaner choice than the universal positions $(0, 3, 4, 5, 6)$ is $(y_0, y_1, y_2, y_3, y_4) = (0, 3, 6, 7, 8)$, giving $a_0 = 9 - 8 = 1$, palindromic middle gaps $(1, 1, 3, 3, 3, 3, 1, 1)$, and cyclic exponents
+\[
+  (p_0, p_1, \dots, p_8) = (2, 1, 1, 3, 3, 3, 3, 1, 1)
+\]
+of sum $P = 18$. Direct summation gives $S_2 = 2(3^2 + 6^2 + 7^2 + 8^2) = 316 \equiv 1 \pmod 3$ and $S_1 = 4(1 \cdot 3 + 2 \cdot 6 + 3 \cdot 7 + 4 \cdot 8) = 272 \equiv 2 \pmod 3$. By Proposition~\ref{prop:modq4},
+\[
+  \widetilde{w}_1(t, c) \equiv 27(t + t c) \pmod{81}, \qquad
+  \widetilde{w}_2(t, c) \equiv 27(2 + t^2) \pmod{81}, \qquad
+  \widetilde{w}_3(t, c) = 0.
+\]
+Dividing by $27$, the root $(t_0, c_0) = (1, 2) \in (\F_3^\times)^2$ has Jacobian $\bigl(\begin{smallmatrix} 0 & 1 \\ 2 & 0 \end{smallmatrix}\bigr)$ of determinant $1 \pmod 3$, and lifts uniquely to $(t, c) \in (\Z_3^\times)^2$ satisfying $W(t, c) = I$. Applying Theorem~\ref{thm:twomonoid} with $q_j = p_j$ produces finite subsets $A, B \subset \langle u, s \rangle \le \SL_2^1(\Z_3)$ of raw size at most $\sum_{i=0}^8 (p_i + 1) = 27$ with no unique product. This direct $m = 9$ proof is formalized separately in \lean{SL2Three}{Order/Uniform/SL2Three.lean}.
+
+\begin{remark}[Computational observation]
+\label{rem:sl23-comp}
+The following numerical evaluations are unformalized computational checks and are not certified in Lean. Lifting $(t_0, c_0) = (1, 2)$ modulo $3^{10}$ gives
+\[
+  t \equiv 1 + 3 + 3^2 + 0 \cdot 3^3 + 0 \cdot 3^4 + \cdots \equiv 19696 \pmod{3^{10}},
+  \qquad
+  c \equiv 2 + 3 + 3^2 + 2 \cdot 3^3 + 3^4 + \cdots \equiv 33926 \pmod{3^{10}},
+\]
+with generators $u = u(t), s = s(c) \in \SL_2^1(\Z_3)$ reducing modulo $27$ to
+\[
+  u \equiv \begin{pmatrix} 16 & 0 \\ 0 & 22 \end{pmatrix} \pmod{27}, \qquad
+  s \equiv \begin{pmatrix} 10 & 6 \\ 3 & 10 \end{pmatrix} \pmod{27}.
+\]
+Evaluating $(A, B)$ at precision $3^{40}$ and $3^{80}$ yields $|A| = |B| = 27$ (all $27$ elements already pairwise distinct modulo $27$), $|AB| = 324$, minimum multiplicity $2$, and multiplicity histogram $\{2 : 259,\; 3 : 49,\; 4 : 16\}$.
+\end{remark}
+
+\section{Comparison with Craig--Linnell, Conte, and open questions}
+\label{sec:discussion}
+
+\subsection{Non-solvability and free subgroups}
+Craig and Linnell proved~\cite{cl} that inside a uniform pro-$p$ group, every virtually abelian subgroup is abelian (Theorem~2.4), every virtually solvable subgroup $H$ has nilpotent Fitting subgroup $\operatorname{Fitt}(H)$ with $H/\operatorname{Fitt}(H)$ torsion-free abelian and hence has UP (Theorem~2.6), and every subgroup containing no nonabelian free subgroup obeys the same conclusion (Corollary~2.7). Because our $2$-generated subgroup $H = \langle u, s \rangle \le \SL_2^k(\Z_p)$ fails UP by Theorem~\ref{thm:split}(b), Craig--Linnell's Corollary~2.7 forces $H$ to be non-solvable and to contain a nonabelian free subgroup. The hypothesis excluding nonabelian free subgroups in Corollary~2.7 is therefore sharp.
+
+\subsection{Relation to Conte's thesis}
+In~\cite{conte}, Martina Conte restated Craig and Linnell's conjecture as Conjecture~2 (stating no separate conjecture of her own on unique products), extended their virtually solvable theorem to all saturable pro-$p$ groups by showing that every virtually soluble subgroup of a saturable pro-$p$ group is right-orderable and hence has UP (Theorem~4 of \S3), and noted that principal congruence subgroups of $\SL_d(\Z_p)$ for $d \ge 3$ are not right-orderable (\S3.2.2, after Example~3.2.13, a statement about orderability rather than unique products). For $\SL_2^\ell(\Z_p)$, Example~3.3.20 of~\cite{conte} verifies the unique product property for subsets of a special form, such as $A = \{x_i h_i y\}$ sharing a single common lower-unitriangular factor $y$ (with Claim~3 there showing that some non-soluble pairs do admit a unique product). In \S3.6 she asks whether one can fully prove Craig and Linnell's conjecture or alternatively provide a counterexample, observing that this does not seem immediately possible with the methods of her thesis, and poses Question~3.6.3 asking whether insoluble saturable groups are right-orderable. Theorem~\ref{thm:split} supplies counterexamples to the conjecture in $\SL_2^k(\Z_p)$ at every prime $p$ and uniform depth $k$ (and hence also resolves Question~3.6.3 negatively for $\SL_2^k(\Z_p)$ and its overgroups, since right-orderable groups have UP).
+
+\subsection{Bengi--Wise Problem 1.4 and open integral and anisotropic questions}
+In~\cite{bw}, Bengi and Wise posed the linear virtual unique-product question:
+\begin{quote}
+``Problem 1.4. Let $G$ be a f.g.\ linear group. Does $G$ have a finite index subgroup with UPP?''
+\end{quote}
+Theorem~\ref{thm:split} does not settle Bengi--Wise Problem~1.4, for three reasons. First, our Hensel-lifted parameters $(t, c) \in \Z_p^2$ depend on $k$ and do not place $u, s$ in $\SL_2(\Z)$ or in a single finitely generated linear group independent of $k$. Second, no integral congruence counterexample exists in $\SL_2(\Z)$: for every $m \ge 3$, $\Gamma(m) = \ker(\SL_2(\Z) \to \SL_2(\Z/m\Z))$ is free, hence bi-orderable and UP. Third, by Kionke and Raimbault~\cite[Theorem~B]{kr}, every arithmetic lattice in $\mathrm{SO}(n, 1)$, $\mathrm{SU}(n, 1)$, or $\mathrm{Sp}(n, 1)$ has diffuse (hence UP) normal congruence subgroups of sufficiently large level, so no fixed rank-$1$ arithmetic lattice can witness failure of UP at arbitrarily deep congruence levels.
+
+\begin{question}[Integral congruence subgroups in higher rank]
+\label{q:integral}
+For $n \ge 3$ and $m \ge 3$, does $\Gamma(m) = \ker(\SL_n(\Z) \to \SL_n(\Z/m\Z))$ have the unique product property? In particular, does $\Gamma(3) \le \SL_3(\Z)$ have unique products?
+\end{question}
+
+In~\cite{hr} we showed via Heisenberg-hexagon ravels that every finite-index subgroup of $\SL_n(\Z)$ ($n \ge 3$) fails diffuseness, leaving Question~\ref{q:integral} open. A negative answer for all $m \ge 3$ would refute Bengi--Wise Problem~1.4, whereas a positive answer would separate $p$-adic congruence towers from their integral lattices.
+
+On the $p$-adic side, Remark~\ref{rem:overgroups} leaves open the anisotropic simple $\Q_p$-Lie algebras that contain neither $\mathfrak{sl}_2(\Q_p)$ nor $\mathfrak{sl}_1(D_p)$. The smallest are the $6$-dimensional algebras $\operatorname{Res}_{F/\Q_p} \mathfrak{sl}_1(D_F)$ for a quadratic extension $F/\Q_p$ (since $D_p \otimes_{\Q_p} F \cong M_2(F)$ splits, $D_F$ contains no copy of $D_p$) and the $8$-dimensional algebras $\mathfrak{sl}_1(D_p^{(3)})$ from degree-$3$ central division algebras over $\Q_p$.
+
+\begin{question}[Anisotropic uniform pro-$p$ groups]
+\label{q:anisotropic}
+Does every non-solvable uniform pro-$p$ group fail the unique product property? In particular, do uniform open subgroups of $\SL_1(\mathcal{O}_{D_F})$ ($[F : \Q_p] = 2$) and of $\SL_1(\mathcal{O}_{D_p^{(3)}})$ fail unique products?
+\end{question}
+
+The $6$-dimensional case $\SL_1(\mathcal{O}_{D_F})$ should be accessible to the same Cayley-transform argument over $\mathcal{O}_F$; the degree-$3$ division algebra $\SL_1(\mathcal{O}_{D_p^{(3)}})$ has no anticommuting involutive pair in its adjoint action and may require a different mechanism. Whether group rings $k[G]$ of uniform pro-$p$ groups satisfy Kaplansky's unit conjecture also remains open.
+
+\section{Lean formalization}
+\label{sec:lean}
+
+This note accompanies a Lean~4 formalization (Lean and Mathlib~4.35.0, importing the shared \leanfile{Collision} library and the two-monoid criterion in \leanfile{Order/Hyperbolic3/Criteria/TwoMonoid}) under \texttt{Order/Uniform/} in \texttt{github.com/mkwatson/unique-products}. Definitions live in \lean{Statement}{Order/Uniform/Statement.lean} (\texttt{namespace Collision.Uniform}), supporting modules live in \lean{Hensel2D}{Hensel2D.lean}, \lean{QuaternionCayley}{QuaternionCayley.lean}, \lean{Mod5Engine}{Mod5Engine.lean}, and \lean{QuatBridge}{QuatBridge.lean}, and all thirteen headline theorems are re-exported in \lean{Proved}{Order/Uniform/Proved.lean} (\texttt{namespace Collision.Uniform.Proved}), verified on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no \texttt{sorry}, \texttt{native\_decide}, or \texttt{maxHeartbeats} bumps. Table~\ref{tab:lean} maps each theorem to its Lean proof module and declaration name.
+
+\begin{table}[ht]
+\centering
+\caption{Declarations in \texttt{Order/Uniform/} (\texttt{namespace Collision.Uniform.Proved}).}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+Paper result & Lean proof file & Declaration(s) in \texttt{Collision.Uniform.Proved} \\
+\midrule
+Theorem~\ref{thm:split}(a) & \leansm{TorsionFree}{Order/Uniform/TorsionFree.lean} & \leansm{Proved}{slnPadicGammaK\us isMulTorsionFree} \\
+Theorem~\ref{thm:nonsplit}(a) & \leansm{TorsionFree}{Order/Uniform/TorsionFree.lean} & \leansm{Proved}{sl1QuatPadicGammaK\us isMulTorsionFree} \\
+Theorem~\ref{thm:split}(b) (odd $p$) & \leansm{OddSplit}{Order/Uniform/OddSplit.lean} & \leansm{Proved}{sl2PadicGammaK\us odd\us not\us uniqueProds}, \leansm{Proved}{sl2PadicGamma1\us five\us not\us uniqueProds} \\
+Theorem~\ref{thm:split}(b) ($p = 3$) & \leansm{SL2Three}{Order/Uniform/SL2Three.lean} & \leansm{Proved}{sl2PadicGamma1\us three\us not\us uniqueProds} \\
+Theorem~\ref{thm:split}(b) ($p = 2$, $2$-gen.) & \leansm{TwoAdic}{Order/Uniform/TwoAdic.lean} & \leansm{Proved}{sl2PadicGammaK\us two\us not\us uniqueProds}, \leansm{Proved}{exists\us twoGen\us subgroup\us sl2PadicGammaK\us not\us uniqueProds} \\
+Theorem~\ref{thm:split}(c) & \leansm{TwoAdic}{Order/Uniform/TwoAdic.lean} & \leansm{Proved}{slnPadicGammaK\us not\us uniqueProds}, \leansm{Proved}{slnPadicGammaK\us not\us diffuse} \\
+Theorem~\ref{thm:nonsplit}(b) & \leansm{OddQuat}{Order/Uniform/OddQuat.lean} & \leansm{Proved}{sl1QuatPadicGammaK\us odd\us not\us uniqueProds}, \leansm{Proved}{sl1QuatPadicGammaK\us odd\us not\us diffuse} \\
+Theorem~\ref{thm:nonsplit}(c) & \leansm{TwoAdic}{Order/Uniform/TwoAdic.lean} & \leansm{Proved}{sl1QuatPadicGammaK\us two\us not\us uniqueProds}, \leansm{Proved}{sl1QuatPadicGammaK\us two\us not\us diffuse} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The external (paper) arguments not formalized in Lean are the uniformity of $\SL_n^k(\Z_p)$ (Proposition~\ref{prop:uniform}) via~\cite{ddms}, the overgroup and dimension-at-most-$5$ remarks (Remark~\ref{rem:overgroups}) via Lazard's correspondence~\cite{ddms} and Craig--Linnell~\cite[Theorem~2.6]{cl}, the numerical computation in Remark~\ref{rem:sl23-comp}, and the literature discussion in Section~\ref{sec:discussion}.
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{bw} T.~Bengi and D.~T.~Wise,
+\emph{Residually finite groups that do not virtually have the unique product property},
+\arx{2602.11819} (2026).
+\bibitem{bourbaki} N.~Bourbaki,
+\emph{Commutative Algebra, Chapters 1--7},
+Springer, Berlin, 1989.
+\bibitem{bowditch} B.~H.~Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J. London Math. Soc. (2) \textbf{62} (2000), 813--826.
+\bibitem{conte} M.~Conte,
+\emph{On some algebraic properties of $p$-adic analytic pro-$p$ groups},
+PhD thesis, Heinrich-Heine-Universit\"at D\"usseldorf, 2023 (published 2024),
+\texttt{\scriptsize urn:nbn:de:hbz:061-20240510-105407-0}.
+\bibitem{cl} W.~Craig and P.~A.~Linnell,
+\href{https://doi.org/10.1142/S0219498822500256}{\emph{Unique product groups and congruence subgroups}},
+J. Algebra Appl. \textbf{21} (2022), 2250025; \arx{2003.04945}.
+\bibitem{ddms} J.~D.~Dixon, M.~P.~F.~du~Sautoy, A.~Mann and D.~Segal,
+\emph{Analytic Pro-$p$ Groups}, 2nd ed., Cambridge Univ. Press, 1999.
+\bibitem{kr} S.~Kionke and J.~Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N.~Dunfield, Doc. Math. \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{hr} M.~Watson,
+\emph{Heisenberg hexagons and diffuse groups},
+\href{\repo/HigherRank.pdf}{\texttt{HigherRank.pdf}} (2026).
+\bibitem{weeks} M.~Watson,
+\emph{Closed hyperbolic three-manifold groups without unique products},
+\href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}

@@ -1553,3 +1553,60 @@ alignment:
       lean: AmenUP.Proved.gamma3_not_noetherian
       module: Order.Amen.Proved
       status: proved
+    - source: "Uniform.pdf, Theorem A(a) (Torsion-freeness of SL_n^k(Z_p))"
+      lean: Collision.Uniform.Proved.slnPadicGammaK_isMulTorsionFree
+      module: Order.Uniform.Proved
+      status: proved
+      note: "SL_n^k(Z_p) is torsion-free for all n, odd p with k >= 1, and p = 2 with k >= 2. Uniformity of SL_n^k(Z_p) is a paper fact (Dixon-du Sautoy-Mann-Segal Thm 5.2 with Prop 4.31(ii) via det)."
+    - source: "Uniform.pdf, Theorem B(a) (Torsion-freeness of SL1QuatPadicGammaK)"
+      lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_isMulTorsionFree
+      module: Order.Uniform.Proved
+      status: proved
+      note: "Congruence subgroup of the norm-one group of QuatOrderPadic p a c is torsion-free for odd p with k >= 1 and p = 2 with k >= 2."
+    - source: "Uniform.pdf, Theorem A(b) (SL_2^k(Z_p) fails UniqueProds, odd p)"
+      lean: Collision.Uniform.Proved.sl2PadicGammaK_odd_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(b) (SL_2^k(Z_2) fails UniqueProds, k >= 2)"
+      lean: Collision.Uniform.Proved.sl2PadicGammaK_two_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(c) (SL_n^k(Z_p) fails UniqueProds for n >= 2)"
+      lean: Collision.Uniform.Proved.slnPadicGammaK_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(c) (SL_n^k(Z_p) fails Collision.Diffuse for n >= 2)"
+      lean: Collision.Uniform.Proved.slnPadicGammaK_not_diffuse
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(b) (2-generated non-UP subgroup of SL_2^k(Z_p))"
+      lean: Collision.Uniform.Proved.exists_twoGen_subgroup_sl2PadicGammaK_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(b) (SL_2^1(Z_5) fails UniqueProds)"
+      lean: Collision.Uniform.Proved.sl2PadicGamma1_five_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem A(b) and Section 4 (SL_2^1(Z_3) fails UniqueProds)"
+      lean: Collision.Uniform.Proved.sl2PadicGamma1_three_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+      note: "Direct proof from the m = 9 palindromic exponent list (2, 1, 1, 3, 3, 3, 3, 1, 1)."
+    - source: "Uniform.pdf, Theorem B(b) (Odd-p quaternion division algebra congruence subgroup fails UniqueProds)"
+      lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_odd_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+      note: "Congruence subgroup of the norm-one group of the maximal order of a p-adic quaternion division algebra (odd p, k >= 1)."
+    - source: "Uniform.pdf, Theorem B(c) (2-adic Lipschitz quaternion congruence subgroup fails UniqueProds)"
+      lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_two_not_uniqueProds
+      module: Order.Uniform.Proved
+      status: proved
+      note: "Congruence subgroup of the norm-one group of the Lipschitz order in the 2-adic quaternion division algebra (k >= 2)."
+    - source: "Uniform.pdf, Theorem B(b) (Odd-p quaternion division algebra congruence subgroup fails Diffuse)"
+      lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_odd_not_diffuse
+      module: Order.Uniform.Proved
+      status: proved
+    - source: "Uniform.pdf, Theorem B(c) (2-adic Lipschitz quaternion congruence subgroup fails Diffuse)"
+      lean: Collision.Uniform.Proved.sl1QuatPadicGammaK_two_not_diffuse
+      module: Order.Uniform.Proved
+      status: proved
