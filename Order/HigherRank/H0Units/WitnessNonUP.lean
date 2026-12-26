@@ -6,9 +6,11 @@ public import Order.HigherRank.SL3UP.WitnessData
 /-!
 # Non-UP witness for the parabolic subgroup `witnessSubgroup ≤ H₀`
 
-Certifies `¬ UniqueProds witnessSubgroup` using the explicit `12`-element symmetric witness
-`witnessElem` defined in `Order.HigherRank.H0Units.Basic` and its `144`-entry collision-partner
-table, and re-exports `¬ UniqueProds H0` from `SL3UP.h0_not_uniqueProds`.
+Certifies `¬ UniqueProds witnessSubgroup` (`witnessSubgroup_not_uniqueProds_proved`) and
+re-exports `¬ UniqueProds H0` (`h0_not_uniqueProds_proved`) from `SL3UP.h0_not_uniqueProds`.
+The proof checks by kernel reduction on a compact `3 × 3` integer matrix structure that every
+pair `(i, j)` in the `12`-element symmetric witness `witnessElem` admits a distinct collision
+partner `(i', j')` with `A[i'] * A[j'] = A[i] * A[j]`.
 -/
 
 @[expose] public section
@@ -17,15 +19,7 @@ namespace H0Units
 
 /-- Compact integer `3 × 3` matrix representation for fast kernel reduction. -/
 private structure Mat3Z where
-  a00 : ℤ
-  a01 : ℤ
-  a02 : ℤ
-  a10 : ℤ
-  a11 : ℤ
-  a12 : ℤ
-  a20 : ℤ
-  a21 : ℤ
-  a22 : ℤ
+  (a00 a01 a02 a10 a11 a12 a20 a21 a22 : ℤ)
   deriving DecidableEq
 
 private def Mat3Z.mul (x y : Mat3Z) : Mat3Z where
@@ -43,20 +37,18 @@ private def Mat3Z.toMatrix (x : Mat3Z) : Matrix (Fin 3) (Fin 3) ℤ :=
   !![x.a00, x.a01, x.a02; x.a10, x.a11, x.a12; x.a20, x.a21, x.a22]
 
 private lemma Mat3Z.toMatrix_injective : Function.Injective Mat3Z.toMatrix := by
-  intro x y h
-  cases x; cases y
-  have h00 := congrFun (congrFun h 0) 0
-  have h01 := congrFun (congrFun h 0) 1
-  have h02 := congrFun (congrFun h 0) 2
-  have h10 := congrFun (congrFun h 1) 0
-  have h11 := congrFun (congrFun h 1) 1
-  have h12 := congrFun (congrFun h 1) 2
-  have h20 := congrFun (congrFun h 2) 0
-  have h21 := congrFun (congrFun h 2) 1
-  have h22 := congrFun (congrFun h 2) 2
-  simp only [Mat3Z.toMatrix, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00 h01 h02 h10 h11 h12 h20 h21 h22
+  rintro ⟨_, _, _, _, _, _, _, _, _⟩ ⟨_, _, _, _, _, _, _, _, _⟩ h
+  have h' : ∀ i j : Fin 3, _ = _ := fun i j => congrFun (congrFun h i) j
   congr
+  · exact h' 0 0
+  · exact h' 0 1
+  · exact h' 0 2
+  · exact h' 1 0
+  · exact h' 1 1
+  · exact h' 1 2
+  · exact h' 2 0
+  · exact h' 2 1
+  · exact h' 2 2
 
 private lemma Mat3Z.toMatrix_mul (x y : Mat3Z) :
     (x.mul y).toMatrix = x.toMatrix * y.toMatrix := by
@@ -130,35 +122,26 @@ private lemma witness_partner :
         (witnessArr i).mul (witnessArr j) := by
   decide
 
-private lemma witnessElem_injective : Function.Injective witnessElem := by
-  intro i j h
-  have hm : (witnessArr i).toMatrix = (witnessArr j).toMatrix := by
-    rw [witnessArr_toMatrix, witnessArr_toMatrix]
-    exact congrArg (fun x : H0 => x.1.1) h
-  exact witness_inj i j (Mat3Z.toMatrix_injective hm)
-
 /-- The parabolic witness subgroup `witnessSubgroup ≤ H₀` fails the unique product property. -/
 theorem witnessSubgroup_not_uniqueProds_proved : ¬ UniqueProds witnessSubgroup := by
   intro hup
   let w : Fin 12 → witnessSubgroup := fun i => ⟨witnessElem i, Subgroup.subset_closure ⟨i, rfl⟩⟩
-  have hw_inj : Function.Injective w := fun i j h =>
-    witnessElem_injective (congrArg Subtype.val h)
+  have hw_inj : Function.Injective w := fun i j h => witness_inj i j <|
+    Mat3Z.toMatrix_injective <| by
+      rw [witnessArr_toMatrix, witnessArr_toMatrix]; exact congrArg (fun x => x.1.1.1) h
   let A : Finset witnessSubgroup := Finset.univ.image w
-  have hAne : A.Nonempty := ⟨w 0, Finset.mem_image.mpr ⟨0, Finset.mem_univ _, rfl⟩⟩
-  obtain ⟨a₀, ha₀, b₀, hb₀, huniq⟩ := hup.uniqueMul_of_nonempty hAne hAne
+  have hAne : A.Nonempty := ⟨w 0, Finset.mem_image_of_mem w (Finset.mem_univ 0)⟩
+  obtain ⟨_, ha₀, _, hb₀, huniq⟩ := hup.uniqueMul_of_nonempty hAne hAne
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp ha₀
   obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hb₀
-  let p := partner i j
   have hp := witness_partner i j
-  have ha' : w p.1 ∈ A := Finset.mem_image.mpr ⟨p.1, Finset.mem_univ _, rfl⟩
-  have hb' : w p.2 ∈ A := Finset.mem_image.mpr ⟨p.2, Finset.mem_univ _, rfl⟩
-  have hmul : w p.1 * w p.2 = w i * w j := by
+  have hmul : w (partner i j).1 * w (partner i j).2 = w i * w j := by
     apply Subtype.ext; apply Subtype.ext; apply Subtype.ext
-    change (witnessElem p.1).1.1 * (witnessElem p.2).1.1 =
+    change (witnessElem (partner i j).1).1.1 * (witnessElem (partner i j).2).1.1 =
       (witnessElem i).1.1 * (witnessElem j).1.1
-    rw [← witnessArr_toMatrix, ← witnessArr_toMatrix, ← witnessArr_toMatrix, ← witnessArr_toMatrix,
-      ← Mat3Z.toMatrix_mul, ← Mat3Z.toMatrix_mul, hp.2]
-  obtain ⟨h1, h2⟩ := huniq ha' hb' hmul
+    simp_rw [← witnessArr_toMatrix, ← Mat3Z.toMatrix_mul, hp.2]
+  obtain ⟨h1, h2⟩ := huniq (Finset.mem_image_of_mem w (Finset.mem_univ _))
+    (Finset.mem_image_of_mem w (Finset.mem_univ _)) hmul
   exact hp.1 (Prod.ext (hw_inj h1) (hw_inj h2))
 
 /-- `H₀` fails the unique product property, reusing `SL3UP.h0_not_uniqueProds`. -/

@@ -8,15 +8,15 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 /-!
 # Torsion-free `2`-adic closure and density modulo `2^k` for `H₀ ≤ SL₃(ℤ)`
 
-Proves the three structural closure theorems for `H₀` and its `2`-adic closure:
-* `H0Units.h0Padic_torsionFree`: `H0Padic ≤ SL₃(ℤ₂)` is torsion-free.
-* `H0Units.h0_finiteIndex_and_torsionFree`: `H₀` is torsion-free of finite index in `SL₃(ℤ)` with
-  `[H₀ : Γ(4)] = 4`.
-* `H0Units.h0_dense_mod_pow_two`: `H₀` and `H0Padic` have the same reduction modulo `2^k` for
-  every `k ≥ 2`.
+Proves three structural closure theorems for `H₀` and its `2`-adic closure `H0Padic ≤ SL₃(ℤ₂)`:
+`h0Padic_torsionFree_proved`, `h0_finiteIndex_and_torsionFree_proved`, and
+`h0_dense_mod_pow_two_proved`.
 
-Also provides the reusable elementary-matrix generation theorem `sl3_zmod_eq_closure_transvections`
-for `SL₃(ℤ/Nℤ)` (all `N ≥ 1`), used both here and in `H0Units.Structural`.
+Gaussian elimination over local rings and the Chinese remainder theorem show that elementary
+transvections generate `SL₃(ℤ/Nℤ)` for all `N ≥ 1`, giving surjectivity of `SL₃(ℤ) → SL₃(ℤ/Nℤ)`
+and density of `H₀` in `H0Padic` modulo `2^k`. Torsion-freeness of `H0Padic` follows from
+Minkowski's `2`-adic binomial valuation argument on `Γ₄(ℤ₂)` together with non-idempotency of the
+three nontrivial level-`2` directions in `V4Mod4`.
 -/
 
 @[expose] public section
@@ -35,15 +35,37 @@ def slTransvection {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (c : R
 @[simp] lemma slTransvection_val {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (c : R) :
     (slTransvection i j hij c).1 = Matrix.transvection i j c := rfl
 
-private lemma sl_mul_val {R : Type*} [CommRing R] (A B : Matrix.SpecialLinearGroup (Fin 3) R) :
-    (A * B).1 = A.1 * B.1 := rfl
+lemma slTransvection_zero {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) :
+    slTransvection i j hij (0 : R) = 1 :=
+  Subtype.ext <| by ext r s; simp [slTransvection, Matrix.transvection]
+
+lemma slTransvection_mul {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (a b : R) :
+    slTransvection i j hij a * slTransvection i j hij b = slTransvection i j hij (a + b) :=
+  Subtype.ext <| Matrix.transvection_mul_transvection_same i j hij a b
+
+lemma slTransvection_inv {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (c : R) :
+    (slTransvection i j hij c)⁻¹ = slTransvection i j hij (-c) :=
+  inv_eq_of_mul_eq_one_right <| by rw [slTransvection_mul, add_neg_cancel, slTransvection_zero]
+
+lemma slTransvection_pow {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (c : R) (n : ℕ) :
+    slTransvection i j hij c ^ n = slTransvection i j hij ((n : R) * c) := by
+  induction n with
+  | zero => simp [slTransvection_zero]
+  | succ n ih => rw [pow_succ, ih, slTransvection_mul]; congr 1; push_cast; ring
+
+lemma slTransvection_zpow {R : Type*} [CommRing R] (i j : Fin 3) (hij : i ≠ j) (c : R) (m : ℤ) :
+    slTransvection i j hij c ^ m = slTransvection i j hij ((m : R) * c) := by
+  cases m with
+  | ofNat n => simpa using slTransvection_pow i j hij c n
+  | negSucc n =>
+    rw [zpow_negSucc, slTransvection_pow, slTransvection_inv, Int.negSucc_eq]
+    congr 1; push_cast; ring
 
 lemma map_slTransvection {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (i j : Fin 3) (hij : i ≠ j) (c : R) :
     Matrix.SpecialLinearGroup.map f (slTransvection i j hij c) =
       slTransvection i j hij (f c) := by
-  apply Subtype.ext
-  ext r s
+  apply Subtype.ext; ext r s
   change f ((Matrix.transvection i j c) r s) = (Matrix.transvection i j (f c)) r s
   simp [Matrix.transvection, Matrix.single_apply, Matrix.one_apply, apply_ite f]
 
@@ -56,77 +78,69 @@ lemma slTransvection_mem_elemSubgroup {R : Type*} [CommRing R]
     slTransvection i j hij c ∈ elemSubgroup R :=
   Subgroup.subset_closure ⟨i, j, hij, c, rfl⟩
 
-/-- Whitehead's four-transvection identity: `diag(u, u⁻¹, 1)` lies in `elemSubgroup R`. -/
-private lemma diag_pair_mem_elemSubgroup_01 {R : Type*} [CommRing R] (u : Rˣ) :
-    (⟨!![(u : R), 0, 0; 0, ((u⁻¹ : Rˣ) : R), 0; 0, 0, 1], by
-      rw [Matrix.det_fin_three]; simp⟩ : Matrix.SpecialLinearGroup (Fin 3) R) ∈
-      elemSubgroup R := by
-  have h1 : slTransvection 0 1 (by decide) ((u : R) - 1) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h2 : slTransvection 1 0 (by decide) (1 : R) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h3 : slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) - 1) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h4 : slTransvection 1 0 (by decide) (-(u : R)) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have hu : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  have hprod :
-      slTransvection 0 1 (by decide) ((u : R) - 1) *
-      slTransvection 1 0 (by decide) (1 : R) *
-      slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) - 1) *
-      slTransvection 1 0 (by decide) (-(u : R)) =
-      (⟨!![(u : R), 0, 0; 0, ((u⁻¹ : Rˣ) : R), 0; 0, 0, 1], by
-        rw [Matrix.det_fin_three]; simp⟩ : Matrix.SpecialLinearGroup (Fin 3) R) := by
-    apply Subtype.ext
-    simp only [sl_mul_val, slTransvection_val]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.single_apply, Matrix.one_apply]
-    · linear_combination hu
-    · linear_combination hu
-  rw [← hprod]
-  exact (elemSubgroup R).mul_mem ((elemSubgroup R).mul_mem ((elemSubgroup R).mul_mem h1 h2) h3) h4
+/-- Left multiplication by a transvection adds `c` times row `j` to row `i`. -/
+private lemma slTransvection_mul_apply {R : Type*} [CommRing R]
+    (i j : Fin 3) (hij : i ≠ j) (c : R) (A : Matrix.SpecialLinearGroup (Fin 3) R) (r s : Fin 3) :
+    (slTransvection i j hij c * A).1 r s = A.1 r s + if r = i then c * A.1 j s else 0 := by
+  change (Matrix.transvection i j c * A.1) r s = _
+  rw [Matrix.transvection, add_mul, Matrix.one_mul, Matrix.add_apply, Matrix.mul_apply,
+    Finset.sum_eq_single j]
+  · simp [Matrix.single_apply, eq_comm]
+  · intro k _ hk; simp [hk.symm]
+  · intro h; exact absurd (Finset.mem_univ j) h
 
-private lemma diag_pair_mem_elemSubgroup_12 {R : Type*} [CommRing R] (u : Rˣ) :
-    (⟨!![1, 0, 0; 0, (u : R), 0; 0, 0, ((u⁻¹ : Rˣ) : R)], by
-      rw [Matrix.det_fin_three]; simp⟩ : Matrix.SpecialLinearGroup (Fin 3) R) ∈
-      elemSubgroup R := by
-  have h1 : slTransvection 1 2 (by decide) ((u : R) - 1) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h2 : slTransvection 2 1 (by decide) (1 : R) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h3 : slTransvection 1 2 (by decide) (((u⁻¹ : Rˣ) : R) - 1) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
-  have h4 : slTransvection 2 1 (by decide) (-(u : R)) ∈ elemSubgroup R :=
-    slTransvection_mem_elemSubgroup _ _ _ _
+/-- Whitehead's four-transvection identity: `diag(u, u⁻¹, 1)` (and any `i ≠ j` pair) lies in
+`elemSubgroup R`. -/
+private lemma diag_pair_mem_elemSubgroup {R : Type*} [CommRing R]
+    (i j : Fin 3) (hij : i ≠ j) (u : Rˣ) :
+    (⟨Matrix.diagonal fun k => if k = i then (u : R) else if k = j then ((u⁻¹ : Rˣ) : R) else 1,
+      by rw [Matrix.det_diagonal, Fin.prod_univ_three]
+         fin_cases i <;> fin_cases j <;> try exact absurd rfl hij
+         all_goals simp [Units.mul_inv, Units.inv_mul]⟩ :
+      Matrix.SpecialLinearGroup (Fin 3) R) ∈ elemSubgroup R := by
   have hu : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
+  let D : Matrix.SpecialLinearGroup (Fin 3) R :=
+    ⟨Matrix.diagonal fun k => if k = i then (u : R) else if k = j then ((u⁻¹ : Rˣ) : R) else 1,
+      by rw [Matrix.det_diagonal, Fin.prod_univ_three]
+         fin_cases i <;> fin_cases j <;> try exact absurd rfl hij
+         all_goals simp [Units.mul_inv, Units.inv_mul]⟩
   have hprod :
-      slTransvection 1 2 (by decide) ((u : R) - 1) *
-      slTransvection 2 1 (by decide) (1 : R) *
-      slTransvection 1 2 (by decide) (((u⁻¹ : Rˣ) : R) - 1) *
-      slTransvection 2 1 (by decide) (-(u : R)) =
-      (⟨!![1, 0, 0; 0, (u : R), 0; 0, 0, ((u⁻¹ : Rˣ) : R)], by
-        rw [Matrix.det_fin_three]; simp⟩ : Matrix.SpecialLinearGroup (Fin 3) R) := by
-    apply Subtype.ext
-    simp only [sl_mul_val, slTransvection_val]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.single_apply, Matrix.one_apply]
-    · linear_combination hu
-    · linear_combination hu
+      slTransvection i j hij ((u : R) - 1) * (slTransvection j i hij.symm 1 *
+      (slTransvection i j hij (((u⁻¹ : Rˣ) : R) - 1) *
+        (slTransvection j i hij.symm (-(u : R)) * 1))) = D := by
+    apply Subtype.ext; ext r s
+    change (slTransvection i j hij ((u : R) - 1) * (slTransvection j i hij.symm 1 *
+      (slTransvection i j hij (((u⁻¹ : Rˣ) : R) - 1) *
+        (slTransvection j i hij.symm (-(u : R)) * 1)))).1 r s = D.1 r s
+    simp only [slTransvection_mul_apply, Matrix.SpecialLinearGroup.coe_one,
+      Matrix.one_apply, D, Matrix.diagonal_apply]
+    by_cases hri : r = i
+    · by_cases hsi : s = i
+      · simp only [hri, hsi, ↓reduceIte, hij, hij.symm]; linear_combination -(u : R) * hu
+      · by_cases hsj : s = j
+        · simp only [hri, hsj, ↓reduceIte, hij, hij.symm]; linear_combination hu
+        · simp [hri, Ne.symm hsi, Ne.symm hsj, hij]
+    · by_cases hrj : r = j
+      · by_cases hsi : s = i
+        · simp only [hrj, hsi, ↓reduceIte, hij, hij.symm]; linear_combination -hu
+        · by_cases hsj : s = j
+          · simp only [hrj, hsj, ↓reduceIte, hij, hij.symm]; ring
+          · simp [hrj, Ne.symm hsi, Ne.symm hsj, hij.symm]
+      · simp [hri, hrj]
+  change D ∈ elemSubgroup R
   rw [← hprod]
-  exact (elemSubgroup R).mul_mem ((elemSubgroup R).mul_mem ((elemSubgroup R).mul_mem h1 h2) h3) h4
+  exact (elemSubgroup R).mul_mem (slTransvection_mem_elemSubgroup _ _ _ _) <|
+    (elemSubgroup R).mul_mem (slTransvection_mem_elemSubgroup _ _ _ _) <|
+    (elemSubgroup R).mul_mem (slTransvection_mem_elemSubgroup _ _ _ _) <|
+    (elemSubgroup R).mul_mem (slTransvection_mem_elemSubgroup _ _ _ _) (elemSubgroup R).one_mem
 
 private lemma isUnit_add_of_not_isUnit_left {R : Type*} [CommRing R] [IsLocalRing R]
     {a b : R} (ha : ¬ IsUnit a) (hb : IsUnit b) : IsUnit (a + b) := by
   by_contra hab
-  have hma : a ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal _).mpr ha
-  have hmab : a + b ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal _).mpr hab
   have hmb : b ∈ IsLocalRing.maximalIdeal R := by
-    have : b = (a + b) - a := by ring
-    rw [this]; exact Ideal.sub_mem _ hmab hma
+    rw [show b = (a + b) - a by ring]
+    exact Ideal.sub_mem _ ((IsLocalRing.mem_maximalIdeal _).mpr hab)
+      ((IsLocalRing.mem_maximalIdeal _).mpr ha)
   exact (IsLocalRing.mem_maximalIdeal _).mp hmb hb
 
 /-- Gaussian elimination over any local commutative ring shows `SL₃(R)` is generated by
@@ -135,14 +149,11 @@ theorem elemSubgroup_eq_top_of_isLocalRing {R : Type*} [CommRing R] [IsLocalRing
     elemSubgroup R = ⊤ := by
   rw [eq_top_iff]
   intro M _
-  -- Helper: if `e * M ∈ elemSubgroup R` for `e ∈ elemSubgroup R`, then `M ∈ elemSubgroup R`.
   have of_left : ∀ {E A : Matrix.SpecialLinearGroup (Fin 3) R},
-      E ∈ elemSubgroup R → E * A ∈ elemSubgroup R → A ∈ elemSubgroup R := by
-    intro E A hE hEA
-    have : A = E⁻¹ * (E * A) := by group
-    rw [this]
+      E ∈ elemSubgroup R → E * A ∈ elemSubgroup R → A ∈ elemSubgroup R := fun {E A} hE hEA => by
+    rw [show A = E⁻¹ * (E * A) by group]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hE) hEA
-  -- Step 1: reduce to `M 0 0` being a unit.
+  -- Step 1: make `(0, 0)` a unit.
   have hstep1 : ∃ A : Matrix.SpecialLinearGroup (Fin 3) R,
       (A ∈ elemSubgroup R → M ∈ elemSubgroup R) ∧ IsUnit (A.1 0 0) := by
     by_cases h0 : IsUnit (M.1 0 0)
@@ -150,74 +161,42 @@ theorem elemSubgroup_eq_top_of_isLocalRing {R : Type*} [CommRing R] [IsLocalRing
     · by_cases h1 : IsUnit (M.1 1 0)
       · refine ⟨slTransvection 0 1 (by decide) 1 * M,
           of_left (slTransvection_mem_elemSubgroup _ _ _ _), ?_⟩
-        have hval : (slTransvection 0 1 (by decide) (1 : R) * M).1 0 0 = M.1 0 0 + M.1 1 0 := by
-          rw [sl_mul_val, slTransvection_val]
-          simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-            Matrix.single_apply, Matrix.one_apply]
-        rw [hval]
-        exact isUnit_add_of_not_isUnit_left h0 h1
+        rw [slTransvection_mul_apply]; simpa using isUnit_add_of_not_isUnit_left h0 h1
       · by_cases h2 : IsUnit (M.1 2 0)
         · refine ⟨slTransvection 0 2 (by decide) 1 * M,
             of_left (slTransvection_mem_elemSubgroup _ _ _ _), ?_⟩
-          have hval : (slTransvection 0 2 (by decide) (1 : R) * M).1 0 0 = M.1 0 0 + M.1 2 0 := by
-            rw [sl_mul_val, slTransvection_val]
-            simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-              Matrix.single_apply, Matrix.one_apply]
-          rw [hval]
-          exact isUnit_add_of_not_isUnit_left h0 h2
+          rw [slTransvection_mul_apply]; simpa using isUnit_add_of_not_isUnit_left h0 h2
         · exfalso
-          have hdet : M.1.det = 1 := M.2
-          rw [Matrix.det_fin_three] at hdet
-          have hm0 : M.1 0 0 ∈ IsLocalRing.maximalIdeal R :=
-            (IsLocalRing.mem_maximalIdeal _).mpr h0
-          have hm1 : M.1 1 0 ∈ IsLocalRing.maximalIdeal R :=
-            (IsLocalRing.mem_maximalIdeal _).mpr h1
-          have hm2 : M.1 2 0 ∈ IsLocalRing.maximalIdeal R :=
-            (IsLocalRing.mem_maximalIdeal _).mpr h2
           have h1mem : (1 : R) ∈ IsLocalRing.maximalIdeal R := by
-            rw [← hdet]
-            have t1 : M.1 0 0 * M.1 1 1 * M.1 2 2 - M.1 0 0 * M.1 1 2 * M.1 2 1 ∈
-                IsLocalRing.maximalIdeal R := by
-              rw [show M.1 0 0 * M.1 1 1 * M.1 2 2 - M.1 0 0 * M.1 1 2 * M.1 2 1 =
-                  M.1 0 0 * (M.1 1 1 * M.1 2 2 - M.1 1 2 * M.1 2 1) by ring]
-              exact Ideal.mul_mem_right _ _ hm0
-            have t2 : M.1 1 0 * (M.1 0 2 * M.1 2 1 - M.1 0 1 * M.1 2 2) ∈
-                IsLocalRing.maximalIdeal R := Ideal.mul_mem_right _ _ hm1
-            have t3 : M.1 2 0 * (M.1 0 1 * M.1 1 2 - M.1 0 2 * M.1 1 1) ∈
-                IsLocalRing.maximalIdeal R := Ideal.mul_mem_right _ _ hm2
-            have heq : M.1 0 0 * M.1 1 1 * M.1 2 2 - M.1 0 0 * M.1 1 2 * M.1 2 1 -
+            rw [← M.2, Matrix.det_fin_three]
+            have hm0 := (IsLocalRing.mem_maximalIdeal _).mpr h0
+            have hm1 := (IsLocalRing.mem_maximalIdeal _).mpr h1
+            have hm2 := (IsLocalRing.mem_maximalIdeal _).mpr h2
+            rw [show M.1 0 0 * M.1 1 1 * M.1 2 2 - M.1 0 0 * M.1 1 2 * M.1 2 1 -
                 M.1 0 1 * M.1 1 0 * M.1 2 2 + M.1 0 1 * M.1 1 2 * M.1 2 0 +
                 M.1 0 2 * M.1 1 0 * M.1 2 1 - M.1 0 2 * M.1 1 1 * M.1 2 0 =
-                (M.1 0 0 * M.1 1 1 * M.1 2 2 - M.1 0 0 * M.1 1 2 * M.1 2 1) +
+                M.1 0 0 * (M.1 1 1 * M.1 2 2 - M.1 1 2 * M.1 2 1) +
                 M.1 1 0 * (M.1 0 2 * M.1 2 1 - M.1 0 1 * M.1 2 2) +
-                M.1 2 0 * (M.1 0 1 * M.1 1 2 - M.1 0 2 * M.1 1 1) := by ring
-            rw [heq]
-            exact Ideal.add_mem _ (Ideal.add_mem _ t1 t2) t3
-          exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top
-            ((Ideal.eq_top_iff_one _).mpr h1mem)
-  obtain ⟨A, hA_imp, hA00⟩ := hstep1
+                M.1 2 0 * (M.1 0 1 * M.1 1 2 - M.1 0 2 * M.1 1 1) by ring]
+            exact Ideal.add_mem _ (Ideal.add_mem _ (Ideal.mul_mem_right _ _ hm0)
+              (Ideal.mul_mem_right _ _ hm1)) (Ideal.mul_mem_right _ _ hm2)
+          exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr h1mem)
+  obtain ⟨A, hA_imp, u, hu⟩ := hstep1
   apply hA_imp
-  obtain ⟨u, hu⟩ := hA00
-  -- Step 2: clear `(1, 0)` and `(2, 0)`.
-  let E2 := slTransvection 2 0 (by decide) (-(A.1 2 0 * ((u⁻¹ : Rˣ) : R))) *
-            slTransvection 1 0 (by decide) (-(A.1 1 0 * ((u⁻¹ : Rˣ) : R)))
-  have hE2 : E2 ∈ elemSubgroup R :=
-    Subgroup.mul_mem _ (slTransvection_mem_elemSubgroup _ _ _ _)
-      (slTransvection_mem_elemSubgroup _ _ _ _)
-  apply of_left hE2
   have hu_inv : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-  let B := E2 * A
-  have hB00 : B.1 0 0 = u := by
-    simp only [B, E2, sl_mul_val, slTransvection_val]
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.single_apply, Matrix.one_apply, hu]
-  have hB10 : B.1 1 0 = 0 := by
-    simp [B, E2, slTransvection_val, Matrix.transvection, Matrix.mul_apply,
-      Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply, hu.symm]
+  -- Step 2: clear `(1, 0)` and `(2, 0)`.
+  let B₁ := slTransvection 1 0 (by decide) (-(A.1 1 0 * ((u⁻¹ : Rˣ) : R))) * A
+  let B := slTransvection 2 0 (by decide) (-(B₁.1 2 0 * ((u⁻¹ : Rˣ) : R))) * B₁
+  apply of_left (slTransvection_mem_elemSubgroup 1 0 (by decide) _)
+  apply of_left (slTransvection_mem_elemSubgroup 2 0 (by decide) _)
+  have hB₁00 : B₁.1 0 0 = u := by simp [B₁, slTransvection_mul_apply, hu]
+  have hB₁10 : B₁.1 1 0 = 0 := by
+    simp only [B₁, slTransvection_mul_apply, ↓reduceIte, hu.symm]; linear_combination -A.1 1 0 * hu_inv
+  have hB00 : B.1 0 0 = u := by simp [B, slTransvection_mul_apply, hB₁00]
+  have hB10 : B.1 1 0 = 0 := by simp [B, slTransvection_mul_apply, hB₁10]
   have hB20 : B.1 2 0 = 0 := by
-    simp [B, E2, slTransvection_val, Matrix.transvection, Matrix.mul_apply,
-      Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply, hu.symm]
-  -- Step 3: make `(1, 1)` a unit while keeping column 0 equal to `(u, 0, 0)`.
+    simp only [B, slTransvection_mul_apply, ↓reduceIte, hB₁00]; linear_combination -B₁.1 2 0 * hu_inv
+  -- Step 3: make `(1, 1)` a unit while preserving column 0.
   have hstep3 : ∃ C : Matrix.SpecialLinearGroup (Fin 3) R,
       (C ∈ elemSubgroup R → B ∈ elemSubgroup R) ∧
       C.1 0 0 = u ∧ C.1 1 0 = 0 ∧ C.1 2 0 = 0 ∧ IsUnit (C.1 1 1) := by
@@ -225,119 +204,67 @@ theorem elemSubgroup_eq_top_of_isLocalRing {R : Type*} [CommRing R] [IsLocalRing
     · exact ⟨B, id, hB00, hB10, hB20, h11⟩
     · by_cases h21 : IsUnit (B.1 2 1)
       · refine ⟨slTransvection 1 2 (by decide) 1 * B,
-          of_left (slTransvection_mem_elemSubgroup _ _ _ _), ?_, ?_, ?_, ?_⟩
-        · rw [sl_mul_val, slTransvection_val]
-          simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-            Matrix.single_apply, Matrix.one_apply, hB00]
-        · rw [sl_mul_val, slTransvection_val]
-          simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-            Matrix.single_apply, Matrix.one_apply, hB10, hB20]
-        · rw [sl_mul_val, slTransvection_val]
-          simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-            Matrix.single_apply, Matrix.one_apply, hB20]
-        · have hval : (slTransvection 1 2 (by decide) (1 : R) * B).1 1 1 = B.1 1 1 + B.1 2 1 := by
-            rw [sl_mul_val, slTransvection_val]
-            simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-              Matrix.single_apply, Matrix.one_apply]
-          rw [hval]
-          exact isUnit_add_of_not_isUnit_left h11 h21
+          of_left (slTransvection_mem_elemSubgroup _ _ _ _),
+          by simp [slTransvection_mul_apply, hB00],
+          by simp [slTransvection_mul_apply, hB10, hB20],
+          by simp [slTransvection_mul_apply, hB20], ?_⟩
+        rw [slTransvection_mul_apply]; simpa using isUnit_add_of_not_isUnit_left h11 h21
       · exfalso
-        have hdet : B.1.det = 1 := B.2
-        rw [Matrix.det_fin_three, hB00, hB10, hB20] at hdet
-        have hm11 : B.1 1 1 ∈ IsLocalRing.maximalIdeal R :=
-          (IsLocalRing.mem_maximalIdeal _).mpr h11
-        have hm21 : B.1 2 1 ∈ IsLocalRing.maximalIdeal R :=
-          (IsLocalRing.mem_maximalIdeal _).mpr h21
         have h1mem : (1 : R) ∈ IsLocalRing.maximalIdeal R := by
-          rw [← hdet]
-          have heq : (u : R) * B.1 1 1 * B.1 2 2 - (u : R) * B.1 1 2 * B.1 2 1 -
+          rw [← B.2, Matrix.det_fin_three, hB00, hB10, hB20]
+          have hm11 := (IsLocalRing.mem_maximalIdeal _).mpr h11
+          have hm21 := (IsLocalRing.mem_maximalIdeal _).mpr h21
+          rw [show (u : R) * B.1 1 1 * B.1 2 2 - (u : R) * B.1 1 2 * B.1 2 1 -
               B.1 0 1 * 0 * B.1 2 2 + B.1 0 1 * B.1 1 2 * 0 +
               B.1 0 2 * 0 * B.1 2 1 - B.1 0 2 * B.1 1 1 * 0 =
-              B.1 1 1 * ((u : R) * B.1 2 2) + B.1 2 1 * (-((u : R) * B.1 1 2)) := by ring
-          rw [heq]
+              B.1 1 1 * ((u : R) * B.1 2 2) + B.1 2 1 * (-((u : R) * B.1 1 2)) by ring]
           exact Ideal.add_mem _ (Ideal.mul_mem_right _ _ hm11) (Ideal.mul_mem_right _ _ hm21)
-        exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top
-          ((Ideal.eq_top_iff_one _).mpr h1mem)
-  obtain ⟨C, hC_imp, hC00, hC10, hC20, hC11⟩ := hstep3
+        exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr h1mem)
+  obtain ⟨C, hC_imp, hC00, hC10, hC20, v, hv⟩ := hstep3
   apply hC_imp
-  obtain ⟨v, hv⟩ := hC11
   have hv_inv : (v : R) * ((v⁻¹ : Rˣ) : R) = 1 := v.mul_inv
-  -- Step 4: clear `(2, 1)` to obtain an upper-triangular matrix `U`.
-  let E4 := slTransvection 2 1 (by decide) (-(C.1 2 1 * ((v⁻¹ : Rˣ) : R)))
-  apply of_left (slTransvection_mem_elemSubgroup 2 1 (by decide) _)
-  let U := E4 * C
-  have hU00 : U.1 0 0 = u := by
-    simp only [U, E4, sl_mul_val, slTransvection_val]
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.single_apply, Matrix.one_apply, hC00]
-  have hU10 : U.1 1 0 = 0 := by
-    simp only [U, E4, sl_mul_val, slTransvection_val]
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.single_apply, Matrix.one_apply, hC10]
-  have hU20 : U.1 2 0 = 0 := by
-    simp only [U, E4, sl_mul_val, slTransvection_val]
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.single_apply, Matrix.one_apply, hC10, hC20]
-  have hU11 : U.1 1 1 = v := by
-    simp only [U, E4, sl_mul_val, slTransvection_val]
-    simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.single_apply, Matrix.one_apply, hv]
+  -- Step 4: clear `(2, 1)` to get an upper-triangular matrix `U`.
+  apply of_left (slTransvection_mem_elemSubgroup 2 1 (by decide) (-(C.1 2 1 * ((v⁻¹ : Rˣ) : R))))
+  let U := slTransvection 2 1 (by decide) (-(C.1 2 1 * ((v⁻¹ : Rˣ) : R))) * C
+  have hU00 : U.1 0 0 = u := by simp [U, slTransvection_mul_apply, hC00]
+  have hU10 : U.1 1 0 = 0 := by simp [U, slTransvection_mul_apply, hC10]
+  have hU20 : U.1 2 0 = 0 := by simp [U, slTransvection_mul_apply, hC10, hC20]
+  have hU11 : U.1 1 1 = v := by simp [U, slTransvection_mul_apply, hv]
   have hU21 : U.1 2 1 = 0 := by
-    simp [U, E4, slTransvection_val, Matrix.transvection, Matrix.mul_apply,
-      Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply, hv.symm]
+    simp only [U, slTransvection_mul_apply, ↓reduceIte, hv.symm]; linear_combination -C.1 2 1 * hv_inv
   have hU22 : U.1 2 2 = ((u⁻¹ : Rˣ) : R) * ((v⁻¹ : Rˣ) : R) := by
-    have hdet : U.1.det = 1 := U.2
+    have hdet := U.2
     rw [Matrix.det_fin_three, hU00, hU10, hU20, hU11, hU21] at hdet
-    have hmul : (u : R) * (v : R) * U.1 2 2 = 1 := by linear_combination hdet
-    linear_combination ((u⁻¹ : Rˣ) : R) * ((v⁻¹ : Rˣ) : R) * hmul -
+    linear_combination ((u⁻¹ : Rˣ) : R) * ((v⁻¹ : Rˣ) : R) * hdet -
       U.1 2 2 * ((v : R) * ((v⁻¹ : Rˣ) : R)) * hu_inv - U.1 2 2 * hv_inv
-  -- Step 5: factor `U = D * W` with `D = diag(u, v, u⁻¹ v⁻¹)` and `W` unit upper-triangular.
-  let D1 : Matrix.SpecialLinearGroup (Fin 3) R :=
-    ⟨!![(u : R), 0, 0; 0, ((u⁻¹ : Rˣ) : R), 0; 0, 0, 1], by rw [Matrix.det_fin_three]; simp⟩
-  let D2 : Matrix.SpecialLinearGroup (Fin 3) R :=
-    ⟨!![1, 0, 0; 0, ((u * v : Rˣ) : R), 0; 0, 0, (((u * v : Rˣ)⁻¹ : Rˣ) : R)], by
-      rw [Matrix.det_fin_three]; simp [Units.val_mul]
-      linear_combination (v : R) * ((v⁻¹ : Rˣ) : R) * hu_inv + hv_inv⟩
-  have hD : D1 * D2 ∈ elemSubgroup R :=
-    Subgroup.mul_mem _ (diag_pair_mem_elemSubgroup_01 u) (diag_pair_mem_elemSubgroup_12 (u * v))
-  have huv_inv : (((u * v : Rˣ)⁻¹ : Rˣ) : R) = ((u⁻¹ : Rˣ) : R) * ((v⁻¹ : Rˣ) : R) := by
-    rw [mul_inv_rev, Units.val_mul, mul_comm]
-  let W := (D1 * D2)⁻¹ * U
-  have hW_eq :
-      slTransvection 1 2 (by decide) (((v⁻¹ : Rˣ) : R) * U.1 1 2) *
-      slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 1) *
-      slTransvection 0 2 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 2) = W := by
-    have hD_val : (D1 * D2).1 = !![(u : R), 0, 0; 0, (v : R), 0; 0, 0, ((u⁻¹ : Rˣ) : R) * ((v⁻¹ : Rˣ) : R)] := by
-      rw [sl_mul_val]
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [D1, D2, Matrix.mul_apply, Fin.sum_univ_three, Units.val_mul]
-      exact mul_comm _ _
-    have hDU : U = (D1 * D2) *
-        (slTransvection 1 2 (by decide) (((v⁻¹ : Rˣ) : R) * U.1 1 2) *
-         slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 1) *
-         slTransvection 0 2 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 2)) := by
-      apply Subtype.ext
-      change U.1 = (D1 * D2).1 *
-        ((slTransvection 1 2 (by decide) (((v⁻¹ : Rˣ) : R) * U.1 1 2)).1 *
-         (slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 1)).1 *
-         (slTransvection 0 2 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 2)).1)
-      rw [hD_val, slTransvection_val, slTransvection_val, slTransvection_val]
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
-          Matrix.single_apply, Matrix.one_apply, hU00, hU10, hU20, hU11, hU21, hU22,
-          ← mul_assoc, hu_inv, hv_inv]
-    simpa [W] using (eq_inv_mul_iff_mul_eq.mpr hDU.symm)
-  have hW : W ∈ elemSubgroup R := by
-    rw [← hW_eq]
-    exact Subgroup.mul_mem _
-      (Subgroup.mul_mem _ (slTransvection_mem_elemSubgroup _ _ _ _)
-        (slTransvection_mem_elemSubgroup _ _ _ _))
-      (slTransvection_mem_elemSubgroup _ _ _ _)
-  have hU_eq : E4 * C = (D1 * D2) * W := by simp only [W, U]; group
-  rw [show slTransvection 2 1 (by decide) (-(C.1 2 1 * ((v⁻¹ : Rˣ) : R))) * C = (D1 * D2) * W from hU_eq]
-  exact Subgroup.mul_mem _ hD hW
+  -- Step 5: factor `U = D₁ * D₂ * W` with `D₁, D₂` Whitehead diagonals and `W` unitriangular.
+  have hD₁ := diag_pair_mem_elemSubgroup (0 : Fin 3) 1 (by decide) u
+  have hD₂ := diag_pair_mem_elemSubgroup (1 : Fin 3) 2 (by decide) (u * v)
+  have hU_fac : U =
+      (⟨Matrix.diagonal fun k : Fin 3 => if k = 0 then (u : R) else if k = 1 then ((u⁻¹ : Rˣ) : R) else 1,
+        by rw [Matrix.det_diagonal, Fin.prod_univ_three]; simp⟩ *
+       ⟨Matrix.diagonal fun k : Fin 3 => if k = 1 then ((u * v : Rˣ) : R) else if k = 2 then (((u * v : Rˣ)⁻¹ : Rˣ) : R) else 1,
+        by rw [Matrix.det_diagonal, Fin.prod_univ_three]; simp [Units.val_mul, mul_inv_rev]
+           linear_combination (v : R) * ((v⁻¹ : Rˣ) : R) * hu_inv + hv_inv⟩) *
+      (slTransvection 1 2 (by decide) (((v⁻¹ : Rˣ) : R) * U.1 1 2) *
+       slTransvection 0 1 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 1) *
+       slTransvection 0 2 (by decide) (((u⁻¹ : Rˣ) : R) * U.1 0 2)) := by
+    apply Subtype.ext
+    change U.1 = ((Matrix.diagonal fun k : Fin 3 => if k = 0 then (u : R) else if k = 1 then ((u⁻¹ : Rˣ) : R) else 1) *
+      (Matrix.diagonal fun k : Fin 3 => if k = 1 then ((u * v : Rˣ) : R) else if k = 2 then (((u * v : Rˣ)⁻¹ : Rˣ) : R) else 1)) *
+      (Matrix.transvection 1 2 (((v⁻¹ : Rˣ) : R) * U.1 1 2) *
+       Matrix.transvection 0 1 (((u⁻¹ : Rˣ) : R) * U.1 0 1) *
+       Matrix.transvection 0 2 (((u⁻¹ : Rˣ) : R) * U.1 0 2))
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_three,
+        hU00, hU10, hU20, hU11, hU21, hU22, Units.val_mul, mul_inv_rev]
+    ring
+  change U ∈ elemSubgroup R
+  rw [hU_fac]
+  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hD₁ hD₂) <|
+    Subgroup.mul_mem _ (Subgroup.mul_mem _ (slTransvection_mem_elemSubgroup _ _ _ _)
+      (slTransvection_mem_elemSubgroup _ _ _ _)) (slTransvection_mem_elemSubgroup _ _ _ _)
 
 /-- `ZMod (p ^ k)` is a local ring for every prime `p` and `k ≥ 1`. -/
 private lemma isLocalRing_zmod_prime_pow {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
@@ -346,23 +273,59 @@ private lemma isLocalRing_zmod_prime_pow {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ 
   have : Fact (1 < p ^ k) := ⟨lt_of_lt_of_le hp.one_lt (Nat.le_self_pow (by omega) p)⟩
   apply IsLocalRing.of_nonunits_add
   intro a b ha hb hsum
-  have hnot_u : ∀ x : ZMod (p ^ k), ¬ IsUnit x → p ∣ x.val := by
-    intro x hx
+  have hnot_u : ∀ x : ZMod (p ^ k), ¬ IsUnit x → p ∣ x.val := fun x hx => by
     rw [← ZMod.natCast_zmod_val x, ZMod.isUnit_iff_coprime] at hx
-    have hcop : ¬ Nat.Coprime x.val p := by
-      intro hc
-      exact hx (hc.pow_right k)
-    exact not_not.mp (hp.coprime_iff_not_dvd.not.mp fun h => hcop h.symm)
-  have hpa : p ∣ a.val := hnot_u a ha
-  have hpb : p ∣ b.val := hnot_u b hb
+    exact not_not.mp (hp.coprime_iff_not_dvd.not.mp fun h => hx (h.symm.pow_right k))
   have hpab : p ∣ (a + b).val := by
     rw [ZMod.val_add]
-    have hpk : p ∣ p ^ k := dvd_pow_self p (by omega)
-    exact (Nat.dvd_mod_iff hpk).mpr (dvd_add hpa hpb)
+    exact (Nat.dvd_mod_iff (dvd_pow_self p (by omega))).mpr (dvd_add (hnot_u a ha) (hnot_u b hb))
   rw [← ZMod.natCast_zmod_val (a + b), ZMod.isUnit_iff_coprime] at hsum
   have h1 : p ∣ Nat.gcd (a + b).val (p ^ k) := Nat.dvd_gcd hpab (dvd_pow_self p (by omega))
-  rw [hsum] at h1
-  exact hp.not_dvd_one h1
+  exact hp.not_dvd_one (hsum ▸ h1)
+
+/-- Elementary generation transfers across a ring isomorphism `R ≃+* R₁ × R₂`. -/
+private lemma elemSubgroup_eq_top_of_ringEquiv_prod.{u} {R R₁ R₂ : Type u}
+    [CommRing R] [CommRing R₁] [CommRing R₂] (e : R ≃+* R₁ × R₂)
+    (h1 : elemSubgroup R₁ = ⊤) (h2 : elemSubgroup R₂ = ⊤) :
+    elemSubgroup R = ⊤ := by
+  let π₁ : R →+* R₁ := (RingHom.fst _ _).comp e.toRingHom
+  let π₂ : R →+* R₂ := (RingHom.snd _ _).comp e.toRingHom
+  have hlift : ∀ {S T : Type u} [CommRing S] [CommRing T] (p : R →+* S) (q : R →+* T)
+      (lift : S → R) (hp : ∀ c, p (lift c) = c) (hq : ∀ c, q (lift c) = 0),
+      elemSubgroup S = ⊤ →
+      ∀ A : Matrix.SpecialLinearGroup (Fin 3) S,
+        ∃ B ∈ elemSubgroup R,
+          Matrix.SpecialLinearGroup.map p B = A ∧ Matrix.SpecialLinearGroup.map q B = 1 := by
+    intro S T _ _ p q lift hp hq htop A
+    have hAmem : A ∈ elemSubgroup S := by rw [htop]; trivial
+    refine Subgroup.closure_induction (p := fun A _ =>
+      ∃ B ∈ elemSubgroup R, Matrix.SpecialLinearGroup.map p B = A ∧
+        Matrix.SpecialLinearGroup.map q B = 1) ?_
+      ⟨1, Subgroup.one_mem _, map_one _, map_one _⟩
+      (by rintro _ _ _ _ ⟨B₁, hB₁, h11, h12⟩ ⟨B₂, hB₂, h21, h22⟩
+          exact ⟨B₁ * B₂, Subgroup.mul_mem _ hB₁ hB₂,
+            by rw [map_mul, h11, h21], by rw [map_mul, h12, h22, mul_one]⟩)
+      (by rintro _ _ ⟨B, hB, h11, h12⟩
+          exact ⟨B⁻¹, Subgroup.inv_mem _ hB, by rw [map_inv, h11], by rw [map_inv, h12, inv_one]⟩)
+      hAmem
+    rintro _ ⟨i, j, hij, c, rfl⟩
+    exact ⟨slTransvection i j hij (lift c), slTransvection_mem_elemSubgroup _ _ _ _,
+      by rw [map_slTransvection, hp], by rw [map_slTransvection, hq, slTransvection_zero]⟩
+  rw [eq_top_iff]
+  intro M _
+  obtain ⟨B₁, hB₁, h11, h12⟩ := hlift π₁ π₂ (fun c => e.symm (c, 0))
+    (fun c => by simp [π₁]) (fun c => by simp [π₂]) h1 (Matrix.SpecialLinearGroup.map π₁ M)
+  obtain ⟨B₂, hB₂, h22, h21⟩ := hlift π₂ π₁ (fun c => e.symm (0, c))
+    (fun c => by simp [π₂]) (fun c => by simp [π₁]) h2 (Matrix.SpecialLinearGroup.map π₂ M)
+  have hMeq : M = B₁ * B₂ := by
+    apply Subtype.ext; ext r s; apply e.injective; apply Prod.ext
+    · exact congrArg (fun X : Matrix.SpecialLinearGroup (Fin 3) R₁ => X.1 r s)
+        (by rw [map_mul, h11, h21, mul_one] :
+          Matrix.SpecialLinearGroup.map π₁ M = Matrix.SpecialLinearGroup.map π₁ (B₁ * B₂))
+    · exact congrArg (fun X : Matrix.SpecialLinearGroup (Fin 3) R₂ => X.1 r s)
+        (by rw [map_mul, h12, h22, one_mul] :
+          Matrix.SpecialLinearGroup.map π₂ M = Matrix.SpecialLinearGroup.map π₂ (B₁ * B₂))
+  exact hMeq ▸ Subgroup.mul_mem _ hB₁ hB₂
 
 /-- `SL₃(ℤ/Nℤ)` is generated by elementary transvections for every `N ≥ 1`. -/
 theorem elemSubgroup_zmod_eq_top (N : ℕ) (hN : 1 ≤ N) :
@@ -371,239 +334,117 @@ theorem elemSubgroup_zmod_eq_top (N : ℕ) (hN : 1 ≤ N) :
   | h N ih =>
     by_cases hN1 : N = 1
     · subst hN1
-      rw [eq_top_iff]
-      intro M _
-      have hM : M = 1 := by apply Subtype.ext; ext r s; exact Subsingleton.elim _ _
-      rw [hM]
+      rw [eq_top_iff]; intro M _
+      rw [show M = 1 from Subtype.ext (Matrix.ext fun _ _ => Subsingleton.elim _ _)]
       exact Subgroup.one_mem _
-    · have hN2 : 2 ≤ N := by omega
-      let p := N.minFac
+    · let p := N.minFac
       have hp : p.Prime := Nat.minFac_prime (by omega)
-      have hpdvd : p ∣ N := Nat.minFac_dvd N
       let e := N.factorization p
       have he : 1 ≤ e := Nat.one_le_iff_ne_zero.mpr <|
-        Finsupp.mem_support_iff.mp ((Nat.mem_primeFactors_of_ne_zero (by omega)).mpr ⟨hp, hpdvd⟩)
+        Finsupp.mem_support_iff.mp ((Nat.mem_primeFactors_of_ne_zero (by omega)).mpr ⟨hp, Nat.minFac_dvd N⟩)
       have hpe_dvd : p ^ e ∣ N := Nat.ordProj_dvd N p
       let m := N / p ^ e
       have hN_eq : N = p ^ e * m := (Nat.mul_div_cancel' hpe_dvd).symm
-      have hm_pos : 1 ≤ m := by
-        have hpe_pos : 0 < p ^ e := pow_pos hp.pos e
-        exact Nat.div_pos (Nat.le_of_dvd (by omega) hpe_dvd) hpe_pos
+      have hm_pos : 1 ≤ m := Nat.div_pos (Nat.le_of_dvd (by omega) hpe_dvd) (pow_pos hp.pos e)
       have hcop : Nat.Coprime (p ^ e) m := by
-        have hndvd : ¬ p ∣ m := by
-          intro hpm
-          have hpow : p ^ (e + 1) ∣ N := by
-            rw [hN_eq, pow_succ]
-            exact mul_dvd_mul_left (p ^ e) hpm
-          have hle := (hp.pow_dvd_iff_le_factorization (by omega)).mp hpow
+        have hndvd : ¬ p ∣ m := fun hpm => by
+          have hpow : p ^ (e + 1) ∣ N := by rw [hN_eq, pow_succ]; exact mul_dvd_mul_left (p ^ e) hpm
+          have hle : e + 1 ≤ e := (hp.pow_dvd_iff_le_factorization (by omega)).mp hpow
           omega
         exact (hp.coprime_iff_not_dvd.mpr hndvd).pow_left e
+      have : IsLocalRing (ZMod (p ^ e)) := isLocalRing_zmod_prime_pow hp he
       by_cases hm1 : m = 1
-      · have hNeq : N = p ^ e := by rw [hN_eq, hm1, mul_one]
-        rw [hNeq]
-        haveI : IsLocalRing (ZMod (p ^ e)) := isLocalRing_zmod_prime_pow hp he
+      · rw [show N = p ^ e by rw [hN_eq, hm1, mul_one]]
         exact elemSubgroup_eq_top_of_isLocalRing
       · have hm_lt : m < N := by
-          have hpe_ge2 : 2 ≤ p ^ e := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
+          have : 2 ≤ p ^ e := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
           nlinarith
-        have h1 : elemSubgroup (ZMod (p ^ e)) = ⊤ := by
-          haveI : IsLocalRing (ZMod (p ^ e)) := isLocalRing_zmod_prime_pow hp he
-          exact elemSubgroup_eq_top_of_isLocalRing
-        have h2 : elemSubgroup (ZMod m) = ⊤ := ih m hm_lt hm_pos
-        -- Use CRT `ZMod N ≃+* ZMod (p^e) × ZMod m`.
-        let crt : ZMod N ≃+* ZMod (p ^ e) × ZMod m :=
-          (ZMod.ringEquivCongr hN_eq).trans (ZMod.chineseRemainder hcop)
-        let π₁ : ZMod N →+* ZMod (p ^ e) := (RingHom.fst _ _).comp crt.toRingHom
-        let π₂ : ZMod N →+* ZMod m := (RingHom.snd _ _).comp crt.toRingHom
-        -- Lift any transvection in factor 1 (resp. factor 2) to a transvection in `ZMod N`
-        -- that acts as `1` in the other factor.
-        have hlift1 : ∀ A : Matrix.SpecialLinearGroup (Fin 3) (ZMod (p ^ e)),
-            ∃ B ∈ elemSubgroup (ZMod N),
-              Matrix.SpecialLinearGroup.map π₁ B = A ∧
-              Matrix.SpecialLinearGroup.map π₂ B = 1 := by
-          intro A
-          have hAmem : A ∈ elemSubgroup (ZMod (p ^ e)) := by rw [h1]; trivial
-          refine Subgroup.closure_induction (p := fun A _ =>
-            ∃ B ∈ elemSubgroup (ZMod N),
-              Matrix.SpecialLinearGroup.map π₁ B = A ∧
-              Matrix.SpecialLinearGroup.map π₂ B = 1) ?_ ?_ ?_ ?_ hAmem
-          · rintro _ ⟨i, j, hij, c, rfl⟩
-            let cN : ZMod N := crt.symm (c, 0)
-            refine ⟨slTransvection i j hij cN, slTransvection_mem_elemSubgroup _ _ _ _, ?_, ?_⟩
-            · rw [map_slTransvection]
-              have hc1 : π₁ cN = c := by simp [π₁, cN]
-              rw [hc1]
-            · rw [map_slTransvection]
-              have hc2 : π₂ cN = 0 := by simp [π₂, cN]
-              rw [hc2]
-              apply Subtype.ext; ext r s
-              simp [slTransvection, Matrix.transvection]
-          · exact ⟨1, Subgroup.one_mem _, map_one _, map_one _⟩
-          · rintro _ _ _ _ ⟨B₁, hB₁, h11, h12⟩ ⟨B₂, hB₂, h21, h22⟩
-            exact ⟨B₁ * B₂, Subgroup.mul_mem _ hB₁ hB₂,
-              by rw [map_mul, h11, h21], by rw [map_mul, h12, h22, mul_one]⟩
-          · rintro _ _ ⟨B, hB, h11, h12⟩
-            exact ⟨B⁻¹, Subgroup.inv_mem _ hB,
-              by rw [map_inv, h11], by rw [map_inv, h12, inv_one]⟩
-        have hlift2 : ∀ A : Matrix.SpecialLinearGroup (Fin 3) (ZMod m),
-            ∃ B ∈ elemSubgroup (ZMod N),
-              Matrix.SpecialLinearGroup.map π₁ B = 1 ∧
-              Matrix.SpecialLinearGroup.map π₂ B = A := by
-          intro A
-          have hAmem : A ∈ elemSubgroup (ZMod m) := by rw [h2]; trivial
-          refine Subgroup.closure_induction (p := fun A _ =>
-            ∃ B ∈ elemSubgroup (ZMod N),
-              Matrix.SpecialLinearGroup.map π₁ B = 1 ∧
-              Matrix.SpecialLinearGroup.map π₂ B = A) ?_ ?_ ?_ ?_ hAmem
-          · rintro _ ⟨i, j, hij, c, rfl⟩
-            let cN : ZMod N := crt.symm (0, c)
-            refine ⟨slTransvection i j hij cN, slTransvection_mem_elemSubgroup _ _ _ _, ?_, ?_⟩
-            · rw [map_slTransvection]
-              have hc1 : π₁ cN = 0 := by simp [π₁, cN]
-              rw [hc1]
-              apply Subtype.ext; ext r s
-              simp [slTransvection, Matrix.transvection]
-            · rw [map_slTransvection]
-              have hc2 : π₂ cN = c := by simp [π₂, cN]
-              rw [hc2]
-          · exact ⟨1, Subgroup.one_mem _, map_one _, map_one _⟩
-          · rintro _ _ _ _ ⟨B₁, hB₁, h11, h12⟩ ⟨B₂, hB₂, h21, h22⟩
-            exact ⟨B₁ * B₂, Subgroup.mul_mem _ hB₁ hB₂,
-              by rw [map_mul, h11, h21, mul_one], by rw [map_mul, h12, h22]⟩
-          · rintro _ _ ⟨B, hB, h11, h12⟩
-            exact ⟨B⁻¹, Subgroup.inv_mem _ hB,
-              by rw [map_inv, h11, inv_one], by rw [map_inv, h12]⟩
-        rw [eq_top_iff]
-        intro M _
-        obtain ⟨B₁, hB₁, h11, h12⟩ := hlift1 (Matrix.SpecialLinearGroup.map π₁ M)
-        obtain ⟨B₂, hB₂, h21, h22⟩ := hlift2 (Matrix.SpecialLinearGroup.map π₂ M)
-        have hMeq : M = B₁ * B₂ := by
-          apply Subtype.ext
-          ext r s
-          apply crt.injective
-          apply Prod.ext
-          · have hπ1 : Matrix.SpecialLinearGroup.map π₁ M =
-                Matrix.SpecialLinearGroup.map π₁ (B₁ * B₂) := by
-              rw [map_mul, h11, h21, mul_one]
-            exact congrArg (fun X : Matrix.SpecialLinearGroup (Fin 3) (ZMod (p ^ e)) => X.1 r s) hπ1
-          · have hπ2 : Matrix.SpecialLinearGroup.map π₂ M =
-                Matrix.SpecialLinearGroup.map π₂ (B₁ * B₂) := by
-              rw [map_mul, h12, h22, one_mul]
-            exact congrArg (fun X : Matrix.SpecialLinearGroup (Fin 3) (ZMod m) => X.1 r s) hπ2
-        rw [hMeq]
-        exact Subgroup.mul_mem _ hB₁ hB₂
+        exact elemSubgroup_eq_top_of_ringEquiv_prod
+          ((ZMod.ringEquivCongr hN_eq).trans (ZMod.chineseRemainder hcop))
+          elemSubgroup_eq_top_of_isLocalRing (ih m hm_lt hm_pos)
 
 /-- `modNHom N : SL₃(ℤ) →* SL₃(ℤ/Nℤ)` is surjective for every `N ≥ 1`. -/
 theorem modNHom_surjective (N : ℕ) (hN : 1 ≤ N) :
     Function.Surjective (modNHom N) := by
   intro M
   have hM : M ∈ elemSubgroup (ZMod N) := by rw [elemSubgroup_zmod_eq_top N hN]; trivial
-  have hmem : M ∈ (modNHom N).range := by
-    refine Subgroup.closure_induction (p := fun A _ => A ∈ (modNHom N).range) ?_ ?_ ?_ ?_ hM
-    · rintro _ ⟨i, j, hij, c, rfl⟩
-      refine ⟨slTransvection i j hij (c.val : ℤ), ?_⟩
-      change Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod N))
-          (slTransvection i j hij (c.val : ℤ)) = slTransvection i j hij c
-      rw [map_slTransvection]
-      have hc : (Int.castRingHom (ZMod N)) (c.val : ℤ) = c := by
-        have : NeZero N := ⟨by omega⟩
-        change ((c.val : ℤ) : ZMod N) = c
-        rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-      rw [hc]
-    · exact Subgroup.one_mem _
-    · intro _ _ _ _ ha hb; exact Subgroup.mul_mem _ ha hb
-    · intro _ _ ha; exact Subgroup.inv_mem _ ha
-  exact hmem
+  have : NeZero N := ⟨by omega⟩
+  refine Subgroup.closure_induction (p := fun A _ => A ∈ (modNHom N).range) ?_
+    (Subgroup.one_mem _) (fun _ _ _ _ => Subgroup.mul_mem _) (fun _ _ => Subgroup.inv_mem _) hM
+  rintro _ ⟨i, j, hij, c, rfl⟩
+  refine ⟨slTransvection i j hij (c.val : ℤ), ?_⟩
+  change Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod N)) _ = _
+  rw [map_slTransvection]
+  simp
 
 /-! ### `2`-adic congruence kernel `Γ₄(ℤ₂)` and torsion-freeness of `H0Padic` -/
 
 private lemma isMulTorsionFree_of_pow_eq_one {G : Type*} [Group G]
     (h : ∀ g : G, ∀ n : ℕ, 0 < n → g ^ n = 1 → g = 1) : IsMulTorsionFree G where
   eq_of_pow_eq_pow_of_commute n hn a b hab hpow := by
-    have h1 : (a * b⁻¹) ^ n = 1 := by
-      rw [hab.inv_right.mul_pow, hpow, inv_pow, mul_inv_cancel]
+    have h1 : (a * b⁻¹) ^ n = 1 := by rw [hab.inv_right.mul_pow, hpow, inv_pow, mul_inv_cancel]
     exact mul_inv_eq_one.mp (h (a * b⁻¹) n (Nat.pos_of_ne_zero hn) h1)
 
-private lemma padic2_pow_dvd_iff (n : ℕ) (x : ℤ_[2]) :
+lemma padic2_pow_dvd_iff (n : ℕ) (x : ℤ_[2]) :
     (2 : ℤ_[2]) ^ n ∣ x ↔ PadicInt.toZModPow n x = 0 := by
-  have hker := PadicInt.ker_toZModPow (p := 2) n
   have hmem : x ∈ RingHom.ker (PadicInt.toZModPow n : ℤ_[2] →+* ZMod (2 ^ n)) ↔
-      x ∈ Ideal.span {((2 : ℕ) : ℤ_[2]) ^ n} := by rw [hker]
+      x ∈ Ideal.span {((2 : ℕ) : ℤ_[2]) ^ n} := by rw [PadicInt.ker_toZModPow]
   rw [RingHom.mem_ker, Ideal.mem_span_singleton] at hmem
   simpa using hmem.symm
 
-private lemma padic2_two_dvd_iff (x : ℤ_[2]) :
-    (2 : ℤ_[2]) ∣ x ↔ PadicInt.toZModPow 1 x = 0 := by
-  simpa using padic2_pow_dvd_iff 1 x
-
-private lemma padic2_not_two_dvd_unit (u : ℤ_[2]ˣ) : ¬ (2 : ℤ_[2]) ∣ (u : ℤ_[2]) := by
-  rw [padic2_two_dvd_iff]
+lemma padic2_not_two_dvd_unit (u : ℤ_[2]ˣ) : ¬ (2 : ℤ_[2]) ∣ (u : ℤ_[2]) := by
+  have hiff : (2 : ℤ_[2]) ∣ (u : ℤ_[2]) ↔ PadicInt.toZModPow 1 (u : ℤ_[2]) = 0 := by
+    simpa using padic2_pow_dvd_iff 1 (u : ℤ_[2])
+  rw [hiff]
   intro h0
-  have hu : IsUnit (PadicInt.toZModPow 1 (u : ℤ_[2])) :=
-    (u.isUnit).map (PadicInt.toZModPow 1)
+  have hu : IsUnit (PadicInt.toZModPow 1 (u : ℤ_[2])) := u.isUnit.map (PadicInt.toZModPow 1)
   rw [h0] at hu
-  haveI : Nontrivial (ZMod (2 ^ 1)) := by change Nontrivial (ZMod 2); infer_instance
+  have : Nontrivial (ZMod (2 ^ 1)) := ⟨⟨0, 1, by decide⟩⟩
   exact not_isUnit_zero hu
+
+/-- Any nonzero `2`-adic integer fails to be divisible by `2^(v + 1)` where `v` is its valuation. -/
+lemma padic2_not_pow_valuation_succ_dvd {d : ℤ_[2]} (hd : d ≠ 0) :
+    ¬ (2 : ℤ_[2]) ^ (d.valuation + 1) ∣ d := by
+  intro ⟨c, hc⟩
+  set v := d.valuation
+  have hspec : d = (PadicInt.unitCoeff hd : ℤ_[2]) * (2 : ℤ_[2]) ^ v := PadicInt.unitCoeff_spec hd
+  rw [hspec, pow_succ] at hc
+  have hu : (PadicInt.unitCoeff hd : ℤ_[2]) = 2 * c :=
+    mul_right_cancel₀ (pow_ne_zero v (by norm_num : (2 : ℤ_[2]) ≠ 0)) (by linear_combination hc)
+  exact padic2_not_two_dvd_unit (PadicInt.unitCoeff hd) ⟨c, hu⟩
 
 private lemma padic2_two_dvd_of_prime_ne_two {q : ℕ} (hq : Nat.Prime q) (hne : q ≠ 2)
     {a : ℤ_[2]} (h : (2 : ℤ_[2]) ∣ (q : ℤ_[2]) * a) : (2 : ℤ_[2]) ∣ a := by
-  rw [padic2_two_dvd_iff] at h ⊢
-  rw [map_mul, map_natCast] at h
-  have hq1 : (q : ZMod (2 ^ 1)) ≠ 0 := by
-    intro h0
-    have hdvd : 2 ∣ q := by
-      have := (ZMod.natCast_eq_zero_iff q (2 ^ 1)).mp h0
-      simpa using this
-    exact hne ((hq.eq_one_or_self_of_dvd 2 hdvd).resolve_left (by decide)).symm
-  have hq_eq : (q : ZMod (2 ^ 1)) = 1 := by
-    have : ∀ x : ZMod (2 ^ 1), x ≠ 0 → x = 1 := by decide
-    exact this _ hq1
-  rw [hq_eq, one_mul] at h
-  exact h
-
-private lemma matrix_one_add_sq_padic (D : Matrix (Fin 3) (Fin 3) ℤ_[2]) :
-    (1 + D) ^ 2 = 1 + (2 : ℤ_[2]) • D + D ^ 2 := by
-  rw [sq, add_mul, mul_add, mul_add]
-  simp only [one_mul, mul_one, two_smul]
-  rw [← sq]
-  abel
+  have hiff : ∀ x : ℤ_[2], (2 : ℤ_[2]) ∣ x ↔ PadicInt.toZModPow 1 x = 0 := fun x => by
+    simpa using padic2_pow_dvd_iff 1 x
+  rw [hiff, map_mul, map_natCast] at h
+  rw [hiff]
+  have hq1 : (q : ZMod (2 ^ 1)) ≠ 0 := fun h0 =>
+    hne ((hq.eq_one_or_self_of_dvd 2 (by simpa using (ZMod.natCast_eq_zero_iff q (2 ^ 1)).mp h0)).resolve_left
+      (by decide)).symm
+  have hq_eq : (q : ZMod (2 ^ 1)) = 1 := (by decide : ∀ x : ZMod (2 ^ 1), x ≠ 0 → x = 1) _ hq1
+  simpa [hq_eq] using h
 
 private lemma matrix_one_add_pow_split_padic (D : Matrix (Fin 3) (Fin 3) ℤ_[2])
     {q : ℕ} (hq : 2 ≤ q) :
     (1 + D) ^ q =
       1 + (q : ℤ_[2]) • D +
       ∑ t ∈ Finset.range (q - 1), (q.choose (t + 2) : ℤ_[2]) • D ^ (t + 2) := by
-  have hcomm : Commute D (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) := Commute.one_right D
-  have hpow : (1 + D) ^ q =
-      ∑ m ∈ Finset.range (q + 1),
-        D ^ m * (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) ^ (q - m) * (q.choose m : ℕ) := by
-    rw [add_comm]
-    exact hcomm.add_pow q
-  rw [hpow]
-  have hsimp : ∀ m : ℕ,
-      D ^ m * (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) ^ (q - m) * (q.choose m : ℕ) =
-      (q.choose m : ℤ_[2]) • D ^ m := fun m => by
+  have hpow : (1 + D) ^ q = ∑ m ∈ Finset.range (q + 1), (q.choose m : ℤ_[2]) • D ^ m := by
+    rw [add_comm, (Commute.one_right D).add_pow q]
+    refine Finset.sum_congr rfl fun m _ => ?_
     rw [one_pow, mul_one, ← nsmul_eq_mul']
-    ext i j
-    simp [Matrix.smul_apply, smul_eq_mul]
-  simp_rw [hsimp]
-  have hq1 : q + 1 = (q - 1) + 2 := by omega
-  rw [hq1, Finset.sum_range_succ', Finset.sum_range_succ']
+    ext i j; simp [Matrix.smul_apply, smul_eq_mul]
+  rw [hpow, show q + 1 = (q - 1) + 2 by omega, Finset.sum_range_succ', Finset.sum_range_succ']
   simp only [Nat.choose_zero_right, pow_zero, Nat.cast_one, one_smul,
     Nat.zero_add, Nat.choose_one_right, pow_one]
-  have hsum_eq :
-      ∑ x ∈ Finset.range (q - 1), (q.choose (x + 1 + 1) : ℤ_[2]) • D ^ (x + 1 + 1) =
-      ∑ x ∈ Finset.range (q - 1), (q.choose (x + 2) : ℤ_[2]) • D ^ (x + 2) :=
-    Finset.sum_congr rfl fun _ _ => rfl
-  rw [hsum_eq]
   abel
 
 private lemma mat_smul_pow_padic (c : ℤ_[2]) (A : Matrix (Fin 3) (Fin 3) ℤ_[2]) (m : ℕ) :
     (c • A) ^ m = (c ^ m) • A ^ m := by
   induction m with
   | zero => simp
-  | succ m ih =>
-    rw [pow_succ, pow_succ, ih, smul_mul_smul_comm, pow_succ]
+  | succ m ih => rw [pow_succ, pow_succ, ih, smul_mul_smul_comm, pow_succ]
 
 /-- The level-4 `2`-adic congruence kernel `Γ₄(ℤ₂) = ker(modPow2PadicHom 2)` is torsion-free. -/
 private lemma gamma4Padic_pow_eq_one
@@ -611,166 +452,93 @@ private lemma gamma4Padic_pow_eq_one
   classical
   by_contra hg1
   have hn1 : 1 < n := by
-    by_contra hle
-    have hne1 : n = 1 := by omega
-    subst hne1
-    exact hg1 (by simpa using hgn)
+    by_contra hle; have : n = 1 := by omega
+    subst this; exact hg1 (by simpa using hgn)
+  -- Reduce to a prime-order element `h = g^d` of prime order `q`.
   have hex : ∃ m : ℕ, 1 < m ∧ g ^ m = 1 := ⟨n, hn1, hgn⟩
   let m := Nat.find hex
   have hm_spec : 1 < m ∧ g ^ m = 1 := Nat.find_spec hex
-  have hm_min : ∀ k < m, ¬ (1 < k ∧ g ^ k = 1) := fun k hk => Nat.find_min hex hk
   let q := m.minFac
   have hq_prime : Nat.Prime q := Nat.minFac_prime (by omega)
   obtain ⟨d, hd⟩ := Nat.minFac_dvd m
-  have hq_ge2 : 2 ≤ q := hq_prime.two_le
-  have hd_pos : 0 < d := by
-    by_contra h0
-    have : d = 0 := by omega
-    rw [this, mul_zero] at hd
-    omega
-  have hd_lt : d < m := by
-    have : 2 * d ≤ q * d := Nat.mul_le_mul_right d hq_ge2
-    have hmq : m = q * d := hd
-    omega
+  have hd_lt : d < m := by have := hq_prime.two_le; nlinarith
   let h : (modPow2PadicHom 2).ker := g ^ d
-  have hh_ne : h ≠ 1 := by
-    intro hh1
+  have hh_ne : h ≠ 1 := fun hh1 => by
     by_cases hd1 : d = 1
-    · change g ^ d = 1 at hh1
-      rw [hd1, pow_one] at hh1
-      exact hg1 hh1
-    · exact hm_min d hd_lt ⟨by omega, hh1⟩
-  have hh_pow : h ^ q = 1 := by
-    change (g ^ d) ^ q = 1
-    rw [← pow_mul, mul_comm, ← hd]
-    exact hm_spec.2
-  let M : Matrix (Fin 3) (Fin 3) ℤ_[2] := h.1.1
-  have hM_ne : M ≠ 1 := by
-    intro hM1
-    exact hh_ne (Subtype.ext (Subtype.ext hM1))
-  have hM_pow : M ^ q = 1 := by
-    have h1 : (h ^ q).1.1 = (1 : (modPow2PadicHom 2).ker).1.1 := congrArg (fun x => x.1.1) hh_pow
-    simpa [M] using h1
-  let D : Matrix (Fin 3) (Fin 3) ℤ_[2] := M - 1
-  have hD_ne : D ≠ 0 := sub_ne_zero.mpr hM_ne
-  have hMD : M = 1 + D := by simp [D]
-  have hD_div4 : ∀ i j : Fin 3, (2 : ℤ_[2]) ^ 2 ∣ D i j := by
-    intro i j
+    · exact hg1 (by simpa [h, hd1] using hh1)
+    · have : 0 < d := Nat.pos_of_ne_zero fun h0 => by rw [h0, mul_zero] at hd; omega
+      exact Nat.find_min hex hd_lt ⟨by omega, hh1⟩
+  have hM_pow : h.1.1 ^ q = 1 := by
+    have : h ^ q = 1 := by change (g ^ d) ^ q = 1; rw [← pow_mul, mul_comm, ← hd]; exact hm_spec.2
+    simpa using congrArg (fun x : (modPow2PadicHom 2).ker => x.1.1) this
+  let D : Matrix (Fin 3) (Fin 3) ℤ_[2] := h.1.1 - 1
+  have hD_ne : D ≠ 0 := sub_ne_zero.mpr fun h1 => hh_ne (Subtype.ext (Subtype.ext h1))
+  have hD_div4 : ∀ i j : Fin 3, (2 : ℤ_[2]) ^ 2 ∣ D i j := fun i j => by
     rw [padic2_pow_dvd_iff]
-    have hker : modPow2PadicHom 2 h.1 = 1 := h.2
-    have hentry : PadicInt.toZModPow 2 (M i j) =
+    have hentry : PadicInt.toZModPow 2 (h.1.1 i j) =
         (1 : Matrix (Fin 3) (Fin 3) (ZMod (2 ^ 2))) i j := by
-      have := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 3) (ZMod (2 ^ 2)) => x.1 i j) hker
-      simpa [modPow2PadicHom, Matrix.SpecialLinearGroup.map_apply_coe, M] using this
+      simpa [modPow2PadicHom, Matrix.SpecialLinearGroup.map_apply_coe] using
+        congrArg (fun x : Matrix.SpecialLinearGroup (Fin 3) (ZMod (2 ^ 2)) => x.1 i j) h.2
     have h1cast : PadicInt.toZModPow 2 ((1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j) =
-        (1 : Matrix (Fin 3) (Fin 3) (ZMod (2 ^ 2))) i j := by
-      fin_cases i <;> fin_cases j <;> simp
-    simp only [D, Matrix.sub_apply, map_sub, hentry, h1cast, sub_self]
+        (1 : Matrix (Fin 3) (Fin 3) (ZMod (2 ^ 2))) i j := by fin_cases i <;> fin_cases j <;> simp
+    simp [D, hentry, h1cast]
+  -- Extract the exact `2`-adic level `k ≥ 2` with `D = 2^k • A` and `2 ∤ A`.
   have hex_not : ∃ r : ℕ, ¬ ∀ i j : Fin 3, (2 : ℤ_[2]) ^ r ∣ D i j := by
-    have hex_ij : ∃ i j : Fin 3, D i j ≠ 0 := by
-      by_contra hall0
-      push Not at hall0
-      exact hD_ne (Matrix.ext fun i j => hall0 i j)
-    obtain ⟨i₀, j₀, hne0⟩ := hex_ij
-    set v := (D i₀ j₀).valuation
-    refine ⟨v + 1, ?_⟩
-    intro hall
-    have hdvd := hall i₀ j₀
-    have hspec : D i₀ j₀ = (PadicInt.unitCoeff hne0 : ℤ_[2]) * (2 : ℤ_[2]) ^ v :=
-      PadicInt.unitCoeff_spec hne0
-    rw [hspec, pow_succ] at hdvd
-    have h2ne : (2 : ℤ_[2]) ^ v ≠ 0 := pow_ne_zero _ (by norm_num)
-    obtain ⟨c, hc⟩ := hdvd
-    have hu : (PadicInt.unitCoeff hne0 : ℤ_[2]) = 2 * c := by
-      apply mul_right_cancel₀ h2ne
-      calc (PadicInt.unitCoeff hne0 : ℤ_[2]) * (2 : ℤ_[2]) ^ v
-          = (2 : ℤ_[2]) ^ v * 2 * c := hc
-        _ = (2 * c) * (2 : ℤ_[2]) ^ v := by ring
-    exact padic2_not_two_dvd_unit (PadicInt.unitCoeff hne0) ⟨c, hu⟩
+    obtain ⟨i₀, j₀, hne0⟩ : ∃ i j : Fin 3, D i j ≠ 0 := by
+      by_contra hall; push Not at hall; exact hD_ne (Matrix.ext hall)
+    exact ⟨(D i₀ j₀).valuation + 1, fun hall => padic2_not_pow_valuation_succ_dvd hne0 (hall i₀ j₀)⟩
   let k₁ := Nat.find hex_not
   have hk₁_not : ¬ ∀ i j : Fin 3, (2 : ℤ_[2]) ^ k₁ ∣ D i j := Nat.find_spec hex_not
   have hk₁_ge3 : 3 ≤ k₁ := by
     by_contra hlt3
-    have hcases : k₁ = 0 ∨ k₁ = 1 ∨ k₁ = 2 := by omega
-    rcases hcases with h0 | h1 | h2
-    · rw [h0] at hk₁_not; exact hk₁_not fun _ _ => by simp
-    · rw [h1] at hk₁_not
-      exact hk₁_not fun i j => dvd_trans (dvd_pow_self (2 : ℤ_[2]) (by decide)) (hD_div4 i j)
-    · rw [h2] at hk₁_not; exact hk₁_not hD_div4
+    exact hk₁_not fun i j => dvd_trans (pow_dvd_pow (2 : ℤ_[2]) (by omega : k₁ ≤ 2)) (hD_div4 i j)
   let k := k₁ - 1
-  have hk_ge2 : 2 ≤ k := by omega
   have hk_dvd : ∀ i j : Fin 3, (2 : ℤ_[2]) ^ k ∣ D i j := by
-    have := Nat.find_min hex_not (show k < k₁ by omega)
-    simpa using this
-  have hk_not : ¬ ∀ i j : Fin 3, (2 : ℤ_[2]) ^ (k + 1) ∣ D i j := by
-    have : k + 1 = k₁ := by omega
-    rwa [this]
+    simpa using Nat.find_min hex_not (show k < k₁ by omega)
   let A : Matrix (Fin 3) (Fin 3) ℤ_[2] := fun i j => Classical.choose (hk_dvd i j)
   have hDA_ij : ∀ i j : Fin 3, D i j = (2 : ℤ_[2]) ^ k * A i j :=
     fun i j => Classical.choose_spec (hk_dvd i j)
   have hDA : D = ((2 : ℤ_[2]) ^ k) • A :=
     Matrix.ext fun i j => by simpa [Matrix.smul_apply, smul_eq_mul] using hDA_ij i j
-  have hA_not2 : ¬ ∀ i j : Fin 3, (2 : ℤ_[2]) ∣ A i j := by
-    intro hall2
-    apply hk_not
-    intro i j
-    obtain ⟨c, hc⟩ := hall2 i j
-    exact ⟨c, by rw [hDA_ij i j, hc, pow_succ, mul_assoc]⟩
-  have h1Dq : (1 + D) ^ q = 1 := by rw [← hMD]; exact hM_pow
-  by_cases hq2 : q = 2
-  · rw [hq2] at h1Dq
-    have hexp := matrix_one_add_sq_padic D
-    rw [h1Dq] at hexp
-    have hzero : (2 : ℤ_[2]) • D + D ^ 2 = 0 := Matrix.ext fun i j => by
+  have hA_not2 : ¬ ∀ i j : Fin 3, (2 : ℤ_[2]) ∣ A i j := fun hall2 =>
+    hk₁_not fun i j => by
+      obtain ⟨c, hc⟩ := hall2 i j
+      exact ⟨c, by rw [hDA_ij i j, hc, show k₁ = k + 1 by omega, pow_succ, mul_assoc]⟩
+  -- Expand `(1 + D)^q = 1` and cancel `2^k` (or `2^(k+1)` for `q = 2`) to force `2 ∣ A`.
+  have hexp := matrix_one_add_pow_split_padic D hq_prime.two_le
+  rw [show 1 + D = h.1.1 by simp [D], hM_pow] at hexp
+  have hzero : (q : ℤ_[2]) • D +
+      ∑ t ∈ Finset.range (q - 1), (q.choose (t + 2) : ℤ_[2]) • D ^ (t + 2) = 0 :=
+    Matrix.ext fun i j => by
       have h1 := congrFun (congrFun hexp i) j
       simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at h1 ⊢
       linear_combination -h1
-    apply hA_not2
-    intro i j
-    have hij := congrFun (congrFun hzero i) j
+  apply hA_not2
+  intro i j
+  have hij := congrFun (congrFun hzero i) j
+  simp only [Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.zero_apply] at hij
+  by_cases hq2 : q = 2
+  · rw [hq2, show 2 - 1 = 1 by decide, Finset.sum_range_one] at hij
     rw [hDA, mat_smul_pow_padic] at hij
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at hij
-    have hpow1 : (2 : ℤ_[2]) * (2 : ℤ_[2]) ^ k = (2 : ℤ_[2]) ^ (k + 1) := by rw [pow_succ']
+    simp only [Nat.cast_ofNat, Nat.choose_self, Nat.cast_one, one_mul,
+      Matrix.smul_apply, smul_eq_mul] at hij
+    have hpow1 : (2 : ℤ_[2]) * (2 : ℤ_[2]) ^ k = (2 : ℤ_[2]) ^ (k + 1) := (pow_succ' _ _).symm
     have hpow2 : ((2 : ℤ_[2]) ^ k) ^ 2 = (2 : ℤ_[2]) ^ (k + 1) * (2 : ℤ_[2]) ^ (k - 1) := by
       rw [← pow_mul, ← pow_add]; congr 1; omega
     have hfac : (2 : ℤ_[2]) ^ (k + 1) * (A i j + (2 : ℤ_[2]) ^ (k - 1) * (A ^ 2) i j) = 0 := by
-      calc (2 : ℤ_[2]) ^ (k + 1) * (A i j + (2 : ℤ_[2]) ^ (k - 1) * (A ^ 2) i j)
-          = (2 : ℤ_[2]) ^ (k + 1) * A i j +
-            ((2 : ℤ_[2]) ^ (k + 1) * (2 : ℤ_[2]) ^ (k - 1)) * (A ^ 2) i j := by ring
-        _ = (2 : ℤ_[2]) * ((2 : ℤ_[2]) ^ k * A i j) + ((2 : ℤ_[2]) ^ k) ^ 2 * (A ^ 2) i j := by
-            rw [← hpow2, ← hpow1]; ring
-        _ = 0 := hij
-    have hne0 : (2 : ℤ_[2]) ^ (k + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hsum0 : A i j + (2 : ℤ_[2]) ^ (k - 1) * (A ^ 2) i j = 0 :=
-      (mul_eq_zero.mp hfac).resolve_left hne0
-    have h2dvd : (2 : ℤ_[2]) ∣ (2 : ℤ_[2]) ^ (k - 1) := dvd_pow_self (2 : ℤ_[2]) (by omega)
-    have hA_eq : A i j = -((2 : ℤ_[2]) ^ (k - 1) * (A ^ 2) i j) := by linear_combination hsum0
-    rw [hA_eq]
-    exact (dvd_mul_of_dvd_left h2dvd _).neg_right
-  · have hexp := matrix_one_add_pow_split_padic D hq_ge2
-    rw [h1Dq] at hexp
-    have hzero : (q : ℤ_[2]) • D +
-        ∑ t ∈ Finset.range (q - 1), (q.choose (t + 2) : ℤ_[2]) • D ^ (t + 2) = 0 :=
-      Matrix.ext fun i j => by
-        have h1 := congrFun (congrFun hexp i) j
-        simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at h1 ⊢
-        linear_combination -h1
-    apply hA_not2
-    intro i j
-    have hij := congrFun (congrFun hzero i) j
-    simp only [Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-      Matrix.zero_apply] at hij
-    have hterm : ∀ t : ℕ,
-        (q.choose (t + 2) : ℤ_[2]) * (D ^ (t + 2)) i j =
+      linear_combination hij - A i j * hpow1 - (A ^ 2) i j * hpow2
+    have hsum0 := (mul_eq_zero.mp hfac).resolve_left (pow_ne_zero _ (by norm_num))
+    rw [show A i j = -((2 : ℤ_[2]) ^ (k - 1) * (A ^ 2) i j) by linear_combination hsum0]
+    exact (dvd_mul_of_dvd_left (dvd_pow_self (2 : ℤ_[2]) (by omega)) _).neg_right
+  · have hterm : ∀ t : ℕ, (q.choose (t + 2) : ℤ_[2]) * (D ^ (t + 2)) i j =
         (2 : ℤ_[2]) ^ k * ((2 : ℤ_[2]) *
           ((q.choose (t + 2) : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1) * (A ^ (t + 2)) i j)) := by
       intro t
-      rw [hDA, mat_smul_pow_padic]
-      simp only [Matrix.smul_apply, smul_eq_mul]
+      rw [hDA, mat_smul_pow_padic, Matrix.smul_apply, smul_eq_mul]
       have hpow : ((2 : ℤ_[2]) ^ k) ^ (t + 2) =
           (2 : ℤ_[2]) ^ k * ((2 : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1)) := by
-        rw [← pow_mul, ← pow_succ', ← pow_add]
-        congr 1
+        rw [← pow_mul, ← pow_succ', ← pow_add]; congr 1
         have hpos : 1 ≤ k * (t + 1) := Nat.mul_pos (by omega) (Nat.succ_pos t)
         have h1 : k * (t + 1) - 1 + 1 = k * (t + 1) := Nat.sub_add_cancel hpos
         rw [h1]; ring
@@ -781,52 +549,32 @@ private lemma gamma4Padic_pow_eq_one
         (2 : ℤ_[2]) * ∑ t ∈ Finset.range (q - 1),
           (q.choose (t + 2) : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1) * (A ^ (t + 2)) i j) = 0 := by
       linear_combination hij
-    have hne0 : (2 : ℤ_[2]) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
-    have hsum0 : (q : ℤ_[2]) * A i j +
-        (2 : ℤ_[2]) * ∑ t ∈ Finset.range (q - 1),
-          (q.choose (t + 2) : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1) * (A ^ (t + 2)) i j = 0 :=
-      (mul_eq_zero.mp hfac).resolve_left hne0
-    have h2_qa : (2 : ℤ_[2]) ∣ (q : ℤ_[2]) * A i j := by
-      refine ⟨-(∑ t ∈ Finset.range (q - 1),
-        (q.choose (t + 2) : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1) * (A ^ (t + 2)) i j), ?_⟩
-      linear_combination hsum0
-    exact padic2_two_dvd_of_prime_ne_two hq_prime hq2 h2_qa
+    have hsum0 := (mul_eq_zero.mp hfac).resolve_left (pow_ne_zero _ (by norm_num))
+    exact padic2_two_dvd_of_prime_ne_two hq_prime hq2
+      ⟨-(∑ t ∈ Finset.range (q - 1),
+        (q.choose (t + 2) : ℤ_[2]) * (2 : ℤ_[2]) ^ (k * (t + 1) - 1) * (A ^ (t + 2)) i j),
+        by linear_combination hsum0⟩
 
-private def x1Mat : Matrix (Fin 3) (Fin 3) (ZMod 2) := !![0, 0, 0; 1, 0, 0; 0, 0, 0]
-private def x2Mat : Matrix (Fin 3) (Fin 3) (ZMod 2) := !![1, 0, 0; 0, 0, 0; 1, 0, 1]
-private def x3Mat : Matrix (Fin 3) (Fin 3) (ZMod 2) := !![1, 0, 0; 1, 0, 0; 1, 0, 1]
+private def xDir : Fin 3 → Matrix (Fin 3) (Fin 3) (ZMod 2)
+  | 0 => !![0, 0, 0; 1, 0, 0; 0, 0, 0]
+  | 1 => !![1, 0, 0; 0, 0, 0; 1, 0, 1]
+  | 2 => !![1, 0, 0; 1, 0, 0; 1, 0, 1]
 
-private lemma v1Mat_spec (i j : Fin 3) :
-    v1Mat i j = (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j + 2 * ((x1Mat i j).val : ZMod 4) := by
-  fin_cases i <;> fin_cases j <;> decide
+private def vNonTriv : Fin 3 → Matrix (Fin 3) (Fin 3) (ZMod 4)
+  | 0 => v1Mat
+  | 1 => v2Mat
+  | 2 => v3Mat
 
-private lemma v2Mat_spec (i j : Fin 3) :
-    v2Mat i j = (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j + 2 * ((x2Mat i j).val : ZMod 4) := by
-  fin_cases i <;> fin_cases j <;> decide
+private lemma vNonTriv_spec (idx : Fin 3) (i j : Fin 3) :
+    vNonTriv idx i j = (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j + 2 * ((xDir idx i j).val : ZMod 4) := by
+  fin_cases idx <;> fin_cases i <;> fin_cases j <;> decide
 
-private lemma v3Mat_spec (i j : Fin 3) :
-    v3Mat i j = (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j + 2 * ((x3Mat i j).val : ZMod 4) := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private lemma x1Mat_not_idempotent : x1Mat ^ 2 ≠ x1Mat := by
+private lemma xDir_not_idempotent (idx : Fin 3) : xDir idx ^ 2 ≠ xDir idx := by
   intro h
-  have := congrFun (congrFun h 1) 0
-  simp [sq, Matrix.mul_apply, Fin.sum_univ_three, x1Mat] at this
-
-private lemma x2Mat_not_idempotent : x2Mat ^ 2 ≠ x2Mat := by
-  intro h
-  have := congrFun (congrFun h 2) 0
-  simp [sq, Matrix.mul_apply, Fin.sum_univ_three, x2Mat] at this
-
-private lemma x3Mat_not_idempotent : x3Mat ^ 2 ≠ x3Mat := by
-  intro h
-  have := congrFun (congrFun h 2) 0
-  simp [sq, Matrix.mul_apply, Fin.sum_univ_three, x3Mat] at this
-
-private lemma zmod4_two_mul_cast_eq :
-    ∀ (u : ZMod 4) (c : ZMod 2),
-      2 * u = 2 * (c.val : ZMod 4) → ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) u = c := by
-  decide
+  fin_cases idx
+  · have := congrFun (congrFun h 1) 0; simp [sq, Matrix.mul_apply, Fin.sum_univ_three, xDir] at this
+  · have := congrFun (congrFun h 2) 0; simp [sq, Matrix.mul_apply, Fin.sum_univ_three, xDir] at this
+  · have := congrFun (congrFun h 2) 0; simp [sq, Matrix.mul_apply, Fin.sum_univ_three, xDir] at this
 
 private lemma padic_not_sq_eq_one_of_nonidempotent
     {M : Matrix (Fin 3) (Fin 3) ℤ_[2]} {C : Matrix (Fin 3) (Fin 3) (ZMod 2)}
@@ -835,69 +583,47 @@ private lemma padic_not_sq_eq_one_of_nonidempotent
         (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j + 2 * ((C i j).val : ZMod 4))
     (hnot : C ^ 2 ≠ C) (hsq : M ^ 2 = 1) : False := by
   have hcomp := PadicInt.zmod_cast_comp_toZModPow (p := 2) 1 2 (by decide)
+  have h1cast : ∀ i j : Fin 3, PadicInt.toZModPow 2 ((1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j) =
+      (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j := fun i j => by fin_cases i <;> fin_cases j <;> simp
   have heven : ∀ i j : Fin 3, (2 : ℤ_[2]) ∣ M i j - (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j := by
     intro i j
-    rw [padic2_two_dvd_iff]
+    rw [show (2 : ℤ_[2]) ∣ _ ↔ PadicInt.toZModPow 1 _ = 0 by simpa using padic2_pow_dvd_iff 1 _]
     have h1 := congrFun (congrArg DFunLike.coe hcomp) (M i j - (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j)
     simp only [RingHom.coe_comp, Function.comp_apply] at h1
-    rw [← h1, map_sub, hmod i j]
-    have h1cast : PadicInt.toZModPow 2 ((1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j) =
-        (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j := by
-      fin_cases i <;> fin_cases j <;> simp
-    rw [h1cast, add_sub_cancel_left, map_mul]
-    have h20 : ZMod.castHom (pow_dvd_pow 2 (by decide : 1 ≤ 2)) (ZMod (2 ^ 1)) (2 : ZMod (2 ^ 2)) = 0 := by
-      decide
-    rw [h20, zero_mul]
+    rw [← h1, map_sub, hmod i j, h1cast i j, add_sub_cancel_left, map_mul,
+      show ZMod.castHom (pow_dvd_pow 2 (by decide : 1 ≤ 2)) (ZMod (2 ^ 1)) (2 : ZMod (2 ^ 2)) = 0 by decide,
+      zero_mul]
   let X : Matrix (Fin 3) (Fin 3) ℤ_[2] := fun i j => Classical.choose (heven i j)
   have hMX_ij : ∀ i j : Fin 3, M i j - (1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j = 2 * X i j :=
     fun i j => Classical.choose_spec (heven i j)
   have hMX : M = 1 + (2 : ℤ_[2]) • X := Matrix.ext fun i j => by
-    have hij := hMX_ij i j
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    linear_combination hij
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; linear_combination hMX_ij i j
   have hexp : (1 + (2 : ℤ_[2]) • X) ^ 2 = 1 + (4 : ℤ_[2]) • X + (4 : ℤ_[2]) • X ^ 2 := by
-    rw [sq, add_mul, mul_add, mul_add]
-    simp only [one_mul, mul_one, smul_mul_smul_comm]
-    rw [show X * X = X ^ 2 from (sq X).symm]
-    exact Matrix.ext fun i j => by
-      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-      ring
+    rw [sq, add_mul, mul_add, mul_add, one_mul, one_mul, mul_one, smul_mul_smul_comm, ← sq X]
+    exact Matrix.ext fun i j => by simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
   rw [← hMX, hsq] at hexp
-  have hX2 : X ^ 2 + X = 0 := Matrix.ext fun i j => by
+  have hX2 : ∀ i j : Fin 3, (X ^ 2) i j + X i j = 0 := fun i j => by
     have hij := congrFun (congrFun hexp i) j
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at hij ⊢
-    have h4 : (4 : ℤ_[2]) * ((X ^ 2) i j + X i j) = 0 := by linear_combination -hij
-    exact (mul_eq_zero.mp h4).resolve_left (by norm_num)
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul] at hij
+    exact (mul_eq_zero.mp (by linear_combination -hij : (4 : ℤ_[2]) * ((X ^ 2) i j + X i j) = 0)).resolve_left
+      (by norm_num)
   have hXmap : X.map (PadicInt.toZModPow 1) = C := by
     ext i j
-    simp only [Matrix.map_apply]
     have h1 := congrFun (congrArg DFunLike.coe hcomp) (X i j)
     simp only [RingHom.coe_comp, Function.comp_apply] at h1
-    rw [← h1]
-    apply zmod4_two_mul_cast_eq
+    rw [Matrix.map_apply, ← h1]
+    apply (by decide : ∀ (u : ZMod 4) (c : ZMod 2),
+      2 * u = 2 * (c.val : ZMod 4) → ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2) u = c)
     have h2X := congrArg (PadicInt.toZModPow 2) (hMX_ij i j)
-    rw [map_sub, map_mul, hmod i j] at h2X
-    have h1cast : PadicInt.toZModPow 2 ((1 : Matrix (Fin 3) (Fin 3) ℤ_[2]) i j) =
-        (1 : Matrix (Fin 3) (Fin 3) (ZMod 4)) i j := by
-      fin_cases i <;> fin_cases j <;> simp
-    rw [h1cast, add_sub_cancel_left] at h2X
-    have h2cast : PadicInt.toZModPow 2 (2 : ℤ_[2]) = (2 : ZMod 4) := map_ofNat _ 2
-    rw [h2cast] at h2X
+    rw [map_sub, map_mul, hmod i j, h1cast i j, add_sub_cancel_left,
+      show PadicInt.toZModPow 2 (2 : ℤ_[2]) = (2 : ZMod 4) from map_ofNat _ 2] at h2X
     exact h2X.symm
   have hidemp : (X.map (PadicInt.toZModPow 1)) ^ 2 = X.map (PadicInt.toZModPow 1) := by
     ext i j
-    have hmap : ((X.map (PadicInt.toZModPow 1)) ^ 2) i j =
-        PadicInt.toZModPow 1 ((X ^ 2) i j) := by
-      rw [sq, sq, ← Matrix.map_mul]; rfl
-    rw [hmap, Matrix.map_apply]
-    have hij : (X ^ 2) i j + X i j = 0 := by
-      simpa using congrFun (congrFun hX2 i) j
-    have hneg : (X ^ 2) i j = -X i j := eq_neg_of_add_eq_zero_left hij
-    rw [hneg, map_neg]
-    generalize PadicInt.toZModPow 1 (X i j) = z
-    fin_cases z <;> rfl
-  rw [hXmap] at hidemp
-  exact hnot hidemp
+    rw [sq, ← Matrix.map_mul, ← sq, Matrix.map_apply, Matrix.map_apply,
+      eq_neg_of_add_eq_zero_left (hX2 i j), map_neg]
+    generalize PadicInt.toZModPow 1 (X i j) = z; fin_cases z <;> rfl
+  exact hnot (hXmap ▸ hidemp)
 
 /-- The `2`-adic closure `H0Padic ≤ SL₃(ℤ₂)` is torsion-free. -/
 theorem h0Padic_torsionFree_proved : IsMulTorsionFree H0Padic := by
@@ -905,42 +631,31 @@ theorem h0Padic_torsionFree_proved : IsMulTorsionFree H0Padic := by
   intro g n hn hgn
   have hsq_ker : g.1 ^ 2 ∈ (modPow2PadicHom 2).ker := by
     change modPow2PadicHom 2 (g.1 ^ 2) = 1
-    rw [map_pow]
-    have hsq1 : ∀ u : Matrix.SpecialLinearGroup (Fin 3) (ZMod 4), u ∈ V4Mod4 → u ^ 2 = 1 := by
-      intro u hu; rw [sq]; exact carrier_sq_eq_one hu
-    exact hsq1 (modPow2PadicHom 2 g.1) g.2
-  let g2 : (modPow2PadicHom 2).ker := ⟨g.1 ^ 2, hsq_ker⟩
-  have hg2n : g2 ^ n = 1 := by
-    apply Subtype.ext
+    rw [map_pow, show modPow2PadicHom 2 g.1 ^ 2 = modPow2PadicHom 2 g.1 * modPow2PadicHom 2 g.1 from sq _]
+    exact carrier_sq_eq_one g.2
+  have hg2n : (⟨g.1 ^ 2, hsq_ker⟩ : (modPow2PadicHom 2).ker) ^ n = 1 := Subtype.ext <| by
     change (g.1 ^ 2) ^ n = 1
-    rw [← pow_mul, mul_comm, pow_mul]
     have hgn' : g.1 ^ n = 1 := congrArg Subtype.val hgn
-    rw [hgn', one_pow]
-  have hsq : g.1 ^ 2 = 1 := congrArg Subtype.val (gamma4Padic_pow_eq_one g2 n hn hg2n)
-  have hMsq : g.1.1 ^ 2 = 1 := congrArg Subtype.val hsq
+    rw [← pow_mul, mul_comm, pow_mul, hgn', one_pow]
+  have hsq : g.1 ^ 2 = 1 := congrArg Subtype.val (gamma4Padic_pow_eq_one ⟨g.1 ^ 2, hsq_ker⟩ n hn hg2n)
   have hmod_entry : ∀ (V : Matrix (Fin 3) (Fin 3) (ZMod 4)),
-      (modPow2PadicHom 2 g.1).1 = V → ∀ i j : Fin 3, PadicInt.toZModPow 2 (g.1.1 i j) = V i j := by
-    intro V hV i j
-    have := congrFun (congrFun hV i) j
-    simpa [modPow2PadicHom, Matrix.SpecialLinearGroup.map_apply_coe] using this
+      (modPow2PadicHom 2 g.1).1 = V → ∀ i j : Fin 3, PadicInt.toZModPow 2 (g.1.1 i j) = V i j :=
+    fun V hV i j => by
+      simpa [modPow2PadicHom, Matrix.SpecialLinearGroup.map_apply_coe] using congrFun (congrFun hV i) j
   rcases g.2 with h0 | h1 | h2 | h3
-  · have hker : g.1 ∈ (modPow2PadicHom 2).ker := by
-      apply Subtype.ext
-      change (modPow2PadicHom 2 g.1).1 = (1 : Matrix (Fin 3) (Fin 3) (ZMod 4))
-      rw [h0, v0Mat_eq_one]
-    let g' : (modPow2PadicHom 2).ker := ⟨g.1, hker⟩
-    have hg' : g' ^ 2 = 1 := Subtype.ext hsq
-    have hg'1 : g' = 1 := gamma4Padic_pow_eq_one g' 2 (by decide) hg'
-    exact Subtype.ext (congrArg (Subtype.val : (modPow2PadicHom 2).ker → SL3Z2) hg'1)
+  · have hker : g.1 ∈ (modPow2PadicHom 2).ker :=
+      Subtype.ext (by change (modPow2PadicHom 2 g.1).1 = 1; rw [h0, v0Mat_eq_one])
+    exact Subtype.ext (congrArg (Subtype.val : (modPow2PadicHom 2).ker → SL3Z2)
+      (gamma4Padic_pow_eq_one ⟨g.1, hker⟩ 2 (by decide) (Subtype.ext hsq)))
   · exact False.elim <| padic_not_sq_eq_one_of_nonidempotent
-      (fun i j => (hmod_entry v1Mat h1 i j).trans (v1Mat_spec i j))
-      x1Mat_not_idempotent hMsq
+      (fun i j => (hmod_entry _ h1 i j).trans (vNonTriv_spec 0 i j))
+      (xDir_not_idempotent 0) (congrArg Subtype.val hsq)
   · exact False.elim <| padic_not_sq_eq_one_of_nonidempotent
-      (fun i j => (hmod_entry v2Mat h2 i j).trans (v2Mat_spec i j))
-      x2Mat_not_idempotent hMsq
+      (fun i j => (hmod_entry _ h2 i j).trans (vNonTriv_spec 1 i j))
+      (xDir_not_idempotent 1) (congrArg Subtype.val hsq)
   · exact False.elim <| padic_not_sq_eq_one_of_nonidempotent
-      (fun i j => (hmod_entry v3Mat h3 i j).trans (v3Mat_spec i j))
-      x3Mat_not_idempotent hMsq
+      (fun i j => (hmod_entry _ h3 i j).trans (vNonTriv_spec 2 i j))
+      (xDir_not_idempotent 2) (congrArg Subtype.val hsq)
 
 /-! ### Embedding `SL₃(ℤ) ↪ SL₃(ℤ₂)`, `H₀` structural properties, and density mod `2^k` -/
 
@@ -948,93 +663,57 @@ theorem h0Padic_torsionFree_proved : IsMulTorsionFree H0Padic := by
 noncomputable def sl3ZToPadic : SL3Z →* SL3Z2 :=
   Matrix.SpecialLinearGroup.map (Int.castRingHom ℤ_[2])
 
-lemma sl3ZToPadic_injective : Function.Injective sl3ZToPadic := by
-  intro a b h
-  apply Subtype.ext
-  ext i j
-  have hij : ((a.1 i j : ℤ) : ℤ_[2]) = ((b.1 i j : ℤ) : ℤ_[2]) := by
-    simpa [sl3ZToPadic, Matrix.SpecialLinearGroup.map_apply_coe] using
-      congrArg (fun x : SL3Z2 => x.1 i j) h
-  exact Int.cast_injective hij
+lemma sl3ZToPadic_injective : Function.Injective sl3ZToPadic := fun a b h =>
+  Subtype.ext <| Matrix.ext fun i j => by
+    have hij : ((a.1 i j : ℤ) : ℤ_[2]) = ((b.1 i j : ℤ) : ℤ_[2]) := by
+      simpa [sl3ZToPadic, Matrix.SpecialLinearGroup.map_apply_coe] using
+        congrArg (fun x : SL3Z2 => x.1 i j) h
+    exact Int.cast_injective hij
 
 lemma modPow2PadicHom_comp_sl3ZToPadic (k : ℕ) :
     (modPow2PadicHom k).comp sl3ZToPadic = modPow2Hom k := by
   ext g i j
-  simp [modPow2PadicHom, modPow2Hom, modNHom, sl3ZToPadic,
-    Matrix.SpecialLinearGroup.map_apply_coe]
+  simp [modPow2PadicHom, modPow2Hom, modNHom, sl3ZToPadic, Matrix.SpecialLinearGroup.map_apply_coe]
 
 /-- Embedding `H₀ ↪ H0Padic`. -/
 noncomputable def h0ToPadic : H0 →* H0Padic where
   toFun g := ⟨sl3ZToPadic g.1, by
     change modPow2PadicHom 2 (sl3ZToPadic g.1) ∈ V4Mod4
     have h := congrFun (congrArg DFunLike.coe (modPow2PadicHom_comp_sl3ZToPadic 2)) g.1
-    simp only [MonoidHom.coe_comp, Function.comp_apply] at h
-    rw [h]
-    exact g.2⟩
+    simpa [MonoidHom.coe_comp, Function.comp_apply] using h.symm ▸ g.2⟩
   map_one' := Subtype.ext (map_one sl3ZToPadic)
   map_mul' a b := Subtype.ext (map_mul sl3ZToPadic a.1 b.1)
 
-lemma h0ToPadic_injective : Function.Injective h0ToPadic := by
-  intro a b h
-  exact Subtype.ext (sl3ZToPadic_injective (congrArg Subtype.val h))
+lemma h0ToPadic_injective : Function.Injective h0ToPadic := fun _ _ h =>
+  Subtype.ext (sl3ZToPadic_injective (congrArg Subtype.val h))
 
 /-- `H₀` is torsion-free of finite index in `SL₃(ℤ)` with `[H₀ : Γ(4)] = 4`. -/
 theorem h0_finiteIndex_and_torsionFree_proved :
     H0.FiniteIndex ∧ IsMulTorsionFree H0 ∧ ((Gamma 4).subgroupOf H0).index = 4 := by
-  have hGamma4_le : Gamma 4 ≤ H0 := by
-    intro g hg
-    change modNHom 4 g ∈ V4Mod4
-    rw [show modNHom 4 g = 1 from hg]
-    exact V4Mod4.one_mem
-  have hGamma4_fin : (Gamma 4).FiniteIndex := by
-    have : Finite (SL3Z ⧸ Gamma 4) :=
-      Finite.of_equiv _ (QuotientGroup.quotientKerEquivRange (modNHom 4)).symm.toEquiv
-    exact ⟨Nat.card_pos.ne'⟩
-  have hfin : H0.FiniteIndex := Subgroup.finiteIndex_of_le hGamma4_le
-  have htf : IsMulTorsionFree H0 := by
-    have hpad := h0Padic_torsionFree_proved
-    apply isMulTorsionFree_of_pow_eq_one
-    intro g n hn hgn
-    apply h0ToPadic_injective
-    rw [map_one]
-    have hpow : (h0ToPadic g) ^ n = (1 : H0Padic) ^ n := by rw [← map_pow, hgn, map_one, one_pow]
-    exact hpad.eq_of_pow_eq_pow_of_commute hn.ne' (Commute.one_right _) hpow
-  -- Index `[H₀ : Γ(4)] = |V4Mod4| = 4`.
   let φ : H0 →* V4Mod4 := ((modNHom 4).comp H0.subtype).codRestrict V4Mod4 fun g => g.2
-  have hker : φ.ker = (Gamma 4).subgroupOf H0 := by
-    ext g
-    exact Subtype.ext_iff
-  have hsurj : Function.Surjective φ := by
-    intro v
+  have hsurj : Function.Surjective φ := fun v => by
     obtain ⟨g, hg⟩ := modNHom_surjective 4 (by decide) v.1
-    refine ⟨⟨g, by change modNHom 4 g ∈ V4Mod4; rw [hg]; exact v.2⟩, Subtype.ext hg⟩
+    exact ⟨⟨g, by change modNHom 4 g ∈ V4Mod4; rw [hg]; exact v.2⟩, Subtype.ext hg⟩
+  have hker : φ.ker = (Gamma 4).subgroupOf H0 := by ext g; exact Subtype.ext_iff
   have hcard_idx : ((Gamma 4).subgroupOf H0).index = Nat.card V4Mod4 := by
     rw [← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj]
     exact Nat.card_congr (Subgroup.topEquiv (G := V4Mod4)).toEquiv
-  -- Compute `Nat.card V4Mod4 = 4` via explicit equivalence with `Fin 4`.
-  let e0 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 4) := ⟨v0Mat, by rw [Matrix.det_fin_three]; decide⟩
-  let e1 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 4) := ⟨v1Mat, by rw [Matrix.det_fin_three]; decide⟩
-  let e2 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 4) := ⟨v2Mat, by rw [Matrix.det_fin_three]; decide⟩
-  let e3 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 4) := ⟨v3Mat, by rw [Matrix.det_fin_three]; decide⟩
   let f : Fin 4 → V4Mod4
-    | 0 => ⟨e0, Or.inl rfl⟩
-    | 1 => ⟨e1, Or.inr (Or.inl rfl)⟩
-    | 2 => ⟨e2, Or.inr (Or.inr (Or.inl rfl))⟩
-    | 3 => ⟨e3, Or.inr (Or.inr (Or.inr rfl))⟩
-  have hf_bij : Function.Bijective f := by
-    constructor
-    · intro i j hij
-      have hm : (f i).1.1 = (f j).1.1 := congrArg (fun x : V4Mod4 => x.1.1) hij
-      fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; revert hm; decide)
-    · rintro ⟨w, h0 | h1 | h2 | h3⟩
-      · exact ⟨0, Subtype.ext (Subtype.ext h0.symm)⟩
-      · exact ⟨1, Subtype.ext (Subtype.ext h1.symm)⟩
-      · exact ⟨2, Subtype.ext (Subtype.ext h2.symm)⟩
-      · exact ⟨3, Subtype.ext (Subtype.ext h3.symm)⟩
+    | 0 => ⟨⟨v0Mat, by rw [Matrix.det_fin_three]; decide⟩, Or.inl rfl⟩
+    | 1 => ⟨⟨v1Mat, by rw [Matrix.det_fin_three]; decide⟩, Or.inr (Or.inl rfl)⟩
+    | 2 => ⟨⟨v2Mat, by rw [Matrix.det_fin_three]; decide⟩, Or.inr (Or.inr (Or.inl rfl))⟩
+    | 3 => ⟨⟨v3Mat, by rw [Matrix.det_fin_three]; decide⟩, Or.inr (Or.inr (Or.inr rfl))⟩
+  have hf_bij : Function.Bijective f := ⟨fun i j hij => by
+    have hm := congrArg (fun x : V4Mod4 => x.1.1) hij
+    fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; revert hm; decide),
+    by rintro ⟨w, h0 | h1 | h2 | h3⟩
+       · exact ⟨0, Subtype.ext (Subtype.ext h0.symm)⟩
+       · exact ⟨1, Subtype.ext (Subtype.ext h1.symm)⟩
+       · exact ⟨2, Subtype.ext (Subtype.ext h2.symm)⟩
+       · exact ⟨3, Subtype.ext (Subtype.ext h3.symm)⟩⟩
   have hcard4 : Nat.card V4Mod4 = 4 := by
-    rw [← Nat.card_congr (Equiv.ofBijective f hf_bij)]
-    simp
-  exact ⟨hfin, htf, hcard_idx.trans hcard4⟩
+    rw [← Nat.card_congr (Equiv.ofBijective f hf_bij)]; simp
+  exact ⟨SL3UP.h0_finiteIndex, SL3UP.h0_torsionFree, hcard_idx.trans hcard4⟩
 
 /-- For every `k ≥ 2`, `H₀` and `H0Padic` have the same reduction modulo `2^k`. -/
 theorem h0_dense_mod_pow_two_proved (k : ℕ) (hk : 2 ≤ k) :
@@ -1044,26 +723,21 @@ theorem h0_dense_mod_pow_two_proved (k : ℕ) (hk : 2 ≤ k) :
     refine ⟨sl3ZToPadic g, ?_, ?_⟩
     · change modPow2PadicHom 2 (sl3ZToPadic g) ∈ V4Mod4
       have h := congrFun (congrArg DFunLike.coe (modPow2PadicHom_comp_sl3ZToPadic 2)) g
-      simp only [MonoidHom.coe_comp, Function.comp_apply] at h
-      rw [h]
-      exact hg
-    · have h := congrFun (congrArg DFunLike.coe (modPow2PadicHom_comp_sl3ZToPadic k)) g
-      simpa [MonoidHom.coe_comp, Function.comp_apply] using h
+      simpa [MonoidHom.coe_comp, Function.comp_apply] using h.symm ▸ hg
+    · exact congrFun (congrArg DFunLike.coe (modPow2PadicHom_comp_sl3ZToPadic k)) g
   · rintro x ⟨y, hy, rfl⟩
-    obtain ⟨g, hg⟩ := modNHom_surjective (2 ^ k) (Nat.one_le_two_pow) (modPow2PadicHom k y)
+    obtain ⟨g, hg⟩ := modNHom_surjective (2 ^ k) Nat.one_le_two_pow (modPow2PadicHom k y)
     refine ⟨g, ?_, hg⟩
     change modNHom 4 g ∈ V4Mod4
     let red := Matrix.SpecialLinearGroup.map (n := Fin 3)
       (ZMod.castHom (pow_dvd_pow 2 hk) (ZMod (2 ^ 2)))
-    have hred1 : red (modPow2Hom k g) = modNHom 4 g := by
-      apply Subtype.ext; ext i j
+    have hred1 : red (modPow2Hom k g) = modNHom 4 g := Subtype.ext <| Matrix.ext fun i j => by
       change ZMod.castHom (pow_dvd_pow 2 hk) (ZMod (2 ^ 2)) ((g.1 i j : ℤ) : ZMod (2 ^ k)) =
         ((g.1 i j : ℤ) : ZMod 4)
       rw [map_intCast]
-    have hred2 : red (modPow2PadicHom k y) = modPow2PadicHom 2 y := by
-      have hcomp := PadicInt.zmod_cast_comp_toZModPow (p := 2) 2 k hk
-      apply Subtype.ext; ext i j
-      exact congrFun (congrArg DFunLike.coe hcomp) (y.1 i j)
+    have hred2 : red (modPow2PadicHom k y) = modPow2PadicHom 2 y :=
+      Subtype.ext <| Matrix.ext fun i j =>
+        congrFun (congrArg DFunLike.coe (PadicInt.zmod_cast_comp_toZModPow (p := 2) 2 k hk)) (y.1 i j)
     rw [← hred1, show modPow2Hom k g = modPow2PadicHom k y from hg, hred2]
     exact hy
 

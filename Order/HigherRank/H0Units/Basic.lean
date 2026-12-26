@@ -88,23 +88,9 @@ def witnessSL3 (i : Fin 12) : SL3Z :=
 
 /-- Each witness matrix lies in `H₀`. -/
 theorem witnessSL3_mem_h0 (i : Fin 12) : witnessSL3 i ∈ H0 := by
-  change (modNHom 4 (witnessSL3 i)).1 = v0Mat ∨
-    (modNHom 4 (witnessSL3 i)).1 = v1Mat ∨
-    (modNHom 4 (witnessSL3 i)).1 = v2Mat ∨
-    (modNHom 4 (witnessSL3 i)).1 = v3Mat
-  fin_cases i
-  · exact Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide))
-  · exact Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide))
-  · exact Or.inr (Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
-  · exact Or.inr (Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
-  · exact Or.inr (Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
-  · exact Or.inr (Or.inr (Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
-  · exact Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)
-  · exact Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)
-  · exact Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)
-  · exact Or.inl (by ext r c; fin_cases r <;> fin_cases c <;> decide)
-  · exact Or.inr (Or.inr (Or.inr (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
-  · exact Or.inr (Or.inr (Or.inr (by ext r c; fin_cases r <;> fin_cases c <;> decide)))
+  change (modNHom 4 (witnessSL3 i)).1 = v0Mat ∨ (modNHom 4 (witnessSL3 i)).1 = v1Mat ∨
+    (modNHom 4 (witnessSL3 i)).1 = v2Mat ∨ (modNHom 4 (witnessSL3 i)).1 = v3Mat
+  fin_cases i <;> decide
 
 /-- The `12` witness elements as elements of `H₀`. -/
 def witnessElem (i : Fin 12) : H0 :=
