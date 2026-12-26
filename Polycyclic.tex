@@ -290,6 +290,504 @@ contain no \term{sorry} and no \term{native\_decide}. The modules pass kernel
 replay with \term{leanchecker}. Corollary~\ref{polyz}, the comparison with the
 literature and the remarks on effectiveness are paper arguments.
 
+\section{Beyond virtually polycyclic groups: finite Hirsch length}\label{sec:amen}
+
+The proof of Theorem~\ref{main} uses polycyclicity in three places: every
+subgroup is finitely generated, the torsion-free solvable finite-index subgroup
+admits a finite-index subgroup with nilpotent commutator, and the nilpotent
+kernel $N$ of the two-stage navigation game is finitely generated so that the
+word-collection tracking lemma applies to it. In fact none of these requires
+polycyclicity. What the argument genuinely uses is that the derived factors of
+the solvable subgroup have finite torsion-free rank, so that the ambient
+abelianized kernel $N_{\mathrm{ab}}\otimes\R$ is finite-dimensional. Once the
+finite menu of moves is constructed in that space, its finitely many increments
+generate a finitely generated nilpotent subgroup $N_0\le N$ whose rationalized
+abelianization maps isomorphically onto $N_{\mathrm{ab}}\otimes\mathbb{Q}$.
+Tracking then runs inside $N_0$, never asking $N$ itself to be finitely
+generated.
+
+This section extends Theorem~\ref{main} to all virtually solvable groups of
+finite Hirsch length, exhibits an explicit $2$-generated rational matrix group
+$\Gamma_3\le\mathrm{GL}_3(\mathbb{Q})$ outside the virtually polycyclic class
+that fails \up, records the paper corollary for elementary amenable groups of
+finite Hirsch length via Hillman and Linnell~\cite{hl}, and explains why the
+same mechanism meets an exact dimension barrier at infinite Hirsch length. All
+ten main algebraic statements and three accompanying structural facts on
+$\Gamma_3$ are kernel-checked in Lean~4 under \term{Order/Amen/} in the
+namespace \term{AmenUP.Proved}, built on Mathlib and the shared
+\term{Collision} library, using only the standard axioms.
+
+\subsection{Definitions and main equivalence}
+
+An abelian group $A$ has \emph{finite torsion-free rank} if
+$\mathbb{Q}\otimes_{\Z} A$ is finite-dimensional over $\mathbb{Q}$
+(\term{AmenUP.\allowbreak HasFiniteTorsionFreeRank}). A group $H$ is \emph{solvable of
+finite Hirsch length} if it is solvable and every derived factor
+$H^{(n)}/H^{(n+1)}\cong (H^{(n)})_{\mathrm{ab}}$ has finite torsion-free rank
+(\term{AmenUP.\allowbreak IsSolvableFiniteHirsch}). A group $G$ is \emph{virtually solvable
+of finite Hirsch length} if it contains a finite-index subgroup that is solvable
+of finite Hirsch length (\term{AmenUP.\allowbreak IsVirtuallySolvableFiniteHirsch}). For
+virtually polycyclic groups this recovers the ordinary Hirsch length, while the
+wider class includes solvable-by-finite minimax groups, groups of finite
+Pr\"ufer rank, and non-Noetherian metabelian groups such as
+$\Z[1/3]^2\cdot D_\infty$.
+
+\begin{theorem}[Finite Hirsch length equivalence]\label{thm:amen-main}
+{\normalfont\small(\term{AmenUP.\allowbreak Proved.\allowbreak up\_\allowbreak implies\_\allowbreak locallyIndicable\_\allowbreak of\_\allowbreak virtually\-Solvable\-Finite\-Hirsch},
+\term{AmenUP.\allowbreak Proved.\allowbreak equivalences\_\allowbreak of\_\allowbreak virtually\-Solvable\-Finite\-Hirsch})}
+Let $G$ be a virtually solvable group of finite Hirsch length. Then the
+following are equivalent:
+\begin{enumerate}
+\item[(i)] $G$ has unique products;
+\item[(ii)] $G$ is diffuse;
+\item[(iii)] $G$ is left-orderable;
+\item[(iv)] $G$ is locally indicable.
+\end{enumerate}
+\end{theorem}
+
+The implications (iv)$\Rightarrow$(iii)$\Rightarrow$(ii)$\Rightarrow$(i) hold
+in every group (Section~1). For the converse, suppose $G$ has \up. Then $G$ is
+torsion-free, and any nontrivial finitely generated subgroup $K\le G$ is again
+torsion-free, virtually solvable of finite Hirsch length, and has \up. If $K$
+admits no surjection onto $\Z$, then $K_{\mathrm{ab}}$ is finite. As in
+Theorem~\ref{obstruction}, it suffices to rule out \up\ for every nontrivial
+finitely generated torsion-free virtually solvable group $K$ of finite Hirsch
+length with finite abelianization.
+
+Three ingredients replace the polycyclic hypotheses of Section~2: a
+finite-index nilpotent-commutator theorem without polycyclicity
+(Theorem~\ref{thm:amen-nilcomm}), a fixed-series Hirsch rank minimization
+producing a nilpotent kernel with no invariant homomorphisms to $\R$, and the
+delayed finitely generated subgroup closure lemma
+(Lemma~\ref{lem:amen-delayed}) feeding into the abstract finite-rank
+obstruction (Theorem~\ref{thm:amen-obstruction}).
+
+\subsection{The finite-index nilpotent commutator theorem}
+
+In a virtually polycyclic group, finding a finite-index subgroup with nilpotent
+commutator uses polycyclic series directly. For a torsion-free virtually
+solvable group of finite Hirsch length, the derived factors need not be finitely
+generated and quotients can acquire periodic torsion. The replacement combines
+Minkowski's bound on finite subgroups of $\mathrm{GL}_r(\mathbb{Q})$, Schur's
+theorem on central-by-finite commutators, and an elementary form of Mal'cev
+triangularization that uses neither Zariski topology nor finite generation.
+
+\begin{theorem}[Finite-index nilpotent commutator]\label{thm:amen-nilcomm}
+{\normalfont\small(\term{AmenUP.\allowbreak Proved.\allowbreak exists\_\allowbreak finiteIndex\_\allowbreak nilpotent\_\allowbreak commutator})}
+Every torsion-free virtually solvable group $G$ of finite Hirsch length contains
+a normal subgroup $H\trianglelefteq G$ of finite index whose commutator subgroup
+$[H,H]$ is nilpotent.
+\end{theorem}
+
+\begin{proof}
+Passing to the normal core of a finite-index solvable subgroup of finite Hirsch
+length, we may work inside a normal solvable subgroup $P\trianglelefteq G$ of
+finite index and prove by induction on the derived length $d$ of $P$ that any
+solvable group $P$ of finite Hirsch length with trivial periodic radical
+$\tau(P)=1$ has a normal finite-index subgroup $H_0\trianglelefteq P$ with
+$[H_0,H_0]$ nilpotent; passing once more to the normal core of $H_0$ in $G$
+yields $H\trianglelefteq G$.
+
+For $d=0$ there is nothing to prove. Suppose $d\ge 1$ and let $A=P^{(d-1)}$ be
+the last nontrivial derived subgroup. Then $A$ is torsion-free abelian of finite
+rank $r=\dim_{\mathbb{Q}}(A\otimes_{\Z}\mathbb{Q})$. Let $T\trianglelefteq P$ be
+the preimage of the periodic radical $\tau(P/A)$ of $P/A$, which is the join of
+all normal periodic subgroups of $P/A$. Because every periodic solvable group is
+locally finite, $T/A$ is locally finite and $\tau(P/T)=1$.
+
+Conjugation by $T$ on $A$ induces a homomorphism
+$\rho\colon T/A\to\mathrm{GL}(A\otimes_{\Z}\mathbb{Q})\cong\mathrm{GL}_r(\mathbb{Q})$.
+Any finitely generated subgroup $F\le\rho(T/A)$ is finite, so it stabilizes a
+free $\Z$-lattice in $\mathbb{Q}^r$ (for example, the sum of its translates of
+$\Z^r$) and embeds in $\mathrm{GL}_r(\Z)$. A $3$-adic valuation check shows
+that the congruence kernel $\ker(\mathrm{GL}_r(\Z)\to\mathrm{GL}_r(\Z/3\Z))$ is
+torsion-free, so $|F|\le|\mathrm{GL}_r(\Z/3\Z)|\le 3^{r^2}$ (Minkowski's bound).
+Since every finitely generated subgroup of $\rho(T/A)$ has order bounded by
+$3^{r^2}$, the entire image $\rho(T/A)$ is finite. Its preimage $C=C_T(A)$
+therefore has finite index in $T$, is normal in $P$, and satisfies
+$A\le Z(C)$ with $C/A$ locally finite. Every finitely generated subgroup
+$C_1\le C$ is central-by-finite, so $[C_1,C_1]$ is finite by Schur's transfer
+theorem~\cite{schur}; hence $[C,C]$ is a normal periodic subgroup of $P$ and
+must be trivial because $\tau(P)=1$. Thus $C$ is torsion-free abelian of finite
+rank $r$, and $T/C$ is finite.
+
+The quotient $P/T$ has smaller derived length, finite Hirsch length, and
+$\tau(P/T)=1$. By induction, $P/T$ contains a normal finite-index subgroup
+$H_1/T$ with nilpotent commutator. Intersecting $H_1$ with the centralizer
+$C_P(T/C)$ produces a normal finite-index subgroup $H_2\trianglelefteq P$ such
+that $T/C$ is central in $H_2/C$, so $[H_2,H_2]C/C$ is central-by-nilpotent and
+hence nilpotent. Finally, the solvable group $H_2$ acts on the
+$r$-dimensional complex vector space $C\otimes_{\Z}\C$. By elementary Mal'cev
+triangularization~\cite{malcev} (proved directly without Zariski topology or
+finite generation by observing that on a minimal finite-index invariant
+subspace, any subgroup $B$ with scalar commutators $[B,B]\subseteq\C^\times I$
+has linearly independent coset representatives for its projective center $Z$,
+bounding $[B:Z]\le(\dim V)^2$), a normal finite-index subgroup
+$H_0\trianglelefteq H_2$ stabilizes a complete flag on $C\otimes_{\Z}\C$. Then
+$[H_0,H_0]$ acts unipotently on $C$ and is nilpotent modulo $C$, which forces
+$[H_0,H_0]$ to be nilpotent.
+\end{proof}
+
+\subsection{Delayed finitely generated subgroup closure}
+
+To remove the finite-generation hypothesis on the nilpotent kernel $N$ in the
+second stage of the amenable replacement game, we isolate a purely algebraic
+fact about rationalized abelianizations of nilpotent groups. Given a subgroup
+$N_0\le N$, let
+\[
+  \iota_{N_0,\mathbb{Q}}\colon
+  \mathbb{Q}\otimes_{\Z}(N_0)_{\mathrm{ab}}
+  \longrightarrow
+  \mathbb{Q}\otimes_{\Z} N_{\mathrm{ab}}
+\]
+denote the induced $\mathbb{Q}$-linear map (\term{AmenUP.abelianizationRatMap}).
+
+\begin{lemma}[Delayed subgroup closure]\label{lem:amen-delayed}
+{\normalfont\small(\term{AmenUP.\allowbreak Proved.\allowbreak nilpotent\_\allowbreak subgroup\_\allowbreak abelianization\-RatMap\_\allowbreak bijective})}
+Let $N$ be any nilpotent group and let $N_0\le N$ be any subgroup. If
+$\iota_{N_0,\mathbb{Q}}$ is surjective, then $\iota_{N_0,\mathbb{Q}}$ is
+bijective.
+\end{lemma}
+
+No finite-generation, finite-rank, or torsion-freeness hypothesis is needed on
+$N$ or $N_0$.
+
+\begin{proof}
+Write $L_k(N)$ for the lower central series of $N$, with $L_0(N)=N$,
+$L_{k+1}(N)=[L_k(N),N]$, and $L_c(N)=1$ for the nilpotency class $c$ of $N$.
+Every element of $\mathbb{Q}\otimes_{\Z} M$ for an abelian group $M$ is a
+single pure tensor $(1/d)\otimes m$, and $1\otimes m=0$ if and only if $m$ has
+finite order. Surjectivity of $\iota_{N_0,\mathbb{Q}}$ therefore means that
+every $x\in N$ admits an integer $d\ge 1$ and $x_0\in N_0$ with
+$x^d\equiv x_0\pmod{L_1(N)}$.
+
+We first show by induction on $k\ge 0$ that every $g\in L_k(N)$ has a positive
+power congruent to an element of $L_k(N_0)$ modulo $L_{k+1}(N)$. The base case
+$k=0$ is the surjectivity hypothesis. For the step $k\to k+1$, it suffices to
+treat commutator generators $[a,b]$ with $a\in L_k(N)$ and $b\in N$, since
+$L_{k+1}(N)/L_{k+2}(N)$ is abelian. By the induction hypothesis and the base
+case, there are integers $m,n\ge 1$ and elements $a_0\in L_k(N_0)$, $b_0\in N_0$
+with $a^m\equiv a_0\pmod{L_{k+1}(N)}$ and $b^n\equiv b_0\pmod{L_1(N)}$. Because
+the commutator bracket induces a bi-additive map
+$(L_k(N)/L_{k+1}(N))\times(N/L_1(N))\to L_{k+1}(N)/L_{k+2}(N)$, we obtain
+\[
+  [a,b]^{mn}\equiv [a^m,b^n]\equiv [a_0,b_0]\pmod{L_{k+2}(N)},
+\]
+with $[a_0,b_0]\in L_{k+1}(N_0)$.
+
+Next, for each fixed $k$, we show by induction on $j\ge k+1$ that every
+$g\in L_k(N)$ has a positive power congruent to an element of $L_k(N_0)$ modulo
+$L_j(N)$. The case $j=k+1$ was just proved. Given
+$g^r = h z$ with $r\ge 1$, $h\in L_k(N_0)$, and $z\in L_j(N)$, the previous
+paragraph yields $s\ge 1$ and $z_0\in L_j(N_0)\le L_k(N_0)$ with
+$z^s\equiv z_0\pmod{L_{j+1}(N)}$. Passing to the quotient $N/L_{j+1}(N)$, the
+image of $z$ lies in the central subgroup $L_j(N)/L_{j+1}(N)$ and commutes with
+$h$, so
+\[
+  g^{rs} = (hz)^s \equiv h^s z^s \equiv h^s z_0 \pmod{L_{j+1}(N)},
+\]
+with $h^s z_0\in L_k(N_0)$. Taking $j=c$ shows that every $g\in L_k(N)$ has a
+positive power in $L_k(N_0)$.
+
+Applying this at $k=1$ proves that every $g\in N_0\cap[N,N]$ has a positive
+power in $[N_0,N_0]$. Thus the kernel of the natural map
+$(N_0)_{\mathrm{ab}}\to N_{\mathrm{ab}}$ is periodic, so tensoring with
+$\mathbb{Q}$ makes $\iota_{N_0,\mathbb{Q}}$ injective.
+\end{proof}
+
+Notice that taking $N_0=1$ and $k=0$ in the proof gives an immediate bonus:
+every nontrivial torsion-free nilpotent group has nontrivial rationalized
+abelianization.
+
+\begin{theorem}[Abstract finite-rank obstruction]\label{thm:amen-obstruction}
+{\normalfont\small(\term{AmenUP.\allowbreak Proved.\allowbreak not\_\allowbreak uniqueProds\_\allowbreak of\_\allowbreak nilpotent\_\allowbreak by\_\allowbreak nilpotent})}
+Let $G$ be a nontrivial finitely generated torsion-free group with finite
+abelianization. Suppose $N\le H$ are normal subgroups of $G$ with $[G:H]<\infty$
+such that $N$ and $H/N$ are nilpotent, $N_{\mathrm{ab}}$ has finite
+torsion-free rank, and for every normal finite-index subgroup
+$J\trianglelefteq G$ with $J\le H$ there is no nonzero $J$-invariant
+homomorphism $N\to\R$. Then $G$ does not have unique products.
+\end{theorem}
+
+\begin{proof}
+If $N=1$, then $H$ is finitely generated nilpotent (by Schreier's lemma, as a
+finite-index subgroup of $G$), so $G$ is virtually polycyclic and
+Theorem~\ref{obstruction} applies directly. Suppose $N\ne 1$. By the remark
+after Lemma~\ref{lem:amen-delayed}, $V=\R\otimes_{\Z} N_{\mathrm{ab}}$ has
+finite positive dimension $r\ge 1$. Pick elements $g_1,\dots,g_r\in N$ whose
+pure tensors $1\otimes\bar g_i$ form a $\mathbb{Q}$-basis of
+$\mathbb{Q}\otimes_{\Z} N_{\mathrm{ab}}$, hence an $\R$-basis of $V$. These
+lifts play the role of a horizontal coordinate grid in $N$, allowing us to
+approximate any vector $mw\in V$ within $O(1)$ by an element
+$n_m\in\langle g_1,\dots,g_r\rangle\le N$.
+
+Since $G$ is virtually nilpotent-by-nilpotent, $G$ is amenable, so the finite
+replacement framework and colouring lemma of Section~2 apply unchanged. In
+Stage~1, $L=H/N$ is finitely generated nilpotent (being a quotient of the
+finitely generated group $H$) and transfer from finite abelianization of $G$
+rules out nonzero $G$-invariant covectors on $L_{\mathrm{ab}}\otimes\R$. Thus
+Stage~1 runs verbatim on $Q=G/N$ and produces a finite nonempty set
+$D_0\subset Q$ together with return trees in $G$ returning every point of $Q$
+into $D_0$.
+
+In Stage~2, $H$ acts linearly on $V$ through the nilpotent quotient $L=H/N$.
+Using elementary Mal'cev triangularization and real invariant-plane extraction
+on $V$, we obtain a normal finite-index subgroup $J\trianglelefteq G$ contained
+in $H$ and a $G$-invariant flag $0=V_0<V_1<\cdots<V_t=V$ whose layers decompose
+into similarity blocks for $J$. Because no nonzero $J$-invariant homomorphism
+$N\to\R$ exists and $J/(J\cap N)\le L$ is nilpotent, no eigencharacter of $J$ on
+$V_{\C}$ is trivial. Descending the flag layer by layer and covering the compact
+unit sphere of $V^*$ by finitely many closed sectors, we apply the colouring
+lemma, the rotation and scaling estimates, and the fixed Stage~1 quotient return
+trees exactly as in Section~2. Compactness extracts a finite menu of moves
+$(n,i)\mapsto(na,j)$ on $N\times D_0$ such that for every $i\in D_0$ and every
+nonzero covector $\theta\in V^*$, some available choice satisfies
+$\theta(v(a))>0$ on every branch of its move tree, where $v\colon N\to V$ is the
+natural map.
+
+Now delayed subgroup closure enters. Let $\mathcal{A}\subset N$ be the finite
+set of all increments $a\in N$ occurring across this finite menu, and put
+$N_0=\langle\mathcal{A}\rangle\le N$. Then $N_0$ is finitely generated and
+nilpotent. If the image of $\iota_{N_0,\mathbb{Q}}$ were a proper
+$\mathbb{Q}$-subspace of $\mathbb{Q}\otimes_{\Z} N_{\mathrm{ab}}$, then
+$v(N_0)$ would lie in a proper real hyperplane of $V$; any nonzero covector
+$\theta\in V^*$ vanishing on that hyperplane would satisfy $\theta(v(a))=0$ for
+every $a\in\mathcal{A}$, contradicting the strict positivity of the winning
+menu. Therefore $\iota_{N_0,\mathbb{Q}}$ is surjective. By
+Lemma~\ref{lem:amen-delayed}, $\iota_{N_0,\mathbb{Q}}$ is bijective, so
+$(N_0)_{\mathrm{ab}}\otimes\R\xrightarrow{\sim} V$ is a linear isomorphism.
+Every move in the finite menu keeps the $N$-coordinate inside $N_0$, so pulling
+the menu back along this isomorphism feeds directly into the finitely generated
+nilpotent word-collection tracking lemma of Section~2 on $N_0\times D_0$. That
+produces a finite nonempty trapped set of centres in $G$, and hence a pair of
+finite nonempty subsets of $G$ with no unique product.
+\end{proof}
+
+To deduce Theorem~\ref{thm:amen-main} from Theorems~\ref{thm:amen-nilcomm}
+and~\ref{thm:amen-obstruction}, let $K$ be a nontrivial finitely generated
+torsion-free virtually solvable group of finite Hirsch length with finite
+abelianization. Fix a normal finite-index solvable subgroup $P\trianglelefteq K$
+of derived length $d$ and finite Hirsch length. For any subgroup $A\le P$,
+define its \emph{fixed-series Hirsch rank}
+\[
+  \mathrm{rank}_P(A) =
+  \sum_{i=0}^{d-1}
+  \dim_{\mathbb{Q}}\operatorname{span}_{\mathbb{Q}}
+  \Bigl(\operatorname{im}\bigl(A\cap P^{(i)}\to
+  \mathbb{Q}\otimes_{\Z}(P^{(i)})_{\mathrm{ab}}\bigr)\Bigr) \in \mathbb{N}.
+\]
+A descending induction on $i$ from $d$ down to $0$ shows that whenever
+$B\le A\le P$ with $B$ normal in $P$ and $\mathrm{rank}_P(B)=\mathrm{rank}_P(A)$,
+the quotient $A/B$ is periodic (every element of $A$ has a positive power in
+$B$). By Theorem~\ref{thm:amen-nilcomm}, there exists a normal finite-index
+subgroup $H\trianglelefteq K$ contained in $P$ with $[H,H]$ nilpotent. Over all
+pairs $(H,s)$ with $H\trianglelefteq K$ of finite index, $H\le P$, $[H,H]$
+nilpotent, and $s\ge 1$ (using $L_1(H)=[H,H]$), choose one minimizing
+$\mathrm{rank}_P(L_s(H))$, and set $N=L_s(H)$. Then $N\le [H,H]$ is nilpotent
+of finite abelianization rank, $H/N$ is nilpotent, and for every normal
+finite-index subgroup $J\trianglelefteq K$ contained in $H$, the chain
+$L_{s+1}(J)\le [J,N]\le N=L_s(H)$ forces
+$\mathrm{rank}_P([J,N])=\mathrm{rank}_P(N)$ by minimality. Hence $N/[J,N]$ is
+periodic, so every $J$-invariant homomorphism $N\to\R$ vanishes on $[J,N]$ and
+must be zero. Theorem~\ref{thm:amen-obstruction} then proves that $K$ fails
+\up, completing the proof of Theorem~\ref{thm:amen-main}.
+
+\subsection{A \texorpdfstring{$2$}{2}-generated non-polycyclic witness: \texorpdfstring{$\Gamma_3\le\mathrm{GL}_3(\mathbb{Q})$}{Gamma3 <= GL3(Q)}}
+
+To confirm that Theorem~\ref{thm:amen-main} genuinely reaches beyond virtually
+polycyclic groups, and cannot be recovered on subgroups by applying
+Theorem~\ref{main}, we exhibit an explicit $2$-generated rational matrix group.
+Define the two affine reflections in $\mathrm{GL}_3(\mathbb{Q})$
+\[
+  r = \begin{pmatrix} 1 & 0 & 1/2 \\ 0 & -1 & 0 \\ 0 & 0 & 1 \end{pmatrix},
+  \qquad
+  s = \begin{pmatrix} 5/3 & 8/3 & 2 \\ -2/3 & -5/3 & -1/2 \\ 0 & 0 & 1 \end{pmatrix},
+\]
+and let $\Gamma_3=\langle r,s\rangle\le\mathrm{GL}_3(\mathbb{Q})$
+(\term{AmenUP.\allowbreak Gamma3}).
+
+\begin{theorem}[Properties of $\Gamma_3$]\label{thm:amen-gamma3}
+{\normalfont\small(\term{AmenUP.\allowbreak Proved.\allowbreak gamma3\_\allowbreak torsionFree},
+\term{gamma3\_\allowbreak virtually\-Solvable\-Finite\-Hirsch},
+\term{gamma3\_\allowbreak finite\_\allowbreak abelianization},
+\term{gamma3\_\allowbreak fg\_\allowbreak commutator},
+\term{gamma3\_\allowbreak not\_\allowbreak fg\_\allowbreak second\_\allowbreak derived},
+\term{gamma3\_\allowbreak not\_\allowbreak noetherian},
+\term{gamma3\_\allowbreak every\_\allowbreak noetherian\_\allowbreak subgroup\_\allowbreak locally\-Indicable},
+\term{gamma3\_\allowbreak not\_\allowbreak uniqueProds})}
+The $2$-generated group $\Gamma_3\le\mathrm{GL}_3(\mathbb{Q})$ satisfies the
+following properties.
+\begin{enumerate}
+\item $\Gamma_3$ is torsion-free and virtually solvable of finite Hirsch length
+(in fact, virtually metabelian of Hirsch length $3$, containing an index-$2$
+subgroup isomorphic to $\Z[1/3]^2\rtimes\Z$).
+\item The abelianization $(\Gamma_3)_{\mathrm{ab}}$ is finite (of order dividing
+$16$, and in fact $\Z/4\Z\times\Z/4\Z$).
+\item The first derived subgroup $\Gamma_3'=[\Gamma_3,\Gamma_3]$ is finitely
+generated, whereas the second derived subgroup $\Gamma_3''=\Gamma_3^{(2)}$ is
+not finitely generated. In particular, $\Gamma_3$ is not Noetherian and not
+virtually polycyclic.
+\item Every Noetherian (equivalently, every virtually polycyclic) subgroup of
+$\Gamma_3$ is locally indicable.
+\item $\Gamma_3$ does not have unique products.
+\end{enumerate}
+\end{theorem}
+
+The geometry of $\Gamma_3$ is easiest to see in the eigenbasis of the
+hyperbolic linear part. The linear parts $R,S\in\mathrm{GL}_2(\Z[1/3])$ of $r$
+and $s$ are reflections whose product
+$T=RS=\bigl(\begin{smallmatrix} 5/3 & 8/3 \\ 2/3 & 5/3 \end{smallmatrix}\bigr)$
+has trace $10/3$ and determinant $1$, hence eigenvalues $3$ and $1/3$.
+Conjugating into the eigenbasis of $T$ places $\Gamma_3$ in monomial affine
+form: the determinant-$1$ subgroup $H\trianglelefteq\Gamma_3$ of index $2$
+consists of matrices with diagonal linear part $\mathrm{diag}(3^k, 3^{-k})$
+and translation in $\Z[1/3]^2$, while the determinant-$(-1)$ coset swaps the
+two eigenlines with linear part $\bigl(\begin{smallmatrix} 0 & 3^k \\ 3^{-k} & 0 \end{smallmatrix}\bigr)$.
+The squares $r^2$ and $s^2$ are pure translations by $(1,0)$ and $(4,-1)$,
+generating $\Z^2$, and the identities
+$T(1,0)+T^{-1}(1,0)-3(1,0)=(1/3,0)$ and $T(1,0)-T^{-1}(1,0)-(0,1)=(0,1/3)$
+show that the normal closure of $\{r^2,s^2\}$ is the full translation group
+$A=\Z[1/3]^2$, with $\Gamma_3/A\cong D_\infty$.
+
+In the eigenbasis, every nontrivial element of $H$ has infinite order, while
+the square of any orientation-reversing element is a pure translation whose
+coordinates satisfy an algebraic mod-$8$ congruence in $\Z[1/3]$ forcing it to
+be nonzero; thus $\Gamma_3$ is torsion-free. Direct matrix commutator
+identities show that $r^4$ and $s^4$ lie in $[\Gamma_3,\Gamma_3]$, so
+$(\Gamma_3)_{\mathrm{ab}}$ is generated by two elements of order dividing $4$
+and is finite (checking the relations modulo $2A$ identifies it on paper as
+$\Z/4\Z\times\Z/4\Z$).
+
+One point in part~(3) deserves plain statement. Because $\Gamma_3$ is
+$2$-generated and its abelianization is finite, $[\Gamma_3:\Gamma_3']<\infty$,
+so Schreier's lemma immediately forces the first commutator subgroup
+$\Gamma_3'=[\Gamma_3,\Gamma_3]$ to be finitely generated. What fails to be
+finitely generated is the second derived subgroup $\Gamma_3''=[\Gamma_3',\Gamma_3']$,
+which consists of pure translations containing $32\cdot 3^{-(2k+1)}(1,0)$ for
+all $k\ge 0$ and therefore requires infinitely many generators. Hence $\Gamma_3$
+is not Noetherian, so it is not virtually polycyclic.
+
+Part~(4) separates Theorem~\ref{thm:amen-main} sharply from Theorem~\ref{main}.
+Let $K\le\Gamma_3$ be any Noetherian subgroup (within virtually solvable groups,
+Noetherian is equivalent to virtually polycyclic). Then $K\cap A$ is a finitely
+generated subgroup of $\Z[1/3]^2$, hence a lattice $\Z^m$ ($m\le 2$) whose
+elements have bounded $3$-denominators. Because $T^k$ acts with eigenvalues
+$3^k$ and $3^{-k}$ and $3^k+3^{-k}\notin\Z$ for every $k\ne 0$, no nonzero
+element of $A$ can have a finitely generated orbit under $T^k$ ($k\ne 0$). Thus
+either $K\cap A=0$, in which case $K$ embeds in $D_\infty$ and is torsion-free
+hence cyclic, or $K$ projects onto a finite subgroup of $D_\infty$ (order $1$ or
+$2$), making $K$ either free abelian or a torsion-free extension of $\Z^m$ by
+$C_2$, which is locally indicable. Consequently, every virtually polycyclic
+subgroup of $\Gamma_3$ is locally indicable and has \up; Theorem~\ref{main}
+applies to none of them. By contrast, Theorem~\ref{thm:amen-main} combined with
+parts~(1) and~(2) yields $\neg\mathrm{UniqueProds}(\Gamma_3)$ immediately.
+
+\subsection{Paper extensions: elementary amenable groups and the infinite-Hirsch-length barrier}
+
+The results in this subsection are paper arguments, not formalized in Lean.
+
+\begin{corollary}[Elementary amenable groups of finite Hirsch length; paper argument]\label{cor:amen-ea}
+Let $G$ be an elementary amenable group of finite Hirsch length. Then $G$ has
+unique products if and only if $G$ is diffuse, if and only if $G$ is
+left-orderable, if and only if $G$ is locally indicable.
+\end{corollary}
+
+\begin{proof}
+It suffices to prove that \up\ implies local indicability. If $G$ has \up, then
+$G$ is torsion-free, so its locally finite radical $\tau(G)$ is trivial. By the
+structure theorem of Hillman and Linnell~\cite[Theorem~1]{hl} (see also
+Wehrfritz~\cite{wehrfritz} for a short proof), every elementary amenable group
+of finite Hirsch length is locally-finite by virtually-solvable. Since
+$\tau(G)=1$, $G$ is virtually solvable of finite Hirsch length, and
+Theorem~\ref{thm:amen-main} applies.
+\end{proof}
+
+Compare the equivalence of left-orderability and local indicability proved for
+all elementary amenable groups by Rhemtulla and Rolfsen~\cite{rr} and for all
+amenable groups by Witte Morris~\cite{morris}, and of diffuseness with local
+indicability for all amenable groups by Linnell and Witte Morris~\cite{linnell}.
+Corollary~\ref{cor:amen-ea} closes the remaining gap from \up\ to local
+indicability across all elementary amenable groups of finite Hirsch length.
+
+Beyond finite Hirsch length, the amenable colouring and tracking method meets a
+sharp dimension barrier. Consider the $2$-dimensional wallpaper group
+$p2=\langle t,u,r\mid [t,u]=1,\,r^2=1,\,rtr^{-1}=t^{-1},\,rur^{-1}=u^{-1}\rangle
+\cong D_\infty *_{\Z} D_\infty$, set $w=2t+2t^{-1}+3$ in
+$R_0=\Z[t^{\pm 1},w^{-1}]$, and let
+$A''=\{(f,g)\in R_0^2 : f(1)\equiv g(1)\pmod 2\}$ with $p2$-action
+$t(f,g)=(tf,tg)$, $u(f,g)=(wf,w^{-1}g)$, and
+$r(f(t),g(t))=(g(t^{-1}),f(t^{-1}))$. Since $\Z[p2]$ is Noetherian, $A''$ is
+finitely generated as a $\Z[p2]$-module. Using the decomposition
+$p2=\langle r,tr\rangle *_{\Z}\langle tur,ur\rangle$ and $H^2(\Z,A'')=0$, a
+Mayer--Vietoris calculation constructs a torsion-free extension
+\[
+  1 \longrightarrow A'' \longrightarrow G_\infty \longrightarrow p2 \longrightarrow 1
+\]
+in which each of the four conjugacy classes of involutions in $p2$ lifts to an
+element whose square has odd first coordinate at $t=1$, whereas norms
+$(1+\sigma)A''$ are even at $t=1$. The resulting group $G_\infty$ is finitely
+generated, torsion-free, index-$2$ metabelian (solvable of derived length $3$),
+and linear over $\C$ (embedding in
+$\mathrm{GL}_5(\mathbb{Q}(t+t^{-1}))\hookrightarrow\mathrm{GL}_5(\C)$). Since
+$w-1=2(t-1)(1-t^{-1})+6$, we have $H_0(p2,A''\otimes\mathbb{Q})=0$, so
+$(G_\infty)_{\mathrm{ab}}$ is finite and $G_\infty$ is not locally indicable.
+On the other hand, because $t$ and $w(t)$ are transcendental over $\mathbb{Q}$,
+every finite-Hirsch-length subgroup of $G_\infty$ either embeds in $p2$ or
+projects to a subgroup of order at most $2$, hence is locally indicable; so
+Theorem~\ref{thm:amen-main} touches no subgroup of $G_\infty$.
+
+For any transcendental $\alpha>1$, the $G_\infty$-equivariant evaluation map
+$\Phi_\alpha\colon A''\hookrightarrow\R^4$,
+$(f,g)\mapsto(f(\alpha),f(\alpha^{-1}),g(\alpha),g(\alpha^{-1}))$, diagonalizes
+the index-$2$ metabelian subgroup with positive real characters permuted by $r$.
+Yet if one fixes any finite-dimensional $G_\infty$-equivariant real
+representation $\Phi\colon A''\to\R^M$ before the colouring rounds, the finite
+error set $E$ returned by the colouring lemma is chosen after $M$ is fixed and
+can include arbitrarily many powers $t^0,t^1,\dots,t^{100M}$. Any nonzero move
+in $A''$ then generates increments of $\Z$-rank strictly greater than $M$, so
+its image under $\Phi$ is dense in $\R^M$ rather than discrete, and bounded
+balls in the subgroup $A_0\le A''$ generated by the moves are infinite. Whether
+$G_\infty$ has \up\ is open, and sharpens the amenable case of Kionke and
+Raimbault's Question~1~\cite{kionke}: either an infinite-dimensional trapping
+mechanism exists, or $G_\infty$ itself separates \up\ from diffuseness and local
+indicability inside the amenable class.
+
+\subsection{Formalization under \texorpdfstring{\term{Order/Amen/}}{Order/Amen/}}
+
+The Lean~4 development for this section lives in \term{Order/Amen/} and exports
+all ten headline theorems of Theorems~\ref{thm:amen-main}--\ref{thm:amen-gamma3}
+together with the three structural facts \term{gamma3\_\allowbreak fg\_\allowbreak commutator},
+\term{gamma3\_\allowbreak not\_\allowbreak fg\_\allowbreak second\_\allowbreak derived}, and \term{gamma3\_\allowbreak not\_\allowbreak noetherian} in
+the namespace \term{AmenUP.\allowbreak Proved}. It builds against Lean and Mathlib v4.35.0,
+imports \term{Collision.\allowbreak Diffuse} and the repository's \term{Order.\allowbreak Polycyclic}
+machinery (for amenability, finite colouring, and finitely generated nilpotent
+tracking), and passes \term{lake lint} with zero \term{sorry}, zero
+\term{native\_\allowbreak decide}, and only the standard axioms \term{propext},
+\term{Classical.\allowbreak choice}, and \term{Quot.\allowbreak sound}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+Module (\term{Order/Amen/}) & Content\\
+\midrule
+\term{Statement} & Definitions (\term{IsLocallyIndicable}, \term{HasFiniteTorsionFreeRank}, \term{IsSolvableFiniteHirsch}, \term{IsVirtuallySolvableFiniteHirsch}, \term{abelianizationRatMap}, \term{Gamma3})\\[3pt]
+\term{DelayedClosure} & Lemma~\ref{lem:amen-delayed} (\term{nilpotent\_\allowbreak subgroup\_\allowbreak abelianizationRatMap\_\allowbreak bijective}) and nontriviality of $\mathbb{Q}\otimes_{\Z} N_{\mathrm{ab}}$ for nontrivial torsion-free nilpotent $N$\\[3pt]
+\term{SolvableLinear} & elementary Mal'cev triangularization (\term{malcev\_\allowbreak flag}) and real invariant-plane extraction for arbitrary solvable linear groups\\[3pt]
+\term{HirschMinkowski} & finite Hirsch series closure, periodic radical, Schur's theorem, and Minkowski's $3^{r^2}$ bound on finite subgroups of $\mathrm{GL}_r(\mathbb{Q})$\\[3pt]
+\term{NilpotentCommutator} & Theorem~\ref{thm:amen-nilcomm} (\term{exists\_\allowbreak finiteIndex\_\allowbreak nilpotent\_\allowbreak commutator})\\[3pt]
+\term{Obstruction} & rationalized horizontal grids, compactness menu extraction, delayed subgroup closure $N_0\le N$, and Theorem~\ref{thm:amen-obstruction} (\term{not\_\allowbreak uniqueProds\_\allowbreak of\_\allowbreak nilpotent\_\allowbreak by\_\allowbreak nilpotent})\\[3pt]
+\term{Main} & fixed-series Hirsch rank minimization and Theorem~\ref{thm:amen-main} (\term{up\_\allowbreak implies\_\allowbreak locallyIndicable\_\allowbreak of\_\allowbreak virtuallySolvableFiniteHirsch}, \term{equivalences\_\allowbreak of\_\allowbreak virtuallySolvableFiniteHirsch})\\[3pt]
+\term{Gamma3Base}, \term{Gamma3Structure}, \term{Gamma3} & $2$-generation, finite abelianization, $\Gamma_3'$ finitely generated, eigenbasis torsion-freeness, Hirsch length $3$, $\Gamma_3''$ infinitely generated, Noetherian subgroups locally indicable, and $\neg\mathrm{UniqueProds}(\Gamma_3)$ (Theorem~\ref{thm:amen-gamma3})\\[3pt]
+\term{Proved} & Barrel re-export of all $13$ headline theorems in \term{AmenUP.Proved}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Corollary~\ref{cor:amen-ea}, the exact identification
+$(\Gamma_3)_{\mathrm{ab}}\cong\Z/4\Z\times\Z/4\Z$, and the infinite-Hirsch-length
+construction $G_\infty$ are paper arguments and are not formalized in Lean.
+
 \begin{thebibliography}{99}
 \small
 \bibitem{bowditch} B. H. Bowditch,
@@ -320,5 +818,20 @@ Bull. London Math. Soc. \textbf{20} (1988), 302--304.
 and metabelian groups}, \href{https://github.com/mkwatson/unique-products/blob/main/PAPER.pdf}{PAPER.pdf} in this repository.
 \bibitem{companion} M. Watson, \emph{Unique products, orders and units},
 \href{https://github.com/mkwatson/unique-products/blob/main/Companion.pdf}{Companion.pdf} in this repository.
+\bibitem{hl} J. A. Hillman and P. A. Linnell,
+\href{https://doi.org/10.1017/S1446788700034376}{\emph{Elementary amenable groups of finite Hirsch length are locally-finite by virtually-solvable}},
+J. Austral. Math. Soc. Ser. A \textbf{52} (1992), 237--241.
+\bibitem{malcev} A. I. Mal'cev,
+\emph{On certain classes of infinite solvable groups},
+Mat. Sb. (N.S.) \textbf{28(70)} (1951), 567--588; English transl. in Amer. Math. Soc. Transl. (2) \textbf{2} (1956), 1--21.
+\bibitem{rr} A. Rhemtulla and D. Rolfsen,
+\href{https://doi.org/10.1090/S0002-9939-02-06413-4}{\emph{Local indicability in ordered groups: braids and elementary amenable groups}},
+Proc. Amer. Math. Soc. \textbf{130} (2002), 2569--2577.
+\bibitem{schur} I. Schur,
+\emph{\"Uber die Darstellung der endlichen Gruppen durch gebrochene lineare Substitutionen},
+J. Reine Angew. Math. \textbf{127} (1904), 20--50.
+\bibitem{wehrfritz} B. A. F. Wehrfritz,
+\href{https://doi.org/10.1017/S1446788700038258}{\emph{On elementary amenable groups of finite Hirsch number}},
+J. Austral. Math. Soc. Ser. A \textbf{58} (1995), 219--221.
 \end{thebibliography}
 \end{document}

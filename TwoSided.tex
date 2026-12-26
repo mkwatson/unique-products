@@ -1,0 +1,348 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Two-sided unit supports, the collapse barrier, and SL2(C) extremal geometry},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\HasMinMult}{\mathrm{HasMinMult}}
+\newcommand{\munit}{m_{\mathrm{unit}}}
+\newcommand{\munittwo}{m_{\mathrm{unit},2}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\tsdir}{\repo/Order/TwoSided}
+\newcommand{\lean}[2]{\href{\tsdir/#1.lean}{\texttt{\footnotesize #2}}}
+\newcommand{\leansm}[2]{\href{\tsdir/#1.lean}{\texttt{\scriptsize #2}}}
+\newcommand{\leanfile}[1]{\href{\repo/#1.lean}{\texttt{\footnotesize #1.lean}}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Two-sided unit supports, the collapse barrier,\\ and \texorpdfstring{$\SL_2(\C)$}{SL2(C)} extremal geometry}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+Every residually finite group has directly finite group rings over every commutative ring ($ab = 1 \implies ba = 1$), so any nontrivial unit pair $(a, b)$ over an integral domain has supports $(A, B)$ forming a \emph{two-sided unit support}: $|A|, |B| \ge 2$, $1 \in AB \cap BA$, and every non-identity product in both $AB$ and $BA$ has at least two representations. Because known non-unique-product witnesses in closed hyperbolic $3$-manifold groups such as the Weeks manifold are overwhelmingly one-sided, it is natural to ask whether ruling out two-sided unit supports could establish Kaplansky's unit conjecture for some non-unique-product groups. We prove a universal collapse barrier showing that this is impossible: for every group $G$, the absence of two-sided unit supports is equivalent to the unique product property, via two explicit lifts from any non-unique-product pair that yield the quadratic bound $2\,\munittwo(G) \le m_2(G; 2)^2$. Any proof of trivial units for a non-unique-product group therefore requires genuine ring-level cancellation. We accompany this barrier with four positive results: a self-contained formalization of direct finiteness for residually finite group rings, the universal lower bound $6 \le \munit(G)$ for every torsion-free group, a complex-linear and simultaneous two-sided trace extremal principle in $\SL_2(\C)$, and a ring-level coset-parity law for involutive twisted-unitary units in $\F_2[G]$ that proves unconditional Cartan-involution triviality for Cartan-invariant subgroups of $\SL_2(\C)$ meeting $\SU(2)$ trivially. All seventeen headline theorems are kernel-checked in Lean~4 under \texttt{Order/TwoSided/} (\texttt{TwoSided.Proved}). A final computational section summarizes exact SAT/DRAT searches and fixed-point checks on the Weeks manifold and $\mathrm{m003}(-4,3)$, plainly separated from the formalized theorems.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Gardam's counterexample~\cite{gardam} to Kaplansky's unit conjecture in $\F_2[P]$ for Promislow's flat $3$-manifold group $P$ (followed by Murray~\cite{murray} over $\F_p$ and Bartholdi and Mikhailov~\cite{bm} over $\Z$), together with the realization that closed hyperbolic $3$-manifold groups such as the Weeks manifold $\Gamma_W = \pi_1(\mathrm{m003}(-3,1))$ and $\Gamma_M = \pi_1(\mathrm{m003}(-4,3))$ fail the unique product property~\cite{weeks}, leaves open whether any closed hyperbolic $3$-manifold group has a nontrivial unit in its group ring over a field.
+
+A striking asymmetry separates the known non-unique-product pairs in $\Gamma_W$ and $\Gamma_M$ from units. In the $24 \times 55$ witness $(A_W, B_W)$ for $\Gamma_W$, the product set $A_W B_W$ has $0$ uniquely represented elements out of $547$, while the reversed product $B_W A_W$ has $759$ uniquely represented elements out of $975$; in the $15 \times 21$ witness $(A_M, B_M)$ for $\Gamma_M$, $A_M B_M$ has $0$ unique products out of $137$, while $B_M A_M$ has $254$ unique products out of $283$. Because compact $3$-manifold groups are residually finite, their group rings over any commutative ring $R$ are directly finite ($ab = 1 \implies ba = 1$). Consequently, a nontrivial unit $ab = 1$ in $R[G]$ over an integral domain $R$ forces $(A, B) = (\supp a, \supp b)$ to be a \emph{two-sided unit support}: $|A|, |B| \ge 2$, $1 \in AB \cap BA$, and every non-identity product in $AB$ and every non-identity product in $BA$ has representation count at least $2$.
+
+This asymmetry suggests a natural programme: define the \emph{two-sided unique product property} ($\mathrm{HasTwoSidedUP}(G)$) as the nonexistence of two-sided unit supports, verify that it implies trivial units over every integral domain, and look for geometric obstructions (such as simultaneous Frobenius or trace extremals in $\SL_2(\C)$) proving $\mathrm{HasTwoSidedUP}$ for closed hyperbolic $3$-manifold groups.
+
+The main lesson of this note is that this support-only programme collapses completely, and that the collapse has a one-paragraph proof. Building on the shared \leanfile{Collision} library~\cite{kappa}, we show that for \emph{every} group $G$,
+\[
+  \mathrm{HasTwoSidedUP}(G) \iff \mathrm{UniqueProds}(G),
+\]
+via two universal lifts that convert any one-sided non-unique-product pair $(A, B)$ directly into a two-sided unit support with every product repeated at least twice on both sides, even at the identity (Theorem~\ref{thm:collapse}). Thus no argument whose only input from $ab = 1 = ba$ is the two-sided support condition can prove Kaplansky's unit conjecture for any non-unique-product group; ring-level cancellation is strictly necessary.
+
+Around this barrier we collect four positive tools: direct finiteness for residually finite group rings (Theorem~\ref{thm:df}, known in substance and formalized here to feed into the two-sided framework), the universal support lower bound $6 \le \munit(G)$ for every torsion-free group (Theorem~\ref{thm:six}), a complex-linear and simultaneous two-sided trace extremal principle in $\SL_2(\C)$ (Theorem~\ref{thm:sl2c}), and a genuinely ring-level parity law in $\F_2[G]$ for involutive twisted-unitary equations $a\cdot\tau(a^*) = 1$, which implies Cartan-involution triviality in $\SL_2(\C)$ (Theorem~\ref{thm:twisted}). All seventeen headline theorems are formalized in Lean~4 under \texttt{Order/TwoSided/} in the namespace \texttt{TwoSided.Proved}, using only the standard axioms. Section~\ref{sec:comp} records exact computational SAT/DRAT searches and meet-in-the-middle fixed-point bounds on $\Gamma_W$ and $\Gamma_M$, showing how the collapse barrier reconciles small-ball UNSAT certificates with the existence of larger lifted two-sided supports.
+
+\section{Direct finiteness and two-sided unit supports}
+\label{sec:df}
+
+A semiring $S$ is \emph{directly finite} (or Dedekind finite) if $ab = 1$ implies $ba = 1$ for all $a, b \in S$ (\lean{Statement}{TwoSided\dt IsDirectlyFinite}). A group $G$ is \emph{residually finite} if every $g \in G \setminus \{1\}$ lies outside some normal subgroup of finite index (\lean{Statement}{TwoSided\dt IsResiduallyFinite}).
+
+Direct finiteness of group algebras over fields of characteristic zero is a classical theorem of Kaplansky~\cite{kaplansky} (see Montgomery~\cite{montgomery} and Passman~\cite{passman}). For residually finite groups over any commutative ring $R$, direct finiteness of $R[G]$ is also standard in substance: reducing to finite quotients $R[Q]$ reduces the statement to finite-rank free modules over $R$, where left-invertibility forces right-invertibility by the determinant and adjugate (or more generally by Vasconcelos's theorem on surjective endomorphisms of finitely generated modules over commutative rings~\cite{vasconcelos}); see also Elek and Szab\'o~\cite{es} for the far wider class of sofic groups over division rings. By contrast, Mghirbi and Douglas~\cite{md} have recently constructed non-residually-finite torsion-free hyperbolic groups whose group algebras over finite fields fail direct finiteness. We include the short determinant proof below because it was not yet available in Mathlib or \leanfile{Collision} and because it converts one-sided units in residually finite groups into two-sided unit supports.
+
+Recall from \leanfile{Collision}~\cite{kappa} that for finite $A, B \subseteq G$, $r_{A,B}(g) = |\{(a,b) \in A \times B : ab = g\}|$ denotes the representation count, $\HasMinMult(A, B, k)$ asserts $A, B \ne \emptyset$ and $r_{A,B}(g) \ge k$ for all $g \in AB$, $m_2(G; k) = \inf\{|A| + |B| : \HasMinMult(A, B, k)\}$, $\munit(G)$ minimizes $|A| + |B|$ over pairs with $|A|, |B| \ge 2$ and at most one uniquely represented element in $AB$, and $\mathrm{unitSupport}(R, G)$ minimizes $|\supp u| + |\supp u^{-1}|$ over nontrivial units $u \in R[G]^\times$.
+
+\begin{definition}
+\label{def:twosided}
+{\normalfont(\lean{Statement}{TwoSided\dt IsTwoSidedUnitSupport}, \lean{Statement}{HasTwoSidedUP}, \lean{Statement}{mUnit2})}
+A pair $(A, B)$ of finite subsets of a group $G$ is a \emph{two-sided unit support} if $|A| \ge 2$, $|B| \ge 2$, $1 \in AB$ (equivalently $1 \in BA$), and $r_{A,B}(g) \ge 2$ for all $g \in AB \setminus \{1\}$ as well as $r_{B,A}(h) \ge 2$ for all $h \in BA \setminus \{1\}$. A group $G$ satisfies $\mathrm{HasTwoSidedUP}(G)$ if it admits no two-sided unit support. The \emph{two-sided unit-defect number} is
+\[
+  \munittwo(G) = \inf\bigl\{|A| + |B| : (A, B) \text{ is a two-sided unit support in } G\bigr\} \in \N_\infty.
+\]
+\end{definition}
+
+\begin{theorem}[Direct finiteness and two-sided supports]
+\label{thm:df}
+{\normalfont(\lean{Proved}{TwoSided\dt Proved\dt isDirectlyFinite\us monoid\-Algebra\us of\us residually\-Finite}, \lean{Proved}{hasTrivialUnits\us of\us hasTwoSidedUP}, \lean{Proved}{trivial\us right\us inverse\us of\us residually\-Finite\us of\us hasTwoSidedUP}, \lean{Proved}{mUnit\us le\us mUnit2}, \lean{Proved}{mUnit2\us le\us unitSupport})}
+\leavevmode
+\begin{enumerate}
+\item For every residually finite group $G$ and every commutative ring $R$, the group ring $R[G]$ is directly finite.
+\item For every group $G$ and every nontrivial semiring $R$ without zero divisors,
+\[
+  \munit(G) \le \munittwo(G) \le \mathrm{unitSupport}(R, G),
+\]
+and $\mathrm{HasTwoSidedUP}(G)$ implies that every two-sided unit of $R[G]$ is trivial.
+\item If $G$ is residually finite, $\mathrm{HasTwoSidedUP}(G)$ holds, and $R$ is a commutative integral domain, then every one-sided inverse $ab = 1$ in $R[G]$ is a trivial monomial $rg$ with $r \in R^\times$ and $g \in G$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), suppose $a, b \in R[G]$ satisfy $ab = 1$ while $ba \ne 1$, and put $F = \supp(ba - 1) \cup \{1\}$. For each pair of distinct elements $x, y \in F$, residual finiteness supplies a finite-index normal subgroup $N_{x,y} \trianglelefteq G$ with $xy^{-1} \notin N_{x,y}$. Their finite intersection $N = \bigcap_{x \ne y \in F} N_{x,y}$ is a normal subgroup of finite index in $G$, so $Q = G/N$ is finite and the quotient map $\pi : G \to Q$ is injective on $F$. The induced ring homomorphism $\tilde{\pi} : R[G] \to R[Q]$ yields $\bar{a}\bar{b} = 1$, while $\bar{b}\bar{a} - 1 = \tilde{\pi}(ba - 1) \ne 0$ because $\pi$ is injective on $\supp(ba - 1)$. Left multiplication by $\bar{a}$ and $\bar{b}$ on the free $R$-module $R[Q] \cong R^{|Q|}$ is represented by square matrices $M_{\bar{a}}, M_{\bar{b}} \in M_{|Q|}(R)$ with $M_{\bar{a}} M_{\bar{b}} = I$. Since $R$ is commutative, taking determinants gives $\det(M_{\bar{a}}) \in R^\times$, so the adjugate gives a two-sided inverse and forces $M_{\bar{b}} M_{\bar{a}} = I$. Evaluating at the basis vector $1_Q$ yields $\bar{b}\bar{a} = 1$, a contradiction.
+
+For~(2), any two-sided unit support $(A, B)$ has at most one uniquely represented element in $AB$ (namely $1$), giving $\munit(G) \le \munittwo(G)$. If $u \in R[G]^\times$ is a nontrivial unit over a nontrivial semiring $R$ without zero divisors, then $A = \supp u$ and $B = \supp u^{-1}$ both have size at least $2$ (a singleton inverse forces a singleton unit), the identity coefficient of $u u^{-1} = 1$ gives $1 \in AB$, and any uniquely represented $g = ab \in AB$ has nonzero coefficient $u_a (u^{-1})_b$ in $u u^{-1} = 1$, forcing $g = 1$. The symmetric argument on $u^{-1} u = 1$ forces every uniquely represented element of $BA$ to equal $1$, so $(A, B)$ is a two-sided unit support. This gives both $\munittwo(G) \le \mathrm{unitSupport}(R, G)$ and the implication to trivial units. Part~(3) combines~(1) and~(2): direct finiteness upgrades $ab = 1$ to a two-sided unit.
+\end{proof}
+
+\section{The two-sided collapse barrier and the torsion-free lower bound}
+\label{sec:collapse}
+
+Strojnowski~\cite{strojnowski} showed that every group with the unique product property has the stronger two unique products property, via the asymmetric lifts $(B^{-1} A, B A^{-1})$. Two closely related lifts show that enforcing two-sidedness on unit supports gives no extra strength over unique products.
+
+\begin{theorem}[Two-sided collapse barrier]
+\label{thm:collapse}
+{\normalfont(\lean{Proved}{TwoSided\dt Proved\dt isTwoSided\-UnitSupport\us equalFactor}, \lean{Proved}{isTwoSided\-UnitSupport\us diffSet}, \lean{Proved}{hasTwoSidedUP\us iff\us uniqueProds}, \lean{Proved}{mUnit2\us eq\us top\us iff\us uniqueProds}, \lean{Proved}{two\us mul\us mUnit2\us le\us m2\us two\us sq})}
+Let $G$ be any group, and let $A, B \subseteq G$ be finite nonempty subsets satisfying $\HasMinMult(A, B, 2)$.
+\begin{enumerate}
+\item \emph{Equal-factor lift.} For any $a_0 \in A$ and $b_0 \in B$, set $S = (B b_0^{-1})(a_0^{-1} A)$. Then $1 \in S$, $|S| \le |A||B|$, $r_{S,S}(g) \ge 2$ for every $g \in S^2$ (including $g = 1$), and $(S, S)$ is a two-sided unit support.
+\item \emph{Self-inverse difference-set lift.} Set $X = A^{-1} A$ and $Y = B B^{-1}$. Then $X^{-1} = X$, $Y^{-1} = Y$, $1 \in X \cap Y$, $r_{X,Y}(g) \ge 2$ for every $g \in XY$, $r_{Y,X}(g) = r_{X,Y}(g^{-1})$ for every $g \in G$, and $(X, Y)$ is a two-sided unit support.
+\item \emph{Collapse and quadratic bridge.} For every group $G$,
+\[
+  \mathrm{HasTwoSidedUP}(G) \iff \mathrm{UniqueProds}(G),
+  \qquad
+  \munittwo(G) = \infty \iff \mathrm{UniqueProds}(G),
+\]
+and $2\,\munittwo(G) \le m_2(G; 2)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), put $A' = a_0^{-1} A$ and $B' = B b_0^{-1}$. Translating preserves $\HasMinMult(\cdot, \cdot, 2)$ and puts $1 \in A' \cap B'$. Hence $S = B' A'$ satisfies $1 = 1 \cdot 1 \in S$, $|S| \ge |A'| = |A| \ge 2$, and $|S| \le |B'||A'| = |A||B|$. Given any $x = b_1 a_1 \in S$ and $y = b_2 a_2 \in S$ with $a_i \in A'$ and $b_i \in B'$, $\HasMinMult(A', B', 2)$ provides $(a_1', b_2') \ne (a_1, b_2)$ in $A' \times B'$ with $a_1' b_2' = a_1 b_2$. By left cancellation $a_1' \ne a_1$, so $x' = b_1 a_1' \in S$ and $y' = b_2' a_2 \in S$ satisfy $x' \ne x$ and $x' y' = b_1 (a_1' b_2') a_2 = b_1 (a_1 b_2) a_2 = xy$. Thus every element of $S^2$ has at least two representations, and $(S, S)$ is a two-sided unit support.
+
+For~(2), clearly $X^{-1} = X$, $Y^{-1} = Y$, $1 \in X \cap Y$, $|X| \ge |A| \ge 2$, and $|Y| \ge |B| \ge 2$. Given $x = a_1^{-1} a_2 \in X$ and $y = b_1 b_2^{-1} \in Y$, choose $(a_2', b_1') \ne (a_2, b_1)$ in $A \times B$ with $a_2' b_1' = a_2 b_1$; then $a_2' \ne a_2$, so $x' = a_1^{-1} a_2' \in X$ and $y' = b_1' b_2^{-1} \in Y$ satisfy $x' \ne x$ and $x' y' = xy$. Since $X = X^{-1}$ and $Y = Y^{-1}$, the involution $(x, y) \mapsto (y^{-1}, x^{-1})$ bijects the $g^{-1}$-fibre of $X \times Y$ onto the $g$-fibre of $Y \times X$, giving $r_{Y,X}(g) = r_{X,Y}(g^{-1}) \ge 2$ for every $g \in YX$.
+
+For~(3), if $G$ has unique products then by Strojnowski's theorem every pair $(A, B)$ with $|A|, |B| \ge 2$ has at least two distinct uniquely represented elements in $AB$, at least one of which is not $1$, yielding $\mathrm{HasTwoSidedUP}(G)$ and $\munittwo(G) = \infty$. Conversely, if unique products fail, there exists $(A, B)$ with $\HasMinMult(A, B, 2)$, and~(1) supplies a two-sided unit support $(S, S)$ with $2|S| \le 2|A||B|$, refuting $\mathrm{HasTwoSidedUP}(G)$ and showing $\munittwo(G) \le 2|A||B|$. Whenever $m_2(G; 2) = n < \infty$ is attained by $(A, B)$ with $|A| + |B| = n$, AM--GM gives $2\,\munittwo(G) \le 4|A||B| \le (|A| + |B|)^2 = n^2$.
+\end{proof}
+
+\begin{remark}[What the barrier means for Kaplansky's unit conjecture]
+\label{rem:barrier}
+Because Theorem~\ref{thm:collapse}(3) holds in every group, including $\Gamma_W$, $\Gamma_M$, and every other non-unique-product group, no proof that uses only the support conditions of $ab = 1 = ba$ (even together with symmetry $A = B$, self-inversion $X = X^{-1}$ and $Y = Y^{-1}$, or any geometric restriction satisfied by all two-sided unit supports) can prove trivial units for a non-unique-product group. Any proof of trivial units for a non-unique-product group must use ring-level cancellation among coefficients, as in the Newton-polygon width proofs of~\cite{f2,ug} or the modulo-$2$ parity law in Section~\ref{sec:twisted} below.
+\end{remark}
+
+On the quantitative side, every torsion-free group satisfies a universal lower bound on unit supports that holds across every integral domain.
+
+\begin{theorem}[Universal torsion-free support lower bound]
+\label{thm:six}
+{\normalfont(\lean{Proved}{TwoSided\dt Proved\dt six\us le\us mUnit\us of\us torsionFree})}
+Let $G$ be a torsion-free group. Then $6 \le \munit(G)$, and hence
+\[
+  6 \le \munit(G) \le \munittwo(G) \le \mathrm{unitSupport}(R, G)
+\]
+for every nontrivial semiring $R$ without zero divisors.
+\end{theorem}
+
+\begin{proof}
+Suppose $A, B \subseteq G$ are finite with $|A| = 2$ and $B \ne \emptyset$. Write $A = \{a_1, a_2\}$ ($a_1 \ne a_2$), put $g = a_1^{-1} a_2 \ne 1$, and fix any $b \in B$. Because $B$ is finite and $g$ has infinite order, the forward chain $\{k \in \N : g^k b \in B\}$ has a maximum $k_{\max}$ and the backward chain $\{k \in \N : g^{-k} b \in B\}$ has a maximum $k_{\min}$. Set $b_{\mathrm{top}} = g^{k_{\max}} b \in B$ and $b_{\mathrm{bot}} = g^{-k_{\min}} b \in B$. Since $g b_{\mathrm{top}} \notin B$, no $b' \in B$ satisfies $a_1 b' = a_2 b_{\mathrm{top}}$, so $a_2 b_{\mathrm{top}}$ is uniquely represented in $AB$. Symmetrically $g^{-1} b_{\mathrm{bot}} \notin B$ forces $a_1 b_{\mathrm{bot}}$ to be uniquely represented in $AB$. These two products are distinct: equality $a_2 b_{\mathrm{top}} = a_1 b_{\mathrm{bot}}$ would give $g b_{\mathrm{top}} = b_{\mathrm{bot}}$, hence $g^{k_{\max} + k_{\min} + 1} = 1$, contradicting torsion-freeness. By left--right symmetry, $|B| = 2$ with $A \ne \emptyset$ also forces at least two unique products in $AB$. Every pair $(A, B)$ witnessing $\munit(G)$ therefore satisfies $|A| \ge 3$ and $|B| \ge 3$, giving $6 \le \munit(G)$.
+\end{proof}
+
+\section{Complex-linear and two-sided trace extremals in \texorpdfstring{$\SL_2(\C)$}{SL2(C)}}
+\label{sec:sl2c}
+
+In~\cite{criteria,kappa}, maximizing the Frobenius norm $\|ab\|_F$ over a finite product set $AB$ in a subgroup $G \le \SL_2(\C)$ yields a trace bound $|\tr(a_1 a_0^{-1})| < 2$ at every nontrivial collision (assuming $-I \notin G$). The underlying identity requires nothing special about the Frobenius norm: it holds for every $\C$-linear map $L : M_2(\C) \to V$ into a complex inner product space $V$. Two specializations are immediately useful: shifting the hyperbolic basepoint via $L(M) = P M Q$ ($P, Q \in \GL_2(\C)$), and taking $L(M) = \tr(M)$, which is invariant under reversing the order of multiplication ($\tr(ab) = \tr(ba)$) and therefore locks $AB$-collisions and $BA$-collisions to a single shared maximizer.
+
+For $P, Q \in \GL_2(\C)$ and $g \in \SL_2(\C)$, write $\|g\|_{P,Q}^2 = \sum_{i,j=1}^2 |(P g Q)_{ij}|^2$ for the shifted squared Frobenius norm (\lean{Statement}{TwoSided\dt shiftedFrobNormSq}).
+
+\begin{theorem}[Complex-linear and simultaneous two-sided extremals in $\SL_2(\C)$]
+\label{thm:sl2c}
+{\normalfont(\lean{Proved}{TwoSided\dt Proved\dt sl2C\us linear\us extremal\us trace}, \lean{Proved}{sl2C\us shifted\us frobenius\us extremal\us trace}, \lean{Proved}{sl2C\us twoSided\us trace\us extremal})}
+Let $G \le \SL_2(\C)$ be a subgroup and let $A, B \subseteq G$ be finite nonempty subsets.
+\begin{enumerate}
+\item Let $L : M_2(\C) \to_{\C} V$ be a $\C$-linear map into a complex inner product space $V$, and let $(a_0, b_0) \in A \times B$ maximize $\|L(ab)\|$ with $L(a_0 b_0) \ne 0$. Then every collision $a_1 b_1 = a_0 b_0$ in $A \times B$ satisfies $|\tr(a_1 a_0^{-1})| \le 2$, with strict inequality $|\tr(a_1 a_0^{-1})| < 2$ whenever $L(a_1 b_0) \ne L(a_0 b_1)$.
+\item For any $P, Q \in \GL_2(\C)$, there exists $g_0 \in AB$ maximizing $\|g\|_{P,Q}^2$ over $AB$ such that whenever $a_1 b_1 = a_2 b_2 = g_0$ in $A \times B$, the ratio $h = a_1 a_2^{-1}$ satisfies $h = I$, $h = -I$, or $|\tr(h)| < 2$.
+\item Suppose $(A, B)$ is a two-sided unit support in $G$. Then either $|\tr(g)| \le 2$ for every $g \in AB$, or there exists a shared maximizer $(a_0, b_0) \in A \times B$ of $|\tr(ab)| = |\tr(ba)|$ with $|\tr(a_0 b_0)| > 2$ that simultaneously admits an $AB$-collision $a_1 b_1 = a_0 b_0$ ($a_1 \ne a_0$) with $|\tr(a_1 a_0^{-1})| \le 2$ and a $BA$-collision $b_2 a_2 = b_0 a_0$ ($a_2 \ne a_0$) with $|\tr(a_0 a_2^{-1})| \le 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), set $h = a_0^{-1} a_1 = b_0 b_1^{-1} \in G$. Then $a_1 b_0 = a_0 h b_0$ and $a_0 b_1 = a_0 h^{-1} b_0$. By the $2 \times 2$ Cayley--Hamilton identity $h + h^{-1} = \tr(h) I$ and $\C$-linearity of $L$,
+\[
+  L(a_1 b_0) + L(a_0 b_1) = \tr(h)\,L(a_0 b_0).
+\]
+Applying the parallelogram law in $V$ and maximality at $(a_0, b_0)$ gives
+\[
+  |\tr(h)|^2 \|L(a_0 b_0)\|^2 + \|L(a_1 b_0) - L(a_0 b_1)\|^2
+  = 2\|L(a_1 b_0)\|^2 + 2\|L(a_0 b_1)\|^2
+  \le 4\|L(a_0 b_0)\|^2.
+\]
+Since $\|L(a_0 b_0)\| > 0$ and $\tr(a_1 a_0^{-1}) = \tr(h)$, we conclude $|\tr(a_1 a_0^{-1})| \le 2$, with strict inequality whenever $L(a_1 b_0) \ne L(a_0 b_1)$.
+
+For~(2), apply~(1) to $L(M) = P M Q$ into $M_2(\C)$ with the Frobenius inner product at a maximizer $g_0 \in AB$ of $\|g\|_{P,Q}^2$. Since $P, Q, a_2, b_2$ are invertible, $L(g_0) \ne 0$, and equality $L(a_1 b_2) = L(a_2 b_1)$ forces $h = h^{-1}$ for $h = a_2^{-1} a_1$, so $2h = h + h^{-1} = \tr(h) I$ is scalar and $\det h = 1$ gives $h = \pm I$.
+
+For~(3), take $V = \C$ and $L = \tr$. If some $g \in AB$ has $|\tr(g)| > 2$, choose $(a_0, b_0) \in A \times B$ maximizing $|\tr(ab)|$. Since $|\tr(I)| = 2$, both $a_0 b_0 \ne I$ and $b_0 a_0 \ne I$, and $\tr(a_0 b_0) = \tr(b_0 a_0) \ne 0$. Because $(A, B)$ is a two-sided unit support, there exist $a_1 \ne a_0$ with $a_1 b_1 = a_0 b_0$ and $a_2 \ne a_0$ (hence $b_2 \ne b_0$) with $b_2 a_2 = b_0 a_0$. Part~(1) applied to $(A, B)$ at $(a_0, b_0)$ yields $|\tr(a_1 a_0^{-1})| \le 2$, while part~(1) applied to $(B, A)$ at $(b_0, a_0)$ yields $|\tr(b_2 b_0^{-1})| \le 2$; since $b_0^{-1} b_2 = a_0 a_2^{-1}$, this is $|\tr(a_0 a_2^{-1})| \le 2$.
+\end{proof}
+
+By Theorem~\ref{thm:collapse}, any non-UP subgroup of $\SL_2(\C)$ contains two-sided unit supports $(S, S)$ and $(A^{-1} A, B B^{-1})$, so the simultaneous compatibility constraint of Theorem~\ref{thm:sl2c}(3) is automatically satisfied by those lifts rather than obstructing them (as Section~\ref{sec:comp} confirms concretely on $\Gamma_M$).
+
+\section{Crossing the barrier: involutive coset parity and Cartan triviality}
+\label{sec:twisted}
+
+To step past the support-only barrier of Theorem~\ref{thm:collapse}, one must use cancellation inside the group ring. Every known nontrivial unit in $\F_2[P]$~\cite{gardam} and $\Z[P]$~\cite{bm} is \emph{twisted-unitary}: it satisfies $a \cdot \tau(a^*) = 1$ for an involutive automorphism $\tau \in \operatorname{Aut}(G)$, where $\tau(a^*) = \sum_{g} a_g\,\tau(g^{-1})$ (\lean{Statement}{TwoSided\dt twistedStar}). Over $\F_2$, an elementary off-diagonal pairing shows that any such equation enforces exact coset-parity constraints on $\supp(a)$ relative to $\Fix_G(\tau) = \{h \in G : \tau(h) = h\}$.
+
+On $\SL_2(\C)$, the Cartan involution $\tau(g) = (g^H)^{-1}$ (where $g^H$ is the conjugate transpose) is an involutive group automorphism (\lean{Statement}{TwoSided\dt sl2CCartan}) whose fixed subgroup is $\SU(2)$.
+
+\begin{theorem}[Involutive coset parity and $\SL_2(\C)$ Cartan triviality]
+\label{thm:twisted}
+{\normalfont(\lean{Proved}{TwoSided\dt Proved\dt twistedUnitary\us coset\us parity}, \lean{Proved}{twistedUnitary\us trivial\us of\us fix\us disjoint}, \lean{Proved}{sl2C\us cartan\us twistedUnitary\us eq\us one})}
+Let $G$ be a group and let $\tau \in \operatorname{Aut}(G)$ satisfy $\tau^2 = \mathrm{id}$, with fixed subgroup $H = \Fix_G(\tau)$. Suppose $a = \sum_{v \in A} v \in \F_2[G]$ satisfies $a \cdot \tau(a^*) = 1$.
+\begin{enumerate}
+\item $|A \cap H|$ is odd, and $|A \cap u H|$ is even for every $u \in G \setminus H$.
+\item If $(A^{-1} A) \cap H \subseteq \{1\}$, then $a = h$ for a unique $h \in H$.
+\item Let $G \le \SL_2(\C)$ be closed under the Cartan involution $\tau(g) = (g^H)^{-1}$ and satisfy $G \cap \SU(2) = \{I\}$ (as holds for every discrete torsion-free or purely loxodromic Cartan-invariant subgroup). Then $a = 1$ is the unique Cartan-twisted-unitary unit in $\F_2[G]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), fix any $u \in G$ and set $g = u \tau(u)^{-1}$. Since $\tau^2 = \mathrm{id}$, we have $\tau(g^{-1}) = \tau(\tau(u) u^{-1}) = u \tau(u)^{-1} = g$. Whenever $(v, w) \in A \times A$ with $v \ne w$ satisfies $v \tau(w)^{-1} = g$, the distinct swapped pair $(w, v)$ satisfies $w \tau(v)^{-1} = \tau(\tau(w) v^{-1}) = \tau(g^{-1}) = g$. All off-diagonal contributions to the coefficient of $g$ in $a \cdot \tau(a^*)$ therefore cancel modulo $2$, leaving
+\[
+  [g]\bigl(a \cdot \tau(a^*)\bigr) \equiv \bigl|\{v \in A : v \tau(v)^{-1} = g\}\bigr| \pmod 2.
+\]
+Now $v \tau(v)^{-1} = u \tau(u)^{-1}$ holds if and only if $u^{-1} v = \tau(u^{-1} v)$, that is, $v \in u H$; and $g = 1$ if and only if $u \in H$. Equating with $[g](1)$ proves that $|A \cap H|$ is odd while $|A \cap u H|$ is even for every $u \notin H$.
+
+For~(2), the hypothesis $(A^{-1} A) \cap H \subseteq \{1\}$ means that every left coset $u H$ intersects $A$ in at most one element. By~(1), $|A \cap u H| = 0$ for every $u \notin H$ (being even and at most $1$) and $|A \cap H| = 1$ (being odd and at most $1$), so $A = \{h\}$ for a unique $h \in H$.
+
+For~(3), the Cartan map $\tau(g) = (g^H)^{-1}$ restricts to an involutive automorphism of $G$ whose fixed points satisfy $g^H g = I$, hence lie in $G \cap \SU(2) = \{I\}$. Thus $H = \{I\}$, so $(A^{-1} A) \cap H \subseteq \{I\}$ holds automatically and~(2) forces $a = 1$.
+\end{proof}
+
+Notice why Theorem~\ref{thm:twisted} genuinely crosses the support-only barrier of Theorem~\ref{thm:collapse}: the cancellation of off-diagonal pairs $(v, w)$ and $(w, v)$ holds only because $1 + 1 = 0$ in $\F_2[G]$, not from support cardinalities alone.
+
+\section{Computational evidence on the Weeks manifold and \texorpdfstring{$\mathrm{m003}(-4,3)$}{m003(-4,3)}}
+\label{sec:comp}
+
+This section reports exact computational evidence; none of the numerical searches or lifted-support counts below are formalized in Lean.
+
+Using exact $128$-bit integer arithmetic in the $4$-dimensional Cayley--Hamilton quaternion algebras over $\Z[\theta]/(F(\theta))$ certified in~\cite{weeks}, we carried out $182$ CaDiCaL~1.5.3 SAT searches (with binary DRAT proof logging and internal proof checking) plus $684$ witness-translate checks on $\Gamma_W = \pi_1(\mathrm{m003}(-3,1))$ and $\Gamma_M = \pi_1(\mathrm{m003}(-4,3))$, searching for nontrivial units in $\F_2[\Gamma]$, $\F_3[\Gamma]$, and universal two-sided unit supports (\texttt{univ2}, whose UNSAT rules out nontrivial units over \emph{every} integral domain simultaneously by Theorem~\ref{thm:df}). As a sanity check, the exact same encoder recovers Gardam's $21$-element unit in $\F_2[P]$ inside the radius-$4$ ball $B(4)$ of Promislow's group in $2.83\mathrm{s}$ (general mode) and $0.67\mathrm{s}$ (twisted-unitary mode). No nontrivial unit was found in $\Gamma_W$ or $\Gamma_M$.
+
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Search space / computation & Group & Mode / scope & Outcome \\
+\midrule
+Witness closure $A \cup B \cup A^{-1} \cup B^{-1}$ & $\Gamma_W$ ($131$), $\Gamma_M$ ($67$) & one- vs.\ two-sided & $1$-sided SAT; all-domain UNSAT \\
+Two-monoid ball $B_{u,s}(4)$ & $\Gamma_M$ ($161$) & one- vs.\ two-sided & $1$-sided SAT; all-domain UNSAT \\
+Cayley ball $B(4)$ & $\Gamma_W$ ($161$), $\Gamma_M$ ($161$) & \texttt{univ2}, $\F_2$ & UNSAT ($45.9\mathrm{s}$ / $16.5\mathrm{s}$) \\
+Hyperbolic ball $B_{\Hy^3}(201)$ & $\Gamma_W$ ($201$), $\Gamma_M$ ($201$) & \texttt{univ2}, $\F_2$ & UNSAT ($164.5\mathrm{s}$ / $154.6\mathrm{s}$) \\
+Small-trace $\{1\}\cup\{|\tr|<2\}\cap B(6)$ & $\Gamma_W$ ($265$), $\Gamma_M$ ($161$) & \texttt{univ2}, $\F_2$ & UNSAT ($45.1\mathrm{s}$ / $0.78\mathrm{s}$) \\
+$H$-invariant $R[\Gamma]^H$ & $\Gamma_W$ ($B(6)$, $V_4$), $\Gamma_M$ ($B(5)$, $\iota$) & all domains, $\F_2$ & UNSAT ($17.8\mathrm{s}$ / $18.2\mathrm{s}$) \\
+Twisted-unitary (id, inner, ord-$3$, $\langle a\rangle$) & $\Gamma_W$, $\Gamma_M$ (to $B(6)$, $1337$) & $\F_2$ ($B(4)$ also $\F_3$) & UNSAT \\
+Hyperelliptic $\iota(a,b)=(a^{-1},b^{-1})$ & $\Gamma_W$, $\Gamma_M$ & MITM + Thm.~\ref{thm:twisted}(2) & $\Fix\cap B(11)=\{1\}$ / $B(16)=\{1\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three quantitative observations connect these searches directly to Theorems~\ref{thm:collapse}, \ref{thm:sl2c}, and~\ref{thm:twisted}.
+
+First, the one-sided versus two-sided gap is dramatic on small balls: on the symmetric witness closures $U$ ($131$ and $67$ elements) and on the $161$-element two-monoid ball $B_{u,s}(4)$ of $\Gamma_M$, one-sided unit supports are found in seconds, while two-sided unit supports are ruled out over every integral domain; likewise all $547$ translates of $(A_W, B_W)$ and all $137$ translates of $(A_M, B_M)$ are UNSAT over $\F_2$.
+
+Second, Theorem~\ref{thm:collapse} explains why those UNSAT certificates reflect a size and diameter gap rather than global nonexistence of two-sided unit supports. Evaluating the two lifts of Theorem~\ref{thm:collapse} in exact Cayley--Hamilton arithmetic produces concrete two-sided unit supports in both groups:
+\begin{itemize}
+\item in $\Gamma_W$ (from the $24 \times 55$ witness), the equal-factor lift has $|S| = 1{,}302$ ($2|S| = 2{,}604$), and the difference-set lift has $|X| = 331$, $|Y| = 1{,}423$ ($|X| + |Y| = 1{,}754$), giving $\munittwo(\Gamma_W) \le 1{,}754$;
+\item in $\Gamma_M$ (from the $15 \times 21$ witness), the equal-factor lift has $|S| = 306$ ($|S^2| = 29{,}920$, $r_{S,S}(1) = 47$), and the difference-set lift has $|X| = 101$, $|Y| = 277$ ($|XY| = |YX| = 7{,}817$, $r_{X,Y}(1) = 43$, $\munittwo(\Gamma_M) \le 378$).
+\end{itemize}
+On $\Gamma_M$'s lifted pair $(X, Y)$, the shared trace maximizer of Theorem~\ref{thm:sl2c}(3) attains $|\tr(x_0 y_0)| = |\tr(y_0 x_0)| \approx 17.746$, with simultaneous multiplicity-$2$ collisions in both $XY$ and $YX$ having short-trace ratio $|\tr| \approx 1.335 < 2$ (and similarly at $|\tr| \approx 43.168$ on $(S, S)$).
+
+Third, Theorem~\ref{thm:twisted}(2) gives an immediate zero-SAT exclusion for the hyperelliptic involution $\iota(a, b) = (a^{-1}, b^{-1})$. Exact meet-in-the-middle computation over $B(8)$ verifies that the shortest nontrivial element of $\Fix_{\Gamma_W}(\iota)$ has word length $12$, while $\Fix_{\Gamma_M}(\iota) \cap B(16) = \{1\}$. By Theorem~\ref{thm:twisted}(2), no nontrivial $\iota$-twisted-unitary unit in $\F_2[\Gamma_W]$ can lie in $B(5)$ ($437$ elements) or any set of diameter at most $11$, and none in $\F_2[\Gamma_M]$ can lie in $B(8)$ ($10{,}865$ elements) or any set of diameter at most $16$. Whether $\F_2[\Gamma_W]$, $\F_2[\Gamma_M]$, or $K[\Gamma]$ for any closed hyperbolic $3$-manifold group admits a nontrivial unit on a larger support remains open.
+
+\section{Lean~4 formalization}
+\label{sec:lean}
+
+The seventeen headline theorems of Theorems~\ref{thm:df}--\ref{thm:twisted} are formalized in Lean~4 (v4.35.0, Mathlib v4.35.0) on top of \leanfile{Collision}, exported in the namespace \texttt{TwoSided.Proved} under \texttt{Order/TwoSided/}, and checked on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero linter warnings.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
+\toprule
+File (\texttt{Order/TwoSided/}) & Contents \\
+\midrule
+\lean{Statement}{Statement.lean} & Definitions (\texttt{IsDirectlyFinite}, \texttt{IsResiduallyFinite}, \texttt{IsTwoSidedUnitSupport}, \texttt{HasTwoSidedUP}, \texttt{mUnit2}, \texttt{shiftedFrobNormSq}, \texttt{twistedStar}, \texttt{sl2CCartan}, \texttt{cartanAut}) and helper lemmas \\[2pt]
+\lean{DirectFinite}{DirectFinite.lean} & Theorem~\ref{thm:df}(1) and~(3) via finite-quotient intersection and matrix adjugate \\[2pt]
+\lean{Barrier}{Barrier.lean} & Theorem~\ref{thm:df}(2), Theorem~\ref{thm:collapse} (both lifts, collapse equivalence, quadratic bridge), and Theorem~\ref{thm:six} ($6 \le \munit(G)$) \\[2pt]
+\lean{SL2C}{SL2C.lean} & Theorem~\ref{thm:sl2c} (complex-linear, shifted Frobenius, and simultaneous two-sided trace extremals) \\[2pt]
+\lean{TwistedUnitary}{TwistedUnitary.lean} & Theorem~\ref{thm:twisted} (involutive coset parity, disjoint-fix triviality, and Cartan triviality in $\SL_2(\C)$) \\[2pt]
+\lean{Proved}{Proved.lean} & Barrel re-export of all $17$ proved theorems in \texttt{TwoSided.Proved} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{bm} L. Bartholdi and R. Mikhailov,
+\emph{Twisted-unitary units in the integral group ring of the Promislow group},
+\arx{2612.05945} (2026).
+\bibitem{es} G. Elek and E. Szab\'o,
+\href{https://doi.org/10.1016/j.jalgebra.2004.06.023}{\emph{Sofic groups and direct finiteness}},
+J. Algebra \textbf{280} (2004), 426--434.
+\bibitem{gardam} G. Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann. of Math. (2) \textbf{194} (2021), 967--979.
+\bibitem{kaplansky} I. Kaplansky,
+\emph{Fields and Rings},
+University of Chicago Press, Chicago, 1969.
+\bibitem{md} N. Mghirbi and S. Douglas,
+\emph{Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic},
+\arx{2611.04599} (2026).
+\bibitem{montgomery} M. S. Montgomery,
+\href{https://doi.org/10.1090/S0002-9904-1969-12235-4}{\emph{Left and right inverses in group algebras}},
+Bull. Amer. Math. Soc. \textbf{75} (1969), 539--540.
+\bibitem{murray} A. G. Murray,
+\emph{More counterexamples to the unit conjecture for group rings},
+\arx{2106.02147} (2021).
+\bibitem{passman} D. S. Passman,
+\emph{The Algebraic Structure of Group Rings},
+Wiley-Interscience, New York, 1977.
+\bibitem{strojnowski} A. Strojnowski,
+\href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p.\ groups}},
+Comm. Algebra \textbf{8} (1980), 231--234.
+\bibitem{vasconcelos} W. V. Vasconcelos,
+\href{https://doi.org/10.1090/S0002-9947-1969-0238839-5}{\emph{On finitely generated flat modules}},
+Trans. Amer. Math. Soc. \textbf{138} (1969), 505--512.
+\bibitem{f2} M. Watson,
+\emph{Hyperbolic dihedral-affine groups: trivial units without unique products},
+\href{\repo/Flagship2.pdf}{\texttt{Flagship2.pdf}} (2026).
+\bibitem{ug} M. Watson,
+\emph{Trees, Newton polygons and trivial units beyond solvable groups},
+\href{\repo/UnitGen.pdf}{\texttt{UnitGen.pdf}} (2026).
+\bibitem{kappa} M. Watson,
+\emph{Structural laws for collision capacity},
+\href{\repo/Kappa.pdf}{\texttt{Kappa.pdf}} (2026).
+\bibitem{weeks} M. Watson,
+\emph{Closed hyperbolic three-manifold groups without unique products},
+\href{\repo/Weeks.pdf}{\texttt{Weeks.pdf}} (2026).
+\bibitem{criteria} M. Watson,
+\emph{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups},
+\href{\repo/Criteria.pdf}{\texttt{Criteria.pdf}} (2026).
+\end{thebibliography}
+
+\end{document}

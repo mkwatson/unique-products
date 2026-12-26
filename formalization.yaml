@@ -417,6 +417,109 @@ sources:
     relationship: background
     location: "Springer Monographs in Mathematics, Berlin, 1980"
     note: "Bridge argument and bipartite Bass-Serre tree of C_2 * C_3 underlying the tree-action capacity law."
+  - title: "Two-sided unit supports, the collapse barrier, and SL_2(C) extremal geometry"
+    type: original-proof
+    relationship: other
+    location: "TwoSided.pdf, Theorems A, B, C, D and E"
+    note: >-
+      Proves all 17 headline theorems in Order.TwoSided.Proved
+      (TwoSided.Proved) on top of Collision and Mathlib: direct finiteness
+      of residually finite group rings over every commutative ring,
+      mUnit <= mUnit2 <= unitSupport, the Strojnowski two-sided collapse
+      barrier (equal-factor lift, self-inverse difference-set lift,
+      HasTwoSidedUP <-> UniqueProds, mUnit2 = top <-> UniqueProds, and
+      2 * mUnit2 <= m2(G, 2)^2), the universal torsion-free lower bound
+      6 <= mUnit G, complex-linear, shifted-Frobenius and simultaneous
+      two-sided trace extremals in SL_2(C), and involutive coset-parity and
+      Cartan-involution triviality in F_2[G]. Section 6 (SAT/DRAT searches,
+      hyperelliptic fixed-point bounds and lifted two-sided supports on the
+      Weeks manifold and m003(-4,3)) is computational and outside Lean.
+  - title: "Fields and Rings"
+    authors: ["Irving Kaplansky"]
+    type: book
+    relationship: background
+    location: "University of Chicago Press, Chicago, 1969"
+    note: "Classical direct finiteness of group algebras over fields of characteristic zero."
+  - title: "Left and right inverses in group algebras"
+    authors: ["M. Susan Montgomery"]
+    id: "https://doi.org/10.1090/S0002-9904-1969-12235-4"
+    type: article
+    relationship: background
+    location: "Bull. Amer. Math. Soc. 75 (1969), 539-540"
+    note: "Direct finiteness for group rings over characteristic-zero fields."
+  - title: "On finitely generated flat modules"
+    authors: ["Wolmer V. Vasconcelos"]
+    id: "https://doi.org/10.1090/S0002-9947-1969-0238839-5"
+    type: article
+    relationship: background
+    location: "Trans. Amer. Math. Soc. 138 (1969), 505-512"
+    note: "Surjective endomorphisms of finitely generated modules over commutative rings are isomorphisms."
+  - title: "Sofic groups and direct finiteness"
+    authors: ["Gábor Elek", "Endre Szabó"]
+    id: "https://doi.org/10.1016/j.jalgebra.2004.06.023"
+    type: article
+    relationship: background
+    location: "J. Algebra 280 (2004), 426-434"
+    note: "Direct finiteness of group algebras of sofic groups over division rings."
+  - title: "Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic"
+    authors: ["Nabil Mghirbi", "Sam Douglas"]
+    id: "https://arxiv.org/abs/2611.04599"
+    type: article
+    relationship: background
+    location: "Main theorem"
+    note: "Non-residually-finite torsion-free hyperbolic groups failing direct finiteness over finite fields."
+  - title: "Unique products in virtually polycyclic groups (Section 4: Finite Hirsch length)"
+    type: original-proof
+    relationship: other
+    location: "Polycyclic.pdf, Section 4, Theorems 4, 5, 7 and 8, Lemma 6 and Corollary 9"
+    note: >-
+      Proves all 13 headline theorems in Order.Amen.Proved (AmenUP.Proved)
+      on top of Mathlib, Collision.Diffuse and Order.Polycyclic: delayed
+      finitely generated subgroup closure for nilpotent groups, finite-index
+      nilpotent commutator theorem for torsion-free virtually solvable
+      groups of finite Hirsch length, abstract finite-rank
+      nilpotent-by-nilpotent obstruction, full equivalence of UniqueProds,
+      Diffuse, IsLeftOrderable and IsLocallyIndicable for virtually solvable
+      groups of finite Hirsch length, and all structural and non-UP
+      properties of the 2-generated rational matrix group Gamma_3 <= GL_3(Q)
+      (including finite generation of Gamma_3' and infinite generation of
+      Gamma_3''). Corollary 9 (elementary amenable groups of finite Hirsch
+      length via Hillman-Linnell), the exact abelianization Z/4Z x Z/4Z of
+      Gamma_3, and the infinite-Hirsch-length dimension barrier witnessed by
+      G_infty <= GL_5(C) are on paper.
+  - title: "Elementary amenable groups of finite Hirsch length are locally-finite by virtually-solvable"
+    authors: ["Jonathan A. Hillman", "Peter A. Linnell"]
+    id: "https://doi.org/10.1017/S1446788700034376"
+    type: article
+    relationship: background
+    location: "J. Austral. Math. Soc. Ser. A 52 (1992), 237-241, Theorem 1"
+    note: "Structure theorem used on paper in Polycyclic.pdf Corollary 9 to pass to elementary amenable groups of finite Hirsch length."
+  - title: "On certain classes of infinite solvable groups"
+    authors: ["A. I. Mal'cev"]
+    type: article
+    relationship: background
+    location: "Mat. Sb. (N.S.) 28(70) (1951), 567-588"
+    note: "Triangularization of linear solvable groups; an elementary self-contained version is formalized in Order.Amen.SolvableLinear."
+  - title: "Local indicability in ordered groups: braids and elementary amenable groups"
+    authors: ["Akbar Rhemtulla", "Dale Rolfsen"]
+    id: "https://doi.org/10.1090/S0002-9939-02-06413-4"
+    type: article
+    relationship: background
+    location: "Proc. Amer. Math. Soc. 130 (2002), 2569-2577"
+    note: "Equivalence of left-orderability and local indicability for elementary amenable groups."
+  - title: "Über die Darstellung der endlichen Gruppen durch gebrochene lineare Substitutionen"
+    authors: ["Issai Schur"]
+    type: article
+    relationship: background
+    location: "J. Reine Angew. Math. 127 (1904), 20-50"
+    note: "Finiteness of the commutator subgroup of a central-by-finite group, formalized in Order.Amen.HirschMinkowski."
+  - title: "On elementary amenable groups of finite Hirsch number"
+    authors: ["B. A. F. Wehrfritz"]
+    id: "https://doi.org/10.1017/S1446788700038258"
+    type: article
+    relationship: background
+    location: "J. Austral. Math. Soc. Ser. A 58 (1995), 219-221"
+    note: "Short proof of the Hillman-Linnell structure theorem."
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -1320,3 +1423,133 @@ alignment:
       module: Order.Kappa.Geom.Proved
       status: proved
       note: "Proves collisionCapacity G < top directly without appealing to virtual diffuseness."
+    - source: "TwoSided.pdf, Theorem A(1) (Direct finiteness of residually finite group rings)"
+      lean: TwoSided.Proved.isDirectlyFinite_monoidAlgebra_of_residuallyFinite
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "Proves MonoidAlgebra R G is directly finite for every residually finite group G and every commutative ring R."
+    - source: "TwoSided.pdf, Theorem A(2) (HasTwoSidedUP implies trivial units)"
+      lean: TwoSided.Proved.hasTrivialUnits_of_hasTwoSidedUP
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem A(3) (One-sided inverses in residually finite HasTwoSidedUP groups)"
+      lean: TwoSided.Proved.trivial_right_inverse_of_residuallyFinite_of_hasTwoSidedUP
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem A(2) (One-sided to two-sided unit-defect comparison)"
+      lean: TwoSided.Proved.mUnit_le_mUnit2
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem A(2) (Two-sided unit-defect lower bound on unitSupport)"
+      lean: TwoSided.Proved.mUnit2_le_unitSupport
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem B(1) (Equal-factor Strojnowski lift)"
+      lean: TwoSided.Proved.isTwoSidedUnitSupport_equalFactor
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "Lifts any HasMinMult A B 2 pair to S = (B * b_0^-1) * (a_0^-1 * A) with IsTwoSidedUnitSupport S S and |S| <= |A| * |B|."
+    - source: "TwoSided.pdf, Theorem B(2) (Self-inverse difference-set lift)"
+      lean: TwoSided.Proved.isTwoSidedUnitSupport_diffSet
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "Lifts any HasMinMult A B 2 pair to self-inverse (A^-1 * A, B * B^-1) with reversed multiplicity profile repCount Y X g = repCount X Y g^-1."
+    - source: "TwoSided.pdf, Theorem B(3) (Strojnowski two-sided collapse barrier)"
+      lean: TwoSided.Proved.hasTwoSidedUP_iff_uniqueProds
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "HasTwoSidedUP G <-> UniqueProds G for every group G."
+    - source: "TwoSided.pdf, Theorem B(3) (mUnit2 = top iff UniqueProds)"
+      lean: TwoSided.Proved.mUnit2_eq_top_iff_uniqueProds
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem B(3) (Universal quadratic bridge)"
+      lean: TwoSided.Proved.two_mul_mUnit2_le_m2_two_sq
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "2 * mUnit2 G <= (Collision.m2 G 2)^2 for every group G."
+    - source: "TwoSided.pdf, Theorem C (Universal torsion-free lower bound on mUnit)"
+      lean: TwoSided.Proved.six_le_mUnit_of_torsionFree
+      module: Order.TwoSided.Proved
+      status: proved
+      note: "6 <= Collision.mUnit G for every torsion-free group G."
+    - source: "TwoSided.pdf, Theorem D(1) (Generalized complex-linear extremal principle in SL_2(C))"
+      lean: TwoSided.Proved.sl2C_linear_extremal_trace
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem D(2) (Shifted hyperbolic basepoint Frobenius extremal principle)"
+      lean: TwoSided.Proved.sl2C_shifted_frobenius_extremal_trace
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem D(3) (Simultaneous two-sided trace-extremal compatibility in SL_2(C))"
+      lean: TwoSided.Proved.sl2C_twoSided_trace_extremal
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem E(1) (Involutive coset-parity obstruction in F_2[G])"
+      lean: TwoSided.Proved.twistedUnitary_coset_parity
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem E(2) (Support-diameter triviality for involutive twisted-unitary units)"
+      lean: TwoSided.Proved.twistedUnitary_trivial_of_fix_disjoint
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "TwoSided.pdf, Theorem E(3) (Global Cartan-involution triviality in SL_2(C))"
+      lean: TwoSided.Proved.sl2C_cartan_twistedUnitary_eq_one
+      module: Order.TwoSided.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Lemma 6 (Delayed finitely generated subgroup closure)"
+      lean: AmenUP.Proved.nilpotent_subgroup_abelianizationRatMap_bijective
+      module: Order.Amen.Proved
+      status: proved
+      note: "Surjectivity of Q tensor (N_0)_ab -> Q tensor N_ab implies bijectivity for any nilpotent N and subgroup N_0 <= N, with no finite-generation or finite-rank hypothesis."
+    - source: "Polycyclic.pdf, Theorem 7 (Abstract finite-rank nilpotent-by-nilpotent obstruction)"
+      lean: AmenUP.Proved.not_uniqueProds_of_nilpotent_by_nilpotent
+      module: Order.Amen.Proved
+      status: proved
+      note: "No finite-generation assumption on the nilpotent kernel N."
+    - source: "Polycyclic.pdf, Theorem 5 (Finite-index nilpotent commutator theorem)"
+      lean: AmenUP.Proved.exists_finiteIndex_nilpotent_commutator
+      module: Order.Amen.Proved
+      status: proved
+      note: "Every torsion-free virtually solvable group of finite Hirsch length has a normal finite-index subgroup with nilpotent commutator."
+    - source: "Polycyclic.pdf, Theorem 4 (UniqueProds implies local indicability for finite Hirsch length)"
+      lean: AmenUP.Proved.up_implies_locallyIndicable_of_virtuallySolvableFiniteHirsch
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 4 (Four-way equivalence for virtually solvable groups of finite Hirsch length)"
+      lean: AmenUP.Proved.equivalences_of_virtuallySolvableFiniteHirsch
+      module: Order.Amen.Proved
+      status: proved
+      note: "UniqueProds G <-> Collision.Diffuse G <-> Collision.IsLeftOrderable G <-> AmenUP.IsLocallyIndicable G."
+    - source: "Polycyclic.pdf, Theorem 8(1) (Gamma_3 is torsion-free)"
+      lean: AmenUP.Proved.gamma3_torsionFree
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(1) (Gamma_3 is virtually solvable of finite Hirsch length)"
+      lean: AmenUP.Proved.gamma3_virtuallySolvableFiniteHirsch
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(4) (Every Noetherian subgroup of Gamma_3 is locally indicable)"
+      lean: AmenUP.Proved.gamma3_every_noetherian_subgroup_locallyIndicable
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(2) (Gamma_3 has finite abelianization)"
+      lean: AmenUP.Proved.gamma3_finite_abelianization
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(5) (Gamma_3 fails UniqueProds)"
+      lean: AmenUP.Proved.gamma3_not_uniqueProds
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(3) (First commutator subgroup of Gamma_3 is finitely generated)"
+      lean: AmenUP.Proved.gamma3_fg_commutator
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(3) (Second derived subgroup of Gamma_3 is not finitely generated)"
+      lean: AmenUP.Proved.gamma3_not_fg_second_derived
+      module: Order.Amen.Proved
+      status: proved
+    - source: "Polycyclic.pdf, Theorem 8(3) (Gamma_3 is not Noetherian)"
+      lean: AmenUP.Proved.gamma3_not_noetherian
+      module: Order.Amen.Proved
+      status: proved
