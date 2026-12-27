@@ -1,0 +1,530 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,array}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={A non-diffuse group with unique products},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{A non-diffuse group with unique products}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+We prove that the two-generator presented group
+\[
+  G = \langle a, b \mid aabaa b^{-2} a^{-1} b^{-2},\; ab^2ab^3ab^2aba^2b \rangle,
+\]
+the fundamental group of the closed orientable arithmetic hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$, has the unique product property yet is not diffuse. This answers Question~1 of Kionke and Raimbault (Doc.\ Math.\ 21, 2016). Non-diffuseness is witnessed by an explicit eight-element ravel separated in $S_8$. Unique products are proved via the faithful Eisenstein representation $\rho \colon G \to \SL_2(\C)$: any failure of unique products produces a maximal wedge pair whose colliding difference has $|\tr| < 2$; Eisenstein trace congruences and explicit automorphisms of $G$ force that difference to be the generator $a$, confining the normalized peak vectors to a compact four-dimensional domain $\mathrm{HalfRegion} \subset \C^2$; exact trace and diagonal-scaled Frobenius ceilings then restrict all surviving moves to a certified finite ball, reducing the proof to a finite adaptive bisection cover of $45{,}850$ closed boxes. Every algebraic, geometric, faithfulness, move-pool, and covering step is formalized and kernel-checked in Lean~4 on the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) with zero heartbeat bumps and no compiler trust escapes. In a companion conceptual section, we abstract the argument into a coordinate-free simultaneous-mate peak-refutation game with a bounded-depth hierarchy: depth~$0$ coincides with diffuseness (and in $\SL_2(\C)$ with $|\tr(g)| \ge 2$), depth~$1$ admits a closed-form pure-trace axis-gap criterion strictly below $|\tr| = 2$, and $\pi_1(\mathrm{m036}(-3,2))$ fails depth~$1$ at a single explicit rational boundary point, explaining why a multi-step boundary cover is necessary. We also formalize structural barriers (Promislow's group, invariant bi-orders at index~$2$, and dense subgroups of $\SL_2(\C)$), an index-$3$ normal non-diffuse unique-product cover of $\mathrm{m036}(-3,2)$ and the infinite family $G \times \Z^n$, and a non-discrete elliptic counterexample to the general converse in $\SL_2(\C)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (UP) if for every pair of finite nonempty subsets $A, B \subseteq G$, there is an element $c \in AB$ that admits a unique factorization $c = ab$ with $a \in A$ and $b \in B$. Following Bowditch~\cite{bowditch}, an element $x$ of a finite subset $S \subseteq G$ is \emph{extremal} if for every $g \in G \setminus \{1\}$, either $gx \notin S$ or $g^{-1}x \notin S$. A finite nonempty subset $S \subseteq G$ with no extremal element is called a \emph{ravel}, and $G$ is \emph{diffuse} if it contains no ravel. Bowditch originally required every finite subset of cardinality at least two to have at least two extremal points, calling the one-point condition weak diffuseness; for a group acting on itself by left translation, Linnell and Witte Morris~\cite[Proposition~6.2]{lwm} showed that diffuseness, weak diffuseness, and the existence of a locally invariant order are all equivalent.
+
+Every left-orderable group is diffuse, and every diffuse group has unique products. The strictness of the first implication was established by Kionke and Raimbault~\cite{kr}, who used Bowditch's systole criterion together with Dunfield's computation of an arithmetic cover (volume $14.2485$) to produce closed hyperbolic $3$-manifold groups that are diffuse without being left-orderable. In Section~2 of the same paper~\cite[Question~1]{kr}, Kionke and Raimbault asked whether the second implication is also strict:
+
+\begin{quote}
+\emph{Does there exist a group which is not diffuse but has unique products?}
+\end{quote}
+
+We answer this question in the affirmative.
+
+\begin{theorem}
+\label{thm:main}
+Let $G$ be the two-generator group
+\[
+  G = \langle a, b \mid aabaa b^{-2} a^{-1} b^{-2},\; ab^2ab^3ab^2aba^2b \rangle.
+\]
+Then $G$ has the unique product property, and $G$ is not diffuse.
+\end{theorem}
+
+The presentation in Theorem~\ref{thm:main} is SnapPy's presentation~\cite{snappy} for the fundamental group of the closed orientable arithmetic hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$ (Hodgson--Weeks census volume $2.029883\ldots$, equal to twice the volume of a regular ideal tetrahedron~\cite{hw}). Our earlier paper~\cite{criteria} already showed that the index-$5$ cyclic cover $N_5 \to \mathrm{m036}(-3,2)$ has a diffuse, non-left-orderable fundamental group (lowering Dunfield's volume record to $10.149416\ldots$) and observed that $\mathrm{m036}(-3,2)$ is the unique entry among the first $114$ Hodgson--Weeks manifolds possessing only a single conjugacy class of nontrivial elements with $|\tr| < 2$. That scarcity of short-trace elements is precisely what allows $G$ to sustain an eight-element ravel while refusing to host a non-unique-product pair.
+
+\subsection*{Key idea of the proof}
+Why is the unique product property for $G$ decidable by a finite certificate at all? The argument rests on four interlocking observations, each elementary on its own.
+
+First, a faithful discrete representation $\rho \colon G \to \SL_2(\C)$ turns the combinatorial condition ``no unique product'' into a norm-maximization problem in $\C^2$. Given finite nonempty sets $X, Y \subseteq G$ with no unique product, generic linear forms choose vectors $p, q \in \C^2$ whose wedge product $|(\rho(x)p) \wedge (\rho(y)q)|$ attains a strictly positive maximum $D$ at some pair $(x, y) \in X \times Y$. Because $xy$ is not a unique product, there is a second factorization $uv = xy$ with $u \in X$, $v \in Y$, and $g = u x^{-1} \neq 1$. Applying the complex parallelogram law to the Cayley--Hamilton identity $\rho(g) + \rho(g^{-1}) = \tr(\rho(g)) I$ shows that $|\tr(\rho(g))| < 2$ whenever both $u y = g(xy)$ and $x v = g^{-1}(xy)$ stay at or below the peak $D$.
+
+Second, $G$ is arithmetic over the Eisenstein integers $\Z[t]$, where $t = (1 + i\sqrt{3})/2$ satisfies $t^2 = t - 1$. The trace of every matrix in $\rho(G)$ obeys a modulo-$3$ congruence forcing $|\tr(\rho(g))|^2 = 3k + 1$ for a nonnegative integer $k$. Consequently, $|\tr(\rho(g))| < 2$ leaves only the six Eisenstein units, and after excluding $\tr = -1$ (no projective order-$3$ elements), every short-trace element has trace $t$ or $1 - t$. Explicit automorphisms of $G$ move every short-trace element to the single generator $a$, where $\rho(a) = \operatorname{diag}(\lambda, \mu)$ with $|\lambda| \approx 1.5396$. Normalizing the peak vectors to $(1, t_0)$ and $(u_0, 1)$, quotienting by a diagonal normalizer $\sigma \in \Aut(G)$ and by the symmetry $(t_0, u_0) \mapsto (-u_0, -t_0)$, confines $(t_0, u_0)$ to a compact four-dimensional parameter domain $\mathrm{HalfRegion} \subset \C^2$.
+
+Third, inside $\mathrm{HalfRegion}$, the condition that a move $m \in \rho(G) \setminus \{I\}$ can keep a competing product inside the peak $D = |1 - t_0 u_0|$ imposes two explicit upper bounds on $m$: an exact trace ceiling $|\tr(m)| \cdot |x \wedge y| \le 2D$ (restricting $|\tr(m)|^2$ to at most five discrete Eisenstein rings $1, 4, 7, 13, 16$) and a Frobenius norm ceiling $F_\alpha(m) \le \mathrm{ceiling}(D_\alpha x, D_\alpha y)$ after conjugating by a diagonal frame scaling $D_\alpha = \operatorname{diag}(\alpha, \alpha^{-1})$ that commutes with $\rho(a)$. Because $\rho(G)$ is discrete, only finitely many group elements satisfy these bounds at any anchor pair $(x, y)$.
+
+Fourth, compactness turns pointwise termination into a finite tree. Every point $(t_0, u_0) \in \mathrm{HalfRegion}$ closes in finite depth with a positive margin, meaning that every chain of forced non-unique-product moves either exceeds the peak $D$ or contradicts the anchor constraints. Using a certified complete move pool (the $95{,}173$-element symmetric-frame ball $B_{350}$, filtered to $31{,}234$ diagonal-frame moves with $F_{\mathrm{diag}} \le 200$ and organized into four scaled hierarchical Bloch-sphere cluster trees for $F_\alpha \le 112$), adaptive one-dimensional bisection covers $\mathrm{HalfRegion}$ with $45{,}850$ closed boxes and $1{,}064{,}834$ derivation-tree nodes.
+
+\subsection*{Literature and freshness}
+Delzant~\cite{delzant} proved that every residually finite hyperbolic group has a finite-index subgroup with the unique product property, and Bowditch~\cite{bowditch} proved that hyperbolic groups acting with sufficiently large displacement are diffuse. By Agol's virtual fibering theorem~\cite{agol}, every compact hyperbolic $3$-manifold group is virtually left-orderable and therefore virtually diffuse. In December 2026, Adem Zeghib~\cite{zeghib-sp} proved elementary generation results for $\mathrm{Sp}(2, \mathbb{K}[F])$ over a free group using an extremal unique product property, and cited a companion manuscript~\cite{zeghib-rh} titled \emph{Unique product property in relatively hyperbolic group} (listed as an unpublished preprint, not publicly posted on arXiv or HAL as of December 2026). As described in~\cite[Section~1]{zeghib-sp}, Zeghib's companion paper extends Delzant's virtual unique product theorem to residually finite relatively hyperbolic groups with left-orderable parabolic subgroups. Virtual unique products (holding on a finite-index subgroup) do not bear on Kionke and Raimbault's Question~1: for $\pi_1(\mathrm{m036}(-3,2))$, both the index-$5$ cyclic cover $N_5$~\cite{criteria} and the index-$9$ subgroup $K_9$ (Theorem~\ref{thm:k9} below) are already diffuse, whereas the entire content of Question~1 is proving unique products for the ambient non-diffuse group $G$ itself. To our knowledge, Theorem~\ref{thm:main} is the first example of a non-diffuse group with unique products.
+
+\subsection*{Scope and honesty about computation}
+Theorem~\ref{thm:main} is proved unconditionally in Lean~4 for the concrete two-relator presented group $G$, with zero external mathematical inputs inside the Lean proof. The topological identification $G \cong \pi_1(\mathrm{m036}(-3,2))$ and the census volume are external context from SnapPy~\cite{snappy} and play no role in the proof of either conjunct of Theorem~\ref{thm:main}.
+
+The proof is hybrid: the conceptual reductions (peak normalization, trace congruences, the symmetric Hermitian frame, the Minkowski Voronoi homotopy for faithfulness, diagonal frame scaling, and Bloch-sphere pruning inequalities) are short, human-readable algebraic and geometric proofs, while six finite steps are discharged by exact computation inside Lean's kernel (\texttt{decide +kernel}, never \texttt{native\_decide}):
+\begin{enumerate}
+\item verification of the eight-element ravel and its $S_8$ separation (\texttt{M44});
+\item verification of the $48$ partner traces and automorphism scripts (\texttt{Partners}, \texttt{Automorphisms});
+\item classification of $F_{\mathrm{sym}} \le 7/2$ and the $654$-leaf integer KD-tree bounding the Klein radius of the $22$-face Dirichlet polyhedron (\texttt{SymmetricFrame}, \texttt{Dirichlet});
+\item verification of the $103$-element ball $B_{12}$ and the $67 \times 67$ multiplication table of $B_{10}$ with explicit relator scripts (\texttt{Dirichlet}, \texttt{Faithfulness});
+\item $V_4$-orbit $W_{22}$-closure of the $95{,}173$-element ball $B_{350}$ and certification of the $4 \times 48$ scaled Bloch-sphere cluster trees (\texttt{FullShard0}--\texttt{15}, \texttt{MovePool*});
+\item verification of the $45{,}850$-leaf covering tree over $\mathrm{HalfRegion}$ (\texttt{CoverShard0}--\texttt{219} and sub-shards).
+\end{enumerate}
+No step relies on floating-point arithmetic, external SAT solvers, unverified C++ code, or heartbeat limit bumps. Every single certificate is checked directly by Lean's type-theoretic kernel.
+
+\section{Non-diffuseness via an eight-element ravel}
+\label{sec:ravel}
+
+Write $A = a^{-1}$ and $B = b^{-1}$ in the free group on $\{a, b\}$, so the two defining relators of $G$ are
+\[
+  r = aabaaBBABB, \qquad s = abbabbbabbabaab.
+\]
+To exhibit a ravel $S \subset G$ of cardinality $8$, we list eight words $w_0, \dots, w_7$ together with midpoint pairs $(y_i, z_i) \in S \times S$ satisfying $y_i x_i^{-1} = x_i z_i^{-1}$ in $G$ (equivalently $x_i^{-1} y_i = z_i^{-1} x_i$, so taking $g_i = y_i x_i^{-1}$ gives $g_i x_i = y_i \in S$ and $g_i^{-1} x_i = z_i \in S$).
+
+\begin{proposition}[\texttt{M44}, \texttt{NotDiffuse}]
+\label{prop:ravel}
+Let $S = \{w_0, \dots, w_7\} \subset G$ be the image of the eight words in Table~\ref{tab:ravel}. Then $|S| = 8$ and $S$ is a ravel in $G$. In particular, $G$ is neither diffuse nor left-orderable.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\caption{The eight-element ravel in $G = \langle a, b \mid r, s \rangle$. For each element $x \in S$, the step $g = y x^{-1} \neq 1$ satisfies $g x = y \in S$ and $g^{-1} x = z \in S$. The first five midpoint equations hold by free reduction alone; the last three use $1$ to $3$ relator insertions.}
+\label{tab:ravel}
+\footnotesize
+\begin{tabular}{@{}cllll@{}}
+\toprule
+$i$ & $x_i$ & $y_i = g_i x_i$ & $z_i = g_i^{-1} x_i$ & Relator steps \\
+\midrule
+$0$ & $1$ & $A$ & $a$ & $0$ (free) \\
+$1$ & $A$ & $ABA$ & $b$ & $0$ (free) \\
+$2$ & $a$ & $ABA$ & $aabaa$ & $0$ (free) \\
+$3$ & $b$ & $1$ & $bb$ & $0$ (free) \\
+$4$ & $ABA$ & $1$ & $ABAABA$ & $0$ (free) \\
+$5$ & $aabaa$ & $ABAABA$ & $b$ & $3$ ($r, s$) \\
+$6$ & $bb$ & $A$ & $aabaa$ & $1$ ($r^{-1}$) \\
+$7$ & $ABAABA$ & $a$ & $bb$ & $2$ ($r^{-1}, s^{-1}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Define permutations $p, q \in S_8$ (acting on $\{0, 1, \dots, 7\}$) in one-line notation by
+\[
+  p = (7, 2, 6, 5, 1, 0, 4, 3), \qquad q = (2, 5, 4, 1, 7, 6, 3, 0).
+\]
+Direct evaluation shows that both relators $r(p, q)$ and $s(p, q)$ equal the identity in $S_8$, defining a homomorphism $\phi \colon G \to S_8$. Evaluating $\phi(w_i)$ on the triple $(0, 1, 2)$ produces eight pairwise distinct triples, so the eight elements of $S$ are distinct in $G$ and every $y_i \neq x_i$ guarantees $g_i = y_i x_i^{-1} \neq 1$. Each of the eight identities $x_i^{-1} y_i = z_i^{-1} x_i$ reduces to the empty word after free cancellation and at most three insertions of cyclic conjugates of $r^{\pm 1}$ and $s^{\pm 1}$ (\texttt{Checker.cert\_spec}). Since every $x \in S$ has opposite neighbors in $S$, $S$ is a ravel, so $G$ is not diffuse (\texttt{NotDiffuse.not\_diffuse}).
+\end{proof}
+
+\section{The Eisenstein representation, trace congruences, and automorphisms}
+\label{sec:rep}
+
+Let $t = (1 + i\sqrt{3})/2 \in \C$, so $t^2 = t - 1$ and $\Z[t]$ is the ring of Eisenstein integers. Define $w_0 = \sqrt{t^2 - 4} = p_{\mathrm{re}} + i p_{\mathrm{im}}$ with positive real and imaginary parts
+\[
+  p_{\mathrm{re}} = \sqrt{\frac{\sqrt{21} - 9/2}{2}}, \qquad
+  p_{\mathrm{im}} = \sqrt{\frac{\sqrt{21} + 9/2}{2}},
+\]
+and set $\lambda = (t + w_0)/2$, $\mu = (t - w_0)/2$. Then $\lambda + \mu = t$, $\lambda \mu = 1$, and elementary square-root inequalities give $1.539 < |\lambda| < 1.540$. Define
+\[
+  b_0 = \frac{1 - t - \mu t}{\lambda - \mu}, \qquad
+  c_0 = \frac{\sqrt{6}}{\lambda - \mu}, \qquad
+  A_0 = \begin{pmatrix} \lambda & 0 \\ 0 & \mu \end{pmatrix}, \qquad
+  B_0 = \begin{pmatrix} b_0 & c_0 \\ c_0 & t - b_0 \end{pmatrix}.
+\]
+
+\begin{proposition}[\texttt{Representation}, \texttt{Words}]
+\label{prop:rep}
+The matrices $A_0, B_0$ lie in $\SL_2(\C)$ with $\tr(A_0) = \tr(B_0) = t$ and $\tr(A_0 B_0) = 1 - t$, and satisfy $r(A_0, B_0) = I$ and $s(A_0, B_0) = I$, defining a homomorphism $\rho \colon G \to \SL_2(\C)$. Moreover, every word $w$ in $\{a^{\pm 1}, b^{\pm 1}\}$ expands uniquely over the Eisenstein basis $\{I, A_0, B_0, A_0 B_0\}$ as
+\[
+  \rho(w) = u(w) I + v(w) A_0 + w'(w) B_0 + h(w) A_0 B_0, \qquad u, v, w', h \in \Z[t],
+\]
+where the four Eisenstein coordinates update by a $\Z[t]$-linear recurrence (\texttt{Five.step}) and satisfy
+\[
+  \tr(\rho(w)) = 2 u(w) + t v(w) + t w'(w) + (1 - t) h(w) \in \Z[t].
+\]
+\end{proposition}
+
+\begin{proof}
+From $\lambda + \mu = t$, $\lambda \mu = 1$, and $t^2 = t - 1$, one verifies $(\lambda - \mu)^2 (b_0(t - b_0) - 1) = 6$, whence $\det(B_0) = 1$. The Cayley--Hamilton relations $X^2 = \tr(X) X - I$ and $Y X = -X Y + \tr(X) Y + \tr(Y) X + (\tr(XY) - \tr(X)\tr(Y)) I$ express right multiplication by $A_0^{\pm 1}$ and $B_0^{\pm 1}$ as $\Z[t]$-linear maps on the span of $\{I, A_0, B_0, A_0 B_0\}$ (\texttt{Words.next}). Evaluating the recurrence on the two relators yields the coordinate tuple $((1,0), (0,0), (0,0), (0,0))$ for both $r$ and $s$, proving $r(A_0, B_0) = s(A_0, B_0) = I$.
+\end{proof}
+
+Two finite-quotient trace invariants follow directly from the $\Z[t]$-linear recurrence on $\Z[t]^4$.
+
+\begin{thm}[\texttt{Five}, \texttt{Nine}]
+\label{thm:k9}
+Let $\chi \colon G \to \Z/5$ send both $a$ and $b$ to $1 \bmod 5$, and let $\eta \colon G \to (\Z/3)^2$ send $a \mapsto (1, 0)$ and $b \mapsto (0, 1)$.
+\begin{enumerate}
+\item[(a)] For every word $w$ representing $g \in \ker \chi$, $\tr(\rho(g)) \in 2\Z[t]$. In particular, every nontrivial element of $\ker\chi$ with nonzero trace satisfies $|\tr(\rho(g))| \ge 2$.
+\item[(b)] For every $g \in G$, writing $\tr(\rho(g)) = x + y t$ with $x, y \in \Z$, one has
+\[
+  x - y \equiv -1 \pmod{3} \qquad\text{and}\qquad y \equiv \eta_1(g)^2 + \eta_2(g)^2 \pmod{3}.
+\]
+Consequently, $|\tr(\rho(g))|^2 = x^2 + xy + y^2 \equiv 1 \pmod{3}$ for every $g \in G$. In particular, $-I \notin \rho(G)$, so $\rho(g)^2 = I$ implies $\rho(g) = I$.
+\item[(c)] Assuming $\tr(\rho(g)) \neq -1$ for all $g \in G$ (proved unconditionally in Theorem~\ref{thm:dirichlet} below), the index-$9$ subgroup $K_9 = \ker \eta$ is diffuse.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+For (a), reducing the four Eisenstein coordinates modulo $2$ gives a map on $\F_2^8$. Rather than enumerating $\F_2^8$, direct $\F_2$-linear identities in \texttt{Five.lean} show that the pair $(\tr(q), \tr(\mathrm{step}(q, a))) \in (\F_2[t])^2$ is closed under all four generators: right multiplication by $a$ or $b$ sends $(T_0, T_1) \mapsto (T_1, T_0 + t T_1)$, while $A$ or $B$ sends $(T_0, T_1) \mapsto (t T_0 + T_1, T_0)$. Induction on word length matches this recurrence to a $5$-periodic function of $\chi(g)$ that vanishes on $\ker \chi$. (This gives a purely algebraic explanation of the trace-$2$ property of the index-$5$ cover $N_5$ in~\cite{criteria}.)
+
+For (b), the four-component state $((x - y) \bmod 3,\; y \bmod 3,\; (v_0 - v_1 + h_0 - h_1) \bmod 3,\; (w'_0 - w'_1 + h_0 - h_1) \bmod 3)$ transforms affinely under each generator (\texttt{Nine.update}), giving the stated formulas by induction. Since $x - y = 3m - 1$ implies $x^2 + xy + y^2 = (x - y)^2 + 3xy = 3(3m^2 - 2m + xy) + 1$, every squared trace norm is congruent to $1 \pmod{3}$. For $-I$, $\tr(-I) = -2$ has $x - y = -2 \not\equiv -1 \pmod{3}$, so $-I \notin \rho(G)$.
+
+For (c), if $g \in K_9 \setminus \{1\}$, then $\eta(g) = (0, 0)$, so $y \equiv 0 \pmod{3}$ and $x \equiv -1 \pmod{3}$. The only integer pair with $x^2 + xy + y^2 < 4$ satisfying these congruences is $(x, y) = (-1, 0)$, i.e., $\tr(\rho(g)) = -1$. Once this is ruled out, every $g \in K_9 \setminus \{1\}$ has $|\tr(\rho(g))| \ge 2$, and the Frobenius parallelogram law (cf.~\cite{criteria} and \texttt{Kernel.escapeOf}) gives $F(\rho(x)) < \max(F(\rho(gx)), F(\rho(g^{-1}x)))$ for every $x \in K_9$, forbidding any ravel in $K_9$.
+\end{proof}
+
+A striking feature of $G$ is its rich group of explicit automorphisms, which we construct directly on the presentation via relator scripts in \texttt{Automorphisms.lean}:
+\begin{align*}
+  \mathrm{swap} &\colon (a, b) \mapsto (b, a), &
+  \mathrm{inv} &\colon (a, b) \mapsto (a^{-1}, b^{-1}), \\
+  \sigma &\colon (a, b) \mapsto (a,\; a^{-2} b^{-1} a^{-1}), &
+  \tau &\colon (a, b) \mapsto (ab,\; a^{-1} b^{-1} a^{-1}).
+\end{align*}
+Each of $\mathrm{swap}$, $\mathrm{inv}$, $\sigma$, $\tau$ is checked to preserve the normal closure of $\{r, s\}$ and to admit an explicit inverse in $G$ using $1$- to $5$-step relator scripts. In the diagonal representation $\rho$, $\sigma$ acts covariantly by the diagonal scaling $R_\sigma = \operatorname{diag}(1, -\lambda)$ (so $\rho(\sigma^k(g)) = R_\sigma^k \rho(g) R_\sigma^{-k}$, normalizing the $a$-axis and multiplying the ratio $t_0 / u_0$ by powers of $(-\lambda)$). Furthermore, every one of the $48$ short-trace words in \texttt{Partners.pairs} lies in the orbit of $a$ under $\langle \mathrm{swap}, \mathrm{inv}, \sigma, \tau \rangle$ and conjugation by $b$ (\texttt{Automorphisms.partner\_of\_mem}), eliminating any need for Mostow rigidity or covolume arguments in the axis reduction.
+
+\section{Dirichlet domain and faithfulness}
+\label{sec:faithful}
+
+Although the unique product property is preserved by group extensions, proving unique products for $\rho(G)$ would only yield unique products for $G$ if we also knew $\ker \rho$ has unique products, which for a general two-relator presentation is no easier than proving $\ker \rho = \{1\}$. We therefore prove directly in Lean that $\rho \colon G \to \SL_2(\C)$ is faithful, without formalizing $3$-dimensional manifold topology or Poincaré's polyhedron theorem.
+
+\subsection*{Symmetric Hermitian frame and discreteness}
+The diagonal frame $\rho$ breaks the symmetry between $a$ and $b$. In \texttt{SymmetricFrame.lean}, we conjugate $\rho$ to a symmetric representation $\rho_{\mathrm{sym}} \colon G \to \SL_2(\C)$ in which the four basis matrices $I, A_{\mathrm{sym}}, B_{\mathrm{sym}}, A_{\mathrm{sym}} B_{\mathrm{sym}}$ are expressed using $\alpha, \beta \in \C$ satisfying $\alpha^2 = -(t+1)/4$, $\beta^2 = (t-2)/2$, and $\beta = \sqrt{2}\,\overline{\alpha}$. In this frame, the squared Frobenius norm $F(M) = \tr(M M^*) = |M_{11}|^2 + |M_{12}|^2 + |M_{21}|^2 + |M_{22}|^2$ of any matrix $M = \mathrm{evalSym}(v)$ in the Eisenstein order takes the exact algebraic form
+\[
+  2 F(\mathrm{evalSym}(v)) = a(v) + b(v)\sqrt{3}, \qquad a(v), b(v) \in \Z_{\ge 0},
+\]
+where $a(v) = N(z) + 6 N(h)$ and $b(v) = N(s) + 2 N(k)$ are nonnegative sums of Eisenstein norms $N(u + wt) = u^2 + uw + w^2$ of four linear combinations $(z, s, k, h)$ of the coordinates of $v$. Since $N$ is positive definite on $\Z^2$, every sublevel set $\{v \in \Z[t]^4 : F(\mathrm{evalSym}(v)) \le C\}$ is finite (\texttt{SymmetricFrame.finite\_sublevel}), proving discreteness of $\rho_{\mathrm{sym}}(G)$ in $\SL_2(\C)$ purely algebraically. An exhaustive kernel-checked scan over $a(v) \le 6$, $b(v) \le 4$ classifies the smallest elements (\texttt{SymmetricFrame.small\_elements}):
+\[
+  F(\rho_{\mathrm{sym}}(g)) \le \frac{7}{2} \implies \rho_{\mathrm{sym}}(g) \in \{I, A_{\mathrm{sym}}, A_{\mathrm{sym}}^{-1}, B_{\mathrm{sym}}, B_{\mathrm{sym}}^{-1}\}.
+\]
+
+\subsection*{Minkowski coordinates, Klein radius, and Dirichlet descent}
+Embed $\SL_2(\C)$ into the upper sheet of the Minkowski hyperboloid $\Hy^3 \subset \R^{3,1}$ by sending $m \in \SL_2(\C)$ to the Hermitian matrix $m m^*$, written in real coordinates as $\Phi(m) = (x_0, x_1, x_2, x_3) \in \R^4$ with Lorentz bilinear form $\langle X, Y \rangle_L = x_0 y_0 - x_1 y_1 - x_2 y_2 - x_3 y_3$. Then $\langle \Phi(m), \Phi(n) \rangle_L = F(n^{-1} m) / 2$, $\langle \Phi(m), \Phi(m) \rangle_L = 1$, and $\SL_2(\C)$ acts by Lorentz isometries $\mathrm{actH}(g)(X) = g H(X) g^*$. (In \texttt{Dirichlet.lean}, invariance $\langle \mathrm{actH}(g)X, \mathrm{actH}(g)Y \rangle_L = \langle X, Y \rangle_L$ is proved in ten lines via $\det(g H(X) g^*) = |\det g|^2 \det(H(X))$ and polarization.)
+
+Consider the $22$ short neighbor words $W_{22} \subset G$ (lengths $1$ to $5$, listed in \texttt{DirichletData.W22}), which cut out a convex polytope $\mathcal{P} \subset \R^3$ in Klein coordinates $(x, y, z) = (x_1/x_0, x_2/x_0, x_3/x_0)$ via the $22$ Dirichlet bisector inequalities $\langle (1, x, y, z), \Phi(\rho_{\mathrm{sym}}(w)) \rangle_L \ge 1$ ($w \in W_{22}$).
+
+\begin{thm}[\texttt{Dirichlet}]
+\label{thm:dirichlet}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Every point $(x, y, z) \in \mathcal{P}$ satisfies $x^2 + y^2 + z^2 < (81/100)^2$. Hence every $X \in \Hy^3$ lying in the $W_{22}$-Dirichlet domain has $X_0^2 < 10000 / 3439$.
+\item[(b)] If $g \in G$ satisfies $F(\rho_{\mathrm{sym}}(g)) > 7/2$, then there exists $w \in W_{22}$ with $F(\rho_{\mathrm{sym}}(gw)) < F(\rho_{\mathrm{sym}}(g))$ (Dirichlet descent).
+\item[(c)] Every $g \in G$ with $F(\rho_{\mathrm{sym}}(g)) \le 10$ (respectively $\le 12$) agrees under $\rho_{\mathrm{sym}}$ with one of the $67$ words in $B_{10}$ (respectively $103$ words in $B_{12}$).
+\item[(d)] No element $g \in G$ has $\tr(\rho(g)) = -1$ (\texttt{Nine.NoThird}), and every $g \in G$ with $|\tr(\rho(g))| < 2$ is conjugate in $G$ to one of the $48$ words in \texttt{Partners.pairs}.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+The $22$-face polytope $\mathcal{P}$ is invariant under the Klein four-group $V_4$ of sign flips $(-1, 1, -1)$, $(-1, -1, 1)$, $(1, -1, -1)$ (\texttt{checkV4\_ok}), reducing the Klein radius bound to the quadrant $x \ge 0$, $y \ge 0$. On $[0, 5/8] \times [0, 1] \times [-5/4, 5/4]$, a $654$-leaf exact integer KD-tree (split into $45$ subtrees of at most $25$ leaves each in \texttt{DirichletData.lean}) certifies that every leaf box either violates one of the $22$ half-space inequalities or lies strictly inside the Euclidean ball of radius $81/100$. This yields (a) with zero hyperbolic trigonometry and zero vertex enumeration.
+
+For (b), if $F(\rho_{\mathrm{sym}}(g)) \le F(\rho_{\mathrm{sym}}(gw))$ for all $w \in W_{22}$, then $\Phi(\rho_{\mathrm{sym}}(g)^{-1})$ lies in the $W_{22}$-Dirichlet domain; part (a) forces $F(\rho_{\mathrm{sym}}(g))/2 = \Phi(\rho_{\mathrm{sym}}(g)^{-1})_0 < \sqrt{10000/3439} < 7/4$, so $F(\rho_{\mathrm{sym}}(g)) \le 7/2$. Part (c) follows by strong induction on the finite rank of $F(\rho_{\mathrm{sym}}(g))$ via (b) and kernel-checked $W_{22}$-closure of $B_{12}$ (\texttt{checkBall12\_ok}).
+
+For (d), if $M = \rho_{\mathrm{sym}}(g)$ had $\tr(M) = -1$, then $M^3 = I$ and the orbit average $Y = \Phi(I) + \Phi(M) + \Phi(M^2)$ would be an $M$-fixed point in the future cone; translating $Y$ into the Dirichlet domain conjugates $M$ into $\{F_{\mathrm{sym}} \le 4 X_0^2 - 2\} \subset B_{12}$, where no element has trace $-1$. Similarly, any loxodromic element with $|\tr| = 1$ has translation length bounded by an explicit algebraic identity in $2 \times 2$ Hermitian coordinates, conjugating its axis through the Dirichlet domain into $B_{12}$, where every short-trace element appears in \texttt{Partners.pairs}.
+\end{proof}
+
+\subsection*{Faithfulness via 2D Lebesgue-grid Voronoi homotopy}
+To prove $\rho_{\mathrm{sym}}$ is injective without 3D polyhedral topology, \texttt{Faithfulness.lean} certifies the complete $67 \times 67$ multiplication table of $B_{10}$: for every pair $(u, v) \in B_{10}^2$, either $F_{\mathrm{sym}}(uv) > 10$ or $uv = w \in B_{10}$ is verified in $G$ by an explicit relator script. This defines a canonical lift $\mathrm{lift}_{B_{10}} \colon \rho_{\mathrm{sym}}(B_{10}) \to G$ that is multiplicative on every triple $(u, v, uv)$ inside $B_{10}$.
+
+For any $X$ in the future cone, let $\mathrm{Act}(X) \subset \rho_{\mathrm{sym}}(G)$ be the finite nonempty set of global minimizers of $m \mapsto \langle X, \Phi(m) \rangle_L$. By Theorem~\ref{thm:dirichlet}(a) and the elementary bisector inequality $\langle X, \Phi(m) \rangle_L \le X_0 \implies F(m) \le 4 X_0^2 - 2$ (applied after normalizing $X$ to $\Hy^3$ and translating by $u^{-1}$), any two active minimizers $u, v \in \mathrm{Act}(X)$ satisfy $F(u^{-1} v) \le 4(10000/3439) - 2 < 10$, so $u^{-1} v \in \rho_{\mathrm{sym}}(B_{10})$. Hence the lifted step $\mathrm{stepM}(u, v) = \mathrm{lift}_{B_{10}}(u^{-1} v) \in G$ satisfies the triangle relation $\mathrm{stepM}(u, v)\,\mathrm{stepM}(v, w) = \mathrm{stepM}(u, w)$ whenever $u, v, w$ lie in a common active clique $\mathrm{Act}(X)$.
+
+\begin{thm}[\texttt{Faithfulness}]
+\label{thm:faithful}
+The homomorphisms $\rho_{\mathrm{sym}} \colon G \to \SL_2(\C)$ and $\rho \colon G \to \SL_2(\C)$ are injective.
+\end{thm}
+
+\begin{proof}
+Let $w = c_1 \cdots c_m$ be any word with $\rho_{\mathrm{sym}}(w) = I$, and write $g_r = c_1 \cdots c_r$. For each step $g_r \to g_{r+1} = g_r c_{r+1}$, linearly interpolate in Minkowski coordinates over $(s, t) \in [0, 1]^2$:
+\[
+  X_r(s, t) = (1 - t)\Phi(I) + t\bigl((1 - s)\Phi(\rho_{\mathrm{sym}}(g_r)) + s\Phi(\rho_{\mathrm{sym}}(g_{r+1}))\bigr).
+\]
+Because the sublevel set of potential minimizers on $[0, 1]^2$ is finite, the global minimizer selection $\mathrm{minMat}(X_r(s, t))$ is upper semicontinuous (\texttt{minMat\_usc}): every $(s_0, t_0) \in [0, 1]^2$ has an open square neighborhood on which $\mathrm{minMat}(X_r(s, t)) \in \mathrm{Act}(X_r(s_0, t_0))$. An elementary nested-dyadic-square compactness lemma (\texttt{dyadic\us lebesgue\us 2d}, requiring no general topology) yields a resolution $N = 2^{k_r}$ such that all four corners of every unit cell $[i/N, (i+1)/N] \times [j/N, (j+1)/N]$ lie in a single active clique, so every unit grid square commutes in $G$ by the $B_{10}$ triangle relation. Telescoping the $N \times N$ grid relates the radial lifted products along the left and right edges:
+\[
+  \mathrm{radialProd}(2^k, \rho_{\mathrm{sym}}(g_r)) \cdot c_{r+1} = \mathrm{radialProd}(2^k, \rho_{\mathrm{sym}}(g_{r+1}))
+\]
+for all $k \ge k_r$. Taking a single common resolution $K = \max_r k_r$ and telescoping over $r = 0, \dots, m-1$ gives
+\[
+  w = \mathrm{radialProd}(2^K, I) \cdot w = \mathrm{radialProd}(2^K, \rho_{\mathrm{sym}}(w)) = \mathrm{radialProd}(2^K, I) = 1. \qedhere
+\]
+\end{proof}
+
+\section{The norm-growth covering argument for unique products}
+\label{sec:up}
+
+With faithfulness and partner automorphisms established, we turn to the heart of Theorem~\ref{thm:main}: proving that $G$ has unique products.
+
+\subsection*{Peak normalization and compact parameter domain}
+Suppose for contradiction that $G$ fails unique products. Then there exist finite nonempty subsets $X, Y \subseteq G$ such that every product $xy \in XY$ admits a second factorization $uv = xy$ with $(u, v) \in X \times Y$ and $u \neq x$. Following \texttt{Boundary.lean} and \texttt{Frame.lean}, because $\rho(G)$ is faithful and $-I \notin \rho(G)$, a finite union of proper algebraic subspaces of $\C^2 \times \C^2$ avoids a generic pair of vectors $(p, q) \in \C^2 \times \C^2$ that separates $\rho(g)p$ from $\pm \rho(h)p$ and $\rho(g)q$ from $\pm \rho(h)q$ for distinct $g, h$ in the finite sets.
+
+Choose $(x_0, y_0) \in X \times Y$ maximizing the wedge modulus $|(\rho(x_0) p) \wedge (\rho(y_0) q)|$, and translate $X, Y$ so that $(x_0, y_0) = (1, 1)$. A competing factorization $uv = 1$ with $u \in X \setminus \{1\}$ and $v = u^{-1} \in Y$ yields a \emph{peak} for $g = u$ on $(p, q)$: both $1, g \in X$ and $1, g^{-1} \in Y$, and every $(x, y) \in X \times Y$ satisfies $|(\rho(x)p) \wedge (\rho(y)q)| \le |p \wedge q|$ while admitting some $k \neq 1$ with $kx \in X$ and $k^{-1}y \in Y$.
+
+Applying the matrix identity $(\rho(g)p) \wedge q + p \wedge (\rho(g)q) = \tr(\rho(g))\,(p \wedge q)$ (\texttt{Boundary.cross}), the non-collinearity of $\rho(g)p$ and $p$ forces $|\tr(\rho(g))| < 2$ (\texttt{Boundary.sharp}). By Theorem~\ref{thm:dirichlet}(d) and \texttt{Automorphisms.partner\_of\_mem}, conjugating and applying an automorphism from $\langle \mathrm{swap}, \mathrm{inv}, \sigma, \tau \rangle$ transfers the peak to the diagonal generator $a = \operatorname{diag}(\lambda, \mu)$. Because $|\lambda| > 1$ and $a \in X$, $a^{-1} \in Y$, neither coordinate of $p$ or $q$ can vanish (\texttt{Frame.coords}), so rescaling $p$ and $q$ puts them in the ray form
+\[
+  p = (1, t_0), \qquad q = (u_0, 1), \qquad D = |p \wedge q| = |1 - t_0 u_0| > 0.
+\]
+Using the diagonal normalizer $\sigma^k$ (which rescales $(t_0, u_0) \mapsto ((-\lambda)^k t_0, (-\lambda)^{-k} u_0)$) and the symmetry $(t_0, u_0) \mapsto (-u_0, -t_0)$ induced by right-shifting by $a^{-1}$, applying $\mathrm{inv}$, swapping $(X, Y)$, and applying $\sigma^{-2}$ (\texttt{CoverBase.rays\_neg\_swap}), we may assume without loss of generality that $(t_0, u_0)$ lies in the compact four-dimensional region $\mathrm{HalfRegion} \subset \C^2$:
+\[
+  |t_0 u_0| \le 1, \quad
+  |\lambda|^{-1} \le |t_0| \le |\lambda| \text{ or } |t_0| \le 1, \quad
+  |\lambda - \mu t_0 u_0| \le |1 - t_0 u_0|, \quad
+  |\mu - \lambda t_0 u_0| \le |1 - t_0 u_0|,
+\]
+together with the half-space cut $\operatorname{Re}(t_0 + u_0) \ge 0$ (and $\operatorname{Im}(t_0 + u_0) \ge 0$ when $\operatorname{Re}(t_0 + u_0) = 0$) and explicit box bounds $|t_0|, |u_0| \le |\lambda| < 1.540$ (\texttt{CoverGeom.rootBox\_covers\_half}).
+
+\subsection*{Scaled ceilings, trace rings, and the complete move pool}
+At any point $(t_0, u_0) \in \mathrm{HalfRegion}$, a peak $(X, Y)$ starts with two known anchors $1, a \in X$ and $1, a^{-1} \in Y$. Maintaining finite subsets $S \subseteq X$ and $T \subseteq Y$ of elements known to belong to the hypothetical counterexample, we propagate norm bounds on $X$ and $Y$ via the elementary wedge cap inequality (\texttt{Estimates.cap}): whenever $|v \wedge x| \le D$ and $|v \wedge y| \le D$ with $x \wedge y \neq 0$, writing $v$ in the basis $\{x, y\}$ gives
+\[
+  \|v\| \le \frac{D}{\|x \wedge y\|}\,(\|x\| + \|y\|)
+  \quad\text{and more sharply}\quad
+  \|v\| \le \frac{D\,\sqrt{\|x\|^2 + \|y\|^2 + 2|\langle x, y \rangle|}}{\|x \wedge y\|}.
+\]
+Now fix a diagonal frame scaling $D_\alpha = \operatorname{diag}(\alpha, \alpha^{-1})$ with $\alpha > 0$. Conjugating $\SL_2(\C)$ by $D_\alpha$ commutes with $\rho(a) = \operatorname{diag}(\lambda, \mu)$ and preserves every wedge product $(D_\alpha x) \wedge (D_\alpha y) = x \wedge y$. Write $x_\alpha = D_\alpha x$ and $m_\alpha = D_\alpha m D_\alpha^{-1}$.
+
+\begin{proposition}[\texttt{SharpBounds}]
+\label{prop:ceilings}
+Suppose $x, y \in \C^2$ satisfy $x \wedge y \neq 0$, and $m \in \rho(G) \setminus \{I\}$ is a move such that $|(m x) \wedge y| \le D$, $|x \wedge (m y)| \le D$, $\|m_\alpha x_\alpha\| \le K$, and $\|m_\alpha^{-1} y_\alpha\| \le L$. Then:
+\begin{enumerate}
+\item[(a)] $|\tr(m)| \cdot |x \wedge y| \le 2D$, and $|\tr(m)|^2 = 3k + 1$ for some $k \in \N$.
+\item[(b)] The scaled squared Frobenius norm satisfies
+\[
+  F(m_\alpha) \le \frac{K^2 \|y_\alpha\|^2 + L^2 \|x_\alpha\|^2 + 2KL\,|\langle y_\alpha, x_\alpha \rangle|}{|x \wedge y|^2}.
+\]
+\item[(c)] $F(m) \le \max(\alpha^4, \alpha^{-4})\,F(m_\alpha)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part (a) follows immediately from $\tr(m)\,(x \wedge y) = (mx) \wedge y + x \wedge (my)$ and Theorem~\ref{thm:k9}(b). Part (b) follows from \texttt{Estimates.ceiling} applied to the scaled matrix $m_\alpha$ and scaled vectors $x_\alpha, y_\alpha$, using $x_\alpha \wedge y_\alpha = x \wedge y$ and $F(m_\alpha^{-1}) = F(m_\alpha)$. Part (c) is immediate entrywise since conjugating by $\operatorname{diag}(\alpha, \alpha^{-1})$ leaves diagonal entries fixed and scales off-diagonal entries by $\alpha^{\pm 2}$.
+\end{proof}
+
+Why does diagonal scaling matter? In the unscaled diagonal frame ($\alpha = 1$), the worst depth-$0$ Frobenius ceiling over $\mathrm{HalfRegion}$ reaches $71.04$ near $t_0 u_0 \approx -1$, inflating the branching tree. Allowing just four discrete scalings
+\[
+  \alpha^2 \in \left\{\frac{5}{6},\; 1,\; \frac{5}{4},\; \frac{4}{3}\right\}
+\]
+drops the worst depth-$0$ ceiling from $71.04$ to $53.72$ while keeping $\max(\alpha^4, \alpha^{-4}) \le 16/9$, so every move with $F(m_\alpha) \le 112$ satisfies $F(m) \le (16/9)\cdot 112 < 200$ (\texttt{CoverGeom.discrete\_alpha\_pool\_bound}).
+
+To certify that our finite move pool misses no element with $F_{\mathrm{diag}}(g) \le 200$, we connect the diagonal and symmetric frames via the complex orthogonal diagonalizer $S = \begin{pmatrix} x & -y \\ y & x \end{pmatrix}$ ($x^2 + y^2 = 1$) of $A_{\mathrm{sym}}$.
+
+\begin{proposition}[\texttt{Condition}, \texttt{FullPool}]
+\label{prop:pool}
+\leavevmode
+\begin{enumerate}
+\item[(a)] For every $g \in G$, $F(\rho_{\mathrm{sym}}(g)) \le \frac{7}{4}\,F(\rho(g))$.
+\item[(b)] Every $g \in G$ with $F(\rho_{\mathrm{sym}}(g)) \le 350$ belongs to the certified $95{,}173$-element ball $B_{350}$, realized as the $V_4$-orbit of $23{,}796$ representatives stored in a depth-$5$ $8$-ary tree \texttt{FullReps.fullRoot}.
+\item[(c)] Consequently, \texttt{M036.FullPool.pool} contains every $g \in G \setminus \{1\}$ with $F(\rho(g)) \le 200$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), writing $r = |x|^2 + |y|^2$ and $v = \sqrt{r^2 - 1}$, the operator norm bound $F(S M S^{-1}) \le (r + v)^2 F(M)$ together with the identity $\sqrt{21}(2r^2 - 1) = 3\sqrt{3}$ extracted from $A_{\mathrm{sym}}$ gives $(r + v)^2 < 7/4$ (\texttt{Condition.sym\us le\us seven\us fourths\us diag}). For (b), $V_4$ acts by exact integer linear involutions preserving $F_{\mathrm{sym}}$ and permuting $W_{22}$, cutting the $W_{22}$-closure check by a factor of $4$. Sixteen generated shard modules (\texttt{FullShard0}--\texttt{15}, each split into depth-$2$ grandchildren of at most $6$ leaves per \texttt{decide +kernel} call) certify that every $W_{22}$-neighbor of every representative with $F_{\mathrm{sym}} \le 350$ lies back in the $V_4$-orbit of \texttt{fullRoot}, so Dirichlet descent (Theorem~\ref{thm:dirichlet}(b)) implies completeness of $B_{350}$. Part (c) follows from $\frac{7}{4} \cdot 200 = 350$.
+\end{proof}
+
+\subsection*{Cluster-tree pruning and the covering certificate}
+At each node of a derivation tree (\texttt{SharpBounds\dt ScaledClosed}), we pick a current pair $(x, y)$ from $S \times T$ and must verify that every move $m$ in the certified pool surviving the trace ceiling and Frobenius ceiling either violates one of the peak inequalities ($|m_\alpha x_\alpha| > K$, $|m_\alpha^{-1} y_\alpha| > L$, $|(m x) \wedge y| > D$, or $|x \wedge (m y)| > D$) or is branched on by adjoining $m x$ to $S$ and $m^{-1} y$ to $T$, tightening $(K, L)$ dynamically via the cap inequality, and closing the resulting child node. If no surviving move remains, the node is closed, so no peak $(X, Y)$ can exist at $(t_0, u_0)$.
+
+Checking $31{,}234$ individual moves at every node would be prohibitive inside a proof-assistant kernel, so we organize the check in three certified stages. First, sixteen filter shards (\texttt{MovePoolFilter0}--\texttt{15}) certify that every element of $B_{350}$ with $F_{\mathrm{diag}} \le 200$ lies in the $31{,}234$-element tree \texttt{baseRoot}. For each of the four scalings $\alpha^2 \in \{5/6, 1, 5/4, 4/3\}$, every element of \texttt{baseRoot} with $F_\alpha \le 112$ is placed into one of $48 = 6 \times 8$ hierarchical \texttt{ClusterTree} tables indexed by the six discrete trace rings ($|\tr|^2 \in \{1, 4, 7, 13, 16, \ge 19\}$) and eight $F_\alpha$-buckets. Every leaf carries a $2^{32}$-scaled matrix enclosure certified against $2^{48}$-scaled Eisenstein basis matrices (within error $4/2^{32}$), and every internal cluster node carries certified Bloch-sphere anchor bounds.
+
+Second, for any unit vector $v_0 \in \C^2$ and its orthogonal complement $v_0^\perp = (-\overline{v_{0,2}}, \overline{v_{0,1}})$, expanding $x = \langle x, v_0 \rangle v_0 + (x \wedge v_0) v_0^\perp$ yields the elementary lower bound
+\[
+  \|M x\| \ge \|M v_0^\perp\|\,|x \wedge v_0| - \|M v_0\|\,|\langle x, v_0 \rangle| \ge \|M v_0^\perp\|\,|x \wedge v_0| - \|M v_0\|\,\|x\|,
+\]
+together with an analogous dual-vector lower bound on $|(M x) \wedge c|$ (\texttt{CoverBase.bloch\us norm\us lb}, \texttt{bloch\us wedge\us lb}). When a cluster of matrices shares a nearly common right singular direction $v_0$ with uniformly bounded $\min \|M v_0^\perp\|$ and $\max \|M v_0\|$, a single pure-\texttt{Nat} check discards the entire cluster at once.
+
+Third, starting from the $2^{32}$-scaled root box \texttt{rootBox} enclosing $\mathrm{HalfRegion}$, the covering tree recursively bisects along one of the four real coordinates $(\operatorname{Re} t_0, \operatorname{Im} t_0, \operatorname{Re} u_0, \operatorname{Im} u_0)$ until each leaf box is either strictly outside $\mathrm{HalfRegion}$ (\texttt{outsideGeom} or \texttt{anchorOutside}) or carries a zero-hint \texttt{ClosedCert} derivation tree verified over the entire box by \texttt{CoverVerifier.checkCoverLeaf}.
+
+\begin{thm}[\texttt{M036Proved}, \texttt{M036}]
+\label{thm:cover}
+Every point $(t_0, u_0) \in \mathrm{HalfRegion}$ is closed under \texttt{SharpBounds\dt ScaledClosed}. Consequently, \texttt{M036\dt Proved\dt up : UniqueProds M036\dt G} holds.
+\end{thm}
+
+Together, Proposition~\ref{prop:ravel} and Theorem~\ref{thm:cover} prove Theorem~\ref{thm:main}.
+
+\section{The peak-free game, depth hierarchy, and why the proof is long}
+\label{sec:peakfree}
+
+Why does the covering proof of Theorem~\ref{thm:cover} require $45{,}850$ boxes and multi-step derivation trees, and what general mechanism does it instantiate? Under \texttt{Order/Hyperbolic3/PeakFree/} ($12$ modules, $17$ certified headline theorems in \texttt{UPMech.Proved} plus $3$ companion results in \texttt{UPMech.Extras}), we extract the underlying coordinate-free criterion, establish its bounded-depth hierarchy, explain why depth-$1$ and naive finite-index shortcuts fail for $\pi_1(\mathrm{m036}(-3,2))$, construct additional non-diffuse unique-product groups, and settle the general converse in $\SL_2(\C)$.
+
+\subsection*{The simultaneous-mate peak-refutation game and depth hierarchy}
+Let $G$ be a group with no element of order $2$ (\texttt{NoOrderTwo G}). A \emph{separating pairing} $P = (Z, \mathrm{act}, \omega)$ consists of a left $G$-action on a set $Z$ and a diagonally $G$-invariant pairing $\omega \colon Z \times Z \to \C$ such that every finite subset $S \subseteq G$ admits $p, q \in Z$ for which $g \mapsto \omega(p, g \cdot q)$ is injective on $S$. A \emph{bad triple} $(g, p, q)$ for $P$ consists of $g \neq 1$ and $p, q \in Z$ with $\omega(p, q) \neq 0$, $\omega(g \cdot p, q) \neq \omega(p, g \cdot q)$, and both moduli at most $|\omega(p, q)|$.
+
+Given a pair of finite subsets $S, T \subseteq G$ and vectors $p, q \in Z$, the well-founded simultaneous-mate refutation game \texttt{PeakClosed P p q S T} holds inductively if either
+\begin{enumerate}
+\item (\emph{prune}) some $(x, y) \in S \times T$ satisfies $|\omega(x \cdot p, y \cdot q)| > |\omega(p, q)|$, or
+\item (\emph{branch}) there exists a cell $(x, y) \in S \times T$ such that every valid simultaneous mate $h \in G \setminus \{1\}$ keeping $|\omega((hx) \cdot p, t \cdot q)| \le |\omega(p, q)|$ for all $t \in T$ and $|\omega(s \cdot p, (hy) \cdot q)| \le |\omega(p, q)|$ for all $s \in S$ leads to \texttt{PeakClosed P p q (insert (h * x) S) (insert (h * y) T)}.
+\end{enumerate}
+The bounded-depth predicate \texttt{PeakClosedDepth P p q k S T} restricts the tree to at most $k$ branching steps (so depth~$0$ permits only pruning). A pairing $P$ is \emph{peak-free} (\texttt{IsPeakFree P}) if every bad triple $(g, p, q)$ closes from $\{1, g\} \times \{1, g\}$, and \emph{depth-$k$ peak-free} (\texttt{IsDepthPeakFree P k}) if every bad triple closes within depth~$k$.
+
+\begin{thm}[\texttt{UPMech.Proved}, Theorems~1--5]
+\label{thm:pf_general}
+Let $P$ be a separating pairing for a group $G$ with no element of order~$2$.
+\begin{enumerate}
+\item[(a)] If \texttt{IsPeakFree P} holds, then $G$ has the unique product property (\texttt{uniqueProds\us of\us peakFree}).
+\item[(b)] If \texttt{IsDepthPeakFree P 0} holds, then $G$ is diffuse (\texttt{diffuse\us of\us depthZero\us peakFree}).
+\item[(c)] For $k \le l$, \texttt{IsDepthPeakFree P k} implies \texttt{IsDepthPeakFree P l} and \texttt{IsPeakFree P} (\texttt{depthPeakFree\us mono}, \texttt{peakFree\us of\us depthPeakFree}).
+\item[(d)] If $f \colon H \to G$ is an injective homomorphism and \texttt{IsPeakFree P} holds, then its pullback pairing satisfies \texttt{IsPeakFree (P\dt pullback f hf)} (\texttt{peakFree\us of\us injective}).
+\end{enumerate}
+\end{thm}
+
+The distinction between depth~$0$ and higher depth explains why unique products can hold without diffuseness. At depth~$0$, no bad triple can exist at all; the same one-step contradiction applies to a single-variable slice $|\omega(x \cdot p, q)| \le |\omega(p, q)|$ and therefore rules out every ravel, forcing diffuseness. At depth $k \ge 1$, a ravel can survive in one variable while a two-variable non-unique-product rectangle $X \times Y$ must supply simultaneous mates keeping both rows and columns inside the peak ceiling, which closes at finite depth.
+
+\subsection*{The \texorpdfstring{$\SL_2(\C)$}{SL2(C)} specialization and the analytic depth-\texorpdfstring{$1$}{1} axis-gap criterion}
+For any subgroup $\Gamma \le \SL_2(\C)$, the standard action on $\C^2$ with the determinant pairing $\omega(u, v) = u_1 v_2 - u_2 v_1$ forms a separating pairing \texttt{sl2Pairing $\Gamma$}. For $g, h \in \SL_2(\C)$ and an eigenvalue $\lambda$ of $g$ with $\lambda \neq \lambda^{-1}$, define the pure-trace \emph{axis-displacement invariant}
+\[
+  \Delta_g(\lambda, h) = \frac{|\tr(gh) - \lambda^{-1}\tr(h)|^2 + |\lambda\tr(h) - \tr(gh)|^2 + 2|\tr([g, h]) - 2|}{|\tr(g)^2 - 4|}.
+\]
+When $P g P^{-1} = \operatorname{diag}(\lambda, \lambda^{-1})$ and $M = P h P^{-1}$, direct calculation yields $\Delta_g(\lambda, h) = |M_{00}|^2 + |M_{11}|^2 + 2|M_{01} M_{10}| = \inf_{\alpha > 0} \|D_\alpha M D_\alpha^{-1}\|_F^2$ (\texttt{axisDisp\us eq\us diag}). Balancing $(p, q)$ by diagonal conjugation eliminates the continuous scaling parameter and gives a closed-form ceiling function \texttt{axisCeilingNum($\lambda$)} depending only on $\lambda$. A subgroup $\Gamma \le \SL_2(\C)$ satisfies \texttt{AxisGap $\Gamma$} if every nontrivial $g \in \Gamma$ with $|\tr(g)| < 2$ is loxodromic ($|\lambda| > 1$) and admits no mate $h \in \Gamma \setminus \{1\}$ simultaneously obeying $|\tr(h)| \cdot |\tr(g)| < 4$ and $|\tr(g)|^2 \Delta_g(\lambda, h) \le \texttt{axisCeilingNum}(\lambda)$ (with $h \notin \{g, g^{-1}\}$ when the trace margin $2 + |\tr(g)|\sqrt{4 - |\tr(g)|^2} < |\tr(g)^2 - 2|$ excludes $g^{\pm 1}$).
+
+\begin{thm}[\texttt{UPMech.Proved}, Theorems~6--10]
+\label{thm:pf_sl2}
+Let $\Gamma \le \SL_2(\C)$ have no element of order~$2$.
+\begin{enumerate}
+\item[(a)] \texttt{IsDepthPeakFree (sl2Pairing $\Gamma$) 0} holds if and only if $|\tr(g)| \ge 2$ for every $g \in \Gamma \setminus \{1\}$ (\texttt{sl2C\us depthZero\us iff\us trace\us ge\us two}).
+\item[(b)] If $\Gamma$ fails unique products, then there exist nontrivial $g, h \in \Gamma$ with $|\tr(g)| < 2$, $|\tr(h)|\cdot|\tr(g)| < 4$, and $|\tr(g)|^2 \Delta_g(\lambda, h) \le \texttt{axisCeilingNum}(\lambda)$ for every expanding eigenvalue $\lambda$ of $g$, with $h \notin \{g, g^{-1}\}$ whenever the trace margin holds (\texttt{sl2C\us second\us step\us obstruction}).
+\item[(c)] \texttt{AxisGap $\Gamma$} implies both \texttt{IsDepthPeakFree (sl2Pairing $\Gamma$) 1} and \texttt{UniqueProds $\Gamma$}, with zero box subdivision (\texttt{sl2C\us depthOne\us of\us axisGap}).
+\item[(d)] The explicit loxodromic cyclic subgroup \texttt{axisGapExample} $= \langle \operatorname{diag}(\lambda_0, \lambda_0^{-1}) \rangle$ with $\tr = \frac{19}{10}i$ ($|\tr| = 1.9 < 2$) satisfies \texttt{NoOrderTwo}, \texttt{AxisGap}, and depth-$1$ peak-freeness while failing depth-$0$ peak-freeness (\texttt{axisGapExample\us strictly\us below\us two}).
+\end{enumerate}
+\end{thm}
+
+Notice the exact scope of part~(d): \texttt{axisGapExample} is infinite cyclic (hence abelian, left-orderable, and diffuse), so it separates depth~$1$ from depth~$0$ strictly below the $|\tr| = 2$ barrier without separating depth~$1$ from diffuseness. Finding a non-diffuse subgroup of $\SL_2(\C)$ satisfying \texttt{AxisGap} or depth-$1$ peak-freeness remains open.
+
+\subsection*{Why the \texorpdfstring{$\mathrm{m036}(-3,2)$}{m036(-3,2)} proof is long: bridge, depth-\texorpdfstring{$1$}{1} failure, and barriers}
+Let $\Gamma_{\mathrm{m036}} = \texttt{m036Subgroup} \le \SL_2(\C)$ be the image of $\rho$. The next theorem connects the certified boundary covering to the coordinate-free peak-free game and proves that depth~$1$ fails for $\Gamma_{\mathrm{m036}}$ already at a single explicit point, alongside three structural barriers showing why simpler algebraic shortcuts cannot replace the game.
+
+\begin{thm}[\texttt{UPMech.Proved}, Theorems~11--15]
+\label{thm:pf_barriers}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Any verified boundary covering \texttt{Boundary.Cover H pool} for $\rho$ (with \texttt{Boundary.Full M pool}) certifies \texttt{IsPeakFree (sl2Pairing m036Subgroup)} (\texttt{m036\us peakFree\us of\us cover}).
+\item[(b)] $\Gamma_{\mathrm{m036}}$ fails depth-$1$ peak-freeness (\texttt{IsDepthPeakFree (sl2Pairing m036Subgroup) 1}) and \texttt{AxisGap m036Subgroup} (\texttt{m036\us not\us depthOne\us peakFree}).
+\item[(c)] Promislow's group $P = \langle a, b \mid ab^2a^{-1}b^2, ba^2b^{-1}a^2 \rangle$ is torsion-free and has an index-$2$ left-orderable (hence diffuse) normal subgroup, yet fails unique products (\texttt{promislow\us indexTwo\us leftOrderable\us not\us uniqueProds}).
+\item[(d)] If a group $G$ with no element of order~$2$ has an index-$2$ normal subgroup $K$ admitting a $G$-conjugation-invariant left order, then $G$ itself is left-orderable and diffuse (\texttt{leftOrderable\us of\us invariant\us biOrder\us index\us two}).
+\item[(e)] No dense subgroup $\Gamma \le \SL_2(\C)$ containing a nontrivial element with $|\tr(g)| < 2$ can satisfy depth-$1$ peak-freeness (\texttt{not\us depthOne\us of\us dense\us sl2C}).
+\end{enumerate}
+\end{thm}
+
+Part~(b) is witnessed by exact rational interval arithmetic at the single boundary point $p = (1, -i)$, $q = (\frac{1}{4} - \frac{3}{4}i, 1)$: starting from the bad triple $(a, p, q)$, the four elements $a$, $a^{-1}$, $ab$, and $(ab)^{-1}$ supply valid simultaneous mates for all four cells of $\{1, a\} \times \{1, a\}$, so no depth-$1$ tree can close there. (On paper, heuristic exploration finds a $10$-step $8 \times 7$ partial peak on a radius-$0.02$ four-ball in $\mathrm{m036}(-3,2)$, which accounts for the deep adaptive bisection required in Section~\ref{sec:up}.) Parts~(c)--(e) rule out the natural shortcuts: an index-$2$ diffuse normal subgroup does not imply unique products; imposing conjugation invariance on the order collapses the whole group back into diffuseness; and discreteness is indispensable already at depth~$1$ because small unipotent perturbations in a dense subgroup furnish valid mates at every cell.
+
+\subsection*{The index-\texorpdfstring{$3$}{3} cover, infinite families, and the converse counterexample}
+Finally, Theorem~\ref{thm:main} yields further non-diffuse unique-product groups, while a simple non-discrete elliptic subgroup refutes the general converse $\texttt{UniqueProds} \Rightarrow \texttt{IsPeakFree}$ in $\SL_2(\C)$.
+
+\begin{thm}[\texttt{UPMech.Proved}, Theorems~16--17; \texttt{UPMech.Extras}]
+\label{thm:pf_family}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Let $K_3 = \texttt{m036Cover3} = \ker(\eta_1) \trianglelefteq \pi_1(\mathrm{m036}(-3,2))$ be the index-$3$ normal subgroup where the $a$-exponent vanishes modulo~$3$ (volume $3 \cdot 2 V_{\mathrm{tet}} \approx 6.0896$). Then $K_3$ is not diffuse, witnessed by an explicit $17$-element ravel separated by $(\texttt{M44.act}, \chi, \eta)$, and inherits unique products from $G$ (\texttt{m036Cover3\us nonDiffuse\us of\us up}, \texttt{m036PresEquivM44}, \texttt{m036Cover3\us uniqueProds\us of\us pres}). Combined with Theorem~\ref{thm:main}, $K_3$ is a second closed hyperbolic $3$-manifold group answering Kionke--Raimbault Question~1.
+\item[(b)] For any non-diffuse unique-product group $G_0$ with $\operatorname{Hom}(G_0, \Z) = \{1\}$ (such as $G$, since $G^{\mathrm{ab}}$ is finite), the products $G_0 \times \Z^n$ ($n \in \N$) form an infinite sequence of pairwise non-isomorphic non-diffuse groups with unique products (\texttt{infinite\us family\us nonDiffuse\us uniqueProds}).
+\item[(c)] Let $g_0 = \operatorname{diag}(\zeta, \zeta^{-1}) \in \SL_2(\C)$ with $\zeta = (3 + 4i)/5$, and $\Gamma = \langle g_0 \rangle \cong \Z$. Then $\Gamma$ has no element of order~$2$, is left-orderable, is diffuse, and has unique products, yet fails \texttt{IsPeakFree (sl2Pairing $\Gamma$)} (\texttt{converse\us sl2Pairing\us false}).
+\end{enumerate}
+\end{thm}
+
+In part~(c), induction modulo~$5$ shows $\operatorname{Im}((3 + 4i)^n) \equiv 4 \pmod 5$ for all $n \ge 1$, so $\zeta^n \neq 1$ and $\Gamma \cong \Z$. At $p = (1, 1)$ and $q = (0, 1)$, every determinant $|\omega(g_0^m p, g_0^n q)| = |\zeta^{m-n}| = 1$ equals the peak ceiling identically, while $\omega(g_0 p, q) = \zeta \neq \zeta^{-1} = \omega(p, g_0 q)$; thus $(g_0, p, q)$ is a bad triple and $g_0$ stays a valid mate at every branching step, preventing any finite \texttt{PeakClosed} tree. Because $\Gamma$ is non-discrete (dense in $U(1)$), the converse restricted to \emph{discrete} torsion-free subgroups of $\SL_2(\C)$ remains an open problem.
+
+\section{Lean formalization and module table}
+\label{sec:lean}
+
+The formalization is built on Lean~4 and Mathlib~\texttt{v4.35.0} under \texttt{Order/\allowbreak Hyperbolic3/\allowbreak M036/} and \texttt{Order/\allowbreak Hyperbolic3/\allowbreak PeakFree/}. For Theorem~\ref{thm:main}, the two headline statements were frozen before proof completion using Mathlib's \texttt{PresentedGroup} and \texttt{UniqueProds} and defining \texttt{M036\dt Diffuse} directly from Bowditch~\cite{bowditch} and Kionke--Raimbault~\cite{kr} (reusing \texttt{Collision\dt IsExtremal} definitionally). Both theorems are proved unconditionally in \texttt{M036Proved\dt lean} and re-exported with definitionally identical (\texttt{rfl}) types in \texttt{M036\dt lean}: \texttt{M036\dt Proved\dt up} and \texttt{M036\dt Proved\dt not\us diffuse\us final} (alongside \texttt{M036\dt Proved\dt not\us collision\us diffuse}). All $17$ headline theorems of Section~\ref{sec:peakfree} are exported in \texttt{PeakFree/\allowbreak Proved\dt lean} (\texttt{UPMech\dt Proved.*}) and the $3$ companion theorems in \texttt{PeakFree/\allowbreak Extras\dt lean} (\texttt{UPMech\dt Extras.*}), re-exported together by \texttt{PeakFree/\allowbreak PeakFree\dt lean}.
+
+\subsection*{Cleanup and elimination of heartbeat bumps}
+An initial working formalization contained $1{,}517$ modules ($208{,}261$ lines) with $78$ \texttt{set\_option maxHeartbeats} bumps concentrated in earlier layers ($64$ across \texttt{FullShard0}--\texttt{15} and $14$ across ten core modules). For publication, we removed every heartbeat bump without relaxing any soundness check:
+\begin{enumerate}
+\item In \texttt{Five.lean}, the $1{,}280$-case brute-force \texttt{decide +kernel} proof of modulo-$2$ trace propagation was replaced by seven exact $\F_2$-linear identities (a human-readable algebraic proof).
+\item In \texttt{Dirichlet.lean}, the $16$-variable polynomial expansion proving Lorentz invariance of $\mathrm{actH}$ was replaced by $\det(g H(X) g^*) = |\det g|^2 \det(H(X))$ plus bilinear polarization; the $654$-leaf KD-tree was factored into $45$ subtrees of at most $25$ leaves; and $B_{12}$ closure was chunked into $10$-row slices with precomputed partner coefficients.
+\item In \texttt{Nine.lean}, \texttt{Words.lean}, \texttt{Character.lean}, and \texttt{Faithfulness.lean}, large multi-case lemmas were split into per-generator and helper lemmas, and the $67 \times 67$ multiplication-table check was chunked into $3$-row slices.
+\item In \texttt{M44.lean}, \texttt{Partners.lean}, \texttt{Automorphisms.lean}, and \texttt{SymmetricFrame.lean}, monolithic \texttt{List.all} checks were split into small slices.
+\item In \texttt{FullShard0}--\texttt{15}, each depth-$3$ subtree (up to $372$ leaves) was split at depth $2$ via \texttt{FullBase\dt subTreeClosed\us split} into $64$ grandchildren of at most $6$ leaves each.
+\end{enumerate}
+Exploratory micro-benchmarks and stray axiom dumps were removed, every module was given a docstring explaining its role, and all $1{,}482$ generated data modules were explicitly labeled as generated data. The \texttt{M036} closure comprises $1{,}518$ modules ($222{,}302$ lines total): $36$ hand-written core modules and $1{,}482$ generated data modules, with $0$ \texttt{maxHeartbeats} bumps, $0$ \texttt{native\_decide}, and $0$ unproven placeholders. The companion \texttt{PeakFree} development adds $12$ hand-written modules ($6{,}361$ lines; $0$ heartbeat bumps, $0$ \texttt{native\_decide}, $0$ placeholders) on top of \texttt{Collision} and the representation layer of \texttt{M036}.
+
+\subsection*{Verification and module table}
+Table~\ref{tab:modules} summarizes all layers of the Lean development under \texttt{Order/\allowbreak Hyperbolic3/\allowbreak M036/} and \texttt{Order/\allowbreak Hyperbolic3/\allowbreak PeakFree/}. Building the complete repository from scratch on a $32$-core cloud machine passes cleanly, and axiom auditing confirms that both \texttt{M036\dt Proved\dt up} and \texttt{M036\dt Proved\dt not\us diffuse\us final}, together with all $17$ theorems in \texttt{UPMech\dt Proved} and all $3$ theorems in \texttt{UPMech\dt Extras}, depend exclusively on the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Layer-by-layer structure of the Lean~4 formalization under \texttt{Order/Hyperbolic3/M036/} ($1{,}518$ modules) and \texttt{Order/Hyperbolic3/PeakFree/} ($12$ modules), with $0$ heartbeat bumps.}
+\label{tab:modules}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.1cm}rr>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+Layer & Modules (core / data) & Files & Lines & What is proved \\
+\midrule
+Statement & \texttt{M036/Statement} & $1$ & $70$ & Presentation $G$, \texttt{Diffuse} (reusing \texttt{Collision\dt IsExtremal}). \\
+Non-diffuseness & \texttt{Order}, \texttt{Checker}, \texttt{M44}, \texttt{NotDiffuse} & $4$ & $513$ & $8$-element ravel separated in $S_8$; $\neg \texttt{M036\dt Diffuse G}$ and $\neg \texttt{Collision\dt Diffuse G}$. \\
+Trace invariants \& $\SL_2(\C)$ rep & \texttt{Five}, \texttt{Kernel}, \texttt{Nine}, \texttt{Boundary}, \texttt{Character}, \texttt{Words}, \texttt{Partners}, \texttt{Estimates}, \texttt{Frame}, \texttt{Certificate}, \texttt{Algebra}, \texttt{Enclosure}, \texttt{Representation}, \texttt{Automorphisms} & $14$ & $3{,}248$ & Explicit diagonal $\rho \colon G \to \SL_2(\C)$; index-$5$ and index-$9$ trace laws; $-I \notin \rho(G)$; automorphisms $\mathrm{swap}, \mathrm{inv}, \sigma, \tau$ acting on $48$ short words. \\
+Dirichlet domain \& faithfulness & \texttt{SymmetricFrame}, \texttt{Dirichlet}, \texttt{Faithfulness} / \texttt{DirichletData}, \texttt{FaithfulnessData} & $5$ & $4{,}802$ & Discreteness; $F_{\mathrm{sym}} \le 7/2$; Klein radius $< 81/100$ ($654$-leaf KD-tree); $B_{10}, B_{12}$; $\tr \neq -1$; 2D Voronoi homotopy proving $\rho$ injective. \\
+Condition number \& $B_{350}$ pool & \texttt{Condition}, \texttt{FullBase}, \texttt{FullPool} / \texttt{FullReps}, \texttt{FullShard0}--\texttt{15} & $20$ & $11{,}191$ & $F_{\mathrm{sym}} \le \frac{7}{4} F_{\mathrm{diag}}$; $V_4$-orbit $W_{22}$-closure of $B_{350}$ ($95{,}173$ elements); complete move pool for $F_{\mathrm{diag}} \le 200$. \\
+Sharp bounds \& box geometry & \texttt{CoverBase}, \texttt{SharpBounds}, \texttt{CoverGeom}, \texttt{CoverPrune} & $4$ & $1{,}812$ & $\mathrm{HalfRegion}$ reduction; trace rings; $D_\alpha$-scaled ceilings; $2^{32}$ enclosures; pure-\texttt{Nat} Bloch-sphere pruning soundness. \\
+Scaled move pools & \texttt{MovePoolBase}, \texttt{MovePoolEngine}, \texttt{MovePoolValidUtil}, \texttt{MovePoolAll} / $57$ data shards & $61$ & $37{,}623$ & Filtering $B_{350}$ to $31{,}234$ moves; $4 \times 48$ certified \texttt{ClusterTree} tables for $\alpha^2 \in \{5/6, 1, 5/4, 4/3\}$, $F_\alpha \le 112$. \\
+Kernel verifier \& cover witness & \texttt{CoverVerifier}, \texttt{M036Proved}, \texttt{M036} / $1{,}406$ \texttt{CoverShard} files & $1{,}409$ & $163{,}043$ & Pure-\texttt{Nat} cover verifier; $45{,}850$ closed boxes ($1{,}064{,}834$ nodes); assembly of \texttt{M036\dt Proved\dt up} and \texttt{M036\dt Proved\dt not\us diffuse\us final}. \\
+Peak-free mechanism & \texttt{PeakFree/\{Statement, Game, Hierarchy, SL2, AxisGap, M036, DenseBarrier, Barriers, Family, Proved, Extras, PeakFree\}} & $12$ & $6{,}361$ & Peak-free game, depth hierarchy, \texttt{AxisGap}, $\mathrm{m036}$ depth-$1$ failure, Promislow/bi-order/density barriers, index-$3$ cover, $G_0 \times \Z^n$, and elliptic converse counterexample. \\
+\midrule
+Total & $48$ core / $1{,}482$ generated data & $1{,}530$ & $228{,}663$ & Theorems~\ref{thm:main} and~\ref{thm:pf_general}--\ref{thm:pf_family}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{agol} I.~Agol,
+\href{https://doi.org/10.4171/DM/421}{\emph{The virtual Haken conjecture}},
+with an appendix by I.~Agol, D.~Groves, and J.~F.~Manning, Doc.\ Math.\ \textbf{18} (2013), 1045--1087.
+\bibitem{bowditch} B.~H.~Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J.\ London Math.\ Soc.\ (2) \textbf{62} (2000), 813--826.
+\bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks,
+\emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
+\href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{delzant} T.~Delzant,
+\href{https://doi.org/10.1016/S0764-4442(99)80378-4}{\emph{Sur l'anneau d'un groupe hyperbolique}},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.\ \textbf{324} (1997), no.~4, 381--384.
+\bibitem{hw} C.~D.~Hodgson and J.~R.~Weeks,
+\href{https://doi.org/10.1080/10586458.1994.10504296}{\emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}},
+Experiment.\ Math.\ \textbf{3} (1994), 261--274.
+\bibitem{kr} S.~Kionke and J.~Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N.~Dunfield, Doc.\ Math.\ \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{lwm} P.~Linnell and D.~Witte Morris,
+\href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
+Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478; \arx{1202.4716}.
+\bibitem{criteria} M.~Watson,
+\emph{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups},
+\href{\repo/Criteria.pdf}{\texttt{Criteria.pdf}} (2026).
+\bibitem{zeghib-sp} A.~Zeghib,
+\emph{Generators of $\mathrm{Sp}(2, \mathbb{K}[F])$ for $F$ a free group},
+\arx{2612.27609} (December 2026).
+\bibitem{zeghib-rh} A.~Zeghib,
+\emph{Unique product property in relatively hyperbolic group},
+unpublished preprint cited in~\cite{zeghib-sp} (2026).
+\end{thebibliography}
+
+\end{document}

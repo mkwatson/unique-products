@@ -1,0 +1,23 @@
+module
+public import Order.Hyperbolic3.M036.MovePoolAll
+
+/-!
+# Generated data: covering witness leaf shard `CoverShard141_3`
+
+Generated data module certifying `CoverPrune.BoxCovered` on sub-boxes of
+`HalfRegion` via `CoverVerifier.checkCoverLeaf` (`decide +kernel`).
+-/
+
+namespace M036.CoverShard141_3
+open M036.CoverGeom M036.CoverPrune M036.CoverVerifier M036.MovePoolAll
+
+@[expose] public def subBox : Box4 := ⟨536870912,2684354560,-1073741824,7516192768,536870912,536870912,1073741824,1073741824⟩
+
+private theorem shard_ok : checkBoxTree (checkCoverLeaf pools) subBox
+  (.leaf .outsideGeom) = true := by
+  decide +kernel
+
+public theorem covered : BoxCovered subBox :=
+  checkBoxTree_sound (checkCoverLeaf_sound certifiedPools) shard_ok
+
+end M036.CoverShard141_3

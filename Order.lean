@@ -43,3 +43,6 @@ public import Order.Uniform.D3.Proved
 public import Order.Kappa.Spectrum.Proved
 public import Order.Hyperbolic3.Extremal.Proved
 public import Order.Hyperbolic3.Extremal.Padic.Proved
+public import Order.Units.Barriers
+public import Order.Hyperbolic3.M036.M036
+public import Order.Hyperbolic3.PeakFree.PeakFree

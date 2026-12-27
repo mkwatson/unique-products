@@ -1,0 +1,52 @@
+module
+public import Order.Hyperbolic3.M036.MovePoolAll
+
+/-!
+# Generated data: covering witness leaf shard `CoverShard17_14`
+
+Generated data module certifying `CoverPrune.BoxCovered` on sub-boxes of
+`HalfRegion` via `CoverVerifier.checkCoverLeaf` (`decide +kernel`).
+-/
+
+namespace M036.CoverShard17_14
+open M036.CoverGeom M036.CoverPrune M036.CoverVerifier M036.MovePoolAll
+
+@[expose] public def subBox : Box4 := ⟨-3489660928,1879048192,4831838208,-536870912,268435456,268435456,536870912,536870912⟩
+
+private theorem ok_0 : checkBoxTree (checkCoverLeaf pools) ⟨-3489660928,1879048192,4563402752,-805306368,268435456,268435456,268435456,268435456⟩
+  (.split ⟨0,by decide⟩ (.split ⟨1,by decide⟩ (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.leaf0 1074003970)),(2544,(.branch1 1074004034 1392 (.branch1 1074003970 624 (.branch1 1074004097 624 (.branch1 1074003973 624 (.branch1 1074003974 2496 (.branchN 1074004353 [(1392,(.branch1 1074004485 2544 (.leaf0 1074004550))),(534,(.leaf0 1074004486))])))))) ),(480,(.branch1 1074004096 2544
+  (.branch1 1074003971 624 (.branch1 1074004226 2544 (.branch1 1074004097 1392 (.branch1 1074004354 2496 (.branch1 1074004357 624 (.branch1 1074004037 2544 (.branch1 1074004035 1392 (.branchN 1074004225 [(1392,(.branch1 1074004677 2544 (.leaf0 1074004738))),(534,(.leaf0 1074004674))]))))))))) ),(1248,(.branch1 1074003970 624 (.branch1 1074004160 2544 (.branch1 1074004097 624 (.branch1 1074004289
+  1392 (.branch1 1074004355 2496 (.branch1 1074004354 624 (.branch1 1074004034 2544 (.branch1 1074004036 1392 (.branchN 1074004161 [(1392,(.branch1 1074004674 2544 (.leaf0 1074004744))),(534,(.leaf0 1074004675))]))))))))) ),(434,(.branch1 1074003970 2496 (.leaf0 1074004099))),(1202,(.branch1 1074003970 3024 (.leaf0 1074004160)))]))) (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.leaf0
+  1074003970)),(2544,(.branch1 1074003970 624 (.leaf0 1074004097))),(480,(.branch1 1074003970 2496 (.branch1 1074004097 1392 (.branch1 1074004096 2544 (.leaf0 1074003973)))) ),(434,(.leaf0 1074003970)),(1202,(.leaf0 2147745920))])))) (.split ⟨1,by decide⟩ (.split ⟨2,by decide⟩ (.split ⟨3,by decide⟩ (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.branch1 1074004097 2256 (.leaf0
+  1074004035))),(2544,(.branch1 1074004097 2736 (.leaf0 1074004099))),(434,(.leaf0 1074270210)),(1202,(.leaf0 1074004096))]))) (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.branch1 1074003970 2736 (.leaf0 3221487808)) ),(2544,(.branch1 1074003970 624 (.leaf0 1074004097))),(480,(.branch1 1074004097 1392 (.branch1 1074003970 2496 (.branch1 1074004096 2544 (.leaf0
+  1074003973))))),(434,(.leaf0 1074003970)),(1202,(.branch1 1074003970 3024 (.leaf0 1074004160)))])))) (.split ⟨3,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(2112,(.leaf0 1074004097)),(1056,(.leaf0 1074003970) ),(2592,(.branch1 1074004034 912 (.branch1 1074003970 672 (.branch1 1074004097 672 (.branch1 1074003973 672 (.branch1 1074003974 816 (.branchN 1074004225 [(2976,(.leaf0
+  1074004486)),(912,(.branch1 1074004485 2592 (.leaf0 1074004550)))]))))))),(434,(.leaf0 1074270210)),(1970,(.leaf0 1074004096))]) )) (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(1056,(.leaf0 1074003970)),(2592,(.branch1 1074004097 480 (.leaf0 1074004099))),(434,(.leaf0 1074270210)),(1970,(.leaf0 1074004096))]))))) (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.leaf0
+  1074003970)),(2544,(.branch1 1074004097 2736 (.leaf0 1074004099))),(480,(.branch1 1074003970 2496 (.branch1 1074004097 1392 (.branch1 1074004096 2544 (.leaf0 1074003973))) )),(434,(.leaf0 1074003970)),(1202,(.leaf0 2147745920))]))))) = true := by
+  decide +kernel
+
+private theorem ok_1 : checkBoxTree (checkCoverLeaf pools) ⟨-3489660928,1879048192,4563402752,-268435456,268435456,268435456,268435456,268435456⟩
+  (.split ⟨0,by decide⟩ (.split ⟨1,by decide⟩ (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.branchN 1074003970 [(2496,(.leaf0 1074004099)),(2066,(.leaf0 1074004099))])),(2544,(.branch1 1074003970 624 (.branchN 1074528449 [(1392,(.branch1 1074528322 1392 (.branch1 1074528514 1392 (.branchN 1074528385 [(624,(.branch1 1074528263 624 (.leaf0 1074528519))),(1392,(.leaf0 1075589570))]))
+  )),(534,(.branch1 1074528513 624 (.leaf0 1074528261)))]))),(480,(.branch1 1074004096 2544 (.branch1 1074003971 624 (.branch1 1074790658 2544 (.branch1 1074790657 1392 (.leaf0 1074790789)))))),(1248,(.branch1 1074003970 624 (.branch1 1074528448 2544 (.branch1 1074528385 624 (.branch1 1074528449 1392 (.leaf0 1074528642)) )))),(434,(.branch1 1074004034 1392 (.leaf0 3255042115))),(1202,(.branch1
+  1074004034 1392 (.branch1 1074004035 1392 (.leaf0 4345561156))))]))) (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.branchN 1074003970 [(2496,(.leaf0 1074004099)),(2066,(.leaf0 1074004099))]) ),(2544,(.branch1 1074003970 624 (.branch1 1074528385 1392 (.leaf0 1074802946)))),(480,(.branch1 1074003970 2496 (.branch1 1074004096 2544 (.leaf0 1074003972)))),(434,(.branch1 1074004034 1392
+  (.leaf0 3255042115))),(1202,(.branch1 2147745858 1392 (.branch1 2147745859 1392 (.leaf0 4345561156))))]) ))) (.split ⟨1,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(576,(.branch1 1074004096 2592 (.branch1 1074003971 672 (.branch1 1074790658 2592 (.branch1 1074790657 912 (.leaf0 1074790789)))))),(2112,(.branch1 1074003970 672 (.branch1 1074528385 672 (.branch1 1074528448 2592
+  (.branch1 1074528449 912 (.leaf0 1074528642)))))),(1056,(.branchN 1074004097 [(1488,(.branch1 1074004160 2592 (.leaf0 1074004100)) ),(2256,(.leaf0 1074004035))])),(2592,(.branch1 1074003970 672 (.branchN 1074528449 [(2976,(.branch1 1074528513 672 (.leaf0 1074528261))),(912,(.branch1 1074528514 912 (.branch1 1074528577 672 (.branch1 1074528262 672 (.leaf0 1074528518)))))]))),(144,(.branch1
+  2164523074 2112 (.leaf0 2164523201)) ),(439,(.leaf0 1074003970)),(434,(.branch1 1074004034 912 (.branch1 3255042050 816 (.leaf0 3255042115)))),(1202,(.branch1 1074004034 912 (.leaf0 3238264963))),(1970,(.branchN 1074003970 [(1488,(.branch1 1074004160 816 (.leaf0 1074004224))),(1303,(.leaf0 1074004160))]))]))) (.leaf (.closed ⟨1,by decide⟩ (.branchN 1074004032 [(1776,(.branchN 1074003970
+  [(2496,(.leaf0 1074004099) ),(2066,(.leaf0 1074004099))])),(2544,(.branch1 1074003970 624 (.branch1 1074528385 1392 (.leaf0 1074802946)))),(480,(.branch1 1074003970 2496 (.branch1 1074004096 2544 (.leaf0 1074003972)))),(434,(.branch1 1074004034 1392 (.leaf0 3255042115))),(1202,(.branch1 2147745858 1392 (.branch1 2147745859 1392 (.leaf0 4345561156)) ))]))))) = true := by
+  decide +kernel
+
+private theorem ok_2 : checkBoxTree (checkCoverLeaf pools) ⟨-3489660928,1879048192,5100273664,-536870912,268435456,268435456,268435456,536870912⟩
+  (.split ⟨3,by decide⟩ (.split ⟨0,by decide⟩ (.split ⟨1,by decide⟩ (.split ⟨2,by decide⟩ (.split ⟨3,by decide⟩ (.leaf .outsideGeom) (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(2112,(.leaf0 1074004097)),(1056,(.leaf0 1074003970)),(2592,(.branch1 1074004034 912 (.branch1 1074003970 672 (.branch1 1074004097 672 (.branch1 1074003973 672 (.branch1 1074003974 816 (.branchN 1074004353
+  [(2976,(.leaf0 1074004486)),(912,(.branch1 1074004485 2592 (.leaf0 1074004550)))])))) ))),(434,(.leaf0 1074270210)),(1970,(.leaf0 1074004096))])))) (.leaf .outsideGeom)) (.leaf .outsideGeom)) (.split ⟨1,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(2112,(.leaf0 1074004097)),(1056,(.branchN 1074004097 [(1488,(.leaf0 1074004160)),(2256,(.leaf0 1074004035))])),(2592,(.branch1
+  1074003970 672 (.branch1 1074004097 672 (.branch1 1074003972 672 (.branch1 1074003973 816 (.branchN 1074004289 [(2976,(.leaf0 1074004421) ),(912,(.branch1 1074004420 2592 (.leaf0 1074004485)))])))))),(439,(.leaf0 1074003970)),(434,(.leaf0 1074270210)),(1970,(.leaf0 1074004096))]))) (.split ⟨2,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(1056,(.leaf0 1074003970)
+  ),(2592,(.branch1 1074004097 480 (.leaf0 1074004099))),(434,(.leaf0 1074270210)),(1970,(.leaf0 2147745920))]))) (.leaf .outsideGeom)))) (.split ⟨0,by decide⟩ (.split ⟨1,by decide⟩ (.split ⟨2,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(2112,(.leaf0 1074004097)),(1056,(.branch1 1074003970 1490 (.leaf0 1074004099))),(2592,(.branch1 1074003970 672 (.branch1 1074004097 672
+  (.branch1 1074003972 672 (.branch1 1074004289 912 (.leaf0 1074004356))) ))),(434,(.branch1 1074003970 816 (.leaf0 1074004099))),(1970,(.branch1 1074004096 816 (.leaf0 1074004160)))]))) (.leaf .outsideGeom)) (.leaf .outsideGeom)) (.split ⟨1,by decide⟩ (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(576,(.branch1 1074004096 2592 (.branch1 1074004097 912 (.branch1 1074004226 816 (.branch1
+  1074003971 672 (.branch1 1074004161 672 (.branch1 1074004231 672 (.branch1 1074004353 912 (.leaf0 1074004551))) )))))),(2112,(.branch1 1074003970 672 (.branch1 1074004097 672 (.branch1 1074004225 912 (.branch1 1074004291 816 (.branch1 1074004290 672 (.branch1 1074004160 2592 (.branch1 1074004161 912 (.leaf0 1074004546))))))) )),(1056,(.branchN 1074004097 [(1488,(.branch1 1074004160 2592 (.leaf0
+  1074004100))),(2256,(.leaf0 1074004035))])),(2592,(.branchN 1074004097 [(480,(.leaf0 1074003970)),(672,(.branch1 1074003971 672 (.branch1 1074004225 912 (.leaf0 1074004291)))),(912,(.leaf0 1074004162)),(2256,(.leaf0 1074004035))]) ),(144,(.branch1 2164523074 2112 (.leaf0 2164523201))),(439,(.leaf0 1074003970)),(434,(.branch1 1074004034 912 (.leaf0 3255042115))),(1202,(.branch1 1074004034 912
+  (.leaf0 3238264963))),(1970,(.branch1 1074004096 816 (.branch1 1074004160 2592 (.leaf0 1074003972))))]))) (.leaf (.closed ⟨0,by decide⟩ (.branchN 1074004032 [(576,(.branch1 1074004097 912 (.branch1 1074004162 816 (.branch1 1074004096 2592 (.leaf0 1074003973) )))),(1056,(.branchN 1074003970 [(816,(.leaf0 1074004099)),(1490,(.leaf0 1074004099))])),(2592,(.branch1 1074003970 672 (.branch1
+  1074004097 912 (.leaf0 1074802946)))),(434,(.leaf0 1074003970)),(1970,(.leaf0 2147745920))]) ))))) = true := by
+  decide +kernel
+
+public theorem covered : BoxCovered subBox :=
+  (boxCovered_split_eq (bx := subBox) (ax := ⟨2, by decide⟩) (by decide +kernel) (boxCovered_split_eq (bx := ⟨-3489660928,1879048192,4563402752,-536870912,268435456,268435456,268435456,536870912⟩) (ax := ⟨3, by decide⟩) (by decide +kernel) (checkBoxTree_sound (checkCoverLeaf_sound certifiedPools) ok_0) (checkBoxTree_sound (checkCoverLeaf_sound certifiedPools) ok_1)) (checkBoxTree_sound (checkCoverLeaf_sound certifiedPools) ok_2))
+
+end M036.CoverShard17_14

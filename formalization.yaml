@@ -538,6 +538,39 @@ sources:
       general split Chevalley lattices G_Phi(Z) via Chevalley's commutator
       formula and the step-5 150-degree drift calculation in Remark 35 are on
       paper.
+  - title: "A non-diffuse group with unique products (pi_1(m036(-3, 2)) and the peak-free game)"
+    type: original-proof
+    relationship: other
+    location: "M036.pdf, Theorem A, Propositions 2.1, 3.1, 5.1, 5.2, and Theorems 3.2, 4.1, 4.2, 5.3, 6.1-6.4"
+    note: >-
+      Answers Kionke and Raimbault Question 1 affirmatively for G = <a, b |
+      aabaaBBABB, abbabbbabbabaab> under Order.Hyperbolic3.M036 (1,518 modules,
+      zero maxHeartbeats bumps, zero native_decide, proving M036.Proved.up and
+      M036.Proved.not_diffuse_final on Mathlib and Collision; topological
+      identification with pi_1(m036(-3, 2)) is external via SnapPy) and
+      extracts the coordinate-free peak-free game, depth hierarchy, pure-trace
+      depth-1 AxisGap criterion, depth-1 obstruction on m036(-3, 2), structural
+      barriers, index-3 cover m036Cover3, infinite family G_0 x Z^n, and
+      non-discrete elliptic converse counterexample under
+      Order.Hyperbolic3.PeakFree (17 theorems in UPMech.Proved plus 3 in
+      UPMech.Extras).
+  - title: "Where integral units can come from"
+    type: original-proof
+    relationship: other
+    location: "Units.pdf, Theorems A-L"
+    note: >-
+      Formalizes 12 theorems in Order.Units (re-exported by
+      Order.Units.Barriers) on top of Mathlib and Collision: noncommutative
+      cores of the O'Neill-Astra and Bartholdi-Mikhailov integral unit
+      constructions, sharp cyclic-subgroup Ore dichotomy and torsion-
+      abelianization collapse to a normal infinite cyclic subgroup, non-Ore
+      coset-separation core barrier and no-Z^2 inversion obstruction, global
+      ring-valuation collapse under torsion abelianization, Lazard p-integrality
+      of augmentation-1 rational units, Free-Ball Girth Unit-Exclusion Theorem,
+      and kernel-verified universal two-sided LRAT unit-exclusion soundness.
+      Negative results are barriers to the two known mechanisms, not proofs of
+      trivial units; Dunwoody collapse, automorphism-coinvariant collapse,
+      Cohn free-product remark, and external cake_lpr runs are on paper.
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -2042,4 +2075,140 @@ alignment:
     - source: "HigherRank.pdf, Theorem 33(e) (Uniform distortion barrier for higher-rank Chevalley systems)"
       lean: Collision.Chevalley.Proved.not_chevalley_of_pos_translation_length
       module: Order.HigherRank.Chevalley.Proved
+      status: proved
+    - source: "M036.pdf, Theorem A (Unique product property for G = pi_1(m036(-3, 2)))"
+      lean: M036.Proved.up
+      module: Order.Hyperbolic3.M036.M036Proved
+      status: proved
+    - source: "M036.pdf, Theorem A (Non-diffuseness of G = pi_1(m036(-3, 2)))"
+      lean: M036.Proved.not_diffuse_final
+      module: Order.Hyperbolic3.M036.M036Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.1(a) (Peak-free separating pairing implies UniqueProds)"
+      lean: UPMech.Proved.uniqueProds_of_peakFree
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.1(b) (Depth-0 peak-freeness implies Collision.Diffuse)"
+      lean: UPMech.Proved.diffuse_of_depthZero_peakFree
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.1(c) (Bounded-depth peak-freeness implies peak-freeness)"
+      lean: UPMech.Proved.peakFree_of_depthPeakFree
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.1(c) (Monotonicity of bounded-depth peak-freeness)"
+      lean: UPMech.Proved.depthPeakFree_mono
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.1(d) (Subgroup pullback of IsPeakFree)"
+      lean: UPMech.Proved.peakFree_of_injective
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.2(a) (Depth-0 SL_2(C) trace characterization |tr| >= 2)"
+      lean: UPMech.Proved.sl2C_depthZero_iff_trace_ge_two
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.2 (Pure-trace axis-displacement identity and scaling lower bound)"
+      lean: UPMech.Proved.axisDisp_eq_diag
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.2(b) (Second-step trace-and-axis obstruction in SL_2(C))"
+      lean: UPMech.Proved.sl2C_second_step_obstruction
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.2(c) (Analytic depth-1 AxisGap criterion for UniqueProds)"
+      lean: UPMech.Proved.sl2C_depthOne_of_axisGap
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.2(d) (Strict separation of depth 1 from depth 0 below |tr| = 2)"
+      lean: UPMech.Proved.axisGapExample_strictly_below_two
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.3(a) (Bridge from Boundary.Cover to IsPeakFree on m036)"
+      lean: UPMech.Proved.m036_peakFree_of_cover
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.3(b) (Failure of depth-1 peak-freeness and AxisGap on m036)"
+      lean: UPMech.Proved.m036_not_depthOne_peakFree
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.3(c) (Promislow index-2 left-orderable non-UP barrier)"
+      lean: UPMech.Proved.promislow_indexTwo_leftOrderable_not_uniqueProds
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.3(d) (Invariant bi-order collapse at index 2)"
+      lean: UPMech.Proved.leftOrderable_of_invariant_biOrder_index_two
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.3(e) (Non-discrete dense SL_2(C) depth-1 barrier)"
+      lean: UPMech.Proved.not_depthOne_of_dense_sl2C
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.4(a) (Index-3 normal non-diffuse cover m036Cover3)"
+      lean: UPMech.Proved.m036Cover3_nonDiffuse_of_up
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.4(b) (Infinite pairwise non-isomorphic family G_0 x Z^n)"
+      lean: UPMech.Proved.infinite_family_nonDiffuse_uniqueProds
+      module: Order.Hyperbolic3.PeakFree.Proved
+      status: proved
+    - source: "M036.pdf, Theorem 6.4(a) (Presentation isomorphism M036Pres =* GroupOfFilling)"
+      lean: UPMech.Extras.m036PresEquivM44
+      module: Order.Hyperbolic3.PeakFree.Extras
+      status: proved
+    - source: "M036.pdf, Theorem 6.4(a) (Transfer of UniqueProds from M036Pres to m036Cover3)"
+      lean: UPMech.Extras.m036Cover3_uniqueProds_of_pres
+      module: Order.Hyperbolic3.PeakFree.Extras
+      status: proved
+    - source: "M036.pdf, Theorem 6.4(c) (Non-discrete elliptic counterexample to SL_2(C) converse)"
+      lean: UPMech.Extras.converse_sl2Pairing_false
+      module: Order.Hyperbolic3.PeakFree.Extras
+      status: proved
+    - source: "Units.pdf, Theorem A (Noncommutative commutator gain)"
+      lean: Units.commutator_mem_ideal_pow
+      module: Order.Units.Mechanism
+      status: proved
+    - source: "Units.pdf, Theorem B (Conjugation debt forces a two-sided ideal core)"
+      lean: Units.conjugation_debt_implies_twoSided_le_left
+      module: Order.Units.Mechanism
+      status: proved
+    - source: "Units.pdf, Theorem C (Noncommutative Bartholdi-Mikhailov commutator)"
+      lean: Units.twisted_commutator_unit
+      module: Order.Units.Mechanism
+      status: proved
+    - source: "Units.pdf, Theorem D (Disjoint-conjugate Ore collapse)"
+      lean: Units.subgroup_oreSet_monomial_of_disjoint_conj
+      module: Order.Units.Commensuration
+      status: proved
+    - source: "Units.pdf, Theorem E (Sharp converse: commensurated cyclic subgroups yield Ore sets)"
+      lean: Units.cyclic_commensurated_oreSet
+      module: Order.Units.Commensuration
+      status: proved
+    - source: "Units.pdf, Theorem F (Torsion-abelianization collapse of commensurated cyclic subgroup)"
+      lean: Units.commensurated_cyclic_normal_of_fg_torsion_ab
+      module: Order.Units.Commensuration
+      status: proved
+    - source: "Units.pdf, Theorem G (Coset-separation core barrier)"
+      lean: Units.coset_separation_core_barrier
+      module: Order.Units.CoreBarrier
+      status: proved
+    - source: "Units.pdf, Theorem H (No-Z^2 inversion obstruction)"
+      lean: Units.no_conj_inv_of_no_Z2
+      module: Order.Units.CoreBarrier
+      status: proved
+    - source: "Units.pdf, Theorem I (Integral valuation collapse under torsion abelianization)"
+      lean: Units.valuation_eq_one_on_int_units_of_torsion_ab
+      module: Order.Units.Valuation
+      status: proved
+    - source: "Units.pdf, Theorem J (p-integrality of augmentation-1 rational units)"
+      lean: Units.rat_unit_p_integral_of_noZeroDivisors_zmod
+      module: Order.Units.Valuation
+      status: proved
+    - source: "Units.pdf, Theorem K (Free-Ball Girth Unit-Exclusion Theorem)"
+      lean: Units.no_unit_of_free_ball_inj
+      module: Order.Units.FreeBall
+      status: proved
+    - source: "Units.pdf, Theorem L (Kernel-verified LRAT unit-exclusion soundness)"
+      lean: Units.no_unit_of_lrat_univ2
+      module: Order.Units.LRAT
       status: proved

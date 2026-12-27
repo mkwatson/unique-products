@@ -13,6 +13,7 @@ leanOptions = { maxSynthPendingDepth = 3 }
 
 [[lean_lib]]
 name = "Order"
+moreLeanArgs = ["-s", "131072"]
 
 [[lean_lib]]
 name = "Challenge"

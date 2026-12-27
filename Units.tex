@@ -1,0 +1,413 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Where integral units can come from},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Comm}{\operatorname{Comm}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cd}{\operatorname{cd}}
+\newcommand{\pd}{\operatorname{pd}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{Where integral units can come from}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+Every known nontrivial unit in the integral group ring $\Z[G]$ of a torsion-free group lives in Promislow's virtually abelian group $P$, constructed either by commutator gain and local-to-global integrality (O'Neill and Astra) or by a twisted-unitary commutator ratio (Bartholdi and Mikhailov). We extract the noncommutative ring-theoretic core of both constructions and prove that both structurally require a commensurated infinite cyclic subgroup (which collapses to a normal infinite cyclic subgroup when $G^{\mathrm{ab}}$ is torsion) and, for their local atoms, an element conjugate to its own inverse (which forces a $\Z^2$ subgroup). These results are barriers to the two mechanisms rather than proofs of trivial units; they explain why neither mechanism transfers to torsion-free hyperbolic groups such as the Weeks manifold group $\Gamma_W$ or to the $2$-generated non-unique-product subgroup $G_3 \le \SL_2^1(\Z_3)$. On the complementary side, we isolate why ring valuations collapse under torsion abelianization while Lazard's filtration still forces $p$-integrality of augmentation-$1$ units in $\Q[G]^\times$, and we pair these algebraic walls with two certified finite-support exclusion tools: a Free-Ball Girth Unit-Exclusion Theorem and kernel-verified universal two-sided LRAT soundness. Taken together, the structural requirements single out Seifert-fibered $3$-manifold groups over hyperbolic orbifolds as the natural next target for integral units outside virtually abelian groups. All twelve headline theorems are formalized in Lean~4 under \texttt{Order/Units/} on top of Mathlib and the \texttt{Collision} library, using only the standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and the key idea}
+\label{sec:intro}
+
+Kaplansky's unit conjecture asked whether every unit in the group ring $K[G]$ of a torsion-free group $G$ over a field $K$ is a trivial monomial $kg$ ($k \in K^\times$, $g \in G$). Gardam~\cite{gardam} disproved the conjecture in $\F_2[P]$ for Promislow's torsion-free Bieberbach group $P$~\cite{promislow}, Murray~\cite{murray} extended the counterexample to $\F_p[P]$ for every prime $p$, and Gardam~\cite{gardam_char0} subsequently disproved it in characteristic zero over $\C[P]$ (with coefficients in $\Z[\zeta_8]$). In late 2026, two constructions settled the integral group ring $\Z[P]$: O'Neill and Astra~\cite{oa} produced nontrivial units in $\Z[P]$ by taking iterated commutators of units in localizations of $\Z[P]$ to clear a central cyclic denominator, and Bartholdi and Mikhailov~\cite{bm} produced explicit integral units in $\Z[P]$ via a twisted-unitary ratio $\alpha = \xi^\tau \xi^{-1} = 1 + \beta \xi^\dagger$ built over the central norm $\nu = \xi^\dagger \xi$.
+
+Every known characteristic-zero counterexample still lives inside Promislow's virtually abelian group $P$, or in groups containing $P$. Meanwhile, torsion-free non-unique-product groups far outside virtually abelian groups are now plentiful: closed hyperbolic $3$-manifold groups such as the Weeks manifold group $\Gamma_W = \pi_1(\mathrm{m003}(-3,1))$~\cite{weeks}, higher-rank congruence lattices such as $H_0 \le \SL_3(\Z)$, and $2$-generated subgroups $G_3 = \langle u, s \rangle$ of the uniform pro-$3$ group $\SL_2^1(\Z_3)$ that also refute the Craig--Linnell question on uniform pro-$p$ groups~\cite{cl,uniform}. This raises two complementary questions: can the O'Neill--Astra or Bartholdi--Mikhailov mechanisms produce an integral unit in a torsion-free group that is not virtually abelian, and conversely, can valuation or finite-support methods prove trivial units for groups such as $\Gamma_W$, $G_3$, or $H_0$?
+
+\subsection*{The key idea}
+Every known construction of an integral unit in $\Z[G]$ needs two group-theoretic ingredients: a \emph{commensurated infinite cyclic subgroup} $\langle t \rangle \le G$ and an element \emph{conjugate to its own inverse} ($h w h^{-1} = w^{-1}$ with $w \neq 1$). The reason is transparent once both constructions are stripped of commutativity assumptions. Both O'Neill--Astra and Bartholdi--Mikhailov manufacture a unit in an overring with a single denominator $C$, and then cancel $C$ by conjugation or twisting. In a noncommutative group ring $R[G]$, moving a denominator $C$ across arbitrary elements of $G$ requires either that $C$ belong to a left Ore set, or (working directly inside a division ring such as Linnell's $\mathcal{D}(G)$) that conjugation by $C$ map some nonzero two-sided ideal $J$ back into $R[G]$, which forces a nonzero two-sided ideal inside the principal left ideal $R[G]\cdot C$ (Theorem~\ref{thm:debt}). For a cyclic denominator $C \in R[\langle t \rangle]$, a left-coset slicing argument shows that an Ore relation fails unless $\langle t \rangle$ meets every conjugate nontrivially (Theorem~\ref{thm:ore_collapse}), while conversely commensuration of $\langle t \rangle$ makes $K[\langle t \rangle] \setminus \{0\}$ a left Ore set by integrality over $K[\langle t^m \rangle]$ (Theorem~\ref{thm:ore_converse}). Even without an Ore set, if the commensurator $\Comm_G(H)$ lies in an infinite-index subgroup $M \le G$, avoiding finitely many bad cosets isolates a single term of a nonzero element of $J$ and forces $C$ to be invertible in $R[H]$ (Theorem~\ref{thm:core}). When $G$ is finitely generated with torsion abelianization, the modular homomorphism $\Delta : G \to \Q^\times$ takes values in $\{\pm 1\}$, so commensuration collapses to a normal infinite cyclic subgroup $\langle t^M \rangle \trianglelefteq G$ (Theorem~\ref{thm:normal}). Independently, the dihedral and Klein-bottle local atoms used by both constructions invert a nontrivial element $w$ by conjugation; in any torsion-free group, $h w h^{-1} = w^{-1}$ makes $\langle w, h^2 \rangle \cong \Z^2$ (Theorem~\ref{thm:no_z2}).
+
+This single structural picture explains the negative outcomes across all three of our benchmark targets ($\Gamma_W$, $G_3 \le \SL_2^1(\Z_3)$, and $H_0 \le \SL_3(\Z)$) and simultaneously points to the next open family. Neither torsion-free hyperbolic groups nor Zariski-dense subgroups of $\SL_2$ have a commensurated infinite cyclic subgroup or a $\Z^2$ subgroup, so neither mechanism can operate there. On the trivial-units side, the dual obstruction strikes: torsion abelianization forces every ring valuation to equal $1$ on every unit of $\Z[G]$ (Theorem~\ref{thm:val_collapse}), leaving Lazard's filtration able to prove $p$-integrality of augmentation-$1$ rational units (Theorem~\ref{thm:p_int}) but blind to integrality itself. Exact finite-support exclusions therefore rely on local geometry and certified search: any free ball of radius $2r$ (equivalently, Cayley girth at least $4r+1$) excludes nontrivial units in the $r$-ball over every integral domain (Theorem~\ref{thm:free_ball}), and beyond the girth threshold a kernel-verified universal two-sided LRAT soundness theorem certifies support exclusions across all domains at once (Theorem~\ref{thm:lrat}).
+
+We emphasize two points of scope. First, every negative theorem in Sections~\ref{sec:comm} and~\ref{sec:core} is a barrier to these denominator-cancelling mechanisms, not a proof that $\Z[\Gamma_W]$ or $\Z[G_3]$ has only trivial units. Second, we keep formalized results strictly separated from paper arguments. Theorems~\ref{thm:comm_gain} through~\ref{thm:lrat} are kernel-checked in Lean~4 under \texttt{Order/Units/} on top of Mathlib and our shared \texttt{Collision} library~\cite{kappa}, using only the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Statements explicitly marked as paper arguments (and the \texttt{cake\_lpr} LRAT search extensions in Table~\ref{tab:search}) are not formalized in \texttt{Order/Units/}.
+
+\section{Noncommutative denominator-cancelling mechanisms}
+\label{sec:mech}
+
+Both known constructions of integral units in $\Z[P]$ were formulated using the central subgroup $\Z^3 \trianglelefteq P$ or a central element $b^2 \in Z(P)$. Before testing whether either method can leave virtually abelian groups, one must remove every unnecessary commutativity hypothesis so that any barrier reflects a real structural obstruction rather than an artifact of the original presentation. The three theorems of \texttt{Order/Units/Mechanism.lean} establish these noncommutative forms.
+
+\begin{theorem}[Noncommutative commutator gain]
+\label{thm:comm_gain}
+{\normalfont(\lean{Units\dt commutator\us mem\us ideal\us pow})}
+Let $\mathcal{O}$ be any ring and $I \trianglelefteq \mathcal{O}$ a two-sided ideal. For any integers $r, s \ge 0$ and units $X, Y \in \mathcal{O}^\times$ satisfying $X - 1 \in I^r$ and $Y - 1 \in I^s$, the commutator $[X, Y] = X Y X^{-1} Y^{-1}$ and its inverse $[X, Y]^{-1} = [Y, X]$ both satisfy $[X, Y]^{\pm 1} - 1 \in I^{r+s}$.
+\end{theorem}
+
+\begin{proof}
+Since $I$ is two-sided, powers of $I$ are closed under right multiplication and satisfy $I^a I^b \subseteq I^{a+b}$. Writing $XY - YX = (X - 1)(Y - 1) - (Y - 1)(X - 1)$ places $XY - YX$ in $I^{r+s}$. Right-multiplying by $X^{-1} Y^{-1}$ gives $[X, Y] - 1 = (XY - YX) X^{-1} Y^{-1} \in I^{r+s}$, and swapping $X$ and $Y$ yields the same membership for $[X, Y]^{-1} = [Y, X]$.
+\end{proof}
+
+In the O'Neill--Astra scheme~\cite{oa}, one builds a unit $u$ inside an overring $\mathcal{D}$ (such as a localization or a division ring) containing $\mathcal{O}$, such that $C^{-1} u^{\pm 1} C \equiv 1 \pmod{I^d}$ for some denominator $C \in \mathcal{O} \cap \mathcal{D}^\times$ whose conjugation debt satisfies $C I^d C^{-1} \subseteq \mathcal{O}$; then $u^{\pm 1} = 1 + C(C^{-1} u^{\pm 1} C - 1) C^{-1} \in \mathcal{O}$. Taking $J = I^d$, the next theorem shows that the conjugation-debt hypothesis alone forces a nonzero two-sided ideal of $\mathcal{O}$ inside the principal left ideal $\mathcal{O} \cdot C$.
+
+\begin{theorem}[Conjugation debt forces a two-sided ideal core]
+\label{thm:debt}
+{\normalfont(\lean{Units\dt conjugation\us debt\us implies\us twoSided\us le\us left})}
+Let $\mathcal{D}$ be a ring without zero divisors, $\mathcal{O} \subseteq \mathcal{D}$ a subring, $C \in \mathcal{D}^\times$ an element lying in $\mathcal{O}$, and $J \trianglelefteq \mathcal{O}$ a nonzero two-sided ideal. If $C J C^{-1} \subseteq \mathcal{O}$, then there exists a nonzero two-sided ideal $J' \trianglelefteq \mathcal{O}$ contained in the principal left ideal $\mathcal{O} \cdot C$.
+\end{theorem}
+
+\begin{proof}
+Let $J'$ be the left ideal of $\mathcal{O}$ generated by $C \cdot J = \{C x : x \in J\}$. Because $J$ is right-closed, $(Cx) b = C(xb) \in C \cdot J$ for every $b \in \mathcal{O}$, so $J'$ is two-sided. Picking a nonzero $x_0 \in J$ and using that $\mathcal{D}$ has no zero divisors and $C \neq 0$, we have $C x_0 \neq 0$, whence $J' \neq 0$. Finally, every generator $Cx$ satisfies $Cx = (C x C^{-1}) C$ with $C x C^{-1} \in \mathcal{O}$, and left-linearity puts every element of $J'$ inside $\mathcal{O} \cdot C$.
+\end{proof}
+
+The Bartholdi--Mikhailov construction~\cite{bm} admits an equally clean noncommutative form: centrality of the norm $\nu = \xi^\dagger \xi$ is never needed for the formal unit identity, only $\tau$-invariance.
+
+\begin{theorem}[Noncommutative Bartholdi--Mikhailov commutator]
+\label{thm:bm}
+{\normalfont(\lean{Units\dt twisted\us commutator\us unit})}
+Let $R$ be a ring without zero divisors equipped with an anti-involution $x \mapsto x^\dagger$ and a ring automorphism $\tau : R \xrightarrow{\sim} R$ commuting with $\dagger$. If $\xi \in R \setminus \{0\}$ has $\tau$-invariant norm $\tau(\xi^\dagger \xi) = \xi^\dagger \xi$ and satisfies $\tau(\xi) - \xi = \beta (\xi^\dagger \xi)$ for some $\beta \in R$, then $\alpha = 1 + \beta \xi^\dagger \in R$ satisfies $\alpha \xi = \tau(\xi)$ and $\alpha^\dagger \alpha = 1$.
+\end{theorem}
+
+\begin{proof}
+Right-multiplying $\alpha = 1 + \beta \xi^\dagger$ by $\xi$ gives $\alpha \xi = \xi + \beta (\xi^\dagger \xi) = \tau(\xi)$. Applying $\dagger$ and multiplying on the right by $\alpha \xi$ yields
+\[
+  \xi^\dagger (\alpha^\dagger \alpha \xi) = (\alpha \xi)^\dagger (\alpha \xi) = \tau(\xi)^\dagger \tau(\xi) = \tau(\xi^\dagger \xi) = \xi^\dagger \xi.
+\]
+Since $\xi \neq 0$ implies $\xi^\dagger \neq 0$ and $R$ has no zero divisors, cancelling $\xi^\dagger$ on the left and then $\xi$ on the right gives $\alpha^\dagger \alpha = 1$. Whenever $R$ is directly finite (for instance $R = \Z[G]$ with $G$ residually finite), $\alpha$ is automatically a two-sided unit with inverse $\alpha^\dagger$.
+\end{proof}
+
+\section{Why a commensurated cyclic subgroup is necessary}
+\label{sec:comm}
+
+Theorem~\ref{thm:comm_gain} shows that the O'Neill--Astra algebra requires no centrality once one can form a localization $\mathcal{O}[S^{-1}]$ or clear a denominator $C$. To localize a noncommutative group ring $R[G]$ at a multiplicative set $S \subseteq R[H] \setminus \{0\}$ supported on a subgroup $H \le G$ (in particular, a cyclic subgroup $H = \langle t \rangle \cong \Z$), $S$ must satisfy the Ore condition: for every $g \in G$ and $f \in S$, there must exist $s \in S$ and $r \in R[G]$ with $s g = r f$. The next two theorems give a sharp characterization for cyclic subgroups.
+
+\begin{theorem}[Disjoint-conjugate Ore collapse]
+\label{thm:ore_collapse}
+{\normalfont(\lean{Units\dt subgroup\us oreSet\us monomial\us of\us disjoint\us conj})}
+Let $R$ be a commutative integral domain, $G$ a group, and $H \le G$ a subgroup satisfying \texttt{TwoUniqueProds} (in particular, any infinite cyclic subgroup $H = \langle t \rangle \cong \Z$). Suppose there exists $g \in G$ with $H \cap g H g^{-1} = \{1\}$. If $S \subseteq R[G]$ is a left Ore submonoid contained in $R[H] \setminus \{0\}$, then every element of $S$ is a monomial $c h$ with $h \in H$ and $c \in R \setminus \{0\}$.
+\end{theorem}
+
+\begin{proof}
+Given $f \in S$, the left Ore condition against $g \in G$ supplies $s \in R[H] \setminus \{0\}$ and $r \in R[G]$ with $s g = r f$. Pick $h_1 \in \supp(s)$ and let $r_0 \in R[H]$ be the left-coset slice of $r$ along $h_1 g H$, defined by $r_0(h) = r(h_1 g h)$. Equating coefficients of $s g = r f$ along $h_1 g H$ gives $(r_0 f)(h_2) = s(h_1 g h_2 g^{-1})$. For $h_2 = 1$ this equals $s(h_1) \neq 0$, whereas for $h_2 \neq 1$ the disjointness hypothesis $H \cap g H g^{-1} = \{1\}$ forces $h_1 g h_2 g^{-1} \notin H$ and hence $s(h_1 g h_2 g^{-1}) = 0$. Therefore $r_0 f = s(h_1) \cdot 1$ in $R[H]$. Since $H$ satisfies \texttt{TwoUniqueProds} and $R$ is a domain, a product with singleton support $\{1\}$ cannot have $|\supp(f)| \ge 2$, because any two distinct unique products of $(\supp r_0, \supp f)$ would survive with distinct group elements in $\supp(r_0 f)$. Hence $f$ is a monomial.
+\end{proof}
+
+The necessity of $H \cap g H g^{-1} \neq \{1\}$ for every $g \in G$ is exact: for an infinite cyclic subgroup $H = \langle t \rangle$, meeting every conjugate nontrivially means precisely that $H$ is \emph{commensurated} in $G$ (for every $g \in G$, there exist nonzero $m, n \in \Z$ with $g t^m g^{-1} = t^n$).
+
+\begin{theorem}[Sharp converse: commensurated cyclic subgroups yield Ore sets]
+\label{thm:ore_converse}
+{\normalfont(\lean{Units\dt cyclic\us commensurated\us oreSet})}
+Let $K$ be a field, $G$ a group, and $t \in G$ an element of infinite order such that $H = \langle t \rangle$ is commensurated in $G$. Then $S = K[H] \setminus \{0\}$ is a left Ore set in $K[G]$.
+\end{theorem}
+
+\begin{proof}
+Right cancellation in $K[G]$ by any nonzero $f \in K[H]$ holds immediately by slicing along left cosets $g H$, since $K[H] \cong K[t^{\pm 1}]$ is a domain. For the Ore common-multiple condition, by linearity over $K$ and common multiples in the commutative domain $K[H]$, it suffices to match a single group element $g \in G$ against a nonzero $f \in K[H]$. Choose nonzero $m, n \in \Z$ with $g t^m g^{-1} = t^n$ and set $H_m = \langle t^m \rangle \le H$. Both $t$ and $t^{-1}$ satisfy $X^{|m|} - t^{\pm |m|} = 0$ over $K[H_m]$, so $K[H]$ is integral over $K[H_m]$. Taking a nonzero polynomial $p(X) \in K[H_m][X]$ of minimal degree annihilating $f$ ensures $p(0) \neq 0$, which exhibits a nonzero multiple $u f = w \in K[H_m] \setminus \{0\}$. Conjugation by $g$ embeds $H_m$ into $H$, pushing $w$ to a nonzero element $s' = g w g^{-1} \in K[H] \setminus \{0\}$ satisfying $s' g = g w = (g u) f$.
+\end{proof}
+
+In groups with finite abelianization, commensuration of an infinite cyclic subgroup cannot even be genuinely virtual; it collapses to a normal infinite cyclic subgroup.
+
+\begin{theorem}[Torsion-abelianization collapse]
+\label{thm:normal}
+{\normalfont(\lean{Units\dt commensurated\us cyclic\us normal\us of\us fg\us torsion\us ab})}
+Let $G$ be a finitely generated group whose abelianization $G^{\mathrm{ab}}$ is torsion. If $t \in G$ has infinite order and $\langle t \rangle$ is commensurated in $G$, then there exists an integer $M > 0$ such that $\langle t^M \rangle$ is a normal infinite cyclic subgroup of $G$.
+\end{theorem}
+
+\begin{proof}
+For each $g \in G$, pick nonzero $m, n \in \Z$ with $g t^m g^{-1} = t^n$ and set $\Delta(g) = n/m \in \Q^\times$. Comparing $(g t^{m_1} g^{-1})^{m_2}$ and $(g t^{m_2} g^{-1})^{m_1}$ shows that $\Delta(g)$ is independent of the choice of $(m, n)$ and defines a group homomorphism $\Delta : G \to \Q^\times$. Because $\Delta$ factors through the torsion group $G^{\mathrm{ab}}$, every $|\Delta(g)|$ is a positive rational root of $1$, forcing $\Delta(g) \in \{1, -1\}$ and hence $g t^{m_g} g^{-1} = t^{\pm m_g}$ for some $m_g > 0$. Taking $M$ to be the product of $m_g$ over a finite symmetric generating set $S \cup S^{-1}$ of $G$ guarantees $g t^M g^{-1} = t^{\pm M}$ for every generator $g \in S \cup S^{-1}$, so $\langle t^M \rangle$ is normal in $G$.
+\end{proof}
+
+\section{Beyond Ore sets: the core barrier and inversion}
+\label{sec:core}
+
+One might hope to bypass Ore localization altogether by working directly inside a division ring containing $K[G]$, such as Linnell's division ring $\mathcal{D}(G)$, and applying commutator gain there. Theorem~\ref{thm:debt} closes that loophole: even inside $\mathcal{D}(G)$, clearing conjugation debt on a nonzero two-sided ideal forces a nonzero two-sided ideal $J' \trianglelefteq R[G]$ inside the principal left ideal $R[G] \cdot C$. The next theorem rules out every non-monomial cyclic denominator $C$ whenever $\Comm_G(H)$ has infinite index.
+
+\begin{theorem}[Coset-separation core barrier]
+\label{thm:core}
+{\normalfont(\lean{Units\dt coset\us separation\us core\us barrier})}
+Let $R$ be a commutative ring, $G$ a group, and $H, M \le G$ subgroups such that $[G : M] = \infty$ and every $x \in G$ satisfying $H \cap x H x^{-1} \neq \{1\}$ belongs to $M$. If $C \in R[H]$ and a nonzero two-sided ideal $J \trianglelefteq R[G]$ satisfy $J \subseteq R[G] \cdot C$, then there exist $r_0 \in R[H]$ and $c \in R \setminus \{0\}$ with $r_0 C = c \cdot 1$ in $R[H]$. In particular, when $R$ is a domain and $H = \langle t \rangle \cong \Z$, $C$ must be a monomial.
+\end{theorem}
+
+\begin{proof}
+Pick a nonzero $x \in J$ and let $F = \{u^{-1} v : u, v \in \supp(x),\ u \neq v\}$. For each $f \in F$, if $g_0^{-1} f g_0 \in H$ and $g^{-1} f g \in H$, then $g_0^{-1} g$ conjugates the nontrivial element $g^{-1} f g \in H$ into $H$, so $g_0^{-1} g \in M$ and hence $g M = g_0 M$. Thus each $f \in F$ forbids at most one left coset of $M$. Since $G/M$ is infinite and $F$ is finite, we may pick $g \in G$ outside all forbidden cosets, ensuring $(ug)^{-1}(vg) \notin H$ for all distinct $u, v \in \supp(x)$. Because $J$ is two-sided, $x g \in J \subseteq R[G] \cdot C$, so $x g = r C$ for some $r \in R[G]$. Fix $u_0 \in \supp(x)$ and take the left-coset slice $r_0$ of $r$ along $u_0 g H$. For every $h \in H$, $(r_0 C)(h) = (x g)(u_0 g h) = x(u_0 g h g^{-1})$; the choice of $g$ kills every $h \neq 1$ and leaves $x(u_0) \neq 0$ at $h = 1$, giving $r_0 C = x(u_0) \cdot 1$.
+\end{proof}
+
+Both O'Neill--Astra and Bartholdi--Mikhailov also rely on a second group-theoretic feature to build their local units over the cyclic denominator: an element $w \neq 1$ inverted by conjugation ($h w h^{-1} = w^{-1}$), which supplies the dihedral identity $E(c)E(-c) = \Phi_m(t)$ in~\cite{oa} and the norm $\omega^{*\phi}\omega = b^{-1} - b$ in~\cite{bm}. In torsion-free groups without $\Z^2$ subgroups, no such inversion exists.
+
+\begin{theorem}[No-$\Z^2$ inversion obstruction]
+\label{thm:no_z2}
+{\normalfont(\lean{Units\dt no\us conj\us inv\us of\us no\us Z2})}
+Let $G$ be a torsion-free group admitting no injective homomorphism $\Z \times \Z \hookrightarrow G$. If $h, w \in G$ satisfy $h w h^{-1} = w^{-1}$, then $w = 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose $w \neq 1$. Then $h \neq 1$ (otherwise $w^2 = 1$, contradicting torsion-freeness), and conjugating twice gives $h^2 w h^{-2} = (h w h^{-1})^{-1} = w$, so $w$ and $h^2$ commute. The map $\varphi(a, b) = w^a (h^2)^b$ is therefore a homomorphism $\Z \times \Z \to G$. If $w^a (h^2)^b = 1$, then $w^a = (h^2)^{-b}$ is fixed by conjugation by $h$, while $h w^a h^{-1} = w^{-a}$; hence $w^{2a} = 1$, forcing $a = 0$ and then $h^{2b} = 1$, forcing $b = 0$. Thus $\varphi$ is injective, contradiction.
+\end{proof}
+
+\subsection*{Paper complements and target verifications}
+As a paper complement to the abstract theorems in \texttt{Order/Units/}, the hypotheses of Theorems~\ref{thm:ore_collapse}, \ref{thm:core}, and~\ref{thm:no_z2} hold for both non-virtually-abelian targets. The first target is any torsion-free non-abelian subgroup of $\SL_2(F)$ ($\mathrm{char}\,F \neq 2$) preserving no line in $\mathfrak{sl}_2(F)$, which covers $G_3 = \langle u, s \rangle \le \SL_2^1(\Z_3)$; the second is any torsion-free non-abelian norm-$1$ subgroup of a division quaternion algebra over $F$, which covers the Weeks manifold group $\Gamma_W$ (whose abelianization has exponent dividing $5$). Both targets are ICC (so $Z(R[G]) = R \cdot 1$, blocking non-scalar central localizations) and have $[G : \Comm_G(\langle t \rangle)] = \infty$ for every $t \neq 1$.
+
+Two further paper arguments (not formalized in Lean) close off the natural non-cyclic escapes:
+\begin{enumerate}
+\item \emph{Finite-codimension principal-ideal collapse (paper argument).} Let $K$ be a field of characteristic $0$ such that $K[G]$ is a domain, and suppose $\xi \in K[G] \setminus \{0\}$ generates a proper principal left ideal of finite codimension $d = \dim_K(K[G]/K[G]\xi) \ge 1$ (covering powers of the augmentation ideal, congruence ideals of finite-index subgroups, and kernels of finite-dimensional representations). Setting $M = K[G]/K[G]\xi$, injectivity of right multiplication by $\xi$ gives a length-$1$ free resolution $0 \to K[G] \to K[G] \to M \to 0$, hence $\pd_{K[G]}(M) \le 1$. Tensoring over $K$ with $M^*$ gives $\pd_{K[G]}(M \otimes_K M^*) \le 1$; in characteristic $0$, the trace splits $K$ off as a $K[G]$-summand of $M \otimes_K M^*$, so $\cd_K(G) \le 1$. By Dunwoody's theorem~\cite{dunwoody}, torsion-free $G$ is free; comparing Euler characteristics in the resolution forces $G \cong \Z$. Thus no proper principal left ideal of $K[\Gamma_W]$ or $K[G_3]$ can contain any finite-codimension ideal.
+\item \emph{Automorphism-coinvariant collapse for Bartholdi--Mikhailov (paper argument).} If $\tau \in \Aut(G)$ acts trivially on $M = K[G]/K[G]\xi$, then the normal subgroup $H_\tau = \langle\langle g^{-1}\tau(g) : g \in G \rangle\rangle$ acts trivially on $M$. Restricting $0 \to K[G] \to K[G] \to M \to 0$ to $K[H_\tau]$ forces $\cd_K(H_\tau) \le 1$, so $H_\tau$ is free. For the Weeks group $\Gamma_W$, $\Out(\Gamma_W) \cong D_6$ has $H_\tau$ of index $1$ or $5$ for every nontrivial outer class, whence $\cd_\Q(H_\tau) = 3 \neq 1$.
+\end{enumerate}
+
+\section{The dual wall: valuations, \texorpdfstring{$p$}{p}-integrality, and free products}
+\label{sec:val}
+
+While Sections~\ref{sec:comm} and~\ref{sec:core} explain why known unit constructions fail on $G_3$ and $\Gamma_W$, the complementary question asks why valuation and $p$-adic methods fail to prove trivial units there. On $k[\Z] = k[t^{\pm 1}]$, trivial units follow from pairing two valuations whose sum is a nonnegative width vanishing only on monomials; our tree-width criterion~\cite{unitgen} rescues this idea on extensions $1 \to \Z^n \to G \to W_\iota \to 1$ only by placing the valuations on the abelian normal subgroup $\Z^n$ and conjugating them across the Coxeter tree. On any group with torsion abelianization (including $\Gamma_W$, $G_3$, $H_0$, every uniform pro-$p$ group $\SL_n^k(\Z_p)$, and Promislow's group $P$), global ring valuations collapse identically.
+
+\begin{theorem}[Integral valuation collapse]
+\label{thm:val_collapse}
+{\normalfont(\lean{Units\dt valuation\us eq\us one\us on\us int\us units\us of\us torsion\us ab})}
+Let $G$ be a group whose abelianization $G^{\mathrm{ab}}$ is torsion. For every ring $D$, every linearly ordered commutative group with zero $\Gamma_0$, every valuation $v : D \to \Gamma_0$, and every ring homomorphism $\iota : \Z[G] \to D$, one has $v(\iota(x)) \le 1$ for all $x \in \Z[G]$ and $v(\iota(u)) = 1$ for every unit $u \in \Z[G]^\times$.
+\end{theorem}
+
+\begin{proof}
+Since $v(\iota(g)) v(\iota(g^{-1})) = 1$, the map $g \mapsto v(\iota(g))$ is a homomorphism from $G$ into the torsion-free abelian group $\Gamma_0^\times$, which factors through the torsion group $G^{\mathrm{ab}}$ and therefore equals $1$ identically. By the ultrametric inequality, $v(\iota(n)) \le 1$ for all $n \in \Z$, and decomposing any $x \in \Z[G]$ into a sum of monomials gives $v(\iota(x)) \le 1$. For a unit $u \in \Z[G]^\times$, $v(\iota(u)) \le 1$, $v(\iota(u^{-1})) \le 1$, and $v(\iota(u)) v(\iota(u^{-1})) = 1$ force $v(\iota(u)) = 1$.
+\end{proof}
+
+What Lazard's valuation on $\Z_p[[G]]$ (more generally, zero-divisor freedom of $\F_p[G]$) genuinely yields in characteristic $0$ is an exact denominator-clearing theorem.
+
+\begin{theorem}[$p$-integrality of rational units]
+\label{thm:p_int}
+{\normalfont(\lean{Units\dt rat\us unit\us p\us integral\us of\us noZeroDivisors\us zmod})}
+Let $G$ be a group and $p$ a prime such that $\F_p[G]$ has no zero divisors. Then every unit $u \in \Q[G]^\times$ of augmentation $1$ is $p$-integral: $p$ does not divide the denominator of $u(g)$ for any $g \in G$.
+\end{theorem}
+
+\begin{proof}
+Let $e_u$ and $e_v$ be the maximum $p$-adic valuations of the denominators appearing in the coefficients of $u$ and $u^{-1}$. Then $u' = p^{e_u} u$ and $v' = p^{e_v} u^{-1}$ are $p$-integral and satisfy $u' v' = p^{e_u + e_v}$. Reducing coefficients modulo $p$ gives elements $\bar{u}, \bar{v} \in \F_p[G]$; neither vanishes, because when $e_u = 0$ the augmentation sums to $1 \pmod p$, and when $e_u > 0$ some reduced fraction $a/b$ attains $v_p(b) = e_u$ with $p \nmid a$, so its scaled coefficient stays nonzero mod $p$. If $e_u > 0$, then $e_u + e_v > 0$ forces $\bar{u}\bar{v} = 0$ in $\F_p[G]$, contradicting the absence of zero divisors. Hence $e_u = 0$.
+\end{proof}
+
+\subsection*{Paper complements: completion blindness, the Promislow litmus test, and free products}
+Beyond Theorem~\ref{thm:p_int}, $p$-adic completions and finite $p$-quotients cannot obstruct units at all: on paper, every augmentation-$1$ element $x \in R[G]$ has geometric truncations $y_N = \sum_{j<N} (1-x)^j$ satisfying $x y_N = 1 - (1-x)^N$, making every augmentation-$1$ element automatically invertible in every augmentation completion and in $(\Z/p^m\Z)[Q]$ for every finite $p$-group quotient $Q$. On paper, Promislow's group $P$ provides a decisive litmus test: its $2$-adic closure $\overline{P} = \Z_2^3 \rtimes V_4$ is a torsion-free compact $2$-adic analytic group, $P$ embeds in Linnell's division ring $\mathcal{D}(P)$, and every unit $u \in \Z[P]^\times$ has $L^2$-determinant $1$ and determinant $1$ in every integral representation across every place, yet $\Z[P]$ contains nontrivial units~\cite{oa,bm}. Any characteristic-$0$ trivial-units proof must therefore use more than $p$-adic analytic completions, $\mathcal{D}(G)$, or representation determinants.
+
+Finally, a classical free-product observation (paper argument) sharpens the trivial-units frontier. By Cohn's alternating-length peeling theorem~\cite{cohn}, if $k[A]$ and $k[B]$ are domains with only trivial units over a field $k$, then $k[A * B] = k[A] *_k k[B]$ has only trivial units: top-syllable cancellation forces maximal words of $v$ to end and maximal words of $u$ to start in the same factor (say $A$), and the $(n+m-1)$-syllable slice forces products of outer $A$-coefficients into $k \cdot 1_A$, peeling a single letter of $A$ off $u$. Taking $A$ to be our torsion-free non-unique-product $\Z^2$-by-$D_\infty$ group with trivial units over every domain~\cite{gardam_note} and $B = \Z$ produces a torsion-free non-unique-product group $A * \Z$ with no nontrivial abelian normal subgroup and only trivial units over every domain. Because $A * \Z$ is infinitely ended and inherits its non-unique-product witness from $A$, the genuine open frontier on the trivial-units side is \emph{one-ended} torsion-free non-unique-product groups without nontrivial abelian normal subgroups.
+
+\section{Certified finite-support exclusions: girth and LRAT}
+\label{sec:excl}
+
+When global algebraic mechanisms stall on $\Gamma_W$, $G_3$, and $H_0$, direct exploration of finite supports becomes essential. Two general theorems organize what finite-support searches can certify unconditionally over every integral domain.
+
+The first theorem quantifies the exact radius below which group relators cannot interact at all. Reusing \texttt{Collision.Diffuse} from the shared \texttt{Collision} library~\cite{kappa}, we first formalize Bowditch's proof~\cite{bowditch} that every free group \texttt{FreeGroup} $\alpha$ is diffuse (\lean{Units\dt freeGroup\us diffuse}), hence satisfies \texttt{UniqueProds} and \texttt{TwoUniqueProds}. Pulling supports back along a homomorphism injective on the ball of radius $2r$ yields the following universal exclusion.
+
+\begin{theorem}[Free-Ball Girth Unit-Exclusion Theorem]
+\label{thm:free_ball}
+{\normalfont(\lean{Units\dt no\us unit\us of\us free\us ball\us inj})}
+Let $R$ be a nontrivial semiring without zero divisors (in particular, any integral domain $\Z, \Q, \R, \C, \F_p$), let $G$ be a group, and let $\varphi : F(\alpha) \to G$ be a homomorphism from a free group that is injective on reduced words of length at most $2r$ (equivalently, Cayley girth at least $4r+1$). Then every unit $u \in R[G]^\times$ whose supports $\supp(u)$ and $\supp(u^{-1})$ both lie in $\varphi(B(r))$ has $|\supp(u)| = 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $|\supp(u)| \ge 2$. Lift each element of $\supp(u)$ and $\supp(u^{-1})$ to its preimage of length at most $r$ in $F(\alpha)$, obtaining finite sets $A', B' \subseteq F(\alpha)$ with $|A'| = |\supp(u)|$ and $|B'| = |\supp(u^{-1})|$, so $|A'||B'| > 1$. Because $F(\alpha)$ is diffuse (\lean{Units\dt freeGroup\us diffuse}), it satisfies \texttt{TwoUniqueProds}, giving two distinct pairs $(a_1, b_1), (a_2, b_2) \in A' \times B'$ that are uniquely represented in $A' B'$. Every product $a' b'$ for $(a', b') \in A' \times B'$ has reduced length at most $2r$, where $\varphi$ is injective. Consequently $(\varphi(a_i), \varphi(b_i))$ is uniquely represented in $\supp(u)\cdot \supp(u^{-1})$ for $i = 1, 2$. Because $R$ has no zero divisors, each unique product survives with nonzero coefficient in $u u^{-1} = 1$, forcing $\varphi(a_1 b_1) = 1 = \varphi(a_2 b_2)$. Injectivity on $B(2r)$ yields $a_1 b_1 = a_2 b_2$, contradicting uniqueness.
+\end{proof}
+
+Beyond the girth threshold $4r + 1$, group relators create genuine product collisions. To certify that a support pair $(S, T)$ admits no nontrivial unit over \emph{any} integral domain simultaneously, we encode the necessary two-sided unit-support conditions ($|\supp u|, |\supp u^{-1}| \ge 2$, $1 \in \supp(u)\supp(u^{-1}) \cap \supp(u^{-1})\supp(u)$, and no unique non-identity product on either side) as a propositional CNF formula \lean{Units\dt encodeUniv2CNF} using a pure structurally recursive merge sort, and verify unsatisfiability via LRAT.
+
+\begin{theorem}[Kernel-verified LRAT unit-exclusion soundness]
+\label{thm:lrat}
+{\normalfont(\lean{Units\dt no\us unit\us of\us lrat\us univ2})}
+Let $R$ be a nontrivial semiring without zero divisors, $G$ a group with decidable equality, $\le$ a computable total order on $G$, and $S, T$ finite lists of elements of $G$. If Lean's verified LRAT checker \texttt{Std.Tactic.BVDecide.LRAT.check} accepts an LRAT proof for \lean{Units\dt encodeUniv2CNF} on $(S, T)$, then every unit $u \in R[G]^\times$ with $\supp(u) \subseteq S$ and $\supp(u^{-1}) \subseteq T$ has $|\supp(u)| = 1$.
+\end{theorem}
+
+\begin{proof}
+By \texttt{Std.Tactic.BVDecide.LRAT.check\_sound}, acceptance of the LRAT proof implies that the CNF formula is unsatisfiable. If a unit $u$ with $|\supp(u)| \ge 2$ had supports in $S$ and $T$, then $|\supp(u^{-1})| \ge 2$ as well (a singleton inverse would force $|\supp(u)| = 1$). Defining the truth assignment $\sigma$ by indicator bits for $\supp(u)$ on $S$, $\supp(u^{-1})$ on $T$, and their pairwise conjunctions on $S \times T$ satisfies the cardinality and Tseitin clauses. Because the merge sort permutes pairs into sorted buckets with distinct keys, every product $s_i t_j$ and $t_j s_i$ lands in its exact fibre bucket; $u u^{-1} = 1 = u^{-1} u$ over a domain forces $1$ into both product sets and forces every non-identity product to appear at least twice, satisfying all fibre clauses and contradicting unsatisfiability.
+\end{proof}
+
+\subsection*{Certified exclusions across \texorpdfstring{$G_3$}{G3}, \texorpdfstring{$\Gamma_W$}{Weeks}, and \texorpdfstring{$H_0$}{H0}}
+Applied across all three benchmark groups using both Lean kernel checks and externally \texttt{cake\_lpr}-verified LRAT proofs, Theorems~\ref{thm:free_ball} and~\ref{thm:lrat} yield the certified exclusions in Table~\ref{tab:search} over every integral domain (\texttt{univ2}); no nontrivial unit was found in any tested ball or neighborhood over $\F_2$, $\F_3$, or any domain.
+
+\begin{table}[ht]
+\centering
+\caption{Selected certified unit-free support regions over every integral domain (\texttt{univ2}), separating Lean kernel proofs from \texttt{cake\_lpr}-verified LRAT runs.}
+\label{tab:search}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Group & Support region $(S, T)$ & Size & Certification \\
+\midrule
+$G_3 \le \SL_2^1(\Z_3)$ & Non-UP witness $(A_0, B_0)$ & $27 \times 27$ & Lean kernel (569 LRAT actions) \\
+$G_3 \le \SL_2^1(\Z_3)$ & Cayley ball $B_{u,s}(3)$ & $53 \times 53$ & Lean kernel (girth $\ge 7$, Thm.~\ref{thm:free_ball}) \\
+$G_3 \le \SL_2^1(\Z_3)$ & Cayley ball $B_{u,s}(4)$ & $161 \times 161$ & Girth $\ge 19$ + \texttt{cake\_lpr} LRAT \\
+$G_3 \le \SL_2^1(\Z_3)$ & $V_4$-closure $U_{V_4}$, expansion $U_1$ & $171^2$, $347^2$ & \texttt{cake\_lpr} LRAT (also $\F_2, \F_3$) \\
+Weeks $\Gamma_W$ & Cayley balls $B(1)$, $B(2)$ & $5^2$, $17^2$ & Lean kernel (20, 187 LRAT actions) \\
+Weeks $\Gamma_W$ & $B(3)^2$, $B(4)^2$, $B(3)\times B(5)$ & $53^2$, $161^2$, $53\times 437$ & \texttt{cake\_lpr} LRAT ($B(3)^2$ also \texttt{Std}) \\
+$H_0 \le \SL_3(\Z)$ & $B_{G_6}(1)$, $B_{\mathrm{full}}(1)$ & $13^2$, $17^2$ & Lean kernel (79, 83 LRAT actions) \\
+$H_0 \le \SL_3(\Z)$ & $B_{\mathrm{full}}(2)^2$, $B_{G_6}(2)\times B_{G_6}(3)$ & $233^2$, $121\times 1021$ & \texttt{cake\_lpr} LRAT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two quantitative lessons stand out from Table~\ref{tab:search}. First, for $G_3 = \langle u, s \rangle \le \SL_2^1(\Z_3)$, direct enumeration of reduced words modulo $3^{36}$ showed $|B_{u,s}(r)| = 1 + 2(3^r - 1)$ through $r = 9$ ($39{,}365$ elements), so $\mathrm{girth}(G_3, \{u, s\}) \ge 19$. By Theorem~\ref{thm:free_ball}, every Cayley ball through $B_{u,s}(4)$ ($161$ elements) is unit-free over every domain before a single non-free collision occurs; $B_{u,s}(5)$ ($485$ elements, $4r = 20$) is the first radius where a unit could even exist. For $\Gamma_W$, the shortest relators have length $9$, so $B(1)$ and $B(2)$ are automatically free-ball excluded and $B(3)$ is the first active radius. Second, the $27 \times 27$ two-monoid non-unique-product witness $(A_0, B_0)$ in $G_3$ shows an extreme asymmetry: $A_0 B_0$ has $0$ unique products out of $324$, whereas $B_0 A_0$ has $718$ unique products out of $723$. Although support-only exclusions cannot rule out all two-sided supports globally in any non-unique-product group~\cite{twosided}, this one-sided gap explains why witness-centered neighborhoods collapse rapidly under two-sided peeling.
+
+\section{Where integral units can come from next}
+\label{sec:open}
+
+Putting Theorems~\ref{thm:comm_gain} through~\ref{thm:no_z2} together produces a sharp map of the open landscape rather than a dead end.
+
+\subsection*{Seifert-fibered groups as the natural next target}
+To find an integral unit in $\Z[G]$ for a torsion-free group $G$ that is \emph{not} virtually abelian using either the O'Neill--Astra or Bartholdi--Mikhailov mechanism, Theorems~\ref{thm:ore_collapse}--\ref{thm:no_z2} tell us precisely what $G$ must contain: a commensurated (in fact, normal or central) infinite cyclic subgroup $\langle z \rangle \trianglelefteq G$, together with an element inverted by conjugation (and hence a Klein-bottle or $\Z^2$ subgroup). At the same time, to guarantee that any discovered unit is genuinely new and does not merely live inside an embedded copy of Promislow's virtually $\Z^3$ group $P$, $G$ should contain no $\Z^3$ subgroup.
+
+Torsion-free Seifert-fibered $3$-manifold groups over hyperbolic $2$-orbifolds sit at this exact intersection. Such a group $G$ fits into a central or twisted extension
+\[
+  1 \longrightarrow \langle z \rangle \longrightarrow G \longrightarrow \Gamma_{\mathrm{orb}} \longrightarrow 1
+\]
+with $\langle z \rangle \cong \Z$ normal (often central) in $G$ and $\Gamma_{\mathrm{orb}}$ a $2$-dimensional hyperbolic orbifold group. Because $\Gamma_{\mathrm{orb}}$ is nonelementary hyperbolic, $G$ is far from virtually abelian and contains no $\Z^3$ subgroup (so $P$ cannot embed in $G$). Yet $\langle z \rangle$ is normal, so $K[\langle z \rangle] \setminus \{0\}$ is automatically a two-sided Ore set in $K[G]$ by Theorem~\ref{thm:ore_converse}, and whenever $\Gamma_{\mathrm{orb}}$ has an orientation-reversing element or a $2$-torsion cone point lifting to a Klein-bottle subgroup over $\langle z \rangle$, $G$ supplies both the central/commensurated denominator ring $\Z[z^{\pm 1}]$ and the inversion atom required by Theorem~\ref{thm:no_z2}. Testing whether O'Neill--Astra commutator gain or Bartholdi--Mikhailov twisted-unitary ratios close over $\Z[z^{\pm 1}]$ in non-left-orderable Seifert-fibered $3$-manifold groups is therefore the cleanest next frontier for integral units beyond virtually abelian groups.
+
+\subsection*{Remaining open problems}
+Three complementary problems remain open after this digestion:
+\begin{enumerate}
+\item \emph{Integral units in Seifert-fibered $3$-manifold groups.} Does any torsion-free non-left-orderable Seifert-fibered $3$-manifold group $G$ over a hyperbolic orbifold admit a nontrivial unit in $\Z[G]$ (or $\F_2[G]$) built over its fiber Ore set $\Z[z^{\pm 1}] \setminus \{0\}$?
+\item \emph{Non-cyclic mechanisms for hyperbolic and $\SL_2$ groups.} For $\Gamma_W$ and $G_3 \le \SL_2^1(\Z_3)$, our barriers rule out all cyclic Ore sets, all cyclic denominators clearing a two-sided ideal, all rational-prime central denominators, and (on paper) all finite-codimension principal left ideals. Any integral unit construction there would have to use a genuinely non-cyclic infinite-codimension denominator in $\mathcal{D}(G)$, a $K_1$/Whitehead-torsion mechanism, or a direct two-sided support search above the girth threshold ($B_{u,s}(5)$ for $G_3$, $B(4) \times B(5)$ for $\Gamma_W$).
+\item \emph{One-ended trivial units without abelian normal subgroups.} Conversely, deciding whether $\Z[G]$ or $\C[G]$ has only trivial units for any one-ended torsion-free non-unique-product group without a nontrivial abelian normal subgroup remains open. The concrete candidates are $\Gamma_W$, $G_3 \le \SL_2^1(\Z_3)$, $H_0 \le \SL_3(\Z)$, and parity-protected transverse extensions $1 \to F_n \to G \to D_\infty \to 1$.
+\end{enumerate}
+
+\section{Formalization map}
+\label{sec:map}
+
+All twelve headline theorems are formalized in Lean~4.35 against Mathlib~v4.35.0 and the \texttt{Collision} library under \texttt{Order/Units/} (re-exported by \texttt{Order/Units/Barriers.lean}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} overrides. Every theorem passes \texttt{lake lint} and depends strictly on a subset of the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:map} lists the module layout.
+
+\begin{table}[ht]
+\centering
+\caption{Formalization map for the twelve headline theorems in \texttt{Order/Units/}.}
+\label{tab:map}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Module & Lean declaration \\
+\midrule
+Theorem~\ref{thm:comm_gain} & \texttt{Order/Units/Mechanism.lean} & \lean{Units\dt commutator\us mem\us ideal\us pow} \\
+Theorem~\ref{thm:debt} & \texttt{Order/Units/Mechanism.lean} & \lean{Units\dt conjugation\us debt\us implies\us twoSided\us le\us left} \\
+Theorem~\ref{thm:bm} & \texttt{Order/Units/Mechanism.lean} & \lean{Units\dt twisted\us commutator\us unit} \\
+Theorem~\ref{thm:ore_collapse} & \texttt{Order/Units/Commensuration.lean} & \lean{Units\dt subgroup\us oreSet\us monomial\us of\us disjoint\us conj} \\
+Theorem~\ref{thm:ore_converse} & \texttt{Order/Units/Commensuration.lean} & \lean{Units\dt cyclic\us commensurated\us oreSet} \\
+Theorem~\ref{thm:normal} & \texttt{Order/Units/Commensuration.lean} & \lean{Units\dt commensurated\us cyclic\us normal\us of\us fg\us torsion\us ab} \\
+Theorem~\ref{thm:core} & \texttt{Order/Units/CoreBarrier.lean} & \lean{Units\dt coset\us separation\us core\us barrier} \\
+Theorem~\ref{thm:no_z2} & \texttt{Order/Units/CoreBarrier.lean} & \lean{Units\dt no\us conj\us inv\us of\us no\us Z2} \\
+Theorem~\ref{thm:val_collapse} & \texttt{Order/Units/Valuation.lean} & \lean{Units\dt valuation\us eq\us one\us on\us int\us units\us of\us torsion\us ab} \\
+Theorem~\ref{thm:p_int} & \texttt{Order/Units/Valuation.lean} & \lean{Units\dt rat\us unit\us p\us integral\us of\us noZeroDivisors\us zmod} \\
+Theorem~\ref{thm:free_ball} & \texttt{Order/Units/FreeBall.lean} & \lean{Units\dt no\us unit\us of\us free\us ball\us inj} \\
+Theorem~\ref{thm:lrat} & \texttt{Order/Units/LRAT.lean} & \lean{Units\dt no\us unit\us of\us lrat\us univ2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{bm}
+L.~Bartholdi and R.~Mikhailov,
+\emph{Nontrivial units in an integral group ring},
+preprint, Dec.~2026, \arx{2612.05945}.
+
+\bibitem{bowditch}
+B.~H.~Bowditch,
+\emph{A variation on the unique product property},
+J.~London Math.~Soc.~(2) \textbf{62} (2000), 813--826.
+
+\bibitem{cohn}
+P.~M.~Cohn,
+\emph{On the free product of associative rings.~II. The case of (skew) fields},
+Math.~Z.~\textbf{73} (1960), 433--456.
+
+\bibitem{cl}
+W.~Craig and P.~A.~Linnell,
+\emph{Unique product groups and congruence subgroups},
+J.~Algebra Appl.~\textbf{21} (2022), 2250025; \arx{2003.04945}.
+
+\bibitem{dunwoody}
+M.~J.~Dunwoody,
+\emph{Accessibility and groups of cohomological dimension one},
+Proc.~London Math.~Soc.~(3) \textbf{38} (1979), 193--215.
+
+\bibitem{gardam}
+G.~Gardam,
+\emph{A counterexample to the unit conjecture for group rings},
+Ann.~of Math.~(2) \textbf{194} (2021), 967--979.
+
+\bibitem{gardam_char0}
+G.~Gardam,
+\emph{Non-trivial units of complex group rings},
+preprint, 2023, \arx{2312.05240}.
+
+\bibitem{murray}
+A.~G.~Murray,
+\emph{More counterexamples to the unit conjecture for group rings},
+preprint, 2021, \arx{2106.02147}.
+
+\bibitem{oa}
+C.~O'Neill and Astra,
+\emph{Nontrivial units in the integral group ring of Promislow's group},
+release note, Nov.~2026, \url{https://charlesponeill.com/maths-releases/promislow-units/}.
+
+\bibitem{promislow}
+S.~D.~Promislow,
+\emph{A simple example of a torsion-free, non unique product group},
+Bull.~London Math.~Soc.~\textbf{20} (1988), 302--304.
+
+\bibitem{gardam_note}
+M.~Watson,
+\emph{A torsion-free non-unique-product group with only trivial units over every domain},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25589746.
+
+\bibitem{unitgen}
+M.~Watson,
+\emph{Trees, Newton polygons and trivial units beyond solvable groups},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25589746.
+
+\bibitem{kappa}
+M.~Watson,
+\emph{Collision capacity and the \texttt{Collision} Lean~4 library},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25649401.
+
+\bibitem{weeks}
+M.~Watson,
+\emph{Non-unique-product witnesses for the Weeks manifold group},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25656483.
+
+\bibitem{twosided}
+M.~Watson,
+\emph{Two-sided unit supports, the collapse barrier, and $\SL_2(\C)$ extremal geometry},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25656483.
+
+\bibitem{uniform}
+M.~Watson,
+\emph{Non-unique-product subgroups of uniform pro-$p$ groups},
+unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25660735.
+
+\end{thebibliography}
+
+\end{document}
