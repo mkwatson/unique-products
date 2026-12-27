@@ -326,6 +326,67 @@ Theorem~\ref{thm:lrat} & \texttt{Order/Units/LRAT.lean} & \lean{Units\dt no\us u
 \end{tabular}
 \end{table}
 
+\section{Characteristic-zero obstructions, Lefschetz transfer, and the \texorpdfstring{$H_4$}{H4} search}
+\label{sec:charzero}
+
+The barriers of Sections~\ref{sec:mech}--\ref{sec:excl} concern integral mechanisms that cancel denominators. This section treats group rings over fields of characteristic zero directly: three specific constructions of units cannot work there, units on fixed supports transfer from large prime characteristic to characteristic zero, and small balls in the torsion-free Nil group $H_4 = F(3,4)$ of Dietrich, Lee, Nies and Vinyals~\cite{dlnv}, which fails unique products, carry no nontrivial units. None of this rules out units in characteristic zero in general: $\C[P]$ has nontrivial units by Gardam~\cite{gardam_char0}, and $\Z[P]$ by O'Neill and Astra~\cite{oa} (self-published, November~2026) and by Bartholdi and Mikhailov~\cite{bm}. The Lean names are listed in Table~\ref{tab:charzero}.
+
+\subsection{Impossibility of Murray's \texorpdfstring{$7$}{7}-polynomial ansatz in characteristic zero}
+Murray~\cite{murray} extended Gardam's $\F_2[P]$ counterexample to $\F_p[P]$ for every prime $p$ using a $7$-polynomial $z$-only element
+\[
+  u = p + q a + r b + s ab \in K[P]
+\]
+built from seven Laurent polynomials $f_1, \dots, f_7 \in K[z^{\pm 1}]$, and remarked informally that under the specialized relation $f_4 = z^t f_2$ it appeared hard to choose $f_6, f_7$ in characteristic zero. We prove unconditional impossibility across every characteristic-zero field $K$ (including $\C$), with no relation assumed between $f_2$ and $f_4$ and with an arbitrary two-sided inverse in $K[P]$:
+\begin{enumerate}
+\item Promislow's group $P$ (realized in normal form in \texttt{Order/\allowbreak Units/\allowbreak CharZero/\allowbreak Statement.lean}) is torsion-free.
+\item over every commutative integral domain $K$, any $ab$-symmetric unit $\alpha \in K[P]^\times$ satisfies $\alpha^\dagger \alpha = c y^j$ for some $c \in K^\times$ and $j \in \Z$, where $\alpha^\dagger$ is the Gardam dual induced by the orientation-reversing involution on $P$.
+\item over every field $K$ of characteristic zero, if $u = \mathrm{murrayElem}(f_1, \dots, f_7)$ is a unit in $K[P]$, then $u = c g$ is a trivial monomial.
+\end{enumerate}
+The proof expands the coset slices of $u^\dagger u = c y^j$ to force $j = 0$, $f_7$ monomial, and $f_2 f_2^* = f_4 f_4^* = f_6 f_6^*$. Writing $f_4 / f_2$ in lowest terms as $T^k P / P_{\mathrm{rev}}$ produces a palindrome-difference polynomial $Q$ of odd degree $|2k - 1| + 2 \deg P$ whose square divides a binomial $U - V$ formed from a coprime reciprocal pair $(R, R_{\mathrm{rev}})$ with $\deg R \le \deg P$. Taking the Wronskian $X (U' V - U V')$ shows that $Q$ divides a polynomial of degree at most $2 \deg R \le 2 \deg P < \deg Q$; in characteristic zero this Wronskian cannot vanish because $R$ and $R_{\mathrm{rev}}$ are coprime, yielding a contradiction. In characteristic $p > 0$, derivatives vanish on $p$-th powers, which is where Murray's Frobenius units live.
+
+\subsection{Decay-free signed-handshake and finite-order obstructions}
+Recent positive-characteristic unit constructions in $2$-dimensional small-cancellation hyperbolic groups~\cite{md,lm} rely on signed-handshake cancellation graphs and unipotent elements $1 + \nu$ of prime order $p$. We obstruct both patterns directly in characteristic zero without any spectral-decay assumption ($\rho(M) < 1$):
+\begin{enumerate}
+\item Self-paired signed handshakes: for any finite loopless $T$-labelled graph $\Gamma$ with bipartite vertex sign $\sigma : V \to K$, symmetric edge weights $c(\bar t) = c(t)$, and constant off-diagonal weighted intersection $\lambda$ over a characteristic-zero domain $K$, nonvanishing of the diagonal defect $c_{\mathrm{diag}} = -\sum_x \sigma(x)(w(x,x) - \lambda)$ forces $|V| = 1$, so the associated signed-handshake elements $\alpha, \beta \in K[G]$ have support size at most $1$.
+\item Two-graph handshakes: even for two distinct graphs $\Gamma_A$ (bipartite with $\sigma : V_A \to \{\pm 1\}$) and $\Gamma_B$ (simple, girth at least $3$), an unweighted signed handshake with constant cross-intersection $\lambda \ge 1$ away from a single exceptional root pair $(r_A, r_B)$ and nonzero exception $\delta \neq 0$ forces $|V_A| \le 1$ and $|V_B| \le 1$.
+\item Finite-order unit collapse: over every field $K$ of characteristic zero (including $\Q$, without requiring roots of unity) and every group $G$, if $K[G]$ has only trivial idempotents then every finite-order unit $u \in K[G]^\times$ is a scalar $c \cdot 1$. The proof scales $u$ by its augmentation $c = \varepsilon(u) \in K^\times$ so that $v = c^{-1} u$ satisfies $v^n = 1$ and $\varepsilon(v) = 1$, whence the Maschke average $e = n^{-1} \sum_{j=0}^{n-1} v^j$ is an idempotent with $\varepsilon(e) = 1$, forcing $e = 1$ and $v = 1$.
+\end{enumerate}
+
+\subsection{Fixed-support Lefschetz transfer and the \texorpdfstring{$H_4 = F(3, 4)$}{H4 = F(3, 4)} search}
+Units on fixed finite supports transfer to characteristic zero: if supports $S, T \subseteq G$ carry a nontrivial unit pair over fields of arbitrarily large prime characteristic, they carry one over every algebraically closed field of characteristic zero. This is the Lefschetz principle, used for units by Mghirbi and Douglas~\cite[Proposition~8.3]{md}; our formal proof avoids ultraproducts by applying Hilbert's Nullstellensatz to obtain an integer relation $D$ in the ideal of the unsatisfiable system and reducing modulo a prime $p \nmid D$.
+
+To look for units in characteristic zero away from Promislow's group, we use the torsion-free virtually Heisenberg group $H_4 = F(3,4)$~\cite{dlnv} and a verified encoding of units with coefficients in $\{-1,0,1\}$ as a satisfiability problem:
+\begin{enumerate}
+\item Group structure: $H_4$ is torsion-free and fails unique products (via an explicit $27 \times 17$ witness), yet contains neither $\Z^3$ nor any copy of Promislow's group $P$.
+\item Certified ball exclusion: over every nontrivial zero-divisor-free semiring $R$, $R[H_4]$ has no nontrivial unit with both supports in \texttt{H4.h4Ball 2} (size $29$), kernel-checked via a $724$-step trimmed pure-RUP LRAT proof using layered shallow-thunk tries.
+\item Certified encoder and witness checker: soundness of the exact characteristic-zero ternary ($\{-1, 0, +1\}$) two-sided unit CNF encoder and of the sparse integer unit witness checker.
+\end{enumerate}
+
+Beyond what Lean checks, CaDiCaL proofs in the LRAT format, not replayed in the kernel, show that the ball of radius three in $H_4$ (99 elements) supports no nontrivial unit over $\F_2$ and no unit with coefficients in $\{-1,0,1\}$ in characteristic zero; symmetric slices of the ball of radius four are also excluded over $\F_2$ and $\F_3$. Units supported in the ball of radius four and beyond remain open.
+
+\begin{table}[ht]
+\centering
+\caption{Formalization map for the fifteen characteristic-zero theorems in \texttt{Order/Units/CharZero/}.}
+\label{tab:charzero}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Module & Lean declaration (\texttt{Units0.Proved.*}) \\
+\midrule
+\texttt{Promislow.lean} & \lean{promislow\us torsionFree}, \lean{abSymmetric\us unit\us gardamDual\us mul} \\
+\texttt{Murray.lean} & \lean{murray\us no\us nontrivial\us unit\us charZero} \\
+\texttt{Handshake.lean} & \lean{selfPaired\us signedHandshake\us obstruction\us charZero} \\
+\texttt{Handshake.lean} & \lean{selfPaired\us signedHandshake\us no\us nontrivial\us unit\us charZero} \\
+\texttt{Handshake.lean} & \lean{twoGraph\us signedHandshake\us rootException\us obstruction} \\
+\texttt{Handshake.lean} & \lean{finiteOrder\us unit\us trivial\us of\us trivialIdempotents\us charZero} \\
+\texttt{Lefschetz.lean} & \lean{lefschetz\us nontrivialUnit\us fixed\us support} \\
+\texttt{H4.lean} & \lean{h4\us torsionFree}, \lean{h4\us not\us uniqueProds}, \lean{h4\us no\us Z3\us embedding} \\
+\texttt{H4.lean} & \lean{h4\us no\us promislow\us embedding}, \lean{h4\us ball2\us unit\us free} \\
+\texttt{SignedUnitLRAT.lean} & \lean{no\us signedUnit\us of\us lrat}, \lean{checkSignedUnit\us sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{thebibliography}{99}
 
 \bibitem{bm}
@@ -407,6 +468,21 @@ unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25656483.
 M.~Watson,
 \emph{Non-unique-product subgroups of uniform pro-$p$ groups},
 unique-products repository, Dec.~2026, DOI: 10.5281/zenodo.25660735.
+
+\bibitem{dlnv}
+H.~Dietrich, M.~Lee, A.~Nies, and M.~Vinyals,
+\emph{On the trivial units property and the unique product property},
+preprint, Mar.~2026, \arx{2603.22640}.
+
+\bibitem{md}
+M.~Mghirbi and R.~Douglas,
+\emph{New counterexamples to Kaplansky's unit conjecture in hyperbolic groups},
+preprint, Nov.~2026, \arx{2611.04599}.
+
+\bibitem{lm}
+M.~Lee and A.~Miasnikov,
+\emph{Unit conjecture counterexamples via cancellation graphs},
+preprint, Dec.~2026, \arx{2612.02155}.
 
 \end{thebibliography}
 

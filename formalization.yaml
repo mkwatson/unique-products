@@ -571,6 +571,73 @@ sources:
       Negative results are barriers to the two known mechanisms, not proofs of
       trivial units; Dunwoody collapse, automorphism-coinvariant collapse,
       Cohn free-product remark, and external cake_lpr runs are on paper.
+  - title: "An arithmetic Kleinian group over Q(sqrt(-7)) with unique products at exact depth 2"
+    type: original-proof
+    relationship: other
+    location: "Q7.pdf, Theorems A, B, and Propositions/Theorems 2-5"
+    note: >-
+      Formalizes 8 theorems in Order.Hyperbolic3.Q7 (Depth1.Proved.*):
+      single-element trace-square obstruction to depth 1, division quaternion
+      order R_0 over Q(sqrt(-7)), torsion-freeness, discreteness, and trace
+      gap |tr| = sqrt(2) below 2*sqrt(2) of q7Group, 12-element ravel refuting
+      Collision.Diffuse, failure of depth 1 and AxisGap, depth-2 peak-freeness
+      via a 7,848-leaf cover over 376 short matrices, UniqueProds without
+      diffuseness at exact SL_2-depth 2 for q7Group, and UniqueProds without
+      diffuseness for c6Hom.range. Cocompactness (Hey's theorem) and the
+      isomorphism C6Pres =* q7Group =* pi_1(M_2) for the characteristic
+      index-2 cover of t12041(-1, 2) (Borel covolume + SnapPy; prior
+      non-diffuseness of t12041(-1, 2) credited to Gardam, Sept. 2021) are on
+      paper.
+  - title: "Certification depth as a group invariant and strict hierarchy"
+    type: original-proof
+    relationship: other
+    location: "Depth.pdf, Theorems A and Sections 2-5"
+    note: >-
+      Formalizes 15 theorems in Order.Depth.Inv (DepthInv.Proved.*) and 10
+      theorems in Order.Depth.Strict (DepthStrict.Proved.*) on top of
+      Collision, UPMech, and Depth1: intrinsic pairingDepth invariant
+      (universe independence, exact depth-0 equivalence with Collision.Diffuse,
+      UniqueProds at finite depth, isomorphism invariance, subgroup
+      monotonicity, x Z and free-abelian stability, 2-torsion and SL_2
+      counterexamples, GL_2/conjugation/sign-twist symmetry), countable
+      combinatorial duality against IsDepthObstacle k, unbounded IsPeakFree
+      <=> UniqueProds, direct-product superadditivity, extension invariance
+      under diffuse quotients, strict separation via q7Group, finite powers,
+      q7DirectSum, and c6WreathZ, plus pure-trace SL_2 depth obstructions,
+      discrete depth-1 Schottky group, and exact-depth-k cyclic groups.
+      Mostow-Prasad topological invariance and the 62-manifold census depth-1
+      evaluation are on paper.
+  - title: "Unique products fail for closed hyperbolic 3-manifold groups (unified PresentedGroup census)"
+    type: original-proof
+    relationship: other
+    location: "Census.pdf, Sections 2-4 and 10"
+    note: >-
+      Formalizes 42 theorems in Order.Hyperbolic3.Census (Classify.Proved.*)
+      on Mathlib's PresentedGroup and Collision: 8 reusable checker soundness
+      theorems (NonUPCert.sound, NonUPCert.not_diffuse, Strata N1a, N1b, N2),
+      25 per-manifold non-UP theorems re-certifying the 25 closed hyperbolic
+      3-manifold census groups found by earlier search, and 9 stratum/cusp
+      family conjunctions. Torsion-freeness (Cartan-Hadamard asphericity) and
+      presentation identifications with pi_1(M_i) (cross-checked 25/25 in
+      SnapPy 3.3.2 / snappy_manifolds 1.4 and Regina 7.4) are paper inputs.
+  - title: "Characteristic-zero unit obstructions, Lefschetz transfer, and H_4 search"
+    type: original-proof
+    relationship: other
+    location: "Units.pdf, Section 8"
+    note: >-
+      Formalizes 15 theorems in Order.Units.CharZero (Units0.Proved.*) on top
+      of Mathlib and Collision: unconditional characteristic-zero impossibility
+      for Murray's 7-polynomial ansatz via ab-symmetric Gardam duality and
+      Wronskian degree parity, decay-free signed-handshake obstructions,
+      Maschke-plus-augmentation finite-order unit collapse under trivial
+      idempotents, fixed-support Lefschetz transfer via Hilbert's
+      Nullstellensatz, torsion-freeness, non-UP, no-Z^3/no-Promislow
+      embeddings, and all-domain unit freedom in H4.h4Ball 2 via kernel LRAT
+      checking, plus soundness of the exact ternary signed-unit CNF/LRAT
+      encoder and sparse witness checker. External CaDiCaL LRAT refutations
+      on H4.h4Ball 3 and symmetric H4.h4Ball 4 slices are outside Lean;
+      credits Gardam (arXiv:2312.05240), O'Neill-Astra (Nov. 2026,
+      self-published), and Bartholdi-Mikhailov (arXiv:2612.05945).
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -2211,4 +2278,364 @@ alignment:
     - source: "Units.pdf, Theorem L (Kernel-verified LRAT unit-exclusion soundness)"
       lean: Units.no_unit_of_lrat_univ2
       module: Order.Units.LRAT
+      status: proved
+    - source: "Q7.pdf, Theorem A (Single-element trace-square obstruction to depth 1)"
+      lean: Depth1.Proved.not_depthOne_of_trace_sq_lt_two
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem 2 (Division quaternion order R_0 over Q(sqrt(-7)) and injective r0ToMat)"
+      lean: Depth1.Proved.r0_division
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem 3 (Trace gap, torsion-freeness, and discreteness of q7Group)"
+      lean: Depth1.Proved.q7Group_trace_gap
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem 4 (12-element ravel and non-diffuseness of q7Group)"
+      lean: Depth1.Proved.q7Group_not_diffuse
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem 5 (Failure of depth 0, depth 1, and AxisGap for q7Group)"
+      lean: Depth1.Proved.q7Group_not_depthOne
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem 6 (Depth-2 peak-freeness of q7Group)"
+      lean: Depth1.Proved.q7Group_depthTwo_peakFree
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem B (q7Group is torsion-free, UniqueProds, not diffuse, exact SL_2-depth 2)"
+      lean: Depth1.Proved.q7Group_uniqueProds_not_diffuse
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Q7.pdf, Theorem B(e) (Presented image c6Hom.range is UniqueProds and not diffuse)"
+      lean: Depth1.Proved.c6Hom_range_uniqueProds_not_diffuse
+      module: Order.Hyperbolic3.Q7.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(a) (Universe independence of HasPairingDepth and pairingDepth)"
+      lean: DepthInv.Proved.hasPairingDepth_of_any_universe
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(b) (Exact depth-0 characterization of Collision.Diffuse)"
+      lean: DepthInv.Proved.pairingDepth_eq_zero_iff_diffuse
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(c) (Finite pairingDepth implies UniqueProds)"
+      lean: DepthInv.Proved.uniqueProds_of_pairingDepth_lt_top
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(d) (Isomorphism invariance of pairingDepth)"
+      lean: DepthInv.Proved.pairingDepth_congr
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(e) (Subgroup monotonicity of pairingDepth)"
+      lean: DepthInv.Proved.pairingDepth_le_of_injective
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 2.1(f) (Stability of pairingDepth under direct product with Z)"
+      lean: DepthInv.Proved.pairingDepth_prod_int
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Proposition 2.2 (Finite-index jump on PromislowG)"
+      lean: DepthInv.Proved.pairingDepth_finiteIndex_jump
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Proposition 2.3 (2-torsion collapse without NoOrderTwo)"
+      lean: DepthInv.Proved.two_torsion_depthZero_collapse
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Proposition 2.4 (sl2Depth is top on left-orderable diffuse F_2 x Z)"
+      lean: DepthInv.Proved.sl2Depth_trivially_top_on_diffuse
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Proposition 2.5 (sl2Depth monotonicity and GL_2/conjugation/sign-twist symmetry)"
+      lean: DepthInv.Proved.sl2Depth_and_symmetry
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.1 (Universal pairing-independent lower bound via IsDepthObstacle and IsStepRavel)"
+      lean: DepthInv.Proved.pairingDepth_gt_of_isDepthObstacle
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 4.2 (Discrete non-elementary Schottky group at exact sl2PairingDepth = 1)"
+      lean: DepthInv.Proved.schottkyGroup_nonElementary_depthOne
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 4.1(a) (Cyclic multi-step pure-trace obstruction in SL_2(C))"
+      lean: DepthInv.Proved.not_depthPeakFree_of_pow_trace_lt_two
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 4.1(b) (Two-element pure-trace depth-1 obstruction in SL_2(C))"
+      lean: DepthInv.Proved.not_depthOne_of_two_elem_trace
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 4.3 (Exact sl2PairingDepth = k on discrete cyclic groups cycGroup k)"
+      lean: DepthInv.Proved.cycGroup_exact_sl2PairingDepth
+      module: Order.Depth.Inv.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.2 (Exact countable combinatorial duality for pairingDepth)"
+      lean: DepthStrict.Proved.pairingDepth_le_iff_no_isDepthObstacle
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.3 (Exact characterization of unbounded IsPeakFree as UniqueProds on countable groups)"
+      lean: DepthStrict.Proved.uniqueProds_iff_exists_isPeakFree
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.4(a) (Direct-product superadditivity of obstacles and pairingDepth)"
+      lean: DepthStrict.Proved.isDepthObstacle_prod
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.4(b) (Finite-power ravel obstacle lower bound)"
+      lean: DepthStrict.Proved.isDepthObstacle_finFun_of_isRavel
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.4(c) (Extension invariance of obstacles and pairingDepth under diffuse quotients)"
+      lean: DepthStrict.Proved.pairingDepth_extension_diffuse
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.4(d) (Stability of pairingDepth under arbitrary-rank free-abelian products)"
+      lean: DepthStrict.Proved.pairingDepth_prod_freeAbelian
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.5(a) (Nontrivial finite intrinsic depth for q7Group and c6Hom.range)"
+      lean: DepthStrict.Proved.q7Group_intrinsic_depth_nontrivial
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.5(b) (Arbitrarily large depth obstacles in finite powers of q7Group)"
+      lean: DepthStrict.Proved.q7Group_powers_depth_obstacles
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem 3.5(c) (Restricted direct sum q7DirectSum has UP and IsPeakFree yet pairingDepth = top)"
+      lean: DepthStrict.Proved.q7DirectSum_up_infinite_depth
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Depth.pdf, Theorem A / 3.5(d) (4-generated wreath product c6WreathZ has UP and IsPeakFree yet pairingDepth = top)"
+      lean: DepthStrict.Proved.c6WreathZ_fg_up_infinite_depth
+      module: Order.Depth.Strict.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Soundness of PresentedGroup relator-rewriting scripts)"
+      lean: Classify.Proved.checkTrivial_sound
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Verified modular SL_2(ZMod m) representation induces homomorphism)"
+      lean: Classify.Proved.checkRep_hom
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Strictly sorted modular images certify Nodup in PresentedGroup)"
+      lean: Classify.Proved.isStrictlySortedMat_nodup
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 2/3 (Soundness of Stratum N1a involution certificate)"
+      lean: Classify.Proved.NonUPCert.sound_involution
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 2/3 (Soundness of Stratum N1b two-monoid certificate)"
+      lean: Classify.Proved.NonUPCert.sound_twoMonoid
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Soundness of Stratum N2 witness-table certificate)"
+      lean: Classify.Proved.NonUPCert.sound_witnessTable
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Master soundness theorem NonUPCert.sound)"
+      lean: Classify.Proved.NonUPCert.sound
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 3 (Diffuseness corollary NonUPCert.not_diffuse)"
+      lean: Classify.Proved.NonUPCert.not_diffuse
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 0 (m003(-3,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup0_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 2 (m007(3,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup2_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 3 (m003(-4,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup3_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 8 (m003(-4,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup8_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 12 (m003(-5,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup12_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 13 (m007(1,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup13_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 16 (m006(3,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup16_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 17 (m003(-5,4) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup17_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 22 (m010(-2,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup22_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 25 (m006(1,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup25_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 28 (m016(-3,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup28_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 30 (m006(-1,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup30_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 31 (m017(-3,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup31_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 32 (m006(3,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup32_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 46 (m016(-2,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup46_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 50 (m010(4,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup50_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 52 (m010(3,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup52_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 68 (m011(-2,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup68_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 74 (m011(-3,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup74_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 85 (m011(-1,4) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup85_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 91 (m017(-5,1) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup91_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 95 (m016(-4,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup95_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 96 (m017(-4,3) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup96_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 104 (m149(1,2) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup104_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Table 1 row 107 (m019(3,4) PresentedGroup fails UniqueProds)"
+      lean: Classify.Proved.censusGroup107_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Stratum N1 conjunction: m017(-4,3), m016(-2,3))"
+      lean: Classify.Proved.familyN1_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m003 conjunction, 5 manifolds)"
+      lean: Classify.Proved.familyM003_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m006 conjunction, 4 manifolds)"
+      lean: Classify.Proved.familyM006_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m007 conjunction, 2 manifolds)"
+      lean: Classify.Proved.familyM007_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m010 conjunction, 3 manifolds)"
+      lean: Classify.Proved.familyM010_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m011 conjunction, 3 manifolds)"
+      lean: Classify.Proved.familyM011_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m016 conjunction, 3 manifolds)"
+      lean: Classify.Proved.familyM016_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Cusp family m017 conjunction, 3 manifolds)"
+      lean: Classify.Proved.familyM017_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Census.pdf, Section 10 (Sporadic cusp family conjunction, 2 manifolds)"
+      lean: Classify.Proved.familySporadic_not_uniqueProds
+      module: Order.Hyperbolic3.Census.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.1 (Promislow group torsion-freeness)"
+      lean: Units0.Proved.promislow_torsionFree
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.1 (Automatic twisted unitarity of ab-symmetric units in K[P])"
+      lean: Units0.Proved.abSymmetric_unit_gardamDual_mul
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.1 (Characteristic-zero impossibility for Murray's 7-polynomial ansatz)"
+      lean: Units0.Proved.murray_no_nontrivial_unit_charZero
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.2 (Decay-free self-paired signed-handshake obstruction in char 0)"
+      lean: Units0.Proved.selfPaired_signedHandshake_obstruction_charZero
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.2 (Group-ring consequence for self-paired signed-handshake units in char 0)"
+      lean: Units0.Proved.selfPaired_signedHandshake_no_nontrivial_unit_charZero
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.2 (Two-graph signed-handshake root-exception obstruction)"
+      lean: Units0.Proved.twoGraph_signedHandshake_rootException_obstruction
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.2 (Finite-order unit collapse under trivial idempotents in char 0)"
+      lean: Units0.Proved.finiteOrder_unit_trivial_of_trivialIdempotents_charZero
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (Fixed-support Lefschetz transfer for nontrivial units)"
+      lean: Units0.Proved.lefschetz_nontrivialUnit_fixed_support
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (H_4 = F(3, 4) is torsion-free)"
+      lean: Units0.Proved.h4_torsionFree
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (H_4 fails UniqueProds)"
+      lean: Units0.Proved.h4_not_uniqueProds
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (H_4 contains no Z^3 subgroup)"
+      lean: Units0.Proved.h4_no_Z3_embedding
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (H_4 contains no copy of Promislow's group)"
+      lean: Units0.Proved.h4_no_promislow_embedding
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (All-domain unit freedom in H4.h4Ball 2 via kernel LRAT proof)"
+      lean: Units0.Proved.h4_ball2_unit_free
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (Characteristic-zero ternary signed-unit LRAT soundness)"
+      lean: Units0.Proved.no_signedUnit_of_lrat
+      module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Units.pdf, Section 8.3 (Sparse integer unit witness checker soundness)"
+      lean: Units0.Proved.checkSignedUnit_sound
+      module: Order.Units.CharZero.Proved
       status: proved

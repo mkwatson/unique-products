@@ -1,0 +1,554 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.90in,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Certification depth: a hierarchy between diffuse and unique products},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\depth}{\delta}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title[Certification depth]{Certification depth: a hierarchy between diffuse and unique products}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+A group has unique products if every product set $AB$ of finite nonempty subsets contains an element with only one factorization. Bowditch's diffuse groups have this property, and until recently almost every proof of unique products for a non-orderable group went through diffuseness. We introduce an invariant $\depth(G) \in \N \cup \{\infty\}$, the \emph{certification depth}, that measures how far a group with unique products is from being diffuse: it is the least number of rounds in which one can always win a certain refutation game played with a $G$-invariant complex pairing. Depth zero is exactly diffuseness, and finite depth implies unique products. For countable groups, $\depth(G) \le k$ is dual to the absence of certain finite subsets that generalize Bowditch's ravels, and $\depth(G) + \depth(H) \le \depth(G \times H)$. Using a non-diffuse arithmetic Kleinian group over $\Q(\sqrt{-7})$ of depth one or two, we show that among finitely generated torsion-free groups the diffuse groups, the groups of finite depth, the groups with unique products and all torsion-free groups form a strictly increasing chain. We also prove trace obstructions to small depth for subgroups of $\SL_2(\C)$, and show that $25$ of the first $114$ groups in the Hodgson--Weeks census of closed hyperbolic $3$-manifolds do not have unique products. The main theorems are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (UP) if for all finite nonempty subsets $A, B \subseteq G$ some element of $AB$ has exactly one expression $ab$ with $a \in A$ and $b \in B$. The property is of interest because of Kaplansky's zero-divisor and unit conjectures, and it sits in a chain of implications
+\[
+  \text{locally indicable}
+  \implies
+  \text{left-orderable}
+  \implies
+  \text{diffuse}
+  \implies
+  \text{UP}
+  \implies
+  \text{torsion-free},
+\]
+each of which is now known to be strict. Here, following Bowditch~\cite{bowditch}, an element $a$ of a finite set $A \subseteq G$ is \emph{extremal} if for every $g \in G \setminus \{1\}$ at least one of $ga$, $g^{-1}a$ lies outside $A$; a finite nonempty set with no extremal point is a \emph{ravel}; and $G$ is \emph{diffuse} if it contains no ravel.
+
+Until recently almost every proof that a non-orderable group has UP proceeded by showing that it is diffuse. The fundamental group of the closed hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$ has UP and is not diffuse~\cite{m036}, so the two properties differ, and the question becomes quantitative: once diffuseness fails, how much work does a proof of UP require?
+
+\subsection*{The key idea}
+Suppose that $G$ has no element of order~$2$ and fails UP. Replacing $A$ by its inverse, we obtain finite nonempty sets $X, Y \subseteq G$ in which every pair $(x, y) \in X \times Y$ has a \emph{mate}, that is, an element $h \ne 1$ of $G$ with $hx \in X$ and $hy \in Y$. Let $G$ act on a set $Z$ preserving a pairing $\omega \colon Z \times Z \to \C$, and suppose that $\omega$ separates finite subsets of $G$, in the sense that for each of them some map $g \mapsto \omega(p, g \cdot q)$ is injective on it. Maximizing $|\omega(x \cdot v, y \cdot w)|$ over $X \times Y$ for suitable $v, w \in Z$, and translating the maximum to $(1, 1)$, we find $p, q \in Z$ and a mate $g$ of $(1,1)$ such that
+\[
+  \omega(p, q) \neq 0, \qquad
+  \omega(g \cdot p, q) \neq \omega(p, g \cdot q), \qquad
+  \max\bigl(|\omega(g \cdot p, q)|,\, |\omega(p, g \cdot q)|\bigr) \le |\omega(p, q)|.
+\]
+We call $(g, p, q)$ a \emph{bad triple}. The whole rectangle $X \times Y$ lies under the ceiling $|\omega(x \cdot p, y \cdot q)| \le |\omega(p, q)|$, and it contains the square $\{1, g\} \times \{1, g\}$.
+
+This suggests a game between a refuter and a defender, starting from $S = T = \{1, g\}$. In each round the refuter picks a cell $(x, y) \in S \times T$, and the defender must answer with some $h \neq 1$ such that every entry of the enlarged table $(S \cup \{hx\}) \times (T \cup \{hy\})$ stays under the ceiling. The refuter wins when the defender has no answer. A separating pairing is \emph{depth-$k$ peak-free} if from every bad triple the refuter can win within $k$ rounds, and \emph{peak-free} if from every bad triple the refuter can force a win in finitely many rounds, with no uniform bound. A peak-free pairing proves UP, because the sets $X$ and $Y$ above would let the defender play forever. The \emph{certification depth} $\depth(G)$ is the least $k$ for which $G$ has no element of order~$2$ and carries a depth-$k$ peak-free separating pairing, or $\infty$ if there is no such $k$.
+
+At depth zero there are no bad triples at all, and this turns out to characterize diffuseness (Theorem~\ref{thm:basic-inv}). In one direction, maximizing $|\omega(v, a \cdot w)|$ over a finite set $A$ produces an extremal point. In the other, one peels extremal points off finite sets to order them, patches the finite orders together with an ultrafilter, and encodes the resulting linear order in a pairing.
+
+Bounded depth has a combinatorial dual. Call a finite nonempty set $A \subseteq G$ a \emph{depth-$k$ obstacle} if from every $a \in A$ the defender, for a suitable $g$, can survive $k$ rounds with all the elements $s^{-1} t a$ remaining in $A$. Depth-$0$ obstacles are exactly ravels. For countable $G$ and every $k \in \N$ (Theorem~\ref{thm:duality}),
+\[
+  \depth(G) \le k \iff \text{$G$ has no element of order~$2$ and contains no depth-$k$ obstacle.}
+\]
+Without a uniform bound the game sees only UP itself: a countable group has UP if and only if it has no element of order~$2$ and carries a peak-free separating pairing.
+
+Finally, obstacles multiply. If $A \subseteq G$ is a depth-$k$ obstacle and $B \subseteq H$ is a depth-$l$ obstacle, then $A \times B$ is a depth-$(k + l + 1)$ obstacle in $G \times H$, since the defender can spend one round activating the second factor and then play the two strategies independently. Hence $\depth(G) + \depth(H) \le \depth(G \times H)$ for countable groups, and $\depth(G^n) \ge n$ whenever $G$ is not diffuse (Theorem~\ref{thm:structural}). To separate the levels it remains to find one non-diffuse group of finite depth. We use a torsion-free discrete subgroup $\Gamma_7 \le \SL_2(\C)$ arising from a quaternion order over $\Q(\sqrt{-7})$, and a three-generated subgroup $H_6 \le \Gamma_7$; both are defined in Section~\ref{sec:sl2}. The group $\Gamma_7$ is the fundamental group of the characteristic double cover of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1, 2)$ (Remark~\ref{rem:q7-paper}).
+
+\begin{theorem}
+\label{thm:main-chain}
+Among finitely generated torsion-free groups there is a strict chain
+\[
+  \mathrm{Diffuse}\; (\depth = 0)
+  \;\subsetneq\;
+  \{\depth < \infty\}
+  \;\subsetneq\;
+  \{\text{admits a peak-free separating pairing}\} = \mathrm{UP}
+  \;\subsetneq\;
+  \text{torsion-free}.
+\]
+Explicit witnesses are $\Z$, with $\depth = 0$; the three-generated group $H_6 \le \Gamma_7$, with $1 \le \depth \le 2$; the four-generated restricted wreath product $H_6 \wr \Z$, which has $\mathrm{UP}$ and $\depth = \infty$; and Promislow's group, which is torsion-free and does not have $\mathrm{UP}$. For every $n \ge 1$, the direct power $\Gamma_7^n$ is a countable torsion-free $\mathrm{UP}$ group containing an explicit depth-$(n-1)$ obstacle with $12^n$ elements, and $\depth(\Gamma_7^n) \ge n$.
+\end{theorem}
+
+Sections~\ref{sec:sl2} and~\ref{sec:census} concern the determinant pairing $\omega(u, v) = u_1 v_2 - u_2 v_1$ on $\C^2$, which attaches an $\SL_2$-depth to every subgroup of $\SL_2(\C)$. It is zero if and only if $|\tr(g)| \ge 2$ for all $g \neq 1$. We give two obstructions to small $\SL_2$-depth that involve only traces, one from the powers of a single element and one from a pair of elements at depth~$1$ (Theorem~\ref{thm:trace-obs}). Evaluated numerically, they rule out $\SL_2$-depth~$1$ for all $62$ non-left-orderable groups among the first $114$ entries of the Hodgson--Weeks census~\cite{hw}. Being discrete is not itself an obstacle to positive finite depth: a discrete free group of rank two has $\SL_2$-depth exactly~$1$, and every $k \in \N$ is the $\SL_2$-depth of a discrete cyclic group (Theorem~\ref{thm:sl2-sharp}). Finally, $25$ of the $62$ groups, among them the Weeks manifold group, do not have UP (Theorem~\ref{thm:classify}).
+
+\subsection*{Related work}
+Bowditch~\cite{bowditch} introduced diffuse groups and proved that they have UP and that hyperbolic groups acting with sufficiently large displacement are diffuse. He called the condition used here weak diffuseness and reserved the word diffuse for the existence of two extremal points; Linnell and Witte Morris~\cite[Proposition~6.2]{lwm} proved that the two conditions are equivalent, and equivalent to the existence of a locally invariant order. They also proved that amenable diffuse groups are locally indicable. Strojnowski~\cite{strojnowski} had shown earlier that UP is equivalent to its two-unique-products version. Kionke and Raimbault~\cite{kr}, with an appendix by Dunfield, studied diffuseness for Bieberbach groups and hyperbolic manifold groups, found closed hyperbolic $3$-manifold groups that are diffuse but not left-orderable, and asked whether every UP group is diffuse~\cite[Question~1]{kr}. Dunfield~\cite{dunfield} studied left-orderability, Floer homology and taut foliations across large censuses of closed hyperbolic $3$-manifolds, including that of Hodgson and Weeks~\cite{hw}.
+
+Torsion-free groups without UP were constructed by Rips and Segev~\cite{rs}, Promislow~\cite{promislow}, Carter~\cite{carter} and Steenbock~\cite{steenbock}; Gardam's counterexample to the unit conjecture~\cite{gardam} lives in the group ring of Promislow's group over $\F_2$. More recently, Ng~\cite{ng} constructed finitely generated torsion-free residually finite groups that are not virtually diffuse, and Bengi and Wise~\cite{bw} constructed finitely generated residually finite groups that do not virtually have UP. Dietrich, Lee, Nies and Vinyals~\cite{dlnv} and Tabei~\cite{tabei1,tabei2} studied sets without unique products in Promislow's group and related groups, Mian and Siddique~\cite{ms} gave a machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have UP, and Zeghib~\cite{zeghib} applied an extremal form of UP to $\mathrm{Sp}(2, \mathbb{K}[F])$.
+
+We know of no earlier invariant that interpolates between diffuseness and UP. That UP passes to extensions, which we use for $H_6 \wr \Z$, is classical~\cite[Lemma~13.1.8]{passman}. The argument behind Proposition~\ref{prop:twomonoid} is a minimal algebraic form of the positive and negative runs in the construction of Rips and Segev~\cite{rs}.
+
+\subsection*{Formalization}
+The theorems and propositions of Sections~\ref{sec:invariant}--\ref{sec:census}, and with them Theorem~\ref{thm:main-chain}, are proved in Lean~4 on top of Mathlib; Table~\ref{tab:lean-summary} at the end of the paper gives the correspondence. The proofs below explain the arguments and leave routine verifications and finite computations to the formal development. Corollary~\ref{cor:mostow}, Remark~\ref{rem:q7-paper}, the evaluation of the game on $R_{12} \times R_{12}$ after Theorem~\ref{thm:structural}, and the numerical statements about the census are not formalized; we say what they rest on where they appear.
+
+\section{Separating pairings, the peak game, and depth}
+\label{sec:invariant}
+
+\begin{definition}
+\label{def:pairing-game}
+Let $G$ be a group. A \emph{separating pairing} $P = (Z, \cdot, \omega)$ for $G$ consists of a left $G$-action on a set $Z$ and a map $\omega \colon Z \times Z \to \C$ with $\omega(g \cdot u, g \cdot v) = \omega(u, v)$, such that for every finite subset $S \subseteq G$ there exist $p, q \in Z$ for which the map $g \mapsto \omega(p, g \cdot q)$ is injective on $S$.
+
+A triple $(g, p, q) \in G \times Z \times Z$ is a \emph{bad triple} for $P$ if $g \neq 1$, $\omega(p, q) \neq 0$, $\omega(g \cdot p, q) \neq \omega(p, g \cdot q)$, and both $|\omega(g \cdot p, q)| \le |\omega(p, q)|$ and $|\omega(p, g \cdot q)| \le |\omega(p, q)|$.
+
+Fix $p, q \in Z$. For finite subsets $S, T \subseteq G$ and $k \in \N$, we define inductively what it means for $(S, T)$ to \emph{close at depth $k$}:
+\begin{enumerate}
+\item If there exist $x \in S$ and $y \in T$ with $|\omega(p, q)| < |\omega(x \cdot p, y \cdot q)|$, then $(S, T)$ closes at every depth $n \in \N$.
+\item If there exist $x \in S$ and $y \in T$ such that, for every $h \in G \setminus \{1\}$ satisfying
+\[
+  |\omega((hx) \cdot p, t \cdot q)| \le |\omega(p, q)| \;\text{ for all } t \in T
+  \quad\text{and}\quad
+  |\omega(s \cdot p, (hy) \cdot q)| \le |\omega(p, q)| \;\text{ for all } s \in S,
+\]
+the pair $(S \cup \{hx\}, T \cup \{hy\})$ closes at depth $n$, then $(S, T)$ closes at depth $n + 1$.
+\end{enumerate}
+Omitting the depth $n$ from both rules gives the inductive notion that $(S, T)$ \emph{closes}. The pairing $P$ is \emph{depth-$k$ peak-free} if $(\{1, g\}, \{1, g\})$ closes at depth $k$ for every bad triple $(g, p, q)$, and \emph{peak-free} if $(\{1, g\}, \{1, g\})$ closes for every bad triple $(g, p, q)$.
+\end{definition}
+
+Depth-$k$ peak-freeness is monotone in $k$ and implies peak-freeness. The argument in the introduction shows that a group with no element of order~$2$ and a peak-free separating pairing has UP, and that such a group is diffuse if the pairing is depth-$0$ peak-free.
+
+\begin{definition}
+\label{def:depth}
+The \emph{certification depth} $\depth(G) \in \N \cup \{\infty\}$ of a group $G$ is the infimum of all $k \in \N$ such that $G$ has no element of order~$2$ and carries a depth-$k$ peak-free separating pairing.
+
+For a subgroup $\Gamma \le \SL_2(\C)$, consider the standard action on $\C^2$ with the pairing $\omega(u, v) = u_1 v_2 - u_2 v_1$. The \emph{$\SL_2$-depth} $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma)$ is the infimum of all $k \in \N$ such that $\Gamma$ has no element of order~$2$ and this pairing is depth-$k$ peak-free for $\Gamma$. For an abstract group $G$, we write $\depth_{\SL_2}(G)$ for the infimum of all $k$ such that $G$ has no element of order~$2$ and, for some injective homomorphism $\rho \colon G \to \SL_2(\C)$, the pullback of this pairing along $\rho$ is depth-$k$ peak-free.
+\end{definition}
+
+In the formal development $Z$ is required to lie in the same universe as $G$; part~(a) of the next theorem says that this makes no difference.
+
+\begin{theorem}
+\label{thm:basic-inv}
+Let $G$ and $H$ be groups of arbitrary cardinality.
+\begin{enumerate}
+\item[\textup{(a)}] If $G$ has no element of order~$2$ and admits a depth-$k$ peak-free separating pairing on a carrier $Z$ in any universe, then it admits one on the carrier $\mathrm{Finset}(G) \times \{0, 1\} \times G$, where $\mathrm{Finset}(G)$ is the set of finite subsets of $G$, and $\depth(G) \le k$.
+\item[\textup{(b)}] $\depth(G) = 0$ if and only if $G$ has no element of order~$2$ and carries a depth-$0$ peak-free separating pairing, if and only if $G$ is diffuse.
+\item[\textup{(c)}] If $\depth(G) < \infty$, then $G$ has $\mathrm{UP}$.
+\item[\textup{(d)}] If $G \cong H$ then $\depth(G) = \depth(H)$, and if there is an injective homomorphism $H \hookrightarrow G$ then $\depth(H) \le \depth(G)$.
+\item[\textup{(e)}] $\depth(G \times \Z) = \depth(G)$, and $\depth(G \times \Z^{(\iota)}) = \depth(G)$ for every index set $\iota$.
+\end{enumerate}
+\end{theorem}
+
+We sketch (b) and (e). For the remaining direction of (b), let $G$ be diffuse. Every finitely generated subgroup $H_S = \langle S \rangle$ of $G$ is countable and diffuse. Peeling off extremal points one at a time gives every finite subset $F \subseteq H_S$ a linear order in which the maximum of each nonempty subset is extremal in that subset. An ultrafilter on the finite subsets of $H_S$ containing all the tails $\{F' : F' \supseteq F\}$ patches these orders into a linear order $<$ on $H_S$ with the same property. Fix an injection $e \colon H_S \hookrightarrow \N$. The map $\psi(x) = 1 + \sum_{y < x} 2^{-(e(y)+1)} \in [1, 2)$ is strictly increasing, and the pairing $\omega((S, x), (S, y)) = \psi(x^{-1} y)$ on the disjoint union of the finitely generated subgroups has no bad triples.
+
+For (e), let $\omega$ be a depth-$k$ peak-free pairing on $G$. The map $c \colon \C \to \C$ with $c(0) = 1$ and $c(z) = \bigl(1 + |z|/(1 + |z|)\bigr)\, z/|z|$ for $z \ne 0$ is injective, preserves the order of absolute values, and has $1 \le |c(z)| < 2$. On $G \times \Z$ use the pairing $2^{(n - m)^2}\, c(\omega(u, v))$, where $n, m \in \Z$ are the second coordinates. Since $(d - r)^2 + (d + r)^2 = 2 d^2 + 2 r^2$, a mate $(h, r)$ with $r \neq 0$ immediately exceeds the ceiling, so every surviving mate has $r = 0$ and the game reduces to the one on $G$. Replacing $(n-m)^2$ by $\sum_i (n_i - m_i)^2$ gives the statement for $\Z^{(\iota)}$.
+
+The next proposition explains the clauses in Definition~\ref{def:depth} and separates $\depth$ from $\depth_{\SL_2}$.
+
+\begin{proposition}
+\label{prop:counterexamples}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] If $K \le G$ then $\depth(K) \le \depth(G)$, but passing to an overgroup of index~$2$ can raise the depth from $0$ to $\infty$, even for torsion-free groups: Promislow's torsion-free group $P$ has a normal left-orderable subgroup $K$ of index~$2$, with $\depth(K) = 0$ and $\depth(P) = \infty$.
+\item[\textup{(b)}] Every separating pairing for $\Z/2\Z$ is depth-$0$ peak-free, although $\Z/2\Z$ is not diffuse and does not have $\mathrm{UP}$. With the condition on elements of order~$2$, $\depth(\Z/2\Z) = \infty$.
+\item[\textup{(c)}] The group $F_2 \times \Z$ is left-orderable and diffuse, so $\depth(F_2 \times \Z) = 0$, but it admits no injective homomorphism into $\SL_2(\C)$, so $\depth_{\SL_2}(F_2 \times \Z) = \infty$.
+\item[\textup{(d)}] For every group $G$, $\depth(G) \le \depth_{\SL_2}(G)$, and $\depth_{\SL_2}$ is invariant under isomorphism and monotone under passage to subgroups. For any subgroup $\Gamma \le \SL_2(\C)$, $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma)$ is invariant under $\GL_2(\C)$-conjugation, entrywise complex conjugation, and sign twists $\rho \mapsto \chi \cdot \rho$ by characters $\chi \colon G \to \{\pm 1\}$ for which $\chi \cdot \rho$ is injective.
+\end{enumerate}
+\end{proposition}
+
+In (b) there are no bad triples because $g = g^{-1}$ forces $\omega(g \cdot p, q) = \omega(p, g \cdot q)$. In (c) one uses that centralizers of noncentral elements in $\SL_2(\C)$ are abelian.
+
+\begin{corollary}
+\label{cor:mostow}
+For any finite-volume hyperbolic $3$-manifold $M$ with discrete faithful holonomy $\rho_0 \colon \pi_1(M) \to \PSL_2(\C)$ admitting a lift $\tilde{\rho}_0 \colon \pi_1(M) \to \SL_2(\C)$, the value $\depth_{\SL_2}^{\mathrm{rep}}(\tilde{\rho}_0(\pi_1(M)))$ is a topological invariant of $M$.
+\end{corollary}
+
+\begin{proof}
+By Mostow--Prasad rigidity, $\rho_0$ is unique up to conjugation in $\PGL_2(\C)$ and complex conjugation, and two lifts to $\SL_2(\C)$ differ by a sign twist. Now apply Proposition~\ref{prop:counterexamples}(d).
+\end{proof}
+
+\section{Duality, superadditivity, and strictness}
+\label{sec:duality}
+
+Since $\depth(G)$ is an infimum over all separating pairings, it is not obvious how to bound it from below. For countable groups there is a dual description in terms of finite subsets of $G$.
+
+\begin{definition}
+\label{def:obstacle}
+Let $A \subseteq G$ be a finite subset and $a \in A$. We define inductively what it means for a pair of finite subsets $S, T \subseteq G$ to carry a \emph{mate tree of depth $k$} in $A$ at $a$:
+\begin{enumerate}
+\item For $k = 0$: $s^{-1} t a \in A$ for all $s \in S$ and $t \in T$.
+\item For $k + 1$: $s^{-1} t a \in A$ for all $s \in S$ and $t \in T$, and for every $(x, y) \in S \times T$ there exists $h \in G \setminus \{1\}$ such that $(S \cup \{hx\}, T \cup \{hy\})$ carries a mate tree of depth $k$ in $A$ at $a$.
+\end{enumerate}
+A finite nonempty subset $A \subseteq G$ is a \emph{depth-$k$ obstacle} if for every $a \in A$ there is some $g \in G \setminus \{1\}$ such that $(\{1, g\}, \{1, g\})$ carries a mate tree of depth $k$ in $A$ at $a$. For $m \in \N$, a finite nonempty subset $A \subseteq G$ is an \emph{$m$-step ravel} if for every $a \in A$ there is some $g \in G \setminus \{1\}$ with $g^j a \in A$ for all $j \in \Z$ with $|j| \le m$.
+\end{definition}
+
+When $S = T = \{1, g\}$, the products $s^{-1} t a$ are $a$, $ga$ and $g^{-1}a$, so depth-$0$ obstacles and $1$-step ravels are both the same thing as ravels. A $(k+1)$-step ravel is a depth-$k$ obstacle: the defender always answers with $g$ or $g^{-1}$, chosen so that the products stay within $\{g^j a : |j| \le k+1\}$.
+
+\begin{theorem}
+\label{thm:duality}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] For every group $G$, depth-$0$ obstacles and $1$-step ravels both coincide with ravels, every $(k+1)$-step ravel is a depth-$k$ obstacle, and if $G$ contains a depth-$k$ obstacle then $\depth(G) > k$.
+\item[\textup{(b)}] For every countable group $G$ and every $k \in \N$, the following are equivalent: $\depth(G) \le k$; $G$ has no element of order~$2$ and carries a depth-$k$ peak-free separating pairing; $G$ has no element of order~$2$ and contains no depth-$k$ obstacle.
+\item[\textup{(c)}] A countable group $G$ has $\mathrm{UP}$ if and only if it has no element of order~$2$ and carries a peak-free separating pairing.
+\end{enumerate}
+\end{theorem}
+
+For (b), suppose that $G$ is countable, has no element of order~$2$ and contains no depth-$k$ obstacle. Then every finite nonempty $F \subseteq G$ contains an element $a$ at which no pair $(\{1, g\}, \{1, g\})$ with $g \ne 1$ carries a mate tree of depth $k$ in $F$. Peeling off such elements one by one orders $F$ linearly. As before, an ultrafilter extends these orders to a strict total order $<$ on $G$, and binary weights along an enumeration of $G$ give a pairing $\omega(x, y) = \psi(x^{-1} y)$ for which $\{b : |\omega(1, b)| \le |\omega(1, a)|\}$ is the initial segment $\{b \le a\}$. If some bad triple $(g, p, q)$ failed to close at depth $k$, there would be a mate tree of depth $k$ in the possibly infinite set $\{b \le p^{-1} q\}$ at $a = p^{-1} q$. Each node of the tree makes demands only for the finitely many cells of $S \times T$, so by induction on $k$ the tree already lives in a finite subset $A \subseteq \{b \le p^{-1} q\}$. This contradicts the choice of the order on the finite sets $F \supseteq A$.
+
+For (c), suppose that $G$ has UP, let $e \colon G \hookrightarrow \N$ be an injection, and set $\omega(x, y) = e(x^{-1} y) + 1$. For fixed $p, q$ the set $F = \{b \in G : e(b) \le e(p^{-1} q)\}$ is finite, and as long as the ceiling is respected and $1 \in S \cap T$, we have $S \subseteq X_{\max} = q F^{-1} p^{-1}$ and $T \subseteq Y_{\max} = p F q^{-1}$. In each round UP, applied to $S^{-1}$ and $T$, supplies a cell $(x, y) \in S \times T$ for which no $h \neq 1$ satisfies both $hx \in S$ and $hy \in T$. The refuter picks this cell. Every legal answer then adds a new element to $S$ or to $T$, so $|X_{\max} \setminus S| + |Y_{\max} \setminus T|$ decreases and the game ends. The number of rounds is bounded in terms of $|F|$, which is unbounded as $p^{-1}q$ varies. This is why peak-freeness carries no more information than UP, while a uniform bound on the number of rounds does.
+
+\begin{theorem}
+\label{thm:structural}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] If $A \subseteq G$ is a depth-$k$ obstacle and $B \subseteq H$ is a depth-$l$ obstacle, then $A \times B \subseteq G \times H$ is a depth-$(k + l + 1)$ obstacle. Consequently, for all countable groups $G$ and $H$,
+\[
+  \depth(G) + \depth(H) \le \depth(G \times H).
+\]
+\item[\textup{(b)}] If $G$ has $\mathrm{UP}$ then $G^n$ has $\mathrm{UP}$ for every $n \in \N$. If $R \subseteq G$ is a ravel, then for every $n \ge 1$ the set $R^n \subseteq G^n$ is a depth-$(n-1)$ obstacle and $\depth(G^n) \ge n$.
+\item[\textup{(c)}] Let $\pi \colon E \to Q$ be a homomorphism into a diffuse group $Q$. For every $k \in \N$, $E$ contains a depth-$k$ obstacle if and only if $\ker \pi$ does. When $E$ is countable, $\depth(E) = \depth(\ker \pi)$.
+\end{enumerate}
+\end{theorem}
+
+For (a), let $(a, b) \in A \times B$, and let $g \in G \setminus \{1\}$ and $h_0 \in H \setminus \{1\}$ be the elements at the roots of the mate trees for $a$ in $A$ and for $b$ in $B$. The defender starts from the square on $\{1, (g, 1)\}$ and answers the first cell, whatever it is, with $(1, h_0)$. The projections of $S$ and $T$ to $G$ and to $H$ now lie in $\{1, g\}$ and $\{1, h_0\}$. From here on the defender follows the $G$-tree for $k$ rounds, with answers $(h, 1)$, and then the $H$-tree for $l$ rounds, with answers $(1, h)$. This gives $k + l + 1$ rounds in all.
+
+For (c), let $A \subseteq E$ be a depth-$k$ obstacle, let $q_0$ be an extremal point of $\pi(A)$, and choose $e_0 \in A$ with $\pi(e_0) = q_0$. If $a \in A$ lies over $q_0$ and $g$ is the root of its mate tree, then $\pi(g) q_0$ and $\pi(g)^{-1} q_0$ both lie in $\pi(A)$, so $\pi(g) = 1$. Inductively, if $S, T \subseteq \ker \pi$ and $h$ is the answer to $(x, y)$, then $\pi((hx)^{-1} y a) = \pi(h)^{-1} q_0$ and $\pi(x^{-1} h y a) = \pi(h) q_0$ lie in $\pi(A)$, so $h \in \ker \pi$. Translating the fibre of $A$ over $q_0$ on the right by $e_0^{-1}$ gives a depth-$k$ obstacle in $\ker \pi$. Diffuseness of $Q$ cannot be weakened to UP, as the identity map of $\Gamma_7$ shows, and $Q$ cannot be replaced by a finite group, since Promislow's group maps onto $\Z/2\Z$ with diffuse kernel and has infinite depth.
+
+\begin{theorem}
+\label{thm:separation}
+Let $H_6 \le \Gamma_7 \le \SL_2(\C)$ be the groups defined in Section~\ref{sec:sl2}.
+\begin{enumerate}
+\item[\textup{(a)}] $\Gamma_7$ and $H_6$ are countable, torsion-free, non-diffuse $\mathrm{UP}$ groups with $1 \le \depth(\Gamma_7) \le 2$, $1 \le \depth(H_6) \le 2$, and $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma_7) = 2$.
+\item[\textup{(b)}] For every $k \in \N$, $\Gamma_7^{k+1}$ is countable, torsion-free, and $\mathrm{UP}$, contains a depth-$k$ obstacle with $12^{k+1}$ elements, and satisfies $\depth(\Gamma_7^{k+1}) \ge k + 1$. In particular, $\Gamma_7 \times \Gamma_7$ is a torsion-free $\mathrm{UP}$ group containing a depth-$1$ obstacle with $144$ elements, and $\depth(\Gamma_7 \times \Gamma_7) \ge 2$.
+\item[\textup{(c)}] The restricted direct sum $\bigoplus_{\N} \Gamma_7$ and the four-generated restricted wreath product $H_6 \wr \Z = (\bigoplus_{\Z} H_6) \rtimes \Z$ are countable, torsion-free $\mathrm{UP}$ groups. Each carries a peak-free separating pairing, yet contains a depth-$k$ obstacle for every $k \in \N$ and has $\depth = \infty$.
+\end{enumerate}
+\end{theorem}
+
+Part~(a) comes from Theorem~\ref{thm:q7}, and (b) from Theorem~\ref{thm:structural}(b). For the wreath product in (c), any finite subset of $\bigoplus_{\Z} H_6$ lies in a finite power $H_6^n$, which has UP, so $\bigoplus_{\Z} H_6$ has UP, and so does its extension $H_6 \wr \Z$ by $\Z$. The generators of $H_6$ and of $\Z$ together generate it. On the other hand $H_6 \wr \Z$ contains $H_6^{k+1}$ for every $k$, so $\depth(H_6 \wr \Z) \ge k + 1$ for every $k$ by Theorems~\ref{thm:basic-inv}(d) and~\ref{thm:structural}(b). Theorem~\ref{thm:main-chain} follows from Theorems~\ref{thm:basic-inv}, \ref{thm:duality} and~\ref{thm:separation} and Proposition~\ref{prop:counterexamples}(a).
+
+\section{Subgroups of \texorpdfstring{$\SL_2(\C)$}{SL(2, C)}}
+\label{sec:sl2}
+
+Throughout this section $\omega(u, v) = u_1 v_2 - u_2 v_1$ is the determinant pairing on $\C^2$. The identity $g + g^{-1} = \tr(g) I$ gives
+\[
+  \omega(gp, q) + \omega(p, gq) = \tr(g)\,\omega(p, q).
+\]
+If $(g, p, q)$ is a bad triple, then $\omega(gp, q)$ and $\omega(p, gq)$ are distinct points of the closed disk of radius $|\omega(p, q)|$, so $|\tr(g)| < 2$ by the parallelogram law. Conversely, an element $g \in \SL_2(\C)$ with $|\tr(g)| < 2$ is diagonalizable with distinct eigenvalues $\lambda, \lambda^{-1}$ and belongs to a bad triple. Thus, if $\Gamma \le \SL_2(\C)$ has no element of order~$2$, then $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma) = 0$ if and only if $|\tr(g)| \ge 2$ for every $g \in \Gamma \setminus \{1\}$.
+
+\subsection*{Trace conditions for small depth}
+There is also a sufficient condition for $\SL_2$-depth at most~$1$ in terms of traces. Let $g$ have an eigenvalue $\lambda$ with $|\lambda| > 1$, write $h \in \SL_2(\C)$ as $\bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$ in an eigenbasis of $g$, and put $\Delta_g(h) = |a|^2 + |d|^2 + 2|bc|$, which can be expressed through $\lambda$ and the traces of $g$, $h$, $gh$ and $[g, h]$. With $L = |\lambda|$, $M = L^{-1}$, $D = |\lambda - \lambda^{-1}|$, $T = |\lambda + \lambda^{-1}|$ and $r = (L-1)/(1+M)$, let
+\[
+  c(\lambda) = 4\left( \frac{\sqrt{2 + L^2 + M^2 + 2(L + M)}}{r D}\,\sqrt{L^2 + M^2} + \frac{\sqrt{2 + L^2 + M^2 + 2T}}{D}\,\sqrt{2} \right)^{2}.
+\]
+We say that $\Gamma \le \SL_2(\C)$ has an \emph{axis gap} if every $g \in \Gamma \setminus \{1\}$ with $|\tr(g)| < 2$ has an eigenvalue $\lambda$ with $|\lambda| > 1$ such that $|\tr(g)|^2 \Delta_g(h) > c(\lambda)$ for all $h \in \Gamma \setminus \{1\}$ with $|\tr(h)|\,|\tr(g)| < 4$, where $h = g^{\pm 1}$ is exempt if $2 + |\tr(g)| \sqrt{4 - |\tr(g)|^2} < |\tr(g)^2 - 2|$. If $\Gamma$ has no element of order~$2$ and has an axis gap, then $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma) \le 1$.
+
+For obstructions, diagonalize $g = \operatorname{diag}(\lambda, \lambda^{-1})$ and consider the balanced points
+\[
+  p = (1, t), \qquad q = (-1/t, 1) \qquad (t \in \C^\times).
+\]
+They satisfy $\omega(p, q) = 2$ and $\omega(p, g^j q) = \tr(g^j)$ for every $t$. A small perturbation of $q$ makes $\omega(gp, q)$ and $\omega(p, gq)$ distinct while keeping the relevant powers under the ceiling. When a second element $h$ is involved, the free parameter $t$ can be chosen to cancel the off-diagonal terms in $\omega(p, g^{\pm 1} h q)$, and only traces remain.
+
+\begin{theorem}
+\label{thm:trace-obs}
+Let $\Gamma \le \SL_2(\C)$ be any subgroup.
+\begin{enumerate}
+\item[\textup{(a)}] If $g \in \Gamma \setminus \{1\}$ satisfies $|\tr(g^j)| < 2$ for every $1 \le j \le k + 1$, then the determinant pairing is not depth-$k$ peak-free for $\Gamma$, and $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma) > k$. For $k = 1$ the same holds if $\tr(g) = 0$.
+\item[\textup{(b)}] Suppose that $g, h \in \Gamma \setminus \{1\}$ satisfy
+\[
+  |\tr(g)| < 2, \qquad |\tr(gh)| < 2, \qquad |\tr(g^{-1} h)| < 2,
+\]
+and that there exists $s \in \C$ with $s^2 = \tr([g, h]) - 2$ and $|\tr(h) + s| < 2$. Then the determinant pairing is not depth-$1$ peak-free for $\Gamma$, and $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma) > 1$.
+\end{enumerate}
+\end{theorem}
+
+The algebra behind (b) is short. Conjugate $g$ to $D = \operatorname{diag}(\lambda, \lambda^{-1})$ and write $h$ as $H = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$. At the balanced points, every $M \in \SL_2(\C)$ satisfies $\omega(p, M q) = \tr(M) - M_{01} t - M_{10}/t$. Since $\tr([g, h]) - 2 = -(\lambda - \lambda^{-1})^2 b c$, we have $b c = -s^2 / (\lambda - \lambda^{-1})^2$. Suppose first that $b$ and $c$ are nonzero, and put $t = s \lambda / (b (\lambda - \lambda^{-1}))$. Then $b \lambda^{-1} t = s / (\lambda - \lambda^{-1})$ and $c \lambda / t = -s / (\lambda - \lambda^{-1})$ cancel, while $b t + c/t = s$ and $b \lambda^{-2} t + c \lambda^2 / t = -s$. If the defender answers $(1, g)$ with $h$ and $(g, 1)$ with $h^{-1}$, the new entries of the table are the values $\omega(p, Mq)$ for $M$ equal to $H^{-1}$, $H^{-1} D$, $H D$, $D^{-1} H D$, $D^{-1} H$ and $D^{-1} H^{-1}$. By the identities just given, each of them is one of $\tr(h) + s$, $\tr(g^{-1} h)$ and $\tr(gh)$, and so has modulus less than $2 = |\omega(p, q)|$. The perturbation $q_\delta = (-(1 - \delta)/t, 1)$, with $\delta$ small, gives a genuine bad triple and keeps all of these inequalities strict. The diagonal cells are answered by $g^{\pm 1}$. If $b = 0$ or $c = 0$, then $s = 0$, and letting $t \to \infty$ or $t \to 0$ makes the off-diagonal terms smaller than $2 - \max(|\tr(h)|, |\tr(gh)|, |\tr(g^{-1}h)|)$.
+
+The next theorem shows that positive finite $\SL_2$-depth occurs for discrete groups, elementary or not, and that Theorem~\ref{thm:trace-obs}(a) is sharp.
+
+\begin{theorem}
+\label{thm:sl2-sharp}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] Let $a = \operatorname{diag}(\mu, \mu^{-1})$ with $|\mu| > 1$ and $\mu + \mu^{-1} = \frac{19}{10} i$, and let $b = \frac{1}{40}\bigl(\begin{smallmatrix} 401 & 399 \\ 399 & 401 \end{smallmatrix}\bigr)$. Then $\Gamma_{\mathrm{Sch}} = \langle a, b \rangle \le \SL_2(\C)$ is isomorphic to $F_2$, torsion-free, discrete, and non-abelian, contains an element with $|\tr| = 1.9 < 2$, has an axis gap, and has $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma_{\mathrm{Sch}}) = 1$.
+\item[\textup{(b)}] Set $\lambda_0 = 2$ and $\lambda_k = (1 + \sqrt{2})^{1/(k + 1/2)} e^{i \pi / (2k)}$ for $k \ge 1$, and let $C_k = \langle \operatorname{diag}(\lambda_k, \lambda_k^{-1}) \rangle \le \SL_2(\C)$. For every $k \in \N$, $C_k \cong \Z$ is discrete and torsion-free with $\depth_{\SL_2}^{\mathrm{rep}}(C_k) = k$, while $\depth(C_k) = \depth_{\SL_2}(C_k) = 0$. The non-discrete elliptic cyclic group $E = \langle \operatorname{diag}(\zeta, \zeta^{-1}) \rangle \cong \Z$ with $\zeta = (3 + 4i)/5$ satisfies $\depth_{\SL_2}^{\mathrm{rep}}(E) = \infty$.
+\end{enumerate}
+\end{theorem}
+
+In (a), a ping-pong argument with four disjoint cones in $\C^2 \setminus \{0\}$ gives freeness, discreteness, and expansion by a factor of at least~$5$ in the $\ell^\infty$ norm under $b^{\pm 1}$. It follows that $|\tr(W)| \ge 24/5 > 4$ for every cyclically reduced word $W$ involving $b^{\pm 1}$, and that the axis displacements in question are at least $1000$, whereas $c(\mu) < 400$. In (b), an elementary estimate of $\cosh(2 \log(1 + \sqrt{2}) x) + \cos(\pi x)$ on $(0, 1)$, through its third derivative, keeps $|\tr(g^j)| < 2$ for $1 \le j \le k$, where $g$ is the given generator, so the depth is at least $k$ by Theorem~\ref{thm:trace-obs}(a). On the other hand $|\lambda_k|^{k+1} - |\lambda_k|^{-(k+1)} > 2$, which forces $|A \lambda_k^{-n} + B \lambda_k^n|$ above $|A + B|$ on one of the two half-lines $n \ge k+1$ and $n \le -(k + 1)$, and the game closes within $k$ rounds.
+
+All the groups in Theorem~\ref{thm:sl2-sharp} are free, hence diffuse. To make the intrinsic depth positive we need a non-diffuse group.
+
+\subsection*{The group \texorpdfstring{$\Gamma_7$}{Gamma\_7}}
+Let $K = \Q(\sqrt{-7})$, with ring of integers $\Z[\omega]$, where from now on $\omega = (1 + i\sqrt{7})/2$. Thus $\omega^2 = \omega - 2$, and $\bar{\omega} = 1 - \omega$ satisfies $\omega \bar{\omega} = 2$. Let $R_0$ be the $\Z[\omega]$-order with basis $I, A, C, AC$ and multiplication
+\[
+  A^2 = \bar{\omega} A - I, \qquad C^2 = \bar{\omega} C - I, \qquad C A = \bar{\omega}(I + A + C) - A C.
+\]
+Its reduced trace is $\tr(c_0 I + c_1 A + c_2 C + c_3 AC) = 2 c_0 + \bar{\omega} c_1 + \bar{\omega} c_2 - 2\omega c_3$, its conjugation is $\bar{X} = \tr(X) I - X$, and its reduced norm is $N(X) = X \bar{X} \in \Z[\omega]$. We embed $R_0$ in $M_2(\C)$ by a map $\iota$ sending $C$ to $\operatorname{diag}(\lambda, \lambda^{-1})$, with $|\lambda| \approx 1.8832$, and $A$ to $\bigl(\begin{smallmatrix} a_0 & i\sqrt{2} \\ i\sqrt{2} & a_3 \end{smallmatrix}\bigr)$, where $a_0 + a_3 = \bar{\omega}$ and $a_0 a_3 = -1$. Reduction modulo $\bar{\omega}^2$ is a ring homomorphism $\phi_4 \colon \Z[\omega] \to \Z/4\Z$ with $\omega \mapsto 3$ and $\bar{\omega} \mapsto 2$, and it induces a multiplicative character $\chi_4(X) = \phi_4(c_0 + c_1 + c_2 + c_3)$ with $\chi_4(X)^2 = 1$ on the norm-one group $R_0^1$ and $\chi_4(-I) = -1$. We define
+\[
+  \Gamma_7 = \{ \iota(X) \in \SL_2(\C) : X \in R_0,\; N(X) = 1,\; \chi_4(X) = 1 \}.
+\]
+The elements $A$, $B = -\omega I - A + C$ and $C$ have norm~$1$ and $\chi_4 = 1$, and they satisfy the three relators, of lengths $18$, $14$ and $18$, of a presented group $C_6$ given explicitly in~\cite{q7}. This defines a homomorphism $\varphi \colon C_6 \to \Gamma_7$, whose image $\langle A, B, C \rangle$ we denote by $H_6$.
+
+\begin{theorem}
+\label{thm:q7}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] $R_0$ has no nonzero element of reduced norm~$0$, and $\iota \colon R_0 \to M_2(\C)$ is injective. The group $\Gamma_7$ is torsion-free, and it is discrete, with $\|g - I\|_F^2 \ge 1/4$ for all $g \in \Gamma_7 \setminus \{1\}$. Every nontrivial $g \in \Gamma_7$ with $|\tr(g)| < 2\sqrt{2}$ has $\tr(g) = \pm \bar{\omega}$, so that $|\tr(g)| = \sqrt{2}$.
+\item[\textup{(b)}] $\Gamma_7$, and already $H_6$, contains an explicit $12$-element ravel, so neither group is diffuse. The determinant pairing is neither depth-$0$ nor depth-$1$ peak-free for $\Gamma_7$, and $\Gamma_7$ does not have an axis gap.
+\item[\textup{(c)}] The determinant pairing is depth-$2$ peak-free for $\Gamma_7$. Hence $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma_7) = 2$, and both $\Gamma_7$ and $H_6$ have $\mathrm{UP}$ without being diffuse.
+\end{enumerate}
+\end{theorem}
+
+Depth~$1$ does not fail for the reason in Theorem~\ref{thm:trace-obs}(a), because $|\bar{\omega}^2 - 2| = |\bar{\omega} - 4| = \sqrt{14} > 2$. It fails for a non-abelian reason: at $g = C$ and the bad pair $p = (1, -\frac{3}{4} + \frac{i}{2})$, $q = (\frac{1}{2} + \frac{i}{2}, 1)$, two short non-commuting elements of $R_0$ survive as answers to the cells $(1, C)$ and $(C, 1)$.
+
+The proof of depth~$2$ has three steps. By part~(a), every nontrivial element of $\Gamma_7$ with $|\tr| < 2$ has trace $\pm \bar{\omega}$, and it is conjugate to $\pm C$ by an explicit element of the normalizer of $R_0$ in $\SL_2(\C)$, so it suffices to treat bad triples with $g = C$. Rescaling $p$ and $q$, exchanging them, and applying the normalizing elements $1 - \omega C$, $1 - C$ and $1 + \bar{\omega} A - C$ of $R_0$ then moves every such triple into the compact parameter box $[-1, 1] \times [-1, 1] \times [0, 1.38] \times [-1, 1] \subset \R^4$. Finally, Cramer's rule bounds the trace and the Frobenius norm of every element that can be played in the first two rounds, which leaves a finite list of short elements of $\Gamma_7$. The box is divided into finitely many pieces, and on each piece exact integer arithmetic shows that there is no bad triple, or that some cell has no legal answer in the first round, or that every legal first answer imposes six simultaneous inequalities that no nontrivial element of $\Gamma_7$ satisfies in the second. The details are in~\cite{q7}.
+
+\begin{remark}
+\label{rem:q7-paper}
+The group $\Gamma_7$ is the fundamental group of a closed hyperbolic $3$-manifold. This is proved in~\cite[Propositions~6.1 and~6.2]{q7} and is not part of the formalization; the argument is as follows. By Theorem~\ref{thm:q7}(a), $R_0 \otimes_{\Z[\omega]} K$ is a division quaternion algebra over $K$, so $R_0^1$ is a cocompact lattice in $\SL_2(\C)$ by Hey's theorem~\cite[Theorem~8.2.3 and Section~8.3]{mr}. Since $\chi_4(-I) = -1$, we have $R_0^1 = \{\pm I\} \times \Gamma_7$, and $\Gamma_7$ projects isomorphically onto a cocompact torsion-free arithmetic Kleinian group in $\PSL_2(\C)$. The Gram determinant of the reduced trace shows that $R_0$ has reduced discriminant $(\omega \bar{\omega}^6)$, so the algebra is ramified exactly at $(\omega)$ and $(\bar{\omega})$, and $R_0$ has index $32$ in a maximal order $\mathcal{O}$, with $[\mathcal{O}^1 : R_0^1] = 12$. Borel's covolume formula~\cite[Theorem~11.1.3]{mr} gives
+\[
+  \operatorname{covol}(\Gamma_7) = 12 \cdot \frac{7^{3/2} \zeta_K(2)}{4\pi^2} \approx 10.666979.
+\]
+SnapPy~\cite{snappy} identifies $C_6$ with the fundamental group of the characteristic double cover $M_2$ of $\mathrm{t12041}(-1, 2)$, which has the same volume, and its holonomy, computed numerically, sends the three generators to $A$, $B$ and $C$ up to conjugation. Faithfulness shows that $\varphi$ is injective. Its image $H_6$ has the same covolume as $\Gamma_7$, so $H_6 = \Gamma_7$. Thus $\varphi$ is an isomorphism and $\Gamma_7 \cong \pi_1(M_2)$. Gardam announced in 2021~\cite{gardam-ventotene} that $\pi_1(\mathrm{t12041}(-1,2))$ is not diffuse. The theorems of this paper do not use this identification, which is why they are stated for $H_6$ and $\Gamma_7$ separately.
+\end{remark}
+
+\section{The Hodgson--Weeks census}
+\label{sec:census}
+
+By Dunfield's work on left-orderability~\cite{dunfield}, the first $114$ closed orientable hyperbolic $3$-manifolds in the Hodgson--Weeks census~\cite{hw} consist of $52$ whose fundamental groups are left-orderable, and therefore diffuse, and $62$ whose fundamental groups are not left-orderable (two of the cases are settled separately in~\cite{census}). We consider the latter.
+
+\subsection*{\texorpdfstring{$\SL_2$}{SL(2)}-depth}
+All $62$ groups have $\SL_2$-depth greater than~$1$ at the discrete faithful holonomy, by Theorem~\ref{thm:trace-obs}. Here the hypotheses of the theorem were checked numerically, on holonomy representations computed by SnapPy~\cite{snappy}. For $53$ of the groups there is a nontrivial element $g$ with $|\tr(g)| < 2$ and $|\tr(g^2)| = |\tr(g)^2 - 2| < 2$, and part~(a) applies with $k = 1$. The remaining nine manifolds,
+\begin{gather*}
+  \mathrm{m003}(-3,1),\quad \mathrm{m007}(3,1),\quad \mathrm{m007}(3,2),\quad \mathrm{m007}(-3,2),\quad \mathrm{m016}(-3,2),\\
+  \mathrm{m017}(-3,2),\quad \mathrm{m036}(-3,2),\quad \mathrm{m149}(1,2),\quad \mathrm{m036}(3,2),
+\end{gather*}
+all have a pair $(g, h)$ satisfying the inequalities of part~(b).
+
+\subsection*{Groups without unique products}
+To show that a finitely presented group does not have UP one can work directly with the presentation, without any appeal to the holonomy. Two algebraic criteria give particularly short proofs.
+
+\begin{proposition}
+\label{prop:twomonoid}
+Let $G$ be any group and let $u, s \in G \setminus \{1\}$.
+\begin{enumerate}
+\item[\textup{(a)}] If there exist nonempty tuples of positive integers $(p_0, \dots, p_{m-1})$ and $(q_0, \dots, q_{k-1})$ such that
+\[
+  \prod_{i=0}^{m-1} (u^{p_i} s) = 1 \qquad\text{and}\qquad \prod_{j=0}^{k-1} (u^{-q_j} s) = 1,
+\]
+then $G$ does not have $\mathrm{UP}$, and hence is not diffuse.
+\item[\textup{(b)}] If $\tau \colon G \to G$ is any endomorphism, not necessarily injective or surjective, with $\tau(u) = u^{-1}$ and $\tau(s) = s$, and if $\prod_{i=0}^{m-1} (u^{p_i} s) = 1$ for some nonempty tuple of positive integers $p_i$, then $G$ does not have $\mathrm{UP}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Put $x_i = \prod_{r < i} (u^{p_r} s)$ and $y_j = \prod_{r \ge j} (u^{-q_r} s)$. The sets $A = \{x_i u^r : 0 \le r \le p_i\}$ and $B = \{u^t y_j : 0 \le t \le q_j\}$ have no unique product. Away from the corners $(r, t) = (0, 0)$ and $(p_i, q_j)$ one can move a factor $u \neq 1$ between the two terms, and at the corners the two relations allow one to move a factor $s \neq 1$. For (b), apply $\tau$ to the given relation to obtain the second relation in (a).
+\end{proof}
+
+In general one exhibits finite sets $A$ and $B$ of words, together with a homomorphism from the group to some $\SL_2(\Z/m\Z)$ under which the elements of $A$ have distinct images, and likewise those of $B$. To each pair $(a, b) \in A \times B$ one assigns a different pair $(a', b')$, with a derivation of $a b = a' b'$ from the relators. A certificate of this kind, or one consisting of the data required by Proposition~\ref{prop:twomonoid}, can be checked mechanically.
+
+\begin{theorem}
+\label{thm:classify}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(a)}] If a certificate of one of these three kinds is accepted by the checker for a finite presentation, then the presented group does not have $\mathrm{UP}$ and is not diffuse.
+\item[\textup{(b)}] The $25$ presented groups corresponding to the manifolds in Table~\ref{tab:census} do not have $\mathrm{UP}$, and therefore have $\depth = \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Groups without unique products among the first $114$ entries of the Hodgson--Weeks census. The last column gives the method: a finite table of coincidences (T), or part (a) or (b) of Proposition~\ref{prop:twomonoid}. The first entry is the Weeks manifold.}
+\label{tab:census}
+\footnotesize
+\begin{tabular}{@{}rlll@{\hspace{2.5em}}rlll@{}}
+\toprule
+No. & Manifold & $H_1$ & Method & No. & Manifold & $H_1$ & Method \\
+\midrule
+0 & $\mathrm{m003}(-3,1)$ & $(\Z/5)^2$ & T & 32 & $\mathrm{m006}(3,2)$ & $\Z/45$ & T \\
+2 & $\mathrm{m007}(3,1)$ & $\Z/3 \oplus \Z/6$ & T & 46 & $\mathrm{m016}(-2,3)$ & $\Z/56$ & (a) \\
+3 & $\mathrm{m003}(-4,3)$ & $(\Z/5)^2$ & T & 50 & $\mathrm{m010}(4,1)$ & $(\Z/6)^2$ & T \\
+8 & $\mathrm{m003}(-4,1)$ & $\Z/35$ & T & 52 & $\mathrm{m010}(3,2)$ & $\Z/42$ & T \\
+12 & $\mathrm{m003}(-5,3)$ & $\Z/35$ & T & 68 & $\mathrm{m011}(-2,3)$ & $\Z/53$ & T \\
+13 & $\mathrm{m007}(1,2)$ & $\Z/21$ & T & 74 & $\mathrm{m011}(-3,2)$ & $\Z/57$ & T \\
+16 & $\mathrm{m006}(3,1)$ & $\Z/30$ & T & 85 & $\mathrm{m011}(-1,4)$ & $\Z/49$ & T \\
+17 & $\mathrm{m003}(-5,4)$ & $\Z/30$ & T & 91 & $\mathrm{m017}(-5,1)$ & $(\Z/7)^2$ & T \\
+22 & $\mathrm{m010}(-2,3)$ & $\Z/2 \oplus \Z/12$ & T & 95 & $\mathrm{m016}(-4,3)$ & $\Z/58$ & T \\
+25 & $\mathrm{m006}(1,3)$ & $\Z/5 \oplus \Z/10$ & T & 96 & $\mathrm{m017}(-4,3)$ & $\Z/70$ & (b) \\
+28 & $\mathrm{m016}(-3,2)$ & $\Z/39$ & T & 104 & $\mathrm{m149}(1,2)$ & $\Z/3 \oplus \Z/6$ & T \\
+30 & $\mathrm{m006}(-1,3)$ & $\Z/40$ & T & 107 & $\mathrm{m019}(3,4)$ & $\Z/50$ & T \\
+31 & $\mathrm{m017}(-3,2)$ & $(\Z/7)^2$ & T & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The formal statement concerns explicit presentations with two generators and two relators, which are listed in~\cite{census}. That they present the fundamental groups of the manifolds in the table was checked with SnapPy and, independently, with Regina, as described there. The groups are torsion-free because the manifolds are closed and aspherical, by the Cartan--Hadamard theorem.
+
+Together with $\mathrm{m036}(-3, 2)$, whose group has UP and is not diffuse~\cite{m036}, this settles UP for $26$ of the $62$ manifolds and leaves $36$ open. Two numerical invariants are suggestive. The first is the least index $d_{\mathrm{diff}}^{\mathrm{ab}}$ of an abelian cover on which $|\tr(g)| \ge 2$ for all nontrivial $g$; it equals $5$ for $\mathrm{m036}(-3, 2)$ and is at least $12$ for all $25$ manifolds in Table~\ref{tab:census}. The second is $\mu_1 = \min_{|\tr(g)| < 2} |\tr(g)^2 - 2|$, which is less than $2$ exactly when some element satisfies the trace inequalities of Theorem~\ref{thm:trace-obs}(a) for $k = 1$. Among the $36$ open manifolds, $\mathrm{m034}(-4, 1)$ is the only one with $d_{\mathrm{diff}}^{\mathrm{ab}} = 5$, and $\mathrm{m036}(3, 2)$, $\mathrm{m007}(3, 2)$ and $\mathrm{m007}(-3, 2)$ are the only ones with $\mu_1 \ge 2$. These values are numerical and are discussed further in~\cite{census}.
+
+\section{Open questions}
+\label{sec:open}
+
+\begin{enumerate}
+\item \emph{What is $\depth(\Gamma_7)$?} By Theorem~\ref{thm:separation}(a) it is $1$ or $2$, while $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma_7) = 2$. By Theorem~\ref{thm:duality}(b), the question is whether $\Gamma_7$ contains a depth-$1$ obstacle, or instead admits some other separating pairing that is depth-$1$ peak-free.
+\item \emph{Is the class of groups of finite depth closed under direct products?} In particular, is $\depth(\Gamma_7 \times \Gamma_7)$ finite? If the class is closed under products, then $\depth$ takes infinitely many finite values on torsion-free groups, because $\depth(\Gamma_7^n) \ge n$. Is every $k \in \N$ the depth of some finitely generated torsion-free group?
+\item \emph{Is depth bounded on closed hyperbolic $3$-manifold groups with $\mathrm{UP}$?} Both of the known non-diffuse examples have finite depth: $\depth(\Gamma_7) \le 2$, and the finite tree of box refinements in~\cite{m036} bounds the depth of $\pi_1(\mathrm{m036}(-3, 2))$. Can the depth of such a group be arbitrarily large, or infinite? It would also be interesting to decide UP for the $36$ remaining groups of Section~\ref{sec:census}, starting with $\mathrm{m034}(-4, 1)$ and $\mathrm{m036}(3, 2)$.
+\item \emph{Which depths occur for lattices in semisimple Lie groups?} Explicit lattices in $\SL_3(\R)$ and $\mathrm{Sp}_4(\R)$ are known not to be diffuse (see the companion note on higher rank in the same repository), while lattices in rank one include both diffuse groups and non-diffuse groups with UP. In $\SL_2(\C)$, is there a non-diffuse subgroup $\Gamma$ with an axis gap, or with $\depth_{\SL_2}^{\mathrm{rep}}(\Gamma) = 1$? Is the determinant pairing peak-free for every discrete torsion-free subgroup of $\SL_2(\C)$ with UP?
+\item \emph{Does the duality hold for uncountable groups?} By Theorems~\ref{thm:basic-inv}(b) and~\ref{thm:duality}(a), a group of any cardinality has $\depth(G) = 0$ if and only if it contains no depth-$0$ obstacle. For $k \ge 1$ and $G$ uncountable, is $\depth(G) \le k$ still equivalent to $G$ having no element of order~$2$ and no depth-$k$ obstacle?
+\end{enumerate}
+
+\section{Lean declarations}
+\label{sec:lean}
+
+Table~\ref{tab:lean-summary} lists the formal counterparts of the results above. The development uses Lean~4.35.0 and Mathlib, and its proofs depend only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. It is available at \href{https://github.com/mkwatson/unique-products}{\texttt{github.com/mkwatson/unique-products}}. In Lean, $\depth$ is \lean{DepthInv.pairingDepth}, $\depth_{\SL_2}^{\mathrm{rep}}$ is \lean{DepthInv.sl2PairingDepth}, $\depth_{\SL_2}$ is \lean{DepthInv.sl2Depth}, $\Gamma_7$ is \lean{Depth1.q7Group}, and $H_6$ is \lean{Depth1.c6Hom.range}. The isomorphism $\varphi \colon C_6 \to \Gamma_7$ of Remark~\ref{rem:q7-paper} has not been formalized. Doing so, for instance through a Dirichlet domain as was done for $\mathrm{m036}(-3, 2)$ in~\cite{m036}, would extend the formal version of Theorem~\ref{thm:q7}(c) from $H_6$ to the presented group $C_6$.
+
+\begin{table}[ht]
+\centering
+\caption{Lean declarations for the results of this paper, grouped by namespace and file.}
+\label{tab:lean-summary}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{11.2cm}@{}}
+\toprule
+Result & Declaration \\
+\midrule
+\multicolumn{2}{@{}l}{\lean{UPMech.Proved}, in \lean{Order/Hyperbolic3/PeakFree/Proved.lean}} \\
+Section~\ref{sec:invariant} & \lean{uniqueProds\us of\us peakFree}, \lean{diffuse\us of\us depthZero\us peakFree}, \lean{depthPeakFree\us mono}, \lean{peakFree\us of\us depthPeakFree} \\
+Section~\ref{sec:sl2} & \lean{sl2C\us depthZero\us iff\us trace\us ge\us two}, \lean{sl2C\us depthOne\us of\us axisGap} \\
+\addlinespace
+\multicolumn{2}{@{}l}{\lean{DepthInv.Proved}, in \lean{Order/Depth/Inv/Proved.lean}} \\
+Theorem~\ref{thm:basic-inv}(a)--(c) & \lean{hasPairingDepth\us of\us any\us universe}, \lean{pairingDepth\us eq\us zero\us iff\us diffuse}, \lean{uniqueProds\us of\us pairingDepth\us lt\us top} \\
+Theorem~\ref{thm:basic-inv}(d), (e) & \lean{pairingDepth\us congr}, \lean{pairingDepth\us le\us of\us injective}, \lean{pairingDepth\us prod\us int} \\
+Proposition~\ref{prop:counterexamples} & \lean{pairingDepth\us finiteIndex\us jump}, \lean{two\us torsion\us depthZero\us collapse}, \lean{sl2Depth\us trivially\us top\us on\us diffuse}, \lean{sl2Depth\us and\us symmetry} \\
+Theorem~\ref{thm:duality}(a) & \lean{pairingDepth\us gt\us of\us isDepthObstacle} \\
+Theorem~\ref{thm:trace-obs} & \lean{not\us depthPeakFree\us of\us pow\us trace\us lt\us two}, \lean{not\us depthOne\us of\us two\us elem\us trace} \\
+Theorem~\ref{thm:sl2-sharp} & \lean{schottkyGroup\us nonElementary\us depthOne}, \lean{cycGroup\us exact\us sl2PairingDepth} \\
+\addlinespace
+\multicolumn{2}{@{}l}{\lean{DepthStrict.Proved}, in \lean{Order/Depth/Strict/Proved.lean}} \\
+Theorem~\ref{thm:basic-inv}(e) & \lean{pairingDepth\us prod\us freeAbelian} \\
+Theorem~\ref{thm:duality}(b), (c) & \lean{pairingDepth\us le\us iff\us no\us isDepthObstacle}, \lean{uniqueProds\us iff\us exists\us isPeakFree} \\
+Theorem~\ref{thm:structural} & \lean{isDepthObstacle\us prod}, \lean{isDepthObstacle\us finFun\us of\us isRavel}, \lean{pairingDepth\us extension\us diffuse} \\
+Theorem~\ref{thm:separation} & \lean{q7Group\us intrinsic\us depth\us nontrivial}, \lean{q7Group\us powers\us depth\us obstacles}, \lean{q7DirectSum\us up\us infinite\us depth}, \lean{c6WreathZ\us fg\us up\us infinite\us depth} \\
+\addlinespace
+\multicolumn{2}{@{}l}{\lean{Depth1.Proved}, in \lean{Order/Hyperbolic3/Q7/Proved.lean}} \\
+Theorem~\ref{thm:trace-obs}(a), $k = 1$ & \lean{not\us depthOne\us of\us trace\us sq\us lt\us two} \\
+Theorem~\ref{thm:q7} & \lean{r0\us division}, \lean{q7Group\us trace\us gap}, \lean{q7Group\us not\us diffuse}, \lean{q7Group\us not\us depthOne}, \lean{q7Group\us depthTwo\us peakFree}, \lean{q7Group\us uniqueProds\us not\us diffuse}, \lean{c6Hom\us range\us uniqueProds\us not\us diffuse} \\
+\addlinespace
+\multicolumn{2}{@{}l}{\lean{Classify.Proof}, in \lean{Order/Hyperbolic3/Census/TwoMonoid.lean}} \\
+Proposition~\ref{prop:twomonoid} & \lean{not\us uniqueProds\us of\us twoMonoid}, \lean{not\us uniqueProds\us of\us endomorphism} \\
+\addlinespace
+\multicolumn{2}{@{}l}{\lean{Classify.Proved}, in \lean{Order/Hyperbolic3/Census/Proved.lean}} \\
+Theorem~\ref{thm:classify} & \lean{NonUPCert.sound}, \lean{NonUPCert.not\us diffuse}, and \lean{censusGroup}$i$\lean{\us not\us uniqueProds} for each entry $i$ of Table~\ref{tab:census} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{bw} N.~Bengi and D.~T.~Wise,
+\emph{Residually finite groups that do not virtually have the unique product property},
+\arx{2602.11819} (February 2026).
+\bibitem{bowditch} B.~H.~Bowditch,
+\href{https://doi.org/10.1112/S0024610700001307}{\emph{A variation on the unique product property}},
+J.\ London Math.\ Soc.\ (2) \textbf{62} (2000), 813--826.
+\bibitem{carter} W.~Carter,
+\href{https://doi.org/10.1515/jgth-2013-0046}{\emph{New examples of torsion-free non-unique product groups}},
+J.\ Group Theory \textbf{17} (2014), no.~3, 445--464; \arx{1302.0049}.
+\bibitem{snappy} M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks,
+\emph{SnapPy}, a computer program for studying the geometry and topology of $3$-manifolds,
+\href{https://snappy.computop.org}{snappy.computop.org}.
+\bibitem{dlnv} H.~Dietrich, M.~Lee, A.~Nies, and M.~Vinyals,
+\emph{On the trivial units property and the unique product property},
+\arx{2603.22640} (March 2026).
+\bibitem{dunfield} N.~M.~Dunfield,
+\href{https://doi.org/10.2140/gt.2020.24.2075}{\emph{Floer homology, group orderability, and taut foliations of hyperbolic $3$-manifolds}},
+Geom.\ Topol.\ \textbf{24} (2020), no.~4, 2075--2125; \arx{1904.04628}.
+\bibitem{gardam} G.~Gardam,
+\href{https://doi.org/10.4007/annals.2021.194.3.9}{\emph{A counterexample to the unit conjecture for group rings}},
+Ann.\ of Math.\ (2) \textbf{194} (2021), no.~3, 967--979; \arx{2102.11818}.
+\bibitem{gardam-ventotene}
+G.~Gardam, \emph{Diffuse groups}, lecture slides, Ventotene International Workshops, September~6, 2021, \url{https://people.math.ethz.ch/~iozzi/ventotene2021/Gardam.pdf}.
+\bibitem{hw} C.~D.~Hodgson and J.~R.~Weeks,
+\href{https://doi.org/10.1080/10586458.1994.10504296}{\emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}},
+Experiment.\ Math.\ \textbf{3} (1994), 261--274.
+\bibitem{kr} S.~Kionke and J.~Raimbault,
+\href{https://doi.org/10.4171/DM/548}{\emph{On geometric aspects of diffuse groups}},
+with an appendix by N.~Dunfield, Doc.\ Math.\ \textbf{21} (2016), 873--915; \arx{1411.6449}.
+\bibitem{lwm} P.~Linnell and D.~Witte Morris,
+\href{https://doi.org/10.4171/GGD/234}{\emph{Amenable groups with a locally invariant order are locally indicable}},
+Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478; \arx{1202.4716}.
+\bibitem{mr} C.~Maclachlan and A.~W.~Reid,
+\emph{The Arithmetic of Hyperbolic $3$-Manifolds},
+Graduate Texts in Mathematics, vol.~219, Springer, New York, 2003.
+\bibitem{ms} I.~Mian and S.~Siddique,
+\emph{A machine-checked proof that Gardam's $\tilde{A}_2$ lattice does not have unique products},
+\arx{2609.22380} (September 2026).
+\bibitem{ng} A.~Ng,
+\emph{Virtual first Betti number of GGS groups},
+\arx{2505.23269} (May 2025).
+\bibitem{passman} D.~S.~Passman,
+\emph{The Algebraic Structure of Group Rings},
+Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
+\bibitem{promislow} S.~D.~Promislow,
+\href{https://doi.org/10.1112/blms/20.4.302}{\emph{A simple example of a torsion-free, non unique product group}},
+Bull.\ London Math.\ Soc.\ \textbf{20} (1988), no.~4, 302--304.
+\bibitem{rs} E.~Rips and Y.~Segev,
+\href{https://doi.org/10.1016/0021-8693(87)90125-6}{\emph{Torsion-free group without unique product property}},
+J.\ Algebra \textbf{108} (1987), no.~1, 116--126.
+\bibitem{steenbock} M.~Steenbock,
+\href{https://doi.org/10.1016/j.jalgebra.2015.05.002}{\emph{Rips--Segev torsion-free groups without the unique product property}},
+J.\ Algebra \textbf{438} (2015), 337--378; \arx{1307.0981}.
+\bibitem{strojnowski} A.~Strojnowski,
+\href{https://doi.org/10.1080/00927878008822456}{\emph{A note on u.p.\ groups}},
+Comm.\ Algebra \textbf{8} (1980), no.~3, 231--234.
+\bibitem{tabei1} M.~Tabei,
+\emph{Least sizes of non-unique-product sets: the Promislow group and a Heisenberg-type candidate},
+\arx{2607.18346} (July 2026).
+\bibitem{tabei2} M.~Tabei,
+\emph{The quantitative non-unique-product landscape at the global minimum: the Nielsen--Soelberg groups},
+\arx{2607.19687} (July 2026).
+\bibitem{m036} M.~Watson,
+\emph{A non-diffuse group with unique products},
+companion manuscript in \href{https://github.com/mkwatson/unique-products}{\texttt{unique-products}} (December 2026).
+\bibitem{q7} M.~Watson,
+\emph{A non-diffuse arithmetic Kleinian group with depth-$2$ unique products},
+companion manuscript in \href{https://github.com/mkwatson/unique-products}{\texttt{unique-products}} (December 2026).
+\bibitem{census} M.~Watson,
+\emph{Unique products fail for closed hyperbolic $3$-manifold groups},
+companion manuscript in \href{https://github.com/mkwatson/unique-products}{\texttt{unique-products}} (December 2026).
+\bibitem{zeghib} A.~Zeghib,
+\emph{Generators of $\mathrm{Sp}(2, \mathbb{K}[F])$ for $F$ a free group},
+\arx{2612.27609} (December 2026).
+\end{thebibliography}
+
+\end{document}

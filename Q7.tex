@@ -1,0 +1,500 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={A non-diffuse arithmetic Kleinian group with depth-2 unique products},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\nr}{\operatorname{N}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+
+\title{A non-diffuse arithmetic Kleinian group with depth-$2$ unique products}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+We exhibit a torsion-free arithmetic Kleinian group $\Gamma \le \SL_2(\C)$ over $\Q(\sqrt{-7})$ that is not diffuse but has the unique product property. This gives a second answer, with a much shorter proof than our first, to a question of Kionke and Raimbault. The proof plays a refutation game on wedge products of vectors in $\C^2$; for $\Gamma$ the game always ends after at most two rounds, and one round does not suffice. We also give a trace condition on a single element under which one round never suffices. These statements are formalized in Lean~4. We prove on paper that $\Gamma$ is cocompact and that it is the fundamental group of the characteristic double cover of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1,2)$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} if for every pair of finite nonempty subsets $A, B \subseteq G$ some element of $AB$ can be written in only one way as $ab$ with $a \in A$ and $b \in B$. Bowditch~\cite{bowditch} introduced a stronger geometric condition. An element $x$ of a finite subset $S \subseteq G$ is \emph{extremal} if no $g \in G \setminus \{1\}$ satisfies both $gx \in S$ and $g^{-1}x \in S$. A finite nonempty subset with no extremal element is a \emph{ravel}, and $G$ is \emph{diffuse} if it contains no ravel. This is what is sometimes called weak diffuseness; it is equivalent to Bowditch's original definition and to the existence of a locally invariant order on $G$~\cite[Proposition~6.2]{lwm}.
+
+Every left-orderable group is diffuse, and every diffuse group has unique products. Kionke and Raimbault~\cite{kr}, with an appendix by Dunfield, showed that the first implication is strict: there is a closed arithmetic hyperbolic $3$-manifold whose fundamental group is diffuse but not left-orderable. They asked~\cite[Question~1]{kr} whether the second is strict as well, that is, whether a group that is not diffuse can have unique products. In~\cite{m036} we answered this affirmatively with the fundamental group of the closed arithmetic hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$, by a long computer-assisted proof. Here we give a second example, for which the argument is far shorter and the reasons for its success are visible in the arithmetic.
+
+The method is a game. Write $p \wedge q = p_1 q_2 - p_2 q_1$ for $p, q \in \C^2$, so that $gp \wedge gq = p \wedge q$ for $g \in \SL_2(\C)$. Suppose that finite subsets of a group $\Gamma \le \SL_2(\C)$ violate the unique product property. After inverting one of them we obtain finite nonempty sets $X, Y \subset \Gamma$ such that for every $(x, y) \in X \times Y$ there is a \emph{mate} $h \in \Gamma \setminus \{1\}$ with $hx \in X$ and $hy \in Y$. Choose generic $p, q \in \C^2$ and a pair in $X \times Y$ at which $|xp \wedge yq|$ is largest, and translate $X$ and $Y$ on the right so that this pair becomes $(1,1)$. A mate $g$ of $(1,1)$ then gives $1, g \in X \cap Y$. From here on we know only that $X$ and $Y$ contain $\{1, g\}$ and that no $|xp \wedge yq|$ exceeds the peak $|p \wedge q|$. We may pick any known pair $(x, y)$ and demand a mate $h$, which adds $hx$ to $X$ and $hy$ to $Y$; every new wedge product must stay below the peak. If, for each possible $g$, $p$ and $q$, we can choose pairs so that all replies are exhausted after at most $k$ rounds, we call $\Gamma$ \emph{depth-$k$ peak-free}. Such a group has unique products, provided it has no element of order~$2$ (Proposition~\ref{prop:up}).
+
+Depth~$0$ is too strong to be useful for our question. The Cayley--Hamilton identity gives
+\begin{equation}
+\label{eq:trace}
+  gp \wedge q + p \wedge gq = \tr(g)\,(p \wedge q),
+\end{equation}
+so if $|\tr(g)| \ge 2$ then two distinct terms on the left cannot both lie in the disk of radius $|p \wedge q|$. A torsion-free $\Gamma$ is depth-$0$ peak-free exactly when $|\tr(g)| \ge 2$ for all $g \ne 1$, and it is then diffuse~\cite{upmech}. A non-diffuse group must therefore contain nontrivial elements of trace less than~$2$ in modulus, and for these at least one round has to be played. Our first theorem says that one round is not enough if such a trace lies in a certain region.
+
+\begin{theorem}
+\label{thm:A}
+Let $\Gamma \le \SL_2(\C)$ be any subgroup containing a nontrivial element $g$ such that $|\tr(g)| < 2$ and either $\tr(g) = 0$ or $|\tr(g)^2 - 2| < 2$. Then $\Gamma$ is not depth-$1$ peak-free for the standard pairing $p \wedge q$ on $\C^2$.
+\end{theorem}
+
+The group of this paper is a congruence subgroup of the units of a quaternion order. Let $\omega = (1 + i\sqrt{7})/2$, so that $\Z[\omega]$ is the ring of integers of $K = \Q(\sqrt{-7})$ and $\omega\bar\omega = 2$. In Section~\ref{sec:order} we define an order $R_0 = \Z[\omega]\{1, A, C, AC\}$ in a division quaternion algebra over $K$ and a multiplicative map $\chi_4 \colon R_0 \to \Z/4\Z$, and we take $\Gamma$ to be the group of elements $X \in R_0$ of reduced norm~$1$ with $\chi_4(X) = 1$, embedded in $\SL_2(\C)$. We also consider a group $\Pi$ with three generators and three relators and a homomorphism $\rho \colon \Pi \to \Gamma$. For a $2 \times 2$ complex matrix $M$, let $F(M) = \sum_{i,j} |M_{ij}|^2$.
+
+\begin{theorem}
+\label{thm:B}
+The subgroup $\Gamma \le \SL_2(\C)$ has the following properties.
+\begin{enumerate}
+\item[(a)] $\Gamma$ is torsion-free and discrete, with $F(g - 1) \ge 1/4$ for all $g \in \Gamma \setminus \{1\}$, and every nontrivial $g \in \Gamma$ with $|\tr(g)| < 2\sqrt{2}$ has $\tr(g) = \pm\bar\omega$.
+\item[(b)] $\Gamma$ contains an explicit $12$-element ravel and is therefore not diffuse.
+\item[(c)] For the standard pairing, $\Gamma$ is neither depth-$0$ nor depth-$1$ peak-free, and it does not satisfy the axis-gap criterion of~\cite{upmech}.
+\item[(d)] $\Gamma$ is depth-$2$ peak-free for the standard pairing, and hence has the unique product property.
+\item[(e)] The image $\rho(\Pi) \le \Gamma$ has the unique product property and is not diffuse.
+\end{enumerate}
+\end{theorem}
+
+We show in Section~\ref{sec:paper} that $\Gamma$ is cocompact and that $\rho$ is an isomorphism, with $\Pi$ the fundamental group of the characteristic double cover $M_2$ of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1,2)$. Theorems~\ref{thm:A} and~\ref{thm:B} have been formalized in Lean~4 (Section~\ref{sec:lean}); the results of Section~\ref{sec:paper} have not.
+
+The reason two rounds suffice is the trace gap in part~(a). The condition $\chi_4(X) = 1$ forces $\tr(X)$ into a fixed residue class modulo $\bar\omega^2$. The only elements of that class of norm less than~$8$ are $\pm 2$ and $\pm\bar\omega$, and trace $\pm 2$ is impossible for a nontrivial element of $\Gamma$. So a nontrivial $g \in \Gamma$ has either $|\tr(g)| = \sqrt{2}$ or $|\tr(g)| \ge 2\sqrt{2}$. Suppose that $\tr(g) = \bar\omega$. By~\eqref{eq:trace}, one of $|gp \wedge q|$ and $|p \wedge gq|$ is at least $|p \wedge q|/\sqrt{2}$. If $m$ is a mate for the corresponding pair, then~\eqref{eq:trace} applied to $m$ gives $|\tr(m)| \le 2\sqrt{2}$, and very few traces remain. The same kind of estimate bounds the matrix entries of $m$, and in the end all replies in both rounds come from a list of $376$ matrices. Some replies do survive the first round, which is why depth~$1$ fails. Each of them, however, adds an element to both sets, so that a second reply has to satisfy six inequalities at once, and none does.
+
+For comparison, the group $\pi_1(\mathrm{m036}(-3,2))$ contains elements whose trace has modulus~$1$. The bound for the first reply then weakens to $|\tr(m)| \le 4$, and since the covolume is less than a fifth of that of $\Gamma$ there are many more short elements: the corresponding list in~\cite{m036} has $31{,}234$ matrices. That group is not depth-$1$ peak-free either, and a heuristic search reported in~\cite{m036} found a sequence of ten moves that stays below the peak on a small open set of parameters. Table~\ref{tab:compare} sets the two groups side by side; $\lambda$ denotes the expanding eigenvalue of a shortest loxodromic element.
+
+\begin{table}[ht]
+\centering
+\caption{The two groups compared. Decimal values are approximate.}
+\label{tab:compare}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & $\pi_1(\mathrm{m036}(-3,2))$ & $\Gamma$ \\
+\midrule
+Invariant trace field & $\Q(\sqrt{-3})$ & $\Q(\sqrt{-7})$ \\
+Smallest $|\tr(g)|$, $g \ne 1$ & $1$ & $\sqrt{2}$ \\
+$|\lambda|$ & $1.5392$ & $1.8832$ \\
+Systole $2\log|\lambda|$ & $0.8626$ & $1.2659$ \\
+Covolume & $2.0299$ & $10.6670$ \\
+Peak-refutation depth & at least $2$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The manifold $\mathrm{t12041}(-1,2)$ has appeared in this subject before. Dunfield~\cite{dunfield-gt} showed that its fundamental group is not left-orderable, in a census of $307{,}301$ hyperbolic rational homology $3$-spheres, and computed its volume $5.33348\ldots$ and systole $1.265949\ldots$. Gardam~\cite{gardam-ventotene} announced in 2021 that the group is not diffuse. This was of interest because of the size of the systole: Bowditch~\cite{bowditch} proved that a systole greater than $2\log(1 + \sqrt{2}) = 1.7627\ldots$ implies diffuseness, while the Weeks manifold, which Kionke and Raimbault~\cite{kr} proved to have non-diffuse fundamental group, has systole only $0.584\ldots$. Kionke and Raimbault also announced~\cite[Section~2.3.3(ii)]{kr} that a torsion-free Kleinian group derived from a quaternion algebra over an imaginary quadratic field of discriminant $D$ is diffuse unless $D \in \{-3, -4, -7, -8, -11, -15, -20, -24\}$. Our two examples have $D = -3$ and $D = -7$. We know of no earlier proof that $\pi_1(M_2)$ is not diffuse, or that $\mathrm{t12041}(-1,2)$ or any of its covers has a fundamental group with unique products. Apart from~\cite{m036}, we know of no other answer to the question of Kionke and Raimbault, which is described as open in~\cite{ng2025}.
+
+\section{The refutation game}
+\label{sec:game}
+
+We describe the game of~\cite{upmech} for a subgroup $\Gamma \le \SL_2(\C)$ acting on $\C^2$ with the invariant pairing $p \wedge q = p_1 q_2 - p_2 q_1$. (In~\cite{upmech} it is defined for any group acting on a set with an invariant complex-valued pairing that separates finite subsets of the group.) A triple $(g, p, q) \in \Gamma \times \C^2 \times \C^2$ is \emph{bad} if
+\[
+  g \neq 1, \qquad
+  p \wedge q \neq 0, \qquad
+  gp \wedge q \neq p \wedge gq, \qquad
+  |gp \wedge q| \le |p \wedge q|, \qquad
+  |p \wedge gq| \le |p \wedge q|.
+\]
+
+Fix $p$ and $q$, and let $S, T \subset \Gamma$ be finite. For $(x, y) \in S \times T$, a \emph{valid mate} is an element $h \in \Gamma \setminus \{1\}$ such that
+\[
+  |hxp \wedge tq| \le |p \wedge q| \;\text{ for all } t \in T
+  \qquad\text{and}\qquad
+  |sp \wedge hyq| \le |p \wedge q| \;\text{ for all } s \in S.
+\]
+We define by induction on $k \ge 0$ what it means for $(S, T)$ to \emph{close at depth~$k$}. If $|xp \wedge yq| > |p \wedge q|$ for some $x \in S$ and $y \in T$, then $(S, T)$ closes at every depth $k \ge 0$. Otherwise $(S, T)$ does not close at depth~$0$, and it closes at depth $k + 1$ if there is a pair $(x, y) \in S \times T$ such that $(S \cup \{hx\}, T \cup \{hy\})$ closes at depth~$k$ for every valid mate $h$ of $(x, y)$. The group $\Gamma$ is \emph{depth-$k$ peak-free} if $(\{1, g\}, \{1, g\})$ closes at depth~$k$ for every bad triple $(g, p, q)$. This property passes from $k$ to $k + 1$.
+
+\begin{proposition}[\cite{upmech}]
+\label{prop:up}
+Let $\Gamma \le \SL_2(\C)$ have no element of order~$2$. If $\Gamma$ is depth-$k$ peak-free for some $k$, then $\Gamma$ has the unique product property.
+\end{proposition}
+
+\begin{proof}
+Suppose that $A, B \subset \Gamma$ are finite and nonempty and that $AB$ has no uniquely represented element. Put $X = A^{-1}$ and $Y = B$. Two pairs in $X \times Y$ give the same product $x^{-1}y$ exactly when they differ by a common left translation, so every $(x, y) \in X \times Y$ has some $h \neq 1$ with $hx \in X$ and $hy \in Y$. Choose $p, q \in \C^2$ such that $z \mapsto p \wedge zq$ is injective on the finite set $X^{-1}Y$; this holds for generic $p$ and $q$. Let $|xp \wedge yq| = |p \wedge x^{-1}yq|$ be largest at $(x_0, y_0)$. Replacing $X$, $Y$, $p$, $q$ by $Xx_0^{-1}$, $Yy_0^{-1}$, $x_0p$, $y_0q$ changes neither the wedge products nor the hypotheses, so we may assume that $(x_0, y_0) = (1, 1)$. Then there is $g \neq 1$ with $1, g \in X \cap Y$. The elements $1$, $g$ and $g^{-1}$ of $X^{-1}Y$ are distinct because $g^2 \neq 1$. By injectivity $p \wedge q \neq 0$, since the peak would otherwise be zero, and $p \wedge gq \neq p \wedge g^{-1}q = gp \wedge q$. So $(g, p, q)$ is a bad triple.
+
+If $S \subseteq X$ and $T \subseteq Y$, then no wedge product exceeds the peak, and each $(x, y) \in S \times T$ has a valid mate $h$ with $S \cup \{hx\} \subseteq X$ and $T \cup \{hy\} \subseteq Y$. By induction on $k$, no such $(S, T)$ closes at depth~$k$. This applies to $(\{1, g\}, \{1, g\})$ and contradicts the hypothesis.
+\end{proof}
+
+At depth~$1$ we may demand one mate. For a bad triple $(g, p, q)$ the pair $(1, 1)$ always has the valid mate $g$, and $(g, g)$ always has the valid mate $g^{-1}$. So $(\{1, g\}, \{1, g\})$ closes at depth~$1$ if and only if $(g, 1)$ or $(1, g)$ has no valid mate. Under the hypothesis of Theorem~\ref{thm:A}, the cyclic group $\langle g \rangle$ already contains valid mates for both. The condition $|t^2 - 2| < 2$ describes the interior of a lemniscate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $t = \tr(g)$. Since $|t| < 2$, the polynomial $z^2 - tz + 1$ has distinct nonzero roots $\lambda$ and $\mu = \lambda^{-1}$, and $P g P^{-1} = \operatorname{diag}(\lambda, \mu)$ for some $P \in \SL_2(\C)$. By the identity $g^2 + 1 = tg$, all $p, q \in \C^2$ satisfy
+\[
+  g^2 p \wedge q = t\,(gp \wedge q) - p \wedge q, \qquad
+  p \wedge g^2 q = t\,(p \wedge gq) - p \wedge q.
+\]
+We have $|t/2| < 1$, and $(t^2 - 2)/2$ either equals $-1$ (when $t = 0$) or has modulus less than~$1$. Hence for all sufficiently small $\delta > 0$ the numbers $a_1 = t/2 + \delta$ and $a_2 = t/2 - \delta$ satisfy $|a_1| \le 1$, $|a_2| \le 1$ and
+\[
+  |t a_1 - 1| = \left|\frac{t^2 - 2}{2} + t\delta\right| \le 1, \qquad
+  |t a_2 - 1| = \left|\frac{t^2 - 2}{2} - t\delta\right| \le 1.
+\]
+Choose such a $\delta$ with $a_1 \neq \mu$. Then $a_1 \neq a_2$ and $a_1 + a_2 = \lambda + \mu$. Set $z = (\lambda - a_1)/(\mu - a_1)$, and let $p = P^{-1}(1, z)$ and $q = P^{-1}(1, 1)$. A direct calculation gives
+\[
+  p \wedge q = \frac{\mu - \lambda}{\mu - a_1} \neq 0, \qquad
+  gp \wedge q = a_1\,(p \wedge q), \qquad
+  p \wedge gq = a_2\,(p \wedge q).
+\]
+Hence $(g, p, q)$ is a bad triple, and
+\[
+  |g^2 p \wedge q| = |t a_1 - 1|\,|p \wedge q| \le |p \wedge q|, \qquad
+  |p \wedge g^2 q| = |t a_2 - 1|\,|p \wedge q| \le |p \wedge q|.
+\]
+The element $g$ is a valid mate for $(g, 1)$: it adds $g^2$ to the first set and $g$ to the second, and the only new value of the wedge product is $g^2 p \wedge q$. The element $g^{-1}$ is a valid mate for $(1, g)$: it adds $g^{-1}$ to the first set and $1$ to the second, and the new wedge products are $g^{-1}p \wedge q = p \wedge gq$ and $g^{-1}p \wedge gq = p \wedge g^2 q$. So every pair in $\{1, g\} \times \{1, g\}$ has a valid mate, no wedge product exceeds the peak after the mate is added, and $(\{1, g\}, \{1, g\})$ does not close at depth~$1$.
+\end{proof}
+
+\begin{remark}
+\label{rem:census}
+A compact orientable irreducible $3$-manifold with positive first Betti number has locally indicable, hence left-orderable and diffuse, fundamental group~\cite[Theorem~3.1]{brw}. In particular this holds for orientable cusped hyperbolic $3$-manifolds, so a non-diffuse group of a finite-volume orientable hyperbolic $3$-manifold comes from a closed rational homology sphere. In an exploratory computation, which is not part of the formalization, we examined $62$ manifolds with non-diffuse fundamental group among the first $114$ entries of the Hodgson--Weeks census~\cite{hw}. None is depth-$1$ peak-free: Theorem~\ref{thm:A} applies to $53$ of them, and for the other $9$ we found bad triples with valid mates built from two elements of the group. The same is true of eight further manifolds with small ravels from Dunfield's census~\cite{dunfield-gt}.
+\end{remark}
+
+\section{The order \texorpdfstring{$R_0$}{R0} and the group \texorpdfstring{$\Gamma$}{Gamma}}
+\label{sec:order}
+
+Let $\omega = (1 + i\sqrt{7})/2$ and $\bar\omega = 1 - \omega$, so $\omega^2 = \omega - 2$ and $\omega\bar\omega = 2$. The norm on $\Z[\omega]$ is $\nr(u + v\omega) = u^2 + uv + 2v^2$. The prime $2$ splits in $K = \Q(\sqrt{-7})$ into $\mathfrak{p}_2 = (\omega)$ and $\bar{\mathfrak{p}}_2 = (\bar\omega)$, which gives two surjective ring homomorphisms to $\Z/4\Z$:
+\begin{align*}
+  \varphi_4 &\colon \Z[\omega] \to \Z/4\Z, & u + v\omega &\mapsto u + 3v,
+    & \ker\varphi_4 &= (\bar\omega^2), & \varphi_4(\bar\omega) &= 2, \\
+  \psi_4 &\colon \Z[\omega] \to \Z/4\Z, & u + v\omega &\mapsto u + 2v,
+    & \ker\psi_4 &= (\omega^2), & \psi_4(\bar\omega) &= 3.
+\end{align*}
+We use $\psi_4$ to prove that our quaternion algebra is a division algebra, by descent at $\omega$, and $\varphi_4$ to define $\Gamma$ and to obtain the trace gap.
+
+Let $R_0$ be the free $\Z[\omega]$-module with basis $1, A, C, AC$ and multiplication determined by
+\[
+  A^2 = \bar\omega A - 1, \qquad
+  C^2 = \bar\omega C - 1, \qquad
+  CA = \bar\omega(1 + A + C) - AC.
+\]
+For $X = c_0 + c_1 A + c_2 C + c_3 AC$, the reduced trace, the conjugate and the reduced norm are
+\begin{align*}
+  \tr(X) &= 2 c_0 + \bar\omega c_1 + \bar\omega c_2 - 2\omega c_3, \\
+  \bar X &= (\tr(X) - c_0) - c_1 A - c_2 C - c_3 AC, \\
+  \nr(X) &= X \bar X = c_0^2 + c_1^2 + c_2^2 + c_3^2 + \bar\omega(c_0 c_1 + c_0 c_2 - c_1 c_2 + c_1 c_3 + c_2 c_3) - 2\omega c_0 c_3.
+\end{align*}
+To embed $R_0$ in $M_2(\C)$, let
+\[
+  w_0 = \sqrt{2\sqrt{2} - \tfrac{11}{4}} - i\sqrt{2\sqrt{2} + \tfrac{11}{4}},
+\]
+so that $w_0^2 = \bar\omega^2 - 4 = (-11 - i\sqrt{7})/2$. Set $\lambda = (\bar\omega + w_0)/2$ and $\mu = (\bar\omega - w_0)/2 = \lambda^{-1}$, with $|\lambda| \approx 1.8832$, and set $a_0 = (-2\omega - \mu\bar\omega)/w_0$ and $a_3 = \bar\omega - a_0$. Then $a_0 a_3 = -1$, and the matrices
+\[
+  \begin{pmatrix} a_0 & i\sqrt{2} \\ i\sqrt{2} & a_3 \end{pmatrix}
+  \qquad\text{and}\qquad
+  \begin{pmatrix} \lambda & 0 \\ 0 & \mu \end{pmatrix}
+\]
+lie in $\SL_2(\C)$ and satisfy the relations defining $R_0$. Sending $A$ and $C$ to them defines a ring homomorphism $\iota \colon R_0 \to M_2(\C)$ that carries $\tr$ to the trace and $\nr$ to the determinant.
+
+Define $\chi_4 \colon R_0 \to \Z/4\Z$ by
+\[
+  \chi_4(X) = \varphi_4(c_0 + c_1 + c_2 + c_3).
+\]
+Since $\varphi_4(\bar\omega) = \varphi_4(-2\omega) = 2$, the map $\chi_4$ is multiplicative and invariant under conjugation, and
+\begin{equation}
+\label{eq:aug-trace}
+  \varphi_4(\tr(X)) = 2\,\chi_4(X) \qquad\text{in }\Z/4\Z.
+\end{equation}
+We define
+\[
+  \Gamma = \{ \iota(X) \mid X \in R_0,\; \nr(X) = 1,\; \chi_4(X) = 1 \} \le \SL_2(\C).
+\]
+Let $R_0^1$ be the group of elements of $R_0$ of reduced norm~$1$. For $X \in R_0^1$ we have $\chi_4(X)^2 = \chi_4(X)\chi_4(\bar X) = \chi_4(1) = 1$, while $\chi_4(-1) = 3 \neq 1$. Since $\iota$ is injective (Theorem~\ref{thm:division}), we may identify $R_0^1$ with its image, and $R_0^1 = \{\pm 1\} \times \Gamma$.
+
+The elements $A$, $B = -\omega - A + C$ and $C$ lie in $\Gamma$, with $\tr(A) = \tr(C) = \bar\omega$ and $\tr(B) = -2\omega$. Let $\Pi = \langle a, b, c \mid r_1, r_2, r_3 \rangle$, where, with capital letters denoting inverses,
+\begin{align*}
+  r_1 &= a b C b a b a^2 b a^2 C a^2 b a^2 b, \\
+  r_2 &= a C^2 b C^2 a C a^2 b a^2 C, \\
+  r_3 &= c B c^2 B c^2 A c^2 B c^2 B c B A B.
+\end{align*}
+The elements $A, B, C$ of $\Gamma$ satisfy these relations, so $a \mapsto A$, $b \mapsto B$, $c \mapsto C$ defines a homomorphism $\rho \colon \Pi \to \Gamma$.
+
+\begin{thm}
+\label{thm:division}
+For every $X \in R_0$, $\nr(X) = 0$ implies $X = 0$. Consequently, $\iota \colon R_0 \to M_2(\C)$ is injective.
+\end{thm}
+
+\begin{proof}
+Let $(a, b, c, d) \in (\Z/4\Z)^4$ be the image of $(c_0, c_1, c_2, c_3)$ under $\psi_4$. Since $\psi_4(\bar\omega) = 3$ and $\psi_4(-2\omega) = 0$,
+\[
+  \psi_4(\nr(X)) = a^2 + b^2 + c^2 + d^2 + 3(ab + ac - bc + bd + cd).
+\]
+A check of the $256$ possible values of $(a, b, c, d)$ shows that this form vanishes in $\Z/4\Z$ only if $a$, $b$, $c$ and $d$ are all even. Now $\psi_4(u + v\omega) \equiv u \pmod{2}$, and $2k + v\omega = \omega((k + v) - k\omega)$, so an element of $\Z[\omega]$ has even image under $\psi_4$ if and only if it is divisible by $\omega$. Hence $\nr(X) = 0$ implies that $X = \omega Y$ for some $Y \in R_0$ with $\nr(Y) = 0$. The nonnegative integer $\sum_i \nr(c_i)$ for $Y$ is half of that for $X$, so by descent $X = 0$. If $\iota(X) = \iota(Y)$, then $\nr(X - Y) = \det \iota(X - Y) = 0$, and so $X = Y$.
+\end{proof}
+
+\begin{thm}
+\label{thm:tracegap}
+The group $\Gamma$ is torsion-free; in particular it has no element of order~$2$. Every nontrivial $g \in \Gamma$ with $|\tr(g)| < 2\sqrt{2}$ satisfies $\tr(g) = \pm\bar\omega$ (so $|\tr(g)| = \sqrt{2}$), and every nontrivial $g \in \Gamma$ satisfies $F(g - 1) \ge 1/4$. In particular $\Gamma$ is discrete.
+\end{thm}
+
+\begin{proof}
+Let $g = \iota(X) \in \Gamma \setminus \{1\}$ and $z = \tr(X) = u + v\omega$. By~\eqref{eq:aug-trace}, $\varphi_4(z) = 2$. Suppose that $|\tr(g)| < 2\sqrt{2}$. Then $\nr(z) = u^2 + uv + 2v^2 < 8$, that is, $(2u + v)^2 + 7v^2 < 32$, so $|v| \le 2$ and $|u| \le 3$. The only such pairs with $u + 3v \equiv 2 \pmod{4}$ give $z \in \{\pm 2, \pm\bar\omega\}$. If $z = 2$, then $\nr(X - 1) = \nr(X) - \tr(X) + 1 = 0$, so $X = 1$ by Theorem~\ref{thm:division}, contrary to $g \neq 1$. If $z = -2$, then likewise $X = -1$, contrary to $\chi_4(-1) = 3$. Therefore $\tr(g) = \pm\bar\omega$.
+
+An element of finite order in $\SL_2(\C)$ has eigenvalues $\zeta, \bar\zeta$ with $|\zeta| = 1$, and so has real trace in $[-2, 2]$. A nontrivial $g \in \Gamma$ with this property would have $\tr(g) = \pm\bar\omega$, which is not real. So $\Gamma$ is torsion-free.
+
+Finally, the Cauchy--Schwarz inequality gives $|\tr(g) - 2|^2 \le 2F(g - 1)$. If $\tr(g) = \pm\bar\omega$, then $|\tr(g) - 2|^2 \in \{4, 8\}$ and $F(g - 1) \ge 2$. Otherwise $|\tr(g)| \ge 2\sqrt{2}$, so $|\tr(g) - 2|^2 \ge (2\sqrt{2} - 2)^2 > 1/2$ and $F(g - 1) \ge 1/4$.
+\end{proof}
+
+\section{Non-diffuseness and failure of depth~\texorpdfstring{$1$}{1}}
+\label{sec:ravel}
+
+\begin{thm}
+\label{thm:ravel}
+The subgroup $\rho(\Pi) \le \Gamma$, and hence $\Gamma$ itself, contains a $12$-element ravel and is therefore not diffuse.
+\end{thm}
+
+\begin{proof}
+Table~\ref{tab:ravel} lists twelve words $w_0, \dots, w_{11}$, their images $X_i = \rho(w_i)$ in $R_0$, and indices $j_i$ and $k_i$. The $X_i$ are visibly distinct in $R_0$, hence distinct in $\Gamma$ by Theorem~\ref{thm:division}. For each $i$ let $g_i = X_{j_i} X_i^{-1}$, which is not $1$ since $j_i \neq i$. Then $g_i X_i = X_{j_i}$, and multiplication in $R_0$ shows that $g_i^{-1} X_i = X_{k_i}$. So no element of $\{X_0, \dots, X_{11}\}$ is extremal.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{A $12$-element ravel in $\rho(\Pi)$. Capital letters denote inverses, and $(u, v)$ stands for $u + v\omega$. With $g_i = X_j X_i^{-1}$ we have $g_i X_i = X_j$ and $g_i^{-1} X_i = X_k$.}
+\label{tab:ravel}
+\footnotesize
+\begin{tabular}{@{}rllcc@{}}
+\toprule
+$i$ & $w_i$ & $X_i = (c_0, c_1, c_2, c_3)$ & $j$ & $k$ \\
+\midrule
+$0$ & $C$ & $((1,-1),\, (0,0),\, (-1,0),\, (0,0))$ & $1$ & $9$ \\
+$1$ & $Ca$ & $((-1,1),\, (0,0),\, (-1,1),\, (1,0))$ & $3$ & $11$ \\
+$2$ & $CCA$ & $((-5,1),\, (1,0),\, (0,0),\, (-1,1))$ & $3$ & $4$ \\
+$3$ & $CBA$ & $((-4,2),\, (1,0),\, (-1,0),\, (0,1))$ & $0$ & $5$ \\
+$4$ & $CCbCA$ & $((1,3),\, (0,-1),\, (1,0),\, (1,0))$ & $6$ & $9$ \\
+$5$ & $CBABA$ & $((-1,5),\, (1,-1),\, (0,1),\, (2,0))$ & $2$ & $8$ \\
+$6$ & $CCbCCbCA$ & $((-7,3),\, (2,0),\, (-1,1),\, (0,1))$ & $5$ & $10$ \\
+$7$ & $A$ & $((1,-1),\, (-1,0),\, (0,0),\, (0,0))$ & $0$ & $10$ \\
+$8$ & $CBABcBABA$ & $((-4,-2),\, (0,1),\, (-2,0),\, (-1,1))$ & $1$ & $6$ \\
+$9$ & $CA$ & $((0,-2),\, (0,0),\, (0,0),\, (-1,0))$ & $2$ & $7$ \\
+$10$ & $AcA$ & $((0,2),\, (1,-1),\, (1,0),\, (0,0))$ & $4$ & $11$ \\
+$11$ & $Caaba$ & $((3,-3),\, (-1,0),\, (0,-1),\, (-1,0))$ & $7$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:A} does not apply to $\Gamma$: the only traces of modulus less than~$2$ are $\pm\bar\omega$, and $|\bar\omega^2 - 2| = |\bar\omega - 4| = \sqrt{14} > 2$. Depth~$1$ fails for a different reason, through mates that do not commute with $g$.
+
+\begin{thm}
+\label{thm:notd1}
+For the standard pairing, $\Gamma$ is not depth-$1$ peak-free, does not satisfy the axis-gap criterion of~\cite{upmech}, and is not depth-$0$ peak-free.
+\end{thm}
+
+\begin{proof}
+Take $g = C$ and
+\[
+  p = \left(1,\, -\frac{3}{4} + \frac{i}{2}\right), \qquad
+  q = \left(\frac{1}{2} + \frac{i}{2},\, 1\right).
+\]
+Then $|p \wedge q| \approx 1.630$, $|Cp \wedge q| \approx 1.555$ and $|p \wedge Cq| \approx 0.825$, so $(C, p, q)$ is a bad triple. The element
+\[
+  BC^{-1} = -1 + (-1 + \omega)A + \omega C + AC,
+\]
+of trace $\bar\omega$, is a valid mate for $(C, 1)$, and
+\[
+  CA^{-1} = (-1 + \omega) + (-1 + \omega)A + AC,
+\]
+of trace $-\bar\omega$, is a valid mate for $(1, C)$. This amounts to eight inequalities between explicit numbers, which are checked by interval arithmetic; the largest of the eight wedge products has modulus about $1.607$. As always, $(1, 1)$ and $(C, C)$ have the valid mates $C$ and $C^{-1}$. So every pair in $\{1, C\} \times \{1, C\}$ has a valid mate, and $\Gamma$ is not depth-$1$ peak-free. It is then not depth-$0$ peak-free either, and it cannot satisfy the axis-gap criterion, a sufficient condition for depth-$1$ peak-freeness in terms of traces~\cite{upmech}.
+\end{proof}
+
+\section{Depth-\texorpdfstring{$2$}{2} peak-freeness and unique products}
+\label{sec:depth2}
+
+\begin{thm}
+\label{thm:depth2}
+The group $\Gamma$ is depth-$2$ peak-free for the standard pairing. Consequently, both $\Gamma$ and $\rho(\Pi)$ have the unique product property.
+\end{thm}
+
+The second assertion follows from the first by Proposition~\ref{prop:up} and Theorem~\ref{thm:tracegap}, since the unique product property passes to subgroups. For the first, we use the symmetries of $R_0$ to reduce to $g = C$ and to a compact set of pairs $(p, q)$, show that only finitely many mates can occur there, and finish with a finite computation in interval arithmetic. We describe each step; the full details, including the computation, are in the formal proof.
+
+\subsection{Reduction to \texorpdfstring{$g = C$}{g = C}}
+Let $(g, p, q)$ be a bad triple. By~\eqref{eq:trace} we have $|\tr(g)| < 2$, so $\tr(g) = \pm\bar\omega$ by Theorem~\ref{thm:tracegap}.
+
+Let $N \in R_0$ be a nonzero element with $N X \bar N \in \nr(N) R_0$ for $X \in \{1, A, C, AC\}$. Then $P = \nr(N)^{-1/2}\iota(N) \in \SL_2(\C)$ normalizes $\iota(R_0)$, and hence $R_0^1 = \{\pm 1\} \times \Gamma$. So for each $x \in \Gamma$ exactly one of $\pm P x P^{-1}$ lies in $\Gamma$. Since a change of sign does not affect $|xp \wedge yq|$, this gives a bijection of $\Gamma$ under which bad triples correspond to bad triples and closing at depth~$k$ is preserved.
+
+We use eight explicit normalizers $N_1, \dots, N_8$ of this kind. Let $\mathcal{N} \le \SL_2(\C)$ be the group generated by the corresponding matrices $P_1, \dots, P_8$. Choose $Q \in \SL_2(\C)$ with $Q^{-1} g Q = \pm C$. The group $\mathcal{N}$ is discrete, because only $\pm 1$ commute with both $A$ and $C$ and because $\{X \in R_0 : F(\iota(X)) \le r\}$ is finite for every $r$. So $F(PQ)$ attains a minimum over $P \in \mathcal{N}$, say at $P_0$. Put $M = P_0 Q$. The inequalities $F(P_i M) \ge F(M)$ say that, in the Klein ball model of $\Hy^3$, the point determined by $M$ lies in the intersection of eight half-spaces. This intersection is contained in a box of half-widths $0.31$, $0.31$ and $0.70$ about the centre, which gives $F(M)^2 \le 13$ and then
+\[
+  F(P_0 g P_0^{-1}) = F(M C M^{-1}) \le 20.
+\]
+Exactly $26$ elements of $\Gamma$ have trace $\pm\bar\omega$ and $F \le 20$, and each of them is conjugate to $\pm C$ by an explicit normalizer of $R_0$. It therefore suffices to treat bad triples with $g = C$.
+
+\subsection{Reduction to a compact set of parameters}
+Let $(C, p, q)$ be a bad triple, where $C = \operatorname{diag}(\lambda, \mu)$ and $|\lambda| > 1$. If one of the coordinates of $p$ or $q$ were zero, one of $|Cp \wedge q|$ and $|p \wedge Cq|$ would equal $|\lambda|\,|p \wedge q|$. So all four are nonzero, and after rescaling $p$ and $q$, which does not affect the game, we may write
+\[
+  p = (1, t), \qquad q = \left(\frac{w}{t}, 1\right), \qquad t, w \in \C^\times.
+\]
+Then $p \wedge q = 1 - w$, $Cp \wedge q = \lambda - \mu w$ and $p \wedge Cq = \mu - \lambda w$. Four symmetries restrict $w$ and $t$ further.
+
+Exchanging $p$ and $q$ replaces $w$ by $1/w$, so we may assume that $|w| \le 1$. The normalizer $1 - C$, of reduced norm $1 + \omega$, commutes with $C$ and multiplies $t$ by $-\mu$; applying a power of it, we may assume that $|w| \le |t|^2 \le |w|\,|\lambda|^2$. The normalizer $1 + \bar\omega A - C$, of reduced norm $-2 - 2\omega$, conjugates $C$ to $C^{-1}$. Combined with right translation by $C$, the exchange of $p$ and $q$, and $1 - C$, it fixes $w$ and sends $t$ to $-\lambda w/t$. We may therefore assume that $|w| \le |t|^2 \le |w|\,|\lambda|$, and in particular that $|t| \le \sqrt{|\lambda|} < 1.38$. Finally, the normalizer $1 - \omega C$, of reduced norm $-3 + \omega$, commutes with $C$ and replaces $t$ by $-t$, so we may assume that $\operatorname{Re}(t) \ge 0$.
+
+Put $r = |t|$ and $s = \operatorname{Im}(t)/(r + \operatorname{Re}(t)) \in [-1, 1]$. Then
+\[
+  t = r\left(\frac{1 - s^2}{1 + s^2} + i\,\frac{2s}{1 + s^2}\right),
+\]
+a rational function of $r$ and $s$, and the parameters $(\operatorname{Re} w, \operatorname{Im} w, r, s)$ lie in the box
+\[
+  \mathcal{B} = [-1, 1] \times [-1, 1] \times [0, 1.38] \times [-1, 1].
+\]
+
+\subsection{The possible mates}
+Let $X = c_0 + c_1 A + c_2 C + c_3 AC \in R_0$ have reduced norm~$1$, and let $M = \iota(X)$. Two identities allow us to list all such $X$ with bounded trace and bounded $F(M)$. The first is
+\[
+  |M_{12}|^2 + |M_{21}|^2 = 4\sqrt{2}\,\nr(c_3) + \nr(2 c_1 + \bar\omega c_3).
+\]
+The second is
+\[
+  \bigl((1 - 3\omega)c_1 + (-5 - \omega)c_2 + (-6 + 2\omega)c_3\bigr)^2 = (-5 - \omega)\bigl(\tr(X)^2 - 4 D(c_1, c_3)\bigr),
+\]
+where $D(c_1, c_3) = 1 - 2(c_1^2 + \bar\omega c_1 c_3 + c_3^2) = M_{11}M_{22}$. If $F(M) \le 95$, the first identity bounds $\nr(c_3)$ by~$16$ and leaves finitely many $c_1$ for each $c_3$. For each possible trace, the second identity then determines $c_2$ up to the choice of a square root in $\Z[\omega]$, and $c_0$ follows from the trace.
+
+Apart from $\pm 2$, the traces $z \in \Z[\omega]$ with $\varphi_4(z) = 2$ and $\nr(z) \le 17$ are $\pm\bar\omega$, $\pm 2\omega$, $\pm(3 + \omega)$ and $\pm(4 - 2\omega)$, of norms $2$, $8$, $14$ and $16$. The enumeration finds, respectively, $138$, $116$, $78$ and $44$ elements of $\Gamma$ with these traces and $F \le 95$, so there are $376$ in all.
+
+\subsection{The two rounds}
+The box $\mathcal{B}$ is divided adaptively into smaller boxes. On each small box, interval arithmetic with integer endpoints establishes one of three things. The box may contain no parameters of a bad triple of the reduced form above. Otherwise we choose one of the pairs $(C, 1)$ and $(1, C)$ and look for its valid mates. If $m$ is a valid mate for $(x, y)$, then~\eqref{eq:trace} bounds $|\tr(m)|$ in terms of $|xp \wedge yq|$, and the inequalities on wedge products, solved for the entries of $m$ by Cramer's rule, bound $F(m)$. The boxes are chosen small enough that these bounds give $|\tr(m)|^2 \le 17$ and $F(m) \le 95$, so that $m$ is one of the $376$ elements above, and each of these can be tested in turn. In the second case none survives, and the triple closes at depth~$1$. In the third case a few survive, usually one and never more than three. For each survivor $m$ we add the corresponding elements to the two sets, choose a second pair, and find by the same bounds and the same list that this pair has no valid mate. The triple then closes at depth~$2$. Since the boxes cover $\mathcal{B}$, this proves Theorem~\ref{thm:depth2}, and with it Theorem~\ref{thm:B}.
+
+\section{Cocompactness and the double cover of \texorpdfstring{$\mathrm{t12041}(-1,2)$}{t12041(-1,2)}}
+\label{sec:paper}
+
+We now identify $\Gamma$ geometrically. Our reference for arithmetic Kleinian groups is Maclachlan and Reid~\cite{mr}.
+
+\begin{proposition}
+\label{prop:cocompact}
+The group $\Gamma$ is a cocompact torsion-free arithmetic Kleinian group.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:division}, $R_0$ has no nonzero element of reduced norm~$0$, so $\mathcal{A} = R_0 \otimes_{\Z[\omega]} K$ is a division quaternion algebra over the imaginary quadratic field $K$. The group of norm-$1$ units of an order in such an algebra embeds in $\SL_2(\C)$ as a cocompact discrete subgroup, by Hey's theorem, a case of Godement's compactness criterion~\cite[Theorem~8.2.3 and Section~8.3]{mr}. Since $R_0^1 = \{\pm 1\} \times \Gamma$, the group $\Gamma$ has index~$2$ in $R_0^1$ and projects isomorphically onto $PR_0^1 = R_0^1/\{\pm 1\} \le \PSL_2(\C)$. It is torsion-free by Theorem~\ref{thm:tracegap}.
+\end{proof}
+
+\begin{proposition}
+\label{prop:covol}
+The hyperbolic covolume of $\Gamma$ is
+\[
+  \covol(\Gamma) = 12 \cdot \frac{7^{3/2}\,\zeta_K(2)}{4\pi^2} \approx 10.66697913,
+\]
+which equals the hyperbolic volume of the characteristic index-$2$ cover $M_2$ of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1,2)$ (whose volume is $5.33348957\ldots$, with $H_1(\mathrm{t12041}(-1,2)) \cong \Z/2 \oplus \Z/2 \oplus \Z/12$ and $H_1(M_2) \cong \Z/2 \oplus \Z/8 \oplus \Z/24$). Under the discrete faithful holonomy representation of $M_2$, the homomorphism $\rho \colon \Pi \to \Gamma$ is an isomorphism $\pi_1(M_2) \cong \Gamma$.
+\end{proposition}
+
+\begin{proof}
+On the basis $(e_0, e_1, e_2, e_3) = (1, A, C, AC)$ of $R_0$, the matrix $G = (\tr(e_i e_j))$ is
+\[
+  G = \begin{pmatrix}
+    2 & \bar\omega & \bar\omega & -2\omega \\
+    \bar\omega & -3 - \omega & -2\omega & -5 + \omega \\
+    \bar\omega & -2\omega & -3 - \omega & -5 + \omega \\
+    -2\omega & -5 + \omega & -5 + \omega & -10 + 4\omega
+  \end{pmatrix},
+\]
+with determinant $-92 - 44\omega = -\omega^2 \bar\omega^{12}$. The reduced discriminant of $R_0$ is therefore $d(R_0) = (\omega \bar\omega^6)$.
+
+Since $\mathcal{A}$ is a division algebra and $K$ has no real place, $\mathcal{A}$ ramifies at a positive even number of finite primes. Each of these divides $d(R_0)$, so they are exactly $\mathfrak{p}_2 = (\omega)$ and $\bar{\mathfrak{p}}_2 = (\bar\omega)$, both of norm~$2$. Let $\mathcal{O}$ be a maximal order containing $R_0$. By Borel's covolume formula~\cite[Theorem~11.1.3]{mr},
+\[
+  \covol(P\mathcal{O}^1) = \frac{|D_K|^{3/2}\,\zeta_K(2)}{4\pi^2} \prod_{\mathfrak{p} \in \{\mathfrak{p}_2, \bar{\mathfrak{p}}_2\}} (\nr(\mathfrak{p}) - 1) = \frac{7^{3/2}\,\zeta_K(2)}{4\pi^2} \approx 0.88891493.
+\]
+
+We compute the index $[\mathcal{O}^1 : R_0^1]$ locally. The discriminant of $\mathcal{O}$ is $(\omega\bar\omega)$, so $R_0$ is maximal at every prime other than $\bar{\mathfrak{p}}_2$, and $[\mathcal{O} : R_0] = 2^5 = 32$. The completion of $K$ at $\bar{\mathfrak{p}}_2$ is $\Q_2$, with $\omega \equiv 3$ and $\bar\omega \equiv 6 \pmod{8}$. The congruence $\nr(X) \equiv 1 \pmod{2^k}$ has $8$, $128$ and $2048$ solutions in $R_0/2^k R_0$ for $k = 1, 2, 3$. The gradient of the norm form at a solution has $2$-adic valuation at most~$1$, so by Hensel's lemma the number of solutions divided by $2^{3k}$ is constant for $k \ge 3$, with value~$4$. For the maximal order of the quaternion division algebra over $\Q_2$ the corresponding density is $1 + 2^{-1} = 3/2$. Since $R_0$ has index~$32$ in $\mathcal{O}$, the local index is
+\[
+  [\mathcal{O}_{\bar{\mathfrak{p}}_2}^1 : R_{0, \bar{\mathfrak{p}}_2}^1] = 32 \cdot \frac{3/2}{4} = 12.
+\]
+By strong approximation this is also the global index $[\mathcal{O}^1 : R_0^1]$, and it equals $[P\mathcal{O}^1 : PR_0^1]$ because $-1 \in R_0^1$. Hence
+\[
+  \covol(\Gamma) = \covol(P R_0^1) = 12\,\covol(P\mathcal{O}^1) \approx 10.66697913.
+\]
+
+For the topological side we rely on SnapPy~\cite{snappy}. It identifies $\Pi = \langle a, b, c \mid r_1, r_2, r_3 \rangle$ with the fundamental group of the unique characteristic index-$2$ cover $M_2$ of $\mathrm{t12041}(-1,2)$, which has volume $2 \cdot 5.33348957\ldots = 10.66697913\ldots$, and its discrete faithful holonomy representation sends $(a, b, c)$ to $(A, B, C)$. The presentation of $\Pi$ is exact, since it is read off a triangulation, but SnapPy computes the holonomy in floating point: it agrees with $(A, B, C)$ up to conjugation to high precision, and we have not verified this with interval arithmetic. Granting it, $\rho$ is the holonomy representation of $M_2$. It is injective because the holonomy is faithful. Its image is a subgroup of $\Gamma$ whose covolume equals $\covol(\Gamma)$, so the image has index~$1$ and $\rho(\Pi) = \Gamma$.
+\end{proof}
+
+Two questions about depth remain. We do not know whether a non-diffuse discrete subgroup of $\SL_2(\C)$ can be depth-$1$ peak-free, nor whether cocompact torsion-free Kleinian groups with unique products occur at arbitrarily high finite peak-refutation depth.
+
+\section{Formalization}
+\label{sec:lean}
+
+Theorems~\ref{thm:A} and~\ref{thm:B}, Proposition~\ref{prop:up} and the theorems of Sections~\ref{sec:order}--\ref{sec:depth2} have been proved in Lean~4 with Mathlib. The proofs use only the standard axioms of Lean, and the finite computations, including the box decomposition of Section~\ref{sec:depth2}, are evaluated by the Lean kernel. The source is in the directory \texttt{Order/Hyperbolic3/Q7} of the repository~\cite{m036}, and the theory of the game is in \texttt{Order/Hyperbolic3/PeakFree}. There $\Gamma$ is called \texttt{q7Group}, $\Pi$ is \texttt{C6Pres}, $\rho$ is \texttt{c6Hom} and $F$ is \texttt{sl2FrobSq}. Table~\ref{tab:lean} gives the names of the main theorems, all in the namespace \texttt{Depth1.Proved}.
+
+\begin{table}[ht]
+\centering
+\caption{The main theorems in Lean.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Name \\
+\midrule
+Theorem~\ref{thm:A} & \texttt{not\_depthOne\_of\_trace\_sq\_lt\_two} \\
+Theorem~\ref{thm:division} & \texttt{r0\_division} \\
+Theorems~\ref{thm:B}(a) and~\ref{thm:tracegap} & \texttt{q7Group\_trace\_gap} \\
+Theorems~\ref{thm:B}(b) and~\ref{thm:ravel} & \texttt{q7Group\_not\_diffuse} \\
+Theorems~\ref{thm:B}(c) and~\ref{thm:notd1} & \texttt{q7Group\_not\_depthOne} \\
+Theorems~\ref{thm:B}(d) and~\ref{thm:depth2} & \texttt{q7Group\_depthTwo\_peakFree}, \texttt{q7Group\_uniqueProds\_not\_diffuse} \\
+Theorem~\ref{thm:B}(e) & \texttt{c6Hom\_range\_uniqueProds\_not\_diffuse} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Propositions~\ref{prop:cocompact} and~\ref{prop:covol} are not formalized, and Proposition~\ref{prop:covol} also rests on the numerical identification above. A formal proof that $\rho$ is an isomorphism, for example by the method used for $\mathrm{m036}(-3,2)$ in~\cite{m036}, would give part~(e) of Theorem~\ref{thm:B} for $\Pi$ itself, without Borel's formula or SnapPy.
+
+\begin{thebibliography}{99}
+
+\bibitem{bowditch}
+B.~H.~Bowditch, \emph{A variation on the unique product property}, J.~London Math.\ Soc.\ (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{brw}
+S.~Boyer, D.~Rolfsen, and B.~Wiest, \emph{Orderable $3$-manifold groups}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{55} (2005), no.~1, 243--288.
+
+\bibitem{snappy}
+M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks, \emph{SnapPy, a computer program for studying the geometry and topology of $3$-manifolds}, \url{https://snappy.computop.org}.
+
+\bibitem{dunfield-gt}
+N.~M.~Dunfield, \emph{Floer homology, group orderability, and taut foliations of hyperbolic $3$-manifolds}, Geom.\ Topol.\ \textbf{24} (2020), no.~4, 2075--2125, \arx{1904.04628}.
+
+\bibitem{gardam-ventotene}
+G.~Gardam, \emph{Diffuse groups}, lecture slides, Ventotene International Workshops, September~6, 2021, \url{https://people.math.ethz.ch/~iozzi/ventotene2021/Gardam.pdf}.
+
+\bibitem{hw}
+C.~D.~Hodgson and J.~R.~Weeks, \emph{Symmetries, isometries and length spectra of closed hyperbolic three-manifolds}, Experiment.\ Math.\ \textbf{3} (1994), no.~4, 261--274.
+
+\bibitem{kr}
+S.~Kionke and J.~Raimbault (with an appendix by N.~M.~Dunfield), \emph{On geometric aspects of diffuse groups}, Doc.\ Math.\ \textbf{21} (2016), 873--915, \arx{1411.6449}.
+
+\bibitem{lwm}
+P.~Linnell and D.~Witte Morris, \emph{Amenable groups with a locally invariant order are locally indicable}, Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478.
+
+\bibitem{mr}
+C.~Maclachlan and A.~W.~Reid, \emph{The Arithmetic of Hyperbolic $3$-Manifolds}, Graduate Texts in Mathematics, vol.~219, Springer, New York, 2003.
+
+\bibitem{ng2025}
+A.~Ng, \emph{Virtual first Betti number of GGS groups}, preprint, 2025, \arx{2505.23269}.
+
+\bibitem{m036}
+M.~Watson, \emph{A non-diffuse group with unique products}, companion manuscript and Lean~4 formalization, \url{https://github.com/mkwatson/unique-products}, 2026.
+
+\bibitem{upmech}
+M.~Watson, \emph{Certification depth: a hierarchy between diffuse and unique products}, companion manuscript (\texttt{Depth.pdf}), \url{https://github.com/mkwatson/unique-products}, 2026.
+
+\end{thebibliography}
+
+\end{document}
