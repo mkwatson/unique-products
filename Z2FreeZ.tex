@@ -1,0 +1,378 @@
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Flag}{\operatorname{Flag}}
+
+\title[Embeddings of $\Z^2 * \Z$ into $\SL_3(\Z)$]{On embeddings of \texorpdfstring{$\Z^2 * \Z$}{Z2 * Z} into \texorpdfstring{$\SL_3(\Z)$}{SL3(Z)}}
+\author{Mark Watson}
+
+\begin{document}
+
+\begin{abstract}
+Whether $\SL_3(\Z)$ contains a subgroup isomorphic to $\Z^2 * \Z$ is an open question of Kapovich. We organize the known results and obstructions around a sharp algebraic dichotomy: every subgroup $\Delta \le \SL_3(\Z)$ isomorphic to $\Z^2$ is either purely unipotent or lies in a totally real cubic torus with no singular semisimple elements. Inverting a single prime destroys this rigidity, as shown by an explicit three-matrix embedding $\Z^2 * \Z \hookrightarrow \SL_3(\Z[1/2])$ proved by $2$-adic projective ping-pong. Over $\Q$, we prove unconditionally that no unipotent $\Z^2$ in $\SL_3(\Q)$ can be a free factor of a $\Z^2 * \Z$ subgroup; returning to $\SL_3(\Z)$, we eliminate all proper $\Q$-algebraic ambient subgroups, record a transvection obstruction for cubic unit groups, and explain why ping-pong fails at every place of $\Q$, the real place being due to Dey and Hurtado.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+At the 2011 Durham symposium on the geometry and arithmetic of lattices, M.~Kapovich posed the following question, recorded in \cite[Problem~3.3]{KDK23}.
+
+\begin{question}[Kapovich]\label{q:kapovich}
+Does $\SL_3(\Z)$ contain a subgroup isomorphic to the free product $\Z^2 * \Z$?
+\end{question}
+
+Question~\ref{q:kapovich} remains open, although nearby groups do contain $\Z^2 * \Z$. Soifer \cite[Main Theorem]{Soi12} constructed discrete embeddings of $\Z^2 * F_m$ into $\SL_3(\R)$ and into $\SL_3(\Z[1/p])$ for every integer $p \ge 2$. Over a nonarchimedean local field $k$, Douba, Kubrak, and Tsouvalas \cite[Theorem~1 and Corollary~3]{DKT25} proved that every lattice in $\SL_3(k)$, including $\SL_3(\F_q[t])$, contains an undistorted subgroup isomorphic to $\Z^2 * \Z$.
+
+Why does $\SL_3(\Z)$ resist every one of these mechanisms? The organizing observation of this note is a sharp algebraic dichotomy for the abelian factor: every subgroup $\Delta \le \SL_3(\Z)$ isomorphic to $\Z^2$ is either purely unipotent, or every nontrivial element of $\Delta$ has an irreducible cubic characteristic polynomial over $\Q$ with three distinct real eigenvalues of pairwise distinct absolute values (Theorem~\ref{thm:dichotomy}). Thus $\Delta$ is either unipotent or a regular lattice in a totally real cubic torus; mixed subgroups, non-real eigenvalues, and singular semisimple elements cannot occur in $\SL_3(\Z)$.
+
+Each side of this dichotomy meets its own obstruction or contrast. On the unipotent side, Douba and Tsouvalas \cite[Theorems~1.2 and~1.3]{DT23}, building on Oh \cite{Oh98,Oh99}, showed that no discrete Zariski-dense subgroup of $\SL_3(\R)$ isomorphic to $\Z^2 * \Z$ can be regular, ruling out discrete Zariski-dense embeddings whose $\Z^2$-factor is a lattice in a minimal horospherical subgroup. In Section~\ref{sec:alg} we prove an unconditional rational obstruction (Theorem~\ref{thm:unip}): no homomorphism $\Z^2 * \Z \to \SL_3(\Q)$ with unipotent $\Z^2$-factor is injective. The proof needs neither discreteness nor Zariski density; it classifies two-dimensional commuting nilpotent subalgebras of $M_3(\Q)$ and exhibits explicit short commutator relations in the kernel.
+
+On the semisimple side, inverting a single prime breaks this rigidity: Section~\ref{sec:witness} gives three explicit matrices in $\SL_3(\Z[1/2])$ generating a copy of $\Z^2 * \Z$ by elementary $2$-adic projective ping-pong in $\PP^2(\Q)$ (Theorem~\ref{thm:witness}). Over $\Z$, however, Section~\ref{sec:alg} rules out every proper $\Q$-algebraic ambient subgroup (Theorems~\ref{thm:so} and~\ref{thm:structure}) and exhibits a rank-one unipotent pairing constraint on the cubic unit group of $\Q(2\cos(2\pi/7))$ (Example~\ref{ex:cubic7}). Section~\ref{sec:barriers} then shows why ping-pong fails at every place of $\Q$: $p$-adic compactness of $\SL_3(\Z_p)$ prevents $p$-adic wandering open sets (Theorem~\ref{thm:padic}), while at the real place Dey and Hurtado \cite[Theorem~1.4, Proposition~5.7, and Lemma~5.8]{DH24} showed that density of root-ratio logarithms prevents real projective ping-pong (Theorem~\ref{thm:real}). Finally, property~(T) forces any copy to have infinite index (Corollary~\ref{cor:thin}).
+
+\section{The algebraic dichotomy for \texorpdfstring{$\Z^2$}{Z2} in \texorpdfstring{$\SL_3(\Z)$}{SL3(Z)}}\label{sec:dichotomy}
+
+Both the rank-one barrier in $\GL_2(\Z)$ and the spectral dichotomy in $\SL_3(\Z)$ rest on a single elementary pigeonhole observation.
+
+\begin{lemma}\label{lem:pigeonhole}
+For every additive homomorphism $f : \Z^2 \to \R$, the set $\{p \in \Z^2 : |f(p)| \le 1\}$ is infinite.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $T = \{p \in \Z^2 : |f(p)| \le 1\}$ is finite of cardinality $M$. Set $B = \lceil |f(1,0)| + |f(0,1)| \rceil + 1$ and $N = (M + 1)(2B + 1)$. For each $p \in \{0,\dots,N\}^2$, we have $|f(p)| \le N B$, so $\lfloor f(p) \rfloor$ lies in the integer interval $[-NB - 1, NB]$, which contains $2NB + 2$ integers. Since $(N+1)^2 > (2NB + 2)M$, some integer value is attained by $\lfloor f(p) \rfloor$ at least $M + 1$ times. Picking $M + 1$ distinct points $p_0, \dots, p_M$ in that fiber, the differences $p_i - p_0$ ($0 \le i \le M$) give $M + 1$ distinct elements of $T$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:gl2}
+The group $\GL_2(\Z)$ contains no subgroup isomorphic to $\Z^2$.
+\end{proposition}
+
+This is well known; we include a proof because the same argument drives Theorem~\ref{thm:dichotomy}.
+
+\begin{proof}
+Suppose $\Delta \le \GL_2(\Z)$ is isomorphic to $\Z^2$. Since $\det(g^2) = 1$ for all $g \in \GL_2(\Z)$ and squaring is injective on $\Z^2$, replacing $\Delta$ by $\{g^2 : g \in \Delta\}$ reduces to $\Delta \le \SL_2(\Z)$. By Cayley--Hamilton, any $g \in \SL_2(\Z)$ with $|\tr(g)| \le 1$ satisfies $g^{12} = I$, so every nontrivial $\gamma \in \Delta$ has $|\tr(\gamma)| \ge 2$.
+
+If some nontrivial $\gamma \in \Delta$ has $|\tr(\gamma)| = 2$, replace $\gamma$ by $-\gamma$ if needed so that $\tr(\gamma) = 2$ and $N = \gamma - I \ne 0$ satisfies $N^2 = 0$. Every matrix in $\SL_2(\Z)$ commuting with $\gamma$ has the form $\pm I + t N$ with $t \in \Q$. Since $N$ has integer entries, the denominator of $t$ divides the nonzero entries of $N$, so $\gamma' \mapsto t$ has kernel of order at most $2$ and discrete cyclic image in $\Q$, contradicting $\Delta \cong \Z^2$.
+
+Otherwise every nontrivial $\gamma \in \Delta$ satisfies $|\tr(\gamma)| \ge 3$, hence has two distinct real eigenvalues $\lambda(\gamma), \lambda(\gamma)^{-1}$ with $|\lambda(\gamma)| > 1$. Because $\Delta$ is abelian, its elements diagonalize simultaneously over $\R$, giving an injective character $\lambda : \Delta \to \R^\times$ (as $\lambda(\gamma) = 1$ implies $\tr(\gamma) = 2$ and $\gamma = I$). Put $f(\gamma) = \log|\lambda(\gamma)|$. Whenever $|f(\gamma)| \le 1$, we have $|\tr(\gamma)| = |\lambda(\gamma) + \lambda(\gamma)^{-1}| \le e + e^{-1} < 4$. Each integer trace $t \in [-3,3]$ determines at most two roots of $X^2 - t X + 1 = 0$, hence at most two values of $\lambda(\gamma)$, so $\{\gamma \in \Delta : |f(\gamma)| \le 1\}$ is finite, contradicting Lemma~\ref{lem:pigeonhole}.
+\end{proof}
+
+For $M \in \SL_3(\Z)$, the characteristic polynomial over $\Q$ is $p_M(X) = X^3 - t X^2 + s X - 1$, where $t = \tr(M)$ and $s = \tr(M^{-1})$ is the sum of the principal $2 \times 2$ minors of $M$. Its cubic discriminant $\disc(M) = t^2 s^2 - 4 s^3 - 4 t^3 + 18 t s - 27 \in \Z$ is strictly positive if and only if $p_M$ has three distinct real roots.
+
+\begin{theorem}[Algebraic dichotomy for $\Z^2 \le \SL_3(\Z)$]\label{thm:dichotomy}
+Let $\Delta \le \SL_3(\Z)$ be a subgroup isomorphic to $\Z^2$. Then one of the following holds:
+\begin{enumerate}
+\item every $\gamma \in \Delta$ is unipotent, that is, $(\gamma - I)^3 = 0$; or
+\item for every $\gamma \in \Delta \setminus \{I\}$, the characteristic polynomial $p_\gamma(X) \in \Q[X]$ is irreducible over $\Q$, $\disc(\gamma) > 0$, and no two distinct real eigenvalues of $\gamma$ have equal absolute value.
+\end{enumerate}
+\end{theorem}
+
+The absence of singular semisimple elements in $\SL_3(\Z)$ is standard and is used in \cite[Remark~5.2]{DH24}. The proof below deduces the complete dichotomy directly from Lemma~\ref{lem:pigeonhole} and Proposition~\ref{prop:gl2}.
+
+\begin{proof}
+We first show that no $\delta \in \Delta$ can have a simple rational root of $p_\delta$. Suppose $p_\delta(X) = (X - r) q(X)$ over $\Q$ with $q(r) \ne 0$. Set $P_1 = q(r)^{-1} q(\delta)$ and $P_2 = I - P_1$. By Cayley--Hamilton, $(\delta - rI) P_1 = 0$ and $q(\delta) P_2 = 0$, giving a direct sum $\Q^3 = V_1 \oplus V_2$ where $V_1 = \ker(\delta - rI)$ is one-dimensional and $V_2 = \ker q(\delta)$ is two-dimensional. Because $\Delta$ is abelian, every $\gamma \in \Delta$ preserves both $V_1$ and $V_2$. Thus $\Lambda_2 = V_2 \cap \Z^3$ is a saturated rank-$2$ sublattice of $\Z^3$ preserved by $\Delta$, yielding a homomorphism $\rho : \Delta \to \GL(\Lambda_2) \cong \GL_2(\Z)$. By Proposition~\ref{prop:gl2}, some nontrivial $\eta \in \Delta$ lies in $\ker \rho$. Then $\eta$ fixes $V_2$ pointwise; since $\det(\eta) = 1$, $\eta$ also fixes $V_1$ pointwise, forcing $\eta = I$, a contradiction.
+
+Next, suppose $\gamma \in \Delta$ has reducible characteristic polynomial $p_\gamma(X)$ over $\Q$. Then $p_\gamma$ has a rational root $r$. Because $p_\gamma$ is monic in $\Z[X]$ with constant term $-1$, we have $r \in \{1, -1\}$. By the previous paragraph, $r$ cannot be a simple root, so $(X - r)^2$ divides $p_\gamma(X)$. Since the product of the three roots is $\det(\gamma) = 1$, the third root is $r^{-2} = 1$. If $r = -1$, then $1$ would be a simple rational root of $p_\gamma$, which is impossible. Thus $r = 1$ and $p_\gamma(X) = (X - 1)^3$, so $(\gamma - I)^3 = 0$ by Cayley--Hamilton.
+
+Now assume some nontrivial $\delta \in \Delta$ has reducible characteristic polynomial. By the preceding step, $N = \delta - I$ satisfies $N^3 = 0$ and $N \ne 0$, so $W = \ker(N) \subset \Q^3$ is a proper nonzero $\Delta$-invariant subspace. If $\dim W = 1$, then $W$ is a rational eigenline for every $\gamma \in \Delta$; if $\dim W = 2$, then $W^\perp$ (spanned by the cross product of a rational basis of $W$) is a rational eigenline for every $\gamma^\top$. In either case, every $\gamma \in \Delta$ has a rational eigenvalue, hence reducible $p_\gamma$, and is therefore unipotent. This gives~(1).
+
+Assume instead that $p_\gamma$ is irreducible over $\Q$ for every $\gamma \in \Delta \setminus \{I\}$. Fix $\gamma \in \Delta \setminus \{I\}$. Because $p_\gamma$ is irreducible over $\Q$, it has three distinct complex roots, so $\disc(\gamma) \ne 0$. Suppose for contradiction that $\disc(\gamma) < 0$. Then $p_\gamma$ has one real root $r_1$ and a complex conjugate pair $\beta, \bar{\beta}$ with $\operatorname{Im}(\beta) \ne 0$, giving one-dimensional eigenspaces $\C v_1$, $\C v_2$, and $\C \bar{v}_2$ with $v_1 \in \R^3$. Every $\eta \in \Delta$ commutes with $\gamma$, so it preserves these three lines and acts on them by eigenvalues $\rho_1(\eta) \in \R^\times$, $\rho_2(\eta) \in \C^\times$, and $\overline{\rho_2(\eta)}$ with $\rho_1(\eta) |\rho_2(\eta)|^2 = 1$. The homomorphism $\rho_1 : \Delta \to \R^\times$ is injective, for $\rho_1(\eta) = 1$ with $\eta \ne I$ would make $1$ a root of $p_\eta$, contradicting irreducibility. Set $f(\eta) = \log|\rho_1(\eta)|$. Whenever $|f(\eta)| \le 1$, we have $e^{-1} \le |\rho_1(\eta)| \le e < 3$, hence $|\rho_2(\eta)|^2 = |\rho_1(\eta)|^{-1} \le e < 3$ and $|\rho_2(\eta)| \le 2$. Vieta's formulas yield
+\[
+|\tr(\eta)| = |\rho_1(\eta) + 2\operatorname{Re}\rho_2(\eta)| \le 7, \qquad
+|\tr(\eta^{-1})| = |2\rho_1(\eta)\operatorname{Re}\rho_2(\eta) + |\rho_2(\eta)|^2| \le 7.
+\]
+Only finitely many integer pairs $(\tr(\eta), \tr(\eta^{-1}))$ satisfy these bounds, and each cubic $X^3 - t X^2 + s X - 1$ has at most three roots. By injectivity of $\rho_1$, the set $\{\eta \in \Delta : |f(\eta)| \le 1\}$ is finite, contradicting Lemma~\ref{lem:pigeonhole}. Hence $\disc(\gamma) > 0$, so all three eigenvalues of $\gamma$ are distinct and real.
+
+Finally, if $\mu_1, \mu_2 \in \R$ are distinct roots of $p_\gamma$ with $|\mu_1| = |\mu_2|$, then $\mu_2 = -\mu_1 \ne 0$. Adding and subtracting $p_\gamma(\mu_1) = 0$ and $p_\gamma(-\mu_1) = 0$ gives $t \mu_1^2 = -1$ and $s = -\mu_1^2$, so $t s = 1$. Then $p_\gamma(t) = t^3 - t^3 + s t - 1 = 0$, giving a rational root $t \in \Z$ of $p_\gamma$ and contradicting irreducibility. This proves~(2).
+\end{proof}
+
+\section{A positive contrast in \texorpdfstring{$\SL_3(\Z[1/2])$}{SL3(Z[1/2])} by \texorpdfstring{$2$}{2}-adic ping-pong}\label{sec:witness}
+
+Inverting a single prime breaks the rigidity of Theorem~\ref{thm:dichotomy}: $\SL_3(\Z[1/2])$ admits diagonal $\Z^2$ subgroups that are unbounded in $\SL_3(\Q_2)$, and projective ping-pong in $\PP^2(\Q_2)$ succeeds immediately. Existence of discrete embeddings $\Z^2 * F_m \hookrightarrow \SL_3(\Z[1/p])$ is due to Soifer \cite[Main Theorem]{Soi12}, and the general nonarchimedean projective ping-pong framework in $\PP^2(k)$ is due to Douba, Kubrak, and Tsouvalas \cite[Theorem~1 and Proposition~5]{DKT25}. We record an explicit three-matrix witness in $\SL_3(\Z[1/2])$ with a self-contained $2$-local proof.
+
+Set
+\[
+A = \diag(4, \tfrac{1}{2}, \tfrac{1}{2}), \qquad
+B = \diag(\tfrac{1}{2}, 4, \tfrac{1}{2}), \qquad
+G = \frac{1}{16}\begin{pmatrix}
+-14 & 15 & 3 \\
+-126 & 79 & 51 \\
+-30 & 15 & 19
+\end{pmatrix}
+\]
+in $\SL_3(\Z[1/2])$. Note that $G = P \diag(\tfrac{1}{4}, 1, 4) P^{-1}$, where
+\[
+P = \begin{pmatrix} 1 & 1 & 1 \\ 1 & 2 & 5 \\ 1 & 0 & 1 \end{pmatrix}, \qquad
+Q = 4 P^{-1} = \begin{pmatrix} 2 & -1 & 3 \\ 4 & 0 & -4 \\ -2 & 1 & 1 \end{pmatrix}.
+\]
+
+\begin{theorem}\label{thm:witness}
+The matrices $A$ and $B$ commute, and the homomorphism $\Phi : \Z^2 * \Z \to \SL_3(\Z[1/2])$ sending the standard generators of $\Z^2$ to $A, B$ and the generator of $\Z$ to $G$ is injective. In particular, $\Z^2 * \Z$ embeds as a subgroup of $\SL_3(\Z[1/2])$, $\SL_3(\Q)$, and $\SL_3(\R)$.
+\end{theorem}
+
+\begin{proof}
+Let $\Z_{(2)} = \{a/b \in \Q : b \text{ odd}\}$ be the localization of $\Z$ at $2$, with unit group $\Z_{(2)}^\times = \{a/b : a, b \text{ odd}\}$. Define two scale-invariant subsets of $\Q^3 \setminus \{0\}$ by
+\begin{align*}
+X_B &= \bigl\{v \in \Q^3 : v_2 \ne 0,\; v_0/v_2 \in 1 + 4\Z_{(2)},\; v_1/v_2 \in 1 + 4\Z_{(2)}\bigr\}, \\
+X_A &= \bigl\{v \in \Q^3 : c = Qv \text{ satisfies } c_0 \ne 0,\; c_2 \ne 0,\; c_2/c_0 \in \Z_{(2)}^\times,\; c_1/c_0 \in \Z_{(2)}\bigr\}.
+\end{align*}
+Geometrically, $X_B$ is a $2$-adic box around $[1:1:1] \in \PP^2(\Q)$ containing both the $2$-adic attracting point $Pe_0 = [1:1:1]$ and the $2$-adic repelling point $Pe_2 = [1:5:1]$ of $G$ (since $5 \equiv 1 \pmod 4$), while $X_A$ avoids the $2$-adic neighborhoods of the two invariant eigenlines of $G$ opposite to $Pe_0$ and $Pe_2$.
+
+First, $X_A$ and $X_B$ are disjoint. Indeed, if $v \in X_B$, write $v_0 = (1 + 4\alpha)v_2$ and $v_1 = (1 + 4\beta)v_2$ with $\alpha, \beta \in \Z_{(2)}$. Direct calculation gives
+\[
+\frac{(Qv)_0}{4 v_2} = 1 + 2\alpha - \beta, \qquad
+\frac{(Qv)_2}{4 v_2} = \beta - 2\alpha.
+\]
+These two elements of $\Z_{(2)}$ sum to $1$, so modulo $2\Z_{(2)}$ one is $0$ and the other is $1$; hence their ratio $(Qv)_2/(Qv)_0$ cannot belong to $\Z_{(2)}^\times$, so $v \notin X_A$.
+
+Second, $A^m B^n(X_B) \subset X_A$ for every $(m,n) \in \Z^2 \setminus \{(0,0)\}$. Let $v \in X_B$ with $x_0 = v_0/v_2 = 1 + 4\alpha$ and $y_0 = v_1/v_2 = 1 + 4\beta$. Up to the nonzero scalar $2^{-(m+n)} v_2$, the vector $A^m B^n v$ equals $w = (2^{3m} x_0, 2^{3n} y_0, 1)^\top$, whose $Q$-coordinates are
+\[
+c_0 = 2^{3m+1} x_0 - 2^{3n} y_0 + 3, \quad
+c_1 = 2^{3m+2} x_0 - 4, \quad
+c_2 = -2^{3m+1} x_0 + 2^{3n} y_0 + 1.
+\]
+Because $3m + 1 \equiv 1 \pmod 3$ while $3n \equiv 0 \pmod 3$, the exponent $3m + 1$ never equals $3n$ or $0$. If $3m+1 < \min(0, 3n)$, scaling $c$ by $2^{-(3m+1)}$ yields $c_0' \equiv c_2' \equiv 1 \pmod{2\Z_{(2)}}$ and $c_1' \in 2\Z_{(2)}$. If $3n < \min(0, 3m+1)$, scaling $c$ by $2^{-3n}$ gives $c_0' \equiv c_2' \equiv 1 \pmod{2\Z_{(2)}}$ and $c_1' \in 2\Z_{(2)}$. If $0 < \min(3m+1, 3n)$, then $c_0 \equiv c_2 \equiv 1 \pmod{2\Z_{(2)}}$ and $c_1 \in 4\Z_{(2)}$. Otherwise $n = 0$ and $m \ge 1$ (since $(m,n) \ne (0,0)$), so $2^{3m+1} \in 16\Z$, $3 - y_0 = 2 - 4\beta$, and $y_0 + 1 = 2 + 4\beta$; scaling $c$ by $1/2$ gives $c_0/2 \equiv c_2/2 \equiv 1 \pmod{2\Z_{(2)}}$ and $c_1/2 \in 2\Z_{(2)}$. In every case $c_2/c_0 \in \Z_{(2)}^\times$ and $c_1/c_0 \in \Z_{(2)}$, so $A^m B^n v \in X_A$.
+
+Third, $G^k(X_A) \subset X_B$ for every $k \in \Z \setminus \{0\}$. For $v \in X_A$ with $c = Qv$, we have $4 G^k v = w \coloneqq P \diag(4^{-k}, 1, 4^k) c$, whose entries are
+\[
+w_0 = 4^{-k} c_0 + c_1 + 4^k c_2, \quad
+w_1 = 4^{-k} c_0 + 2 c_1 + 5 \cdot 4^k c_2, \quad
+w_2 = 4^{-k} c_0 + 4^k c_2.
+\]
+If $k < 0$, write $k = -(r + 1)$ with $r \ge 0$ and divide by $s = 4^k c_2$. Since $c_0/c_2 \in \Z_{(2)}^\times$, $c_1/c_2 \in \Z_{(2)}$, $4^{-k}/4^k = 16 \cdot 4^{2r} \in 4\Z_{(2)}$, and $1/4^k = 4 \cdot 4^r \in 4\Z_{(2)}$, each of $w_0/s$, $w_1/s$ (using $5 \equiv 1 \pmod 4$), and $w_2/s$ lies in $1 + 4\Z_{(2)}$. Because $1 + 4\Z_{(2)}$ is closed under division, $w_0/w_2$ and $w_1/w_2$ lie in $1 + 4\Z_{(2)}$, so $G^k v \in X_B$. If $k > 0$, dividing by $s = 4^{-k} c_0$ similarly places $w_0/s$, $w_1/s$, and $w_2/s$ in $1 + 4\Z_{(2)}$, so again $G^k v \in X_B$.
+
+Since $e_0 + e_1 + e_2 \in X_B$ and $A(e_0 + e_1 + e_2) \in X_A$, both sets are nonempty. By the ping-pong lemma, every nontrivial reduced word in $\Z^2 * \Z$ acts nontrivially on $X_A \cup X_B$, so $\Phi$ is injective. The embeddings into $\SL_3(\Q)$ and $\SL_3(\R)$ follow from $\Z[1/2] \hookrightarrow \Q \hookrightarrow \R$.
+\end{proof}
+
+\section{Algebraic obstructions in \texorpdfstring{$\SL_3(\Q)$}{SL3(Q)} and \texorpdfstring{$\SL_3(\Z)$}{SL3(Z)}}\label{sec:alg}
+
+Returning to $\SL_3(\Z)$, we eliminate the unipotent branch unconditionally over $\Q$ and rule out all proper $\Q$-algebraic ambient subgroups.
+
+\subsection{The universal unipotent obstruction over \texorpdfstring{$\SL_3(\Q)$}{SL3(Q)}}
+
+In the discrete Zariski-dense setting over $\R$, Douba and Tsouvalas \cite[Theorems~1.2 and~1.3]{DT23} proved that a representation $\Z^2 \to \SL_3(\R)$ is regular if and only if its image is a lattice in a minimal horospherical subgroup, and combined this with Oh's arithmeticity theorem (\cite[Main Theorem]{Oh98} and \cite[Propositions~3.6 and~4.1]{Oh99}) to deduce that $\SL_3(\R)$ contains no regular subgroup isomorphic to $\Z^2 * \Z$. Over $\Q$, the unipotent obstruction holds unconditionally, without discreteness, integrality, or Zariski density, via short universal commutator relations.
+
+\begin{theorem}\label{thm:unip}
+No homomorphism $\varphi : \Z^2 * \Z \to \SL_3(\Q)$ whose $\Z^2$-factor consists of unipotent matrices is injective.
+\end{theorem}
+
+The proof relies on an elementary commutator identity for square-zero perturbations and on the classification of two-dimensional commuting nilpotent subalgebras of $M_3(\Q)$.
+
+\begin{lemma}\label{lem:doublecomm}
+Let $X, Y \in \SL_3(\Q)$ satisfy $(X - I)^2 = (Y - I)^2 = 0$. If $(X - I)(Y - I) = 0$ or $(Y - I)(X - I) = 0$, then $[X, [X, Y]] = I$.
+\end{lemma}
+
+\begin{proof}
+Write $X = I + A$ and $Y = I + B$ with $A^2 = B^2 = 0$, so $X^{-1} = I - A$ and $Y^{-1} = I - B$. If $A B = 0$, direct expansion gives $[X, Y] = (I + A + B)(I - A - B) = I - B A$, which commutes with $I + A$ because $A(B A) = 0 = (B A) A$. If $B A = 0$, then $[X, Y] = I + A B$, which again commutes with $I + A$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unip}]
+Suppose for contradiction that $\varphi : \Z^2 * \Z \to \SL_3(\Q)$ is injective and that every $U = \varphi(u)$ ($u \in \Z^2$) satisfies $(U - I)^3 = 0$. The truncated matrix logarithm $\log(U) = (U - I) - \frac{1}{2}(U - I)^2$ and exponential $\exp(X) = I + X + \frac{1}{2}X^2$ are mutual inverses between unipotent and nilpotent matrices in $M_3(\Q)$ and convert commuting multiplication into addition. Let $X_1 = \log \varphi(1,0)$ and $X_2 = \log \varphi(0,1)$. Then $X_1^3 = X_2^3 = 0$, $X_1 X_2 = X_2 X_1$, and $\log \varphi(m,n) = m X_1 + n X_2$ for all $(m,n) \in \Z^2$. Clearing denominators shows that $X_1$ and $X_2$ are linearly independent over $\Q$, for if $a X_1 + b X_2 = 0$ with $(a,b) \in \Q^2 \setminus \{(0,0)\}$, multiplying by a common denominator gives a nontrivial $(m,n) \in \Z^2$ with $\varphi(m,n) = I$.
+
+The two-dimensional commuting nilpotent subalgebra $\mathfrak{n} = \Q X_1 + \Q X_2 \subset M_3(\Q)$ falls into three types. If $X_1^2 = X_2^2 = 0$, then $X_1$ and $X_2$ are nonzero rank-one nilpotent matrices $u_i \otimes \alpha_i$ with $\alpha_i(u_i) = 0$. Since $X_1 X_2 = X_2 X_1 = 0$ (otherwise $\alpha_1(u_2)\alpha_2(u_1) \ne 0$ would give $X_1 X_2$ nonzero trace, impossible for a nilpotent matrix), either $\Q u_1 = \Q u_2$ (Type~a: common one-dimensional image $\Q u_0$, so $X_i = u_0 \otimes \alpha_i$ with $\alpha_i(u_0) = 0$), or $\Q \alpha_1 = \Q \alpha_2$ (Type~b: common two-dimensional kernel $\ker \alpha_0$, so $X_i = u_i \otimes \alpha_0$ with $\alpha_0(u_i) = 0$). Otherwise some $X \in \{X_1, X_2\}$ has $X^2 \ne 0$, so $X$ is conjugate in $\GL_3(\Q)$ to the regular nilpotent Jordan block $J = E_{01} + E_{12}$, whose nilpotent centralizer is $\Q J + \Q J^2$ (Type~c).
+
+Let $G = \varphi(t)$ be the image of the generator $t$ of the $\Z$-factor.
+
+In Type~a, every element of $\varphi(\Z^2)$ has the form $\varphi(m,n) = I + u_0 \otimes (m\alpha_1 + n\alpha_2)$. Since $\alpha_1(G u_0)$ and $\alpha_2(G u_0)$ are rational, clearing denominators yields a nonzero pair $(m,n) \in \Z^2$ such that $\beta = m\alpha_1 + n\alpha_2$ satisfies $\beta(G u_0) = 0$. Similarly, there is a nonzero pair $(m',n') \in \Z^2$ such that $\beta' = m'\alpha_1 + n'\alpha_2$ satisfies $\beta'(G^{-1} u_0) = 0$. Setting $a = \varphi(m,n) = I + u_0 \otimes \beta$ and $b = G \varphi(m',n') G^{-1} = I + (G u_0) \otimes (\beta' \circ G^{-1})$, we have $(a - I)(b - I) = 0$ and $(b - I)(a - I) = 0$, so $[a, b] = I$. Since $[u, t v t^{-1}] \ne 1$ in $\Z^2 * \Z$ for all nontrivial $u, v \in \Z^2$, this contradicts injectivity of $\varphi$.
+
+In Type~b, replacing $\varphi$ by the contragredient homomorphism $\gamma \mapsto (\varphi(\gamma)^\top)^{-1}$ exchanges $u_i \otimes \alpha_0$ with $-\alpha_0 \otimes u_i$, reducing directly to Type~a.
+
+In Type~c, after conjugating $\varphi$ in $\GL_3(\Q)$, we may assume $X_i = a_i J + b_i J^2$ ($i = 1,2$) with $(a_1, a_2) \ne (0,0)$. Since $a_1, a_2 \in \Q$, there is a nonzero pair $(p,q) \in \Z^2$ with $p a_1 + q a_2 = 0$, giving $u_1 = (p,q) \ne 0$ with $X = \varphi(u_1) = I + c_0 J^2$ ($c_0 \ne 0$). Set $B = G X G^{-1} = I + c_0 G J^2 G^{-1}$; both $X - I$ and $B - I$ square to zero.
+
+If $G_{20} = 0$ or $(G^{-1})_{20} = 0$, then $(X - I)(B - I) = 0$ or $(B - I)(X - I) = 0$ (since $J^2 = E_{02}$). Lemma~\ref{lem:doublecomm} then gives $[X, [X, B]] = I$, pulling back to the nontrivial reduced word $[u_1, [u_1, t u_1 t^{-1}]] \in \ker \varphi$, a contradiction.
+
+Suppose finally that $G_{20} \ne 0$ and $(G^{-1})_{20} \ne 0$. Let
+\[
+U = \begin{pmatrix} 1 & p_U & r_U \\ 0 & 1 & q_U \\ 0 & 0 & 1 \end{pmatrix}, \qquad
+p_U = -\frac{(G^{-1})_{21}}{(G^{-1})_{20}}, \quad
+q_U = \frac{G_{10}}{G_{20}}, \quad
+r_U = \frac{G_{00}}{G_{20}}.
+\]
+Using $(G^{-1} G)_{20} = 0$, direct computation gives $U^{-1} B U = B_0 \coloneqq I + c E_{20}$, where $c = c_0 G_{20} (G^{-1})_{20}$. Pick $(p_2, q_2) \in \{(1,0), (0,1)\}$ with $a \coloneqq p_2 a_1 + q_2 a_2 \ne 0$, and put $b = p_2 b_1 + q_2 b_2$. For any $(m,n) \in \Z^2$, the element $u_0 = m(p_2, q_2) + n(p,q)$ satisfies
+\[
+U^{-1} \varphi(u_0) U = \begin{pmatrix}
+1 & m a & m(b + a(q_U - p_U)) + \frac{1}{2} m^2 a^2 + n c_0 \\
+0 & 1 & m a \\
+0 & 0 & 1
+\end{pmatrix}.
+\]
+Setting $r_1 = (b + a(q_U - p_U))/c_0 \in \Q$ and $r_2 = (a^2/2)/c_0 \in \Q$, choose $m > 0$ divisible by the denominators of $r_1$ and $r_2$, and set $n = -(m r_1 + m^2 r_2) \in \Z$. Then $u_0 \ne 0$, $\alpha = m a \ne 0$, and $Y_0 \coloneqq U^{-1} \varphi(u_0) U = I + \alpha J$. Now put $C_0 = Y_0 B_0 Y_0^{-1}$ and $D_0 = C_0 B_0 C_0^{-1}$. Direct multiplication shows that the first row of $C_0$ and of $C_0^{-1}$ is $(1, 0, 0)$. Hence $D_0 - I = c\,\mathrm{col}_2(C_0) \otimes e_0^*$ has zero $(0,0)$-entry (since $(C_0)_{02} = 0$), which implies $(D_0 - I)(B_0 - I) = 0 = (B_0 - I)(D_0 - I)$ and therefore $D_0 B_0 = B_0 D_0$. Conjugating back by $U$, the element $D = (Y B Y^{-1}) B (Y B Y^{-1})^{-1}$ commutes with $B$, where $Y = \varphi(u_0)$ and $B = G X G^{-1}$. The corresponding commutator in $\Z^2 * \Z$ is nontrivial, contradicting injectivity of $\varphi$.
+\end{proof}
+
+Notice where $\Q$-rationality enters: clearing denominators yields exact integer solutions in $\Z^2$ to rational linear equations, removing the need for discreteness or Zariski density.
+
+\subsection{Proper \texorpdfstring{$\Q$}{Q}-algebraic subgroups and the transvection obstruction}
+
+We next rule out every nondegenerate rational orthogonal group and every rational parabolic subgroup as an ambient group in $\SL_3(\Z)$.
+
+\begin{theorem}\label{thm:so}
+For every nondegenerate symmetric matrix $Q \in M_3(\Q)$, no subgroup $\Delta \le \SL_3(\Z)$ isomorphic to $\Z^2$ satisfies $\gamma^\top Q \gamma = Q$ for all $\gamma \in \Delta$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\Delta \le \SL_3(\Z)$ is isomorphic to $\Z^2$ and preserves $Q$. For every $\gamma \in \Delta$, we have $\gamma^{-1} = Q^{-1} \gamma^\top Q$, so $\tr(\gamma^{-1}) = \tr(\gamma)$ and $p_\gamma(1) = 1 - \tr(\gamma) + \tr(\gamma^{-1}) - 1 = 0$. Hence $p_\gamma$ is reducible over $\Q$, so $\Delta$ is purely unipotent by Theorem~\ref{thm:dichotomy}.
+
+Let $X_1, X_2 \in M_3(\Q)$ be the matrix logarithms of generators of $\Delta$; as in Theorem~\ref{thm:unip}, they are linearly independent commuting nilpotent matrices over $\Q$. For $i \in \{1,2\}$ and $k \in \{\pm 1, \pm 2\}$, $\exp(k X_i) = I + k X_i + \frac{1}{2}k^2 X_i^2$ preserves $Q$. Evaluating $\exp(k X_i)^\top Q \exp(k X_i) - Q = 0$ at $k = \pm 1, \pm 2$ isolates the degree-$1$ coefficient and yields $X_i^\top Q + Q X_i = 0$. Thus every $N \in \Q X_1 + \Q X_2$ satisfies $(Q N)^\top = -(Q N)$.
+
+By the three-case classification in the proof of Theorem~\ref{thm:unip}, every two-dimensional commuting nilpotent subalgebra of $M_3(\Q)$ contains a nonzero rank-one matrix $N = u \otimes \alpha$ (in Types~a and~b, $X_1$ itself has rank~$1$; in Type~c, a rational combination yields a nonzero multiple of $J^2$). Then $Q N = (Q u) \otimes \alpha$ is nonzero (since $Q$ is nonsingular) and skew-symmetric, so $(Q u)_i \alpha_j = -(Q u)_j \alpha_i$ for all $i, j$. Taking $i = j$ gives $(Q u)_i \alpha_i = 0$; picking $i$ with $(Q u)_i \ne 0$ forces $\alpha_i = 0$, and then $(Q u)_i \alpha_j = -(Q u)_j \alpha_i = 0$ for all $j$, forcing $\alpha = 0$, a contradiction.
+\end{proof}
+
+Combining Theorems~\ref{thm:dichotomy}, \ref{thm:unip}, and~\ref{thm:so} with Lemma~\ref{lem:doublecomm} yields the following structural reduction for any hypothetical embedding of $\Z^2 * \Z$ into $\SL_3(\Z)$.
+
+\begin{theorem}\label{thm:structure}
+Let $\varphi : \Z^2 * \Z \to \SL_3(\Z)$ be an injective homomorphism, and write $\Delta = \varphi(\Z^2)$ and $g = \varphi(t)$ for the images of the two free factors. Then:
+\begin{enumerate}
+\item every nontrivial $\delta \in \Delta$ has irreducible characteristic polynomial over $\Q$, strictly positive cubic discriminant, and three real eigenvalues of pairwise distinct absolute values;
+\item $\varphi(\Z^2 * \Z)$ preserves no nonzero rational line $\Q v \subset \Q^3$, no rational plane $\ker w \subset \Q^3$, and no nondegenerate rational symmetric bilinear form $Q \in M_3(\Q)$;
+\item $g^r \delta \ne \delta g^r$ for all $\delta \in \Delta \setminus \{I\}$ and $r \in \Z \setminus \{0\}$;
+\item if $g = I + v \otimes \psi$ is a rank-one unipotent matrix (with $v, \psi \in \Q^3$ and $\psi(v) = 0$), then $\psi(\delta v) \ne 0$ for every $\delta \in \Delta \setminus \{I\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Claim~(1) follows immediately from Theorems~\ref{thm:dichotomy} and~\ref{thm:unip}. For~(2), if $\varphi(\Z^2 * \Z)$ preserved a rational line $\Q v$ (or a rational dual line $\Q w$, equivalently the plane $\ker w$), then every $\delta \in \Delta$ would have a rational eigenvalue (acting on $v$, or via $\delta^\top$ on $w$), contradicting~(1); preservation of a nondegenerate rational symmetric form is ruled out by Theorem~\ref{thm:so}. Claim~(3) is immediate from injectivity of $\varphi$.
+
+For~(4), suppose $g = I + v \otimes \psi$ with $\psi(v) = 0$, and assume $\psi(\delta v) = 0$ for some $\delta \in \Delta \setminus \{I\}$. Put $h = \delta g \delta^{-1} = I + (\delta v) \otimes (\psi \circ \delta^{-1})$. Then $(g - I)^2 = (h - I)^2 = 0$, and $\psi(\delta v) = 0$ gives $(g - I)(h - I) = 0$. By Lemma~\ref{lem:doublecomm}, $[g, [g, \delta g \delta^{-1}]] = I$, contradicting injectivity of $\varphi$ because $[t, [t, u t u^{-1}]] \ne 1$ in $\Z^2 * \Z$ whenever $u \in \Z^2 \setminus \{1\}$.
+\end{proof}
+
+\begin{example}[Cubic-unit transvection obstruction]\label{ex:cubic7}
+For the totally real cubic field $K = \Q(2\cos(2\pi/7))$, the norm-one unit group of $\mathcal{O}_K$ is realized in $\SL_3(\Z)$ by the commuting matrices $A_7$ (the companion matrix of $X^3 + X^2 - 2X - 1$) and $B_7 = -(A_7 + I)$:
+\[
+A_7 = \begin{pmatrix} 0 & 0 & 1 \\ -1 & 0 & -2 \\ 0 & -1 & -1 \end{pmatrix}, \qquad
+B_7 = \begin{pmatrix} -1 & 0 & -1 \\ 1 & -1 & 2 \\ 0 & 1 & 0 \end{pmatrix}, \qquad
+B_7^{-1} = \begin{pmatrix} -2 & -1 & -1 \\ 0 & 0 & 1 \\ 1 & 1 & 1 \end{pmatrix}.
+\]
+For every integer $k \ne 0$, let $g_k = I + k E_{01} = I + (k e_0) \otimes e_1^*$ and let $\varphi_k : \Z^2 * \Z \to \SL_3(\Z)$ send the generators of $\Z^2$ to $A_7, B_7$ and the generator of $\Z$ to $g_k$. Since $(B_7^{-1})_{10} = 0$, we have $e_1^*(B_7^{-1}(k e_0)) = 0$, so Theorem~\ref{thm:structure}(4) gives $[g_k, [g_k, B_7^{-1} g_k B_7]] = I$; hence $\varphi_k$ is never injective.
+\end{example}
+
+\section{Ping-pong and group-theoretic barriers in \texorpdfstring{$\SL_3(\Z)$}{SL3(Z)}}\label{sec:barriers}
+
+\subsection{The nonarchimedean integrality barrier}
+
+Over $\Z[1/2]$, the diagonal group $\langle A, B \rangle$ of Theorem~\ref{thm:witness} is unbounded in $\SL_3(\Q_2)$ and leaves the $2$-adic box $X_B$ disjoint from its translates. In $\SL_3(\Z)$, integrality forces $\Delta$ into the compact group $\SL_3(\Z_p)$ at every prime $p$, eliminating wandering open sets everywhere.
+
+\begin{theorem}\label{thm:padic}
+Let $p$ be a prime and let $\Delta \le \SL_3(\Z)$ be isomorphic to $\Z^2$. Then:
+\begin{enumerate}
+\item for every integer $k \ge 0$, there exists $\gamma \in \Delta \setminus \{I\}$ such that $\gamma \equiv I \pmod{p^k}$;
+\item for every nonempty $p$-adically open set $U \subset \Q_p^3$, there exist $\gamma \in \Delta \setminus \{I\}$ and $x \in U$ such that $\gamma x \in U$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), the reduction map $\Delta \to M_3(\Z / p^k \Z)$ has infinite domain and finite codomain, so two distinct elements $\gamma_1, \gamma_2 \in \Delta$ agree modulo $p^k$. Then $\gamma = \gamma_1 \gamma_2^{-1} \in \Delta \setminus \{I\}$ satisfies $\gamma - I = (\gamma_1 - \gamma_2)\gamma_2^{-1} \in p^k M_3(\Z)$.
+
+For~(2), choose $x \in U$ and $\varepsilon > 0$ such that the $\ell^\infty$ ball of $p$-adic radius $\varepsilon$ centered at $x$ lies in $U$. Put $M = \max_{0 \le j \le 2} |x_j|_p + 1$, and pick $k \ge 0$ with $3 p^{-k} M < \varepsilon$. By~(1), there is $\gamma \in \Delta \setminus \{I\}$ with all entries of $\gamma - I$ divisible by $p^k$. For each coordinate $i$,
+\[
+|(\gamma x - x)_i|_p = \Bigl|\sum_{j=0}^{2} (\gamma - I)_{ij} x_j\Bigr|_p \le 3 p^{-k} M < \varepsilon,
+\]
+so $\gamma x \in U$.
+\end{proof}
+
+\subsection{The archimedean projective ping-pong barrier}
+
+At the real place, the obstruction to projective ping-pong is due to Dey and Hurtado \cite[Proposition~5.7 and Lemma~5.8]{DH24}. They proved that any Zariski-dense subgroup $\Gamma \le \SL_3(\Z)$ containing $\Z^2$ acts minimally on the Furstenberg boundary $\Flag(\R^3)$ (\cite[Theorem~1.4]{DH24}); the engine of their proof in the semisimple case is that the root-ratio logarithms of $\Delta$ have dense image in $\R$, forcing $(\Delta \setminus \{I\})$-translates of any open neighborhood of a generic point to intersect every non-coordinate projective line. Below we state their barrier precisely and sketch the direct proof from Theorem~\ref{thm:dichotomy} and Lemma~\ref{lem:pigeonhole} that we formalized.
+
+\begin{theorem}[Dey and Hurtado {\cite[Proposition~5.7 and Lemma~5.8]{DH24}}]\label{thm:real}
+Let $\Delta \le \SL_3(\Z)$ be a non-unipotent subgroup isomorphic to $\Z^2$, simultaneously diagonalized over $\R$ by $P \in \GL_3(\R)$, so that $P^{-1} \gamma P = \diag(d_0(\gamma), d_1(\gamma), d_2(\gamma))$ for all $\gamma \in \Delta$. Then:
+\begin{enumerate}
+\item for every pair of distinct indices $i \ne j$, the set $\{\log|d_i(\gamma)/d_j(\gamma)| : \gamma \in \Delta\}$ is dense in $\R$;
+\item for every linear functional $\ell \in (\R^3)^*$ whose pullback $P^\top \ell$ has at least two nonzero coordinates (so $L = \ker \ell$ is not one of the three coordinate eigenlines of $\Delta$), every $v_0 \in L$ with all three eigenbasis coordinates $(P^{-1} v_0)_m \ne 0$, and every open cone $U \subset \R^3$ containing $v_0$ ($U$ open, $v_0 \in U$, and $t U \subset U$ for all $t > 0$), there exist $\gamma \in \Delta \setminus \{I\}$ and $w \in L \setminus \{0\}$ such that $\gamma w \in U$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By Theorem~\ref{thm:dichotomy}, every nontrivial $\gamma \in \Delta$ has irreducible rational characteristic polynomial and three real eigenvalues of pairwise distinct absolute values. Thus, for $i \ne j$, the homomorphism $f_{ij} : \Delta \to \R$ given by $f_{ij}(\gamma) = \log|d_i(\gamma)/d_j(\gamma)|$ is injective. Any injective homomorphism $\Z^2 \to \R$ has dense image, because a non-dense additive subgroup of $\R$ is discrete cyclic and cannot contain a copy of $\Z^2$. This gives~(1).
+
+For~(2), pass to eigenbasis coordinates $x_0 = P^{-1} v_0$ and $c = P^\top \ell$, and set $V = P^{-1} U$. Pick $\varepsilon > 0$ so that the $\ell^\infty$ ball of radius $\varepsilon$ around $x_0$ lies in $V$. Passing to squares $\gamma = \eta^2$ ($\eta \in \Delta$) makes all $d_m(\gamma) > 0$ and doubles each root-ratio logarithm. Choose distinct $i, j$ with $c_i, c_j \ne 0$, and let $k$ be the third index. Given $\gamma = \eta^2 \in \Delta \setminus \{I\}$ and $z \in V \setminus \{0\}$, setting $y_m = z_m / d_m(\gamma)$ and $w = P y$ yields $\gamma w = P z \in U$, and $w \in L$ holds if and only if
+\[
+c_i z_i + c_j z_j \frac{d_i(\gamma)}{d_j(\gamma)} + c_k z_k \frac{d_i(\gamma)}{d_k(\gamma)} = 0.
+\]
+If $c_k = 0$, then $c_i x_{0,i} + c_j x_{0,j} = 0$. By~(1) we choose $\eta \in \Delta$ with $0 < 2 f_{ij}(\eta) < \log(1 + \varepsilon/(2|x_{0,i}|))$; then $R = d_i(\eta^2)/d_j(\eta^2) > 1$ (so $\eta^2 \ne I$), and perturbing only $z_i = x_{0,i} R$ keeps $z \in V$ and solves the linear equation.
+
+If $c_k \ne 0$, set $A = -(c_j x_{0,j})/c_i$ and $B = -(c_k x_{0,k})/c_i$, so $A + B = x_{0,i} \ne 0$. Swapping $j$ and $k$ if needed, assume $x_{0,i}/A > 0$. Consider $\Phi : \Z^2 \to \R^2$ given on $\Z^2 \cong \Delta$ by $\Phi(p) = (2 f_{ij}(p), 2 f_{ik}(p)) = (u(p), v(p))$. Its determinant $D = u(1,0)v(0,1) - u(0,1)v(1,0)$ is nonzero: if $D = 0$, then $v(p)$ would be a scalar multiple of $u(p)$, so whenever $|f_{ij}(p)| \le 1$, all three $|\log|d_m(\gamma)||$ (whose sum is $0$) would be bounded, confining $(\tr(\gamma), \tr(\gamma^{-1}))$ to a finite box and forcing $\{p \in \Z^2 : |f_{ij}(p)| \le 1\}$ to be finite by injectivity of $\gamma \mapsto d_0(\gamma)$, contradicting Lemma~\ref{lem:pigeonhole}.
+
+Since $u(\Z^2)$ is dense in $\R$ and $D \ne 0$, we can simultaneously approximate any target $u^* \in \R$ by $u(p)$ and drive $v(p) \to -\infty$: pick $p_0 \in \Z^2$ with $|u(p_0) - u^*| < \delta/2$, choose $m \in \mathbb{N}$ large, and pick $q = (a,b) \in \Z^2$ with $0 < u(q) < \min(\delta/(2m), |u(1,0)|)$ (forcing $b \ne 0$); then $p_0 \pm m q$ keeps $|u(p) - u^*| < \delta$ while shifting $v(p)$ by $\pm m (D / u(1,0)) b$, which can be made arbitrarily negative. Taking $u^* = \log(x_{0,i}/A)$ produces $\eta \in \Delta$ with $R_j = d_i(\eta^2)/d_j(\eta^2)$ so close to $x_{0,i}/A$ and $R_k = d_i(\eta^2)/d_k(\eta^2)$ so small (and $< 1$, ensuring $\eta^2 \ne I$) that $|A R_j + B R_k - x_{0,i}| < \varepsilon$. Perturbing only $z_i = A R_j + B R_k$ puts $z \in V$ and yields $w = P y \in L \setminus \{0\}$ with $\eta^2 w \in U$.
+\end{proof}
+
+\subsection{Diffuseness, unique products, and thinness}
+
+Finally, a copy of $\Z^2 * \Z$ cannot have finite index.
+
+\begin{corollary}\label{cor:thin}
+Every subgroup of $\SL_3(\Z)$ isomorphic to $\Z^2 * \Z$ has infinite index.
+\end{corollary}
+
+\begin{proof}
+By Kazhdan's property~(T)~\cite{Kaz67}, every finite-index subgroup of $\SL_3(\Z)$ has finite abelianization, whereas $\Z^2 * \Z$ surjects onto $\Z$.
+\end{proof}
+
+Group-theoretic properties of the unique product type give no further obstruction: $\Z^2 * \Z$ is a free product of left-orderable groups, hence left-orderable~\cite{Vin49}, hence diffuse and with unique products.
+
+\section{Concluding remarks and formalization}\label{sec:concl}
+
+Together, Theorems~\ref{thm:structure}, \ref{thm:padic}, and~\ref{thm:real} and Corollary~\ref{cor:thin} show that any subgroup $\Gamma \le \SL_3(\Z)$ isomorphic to $\Z^2 * \Z$ must be thin and Zariski-dense, with its $\Z^2$-factor lying in a totally real cubic torus; it must act minimally on the Furstenberg boundary $\Flag(\R^3)$ (Dey and Hurtado \cite[Theorem~1.4]{DH24}), admit neither $p$-adic nor real projective ping-pong domains, and avoid every transvection orthogonality of the form in Theorem~\ref{thm:structure}(4). As Dey and Hurtado observe in \cite[Question~1.1]{DH24}, an affirmative answer to the question of whether every finitely generated Zariski-dense discrete subgroup of $\SL_3(\R)$ with full limit set must be a lattice would answer Question~\ref{q:kapovich} in the negative. Whether such a thin subgroup exists remains open.
+
+Our own results above are formalized in Lean~4, together with formal proofs of the cited results of Dey and Hurtado that they use; the formalization is at \url{https://github.com/mkwatson/unique-products}.
+
+\begin{thebibliography}{KDK23}
+
+\bibitem[Vin49]{Vin49}
+A.~A. Vinogradov, \emph{On the free product of ordered groups}, Mat. Sbornik N.S. \textbf{25(67)} (1949), 163--168.
+
+
+\bibitem[DH24]{DH24}
+S.~Dey and S.~Hurtado, \emph{Remarks on discrete subgroups with full limit sets in higher rank Lie groups}, arXiv:2405.10209, 2024.
+
+\bibitem[DKT25]{DKT25}
+S.~Douba, D.~Kubrak, and K.~Tsouvalas, \emph{Ping-pong in the projective plane over a nonarchimedean field}, arXiv:2505.13639, 2025.
+
+\bibitem[DT23]{DT23}
+S.~Douba and K.~Tsouvalas, \emph{On regular subgroups of $\SL_3(\R)$}, arXiv:2306.11262, 2023.
+
+\bibitem[KDK23]{KDK23}
+M.~Kapovich, A.~Detinko, and A.~Kontorovich, \emph{List of problems on discrete subgroups of Lie groups and their computational aspects}, in Computational Aspects of Discrete Subgroups of Lie Groups, Contemp. Math. \textbf{783}, Amer. Math. Soc., Providence, RI, 2023, pp.~113--126.
+
+\bibitem[Ka\v{z}67]{Kaz67}
+D.~A. Ka\v{z}dan, \emph{On the connection of the dual space of a group with the structure of its closed subgroups}, Funkcional. Anal. i Prilo\v{z}en. \textbf{1} (1967), 71--74.
+
+\bibitem[Oh98]{Oh98}
+H.~Oh, \emph{Discrete subgroups generated by lattices in opposite horospherical subgroups}, J. Algebra \textbf{203} (1998), no.~2, 621--676.
+
+\bibitem[Oh99]{Oh99}
+H.~Oh, \emph{On discrete subgroups containing a lattice in a horospherical subgroup}, Israel J. Math. \textbf{110} (1999), 333--340.
+
+\bibitem[Soi12]{Soi12}
+G.~A. Soifer, \emph{Embedding $\Z^2 * \Z$ as a discrete subgroup into small linear groups}, Internat. J. Algebra Comput. \textbf{22} (2012), no.~7, 1250057, 10~pp.
+
+\end{thebibliography}
+
+\end{document}

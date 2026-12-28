@@ -47,7 +47,10 @@ public import Order.Units.Barriers
 public import Order.Hyperbolic3.M036.M036
 public import Order.Hyperbolic3.PeakFree.PeakFree
 public import Order.Hyperbolic3.Q7.Proved
+public import Order.Hyperbolic3.Q7.Kourovka2134
 public import Order.Depth.Inv.Proved
 public import Order.Depth.Strict.Proved
 public import Order.Hyperbolic3.Census.Proved
 public import Order.Units.CharZero.Proved
+public import Order.Linear.Z2FreeZ.Proved
+public import Order.Linear.Z2FreeZ.Barriers.Proved

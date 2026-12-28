@@ -1,0 +1,230 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={A unique product group that is not locally invariant orderable}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\nr}{\operatorname{N}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+
+\title{A unique product group that is not locally invariant orderable}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+Clay asked in the Kourovka Notebook (Problem~21.34) whether some unique product group fails to be locally invariant orderable. We show that a torsion-free arithmetic Kleinian group $\Gamma$ over $\Q(\sqrt{-7})$ is such a group. By a theorem of Linnell and Witte Morris, a group is locally invariant orderable exactly when it is diffuse, so the question is the same as Question~1 of Kionke and Raimbault, and $\Gamma$ answers both. The proof is formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{The question and the answer}
+\label{sec:answer}
+
+A group $G$ has \emph{unique products} if for all nonempty finite subsets $A, B \subseteq G$ some element of $AB$ has exactly one expression $ab$ with $a \in A$ and $b \in B$. It is \emph{locally invariant orderable} if it carries a strict partial order $<$ such that for all $g, h \in G$ with $h \ne 1$, either $g < gh$ or $g < gh^{-1}$. Left-orderable groups are locally invariant orderable, and locally invariant orderable groups have unique products. Problem~21.34 of the Kourovka Notebook~\cite{kourovka}, posed by A.~Clay, asks whether the second implication can be reversed:
+
+\begin{quote}
+\emph{Does there exist a unique product group which is not locally invariant orderable?}
+\end{quote}
+
+\begin{theorem}
+\label{thm:main}
+The group $\Gamma \le \SL_2(\C)$ of Section~\ref{sec:group} has unique products and is not locally invariant orderable.
+\end{theorem}
+
+The proof has two independent halves. A locally invariant order produces extremal points in every finite set, so it suffices to find a finite subset of $\Gamma$ with no extremal point; Section~\ref{sec:group} gives one with twelve elements. Unique products come from a finite game played on the action of $\Gamma$ on $\C^2$: an arithmetic gap in the traces of $\Gamma$ makes every play of the game end after two rounds. Both halves are checked in Lean~4 (Section~\ref{sec:verify}).
+
+The group $\pi_1(\mathrm{m036}(-3,2))$ of a closed hyperbolic $3$-manifold is a second example~\cite{m036}. We present $\Gamma$ because its proof is an order of magnitude shorter.
+
+\section{Locally invariant orders and diffuse groups}
+\label{sec:equiv}
+
+Let $A$ be a finite subset of a group $G$. An element $a \in A$ is \emph{extremal} in $A$ if for every $g \ne 1$, at least one of $ga$ and $g^{-1}a$ lies outside $A$. Bowditch~\cite{bowditch} calls $G$ \emph{diffuse} if every finite $A$ with at least two elements has at least two extremal points; $G$ is \emph{weakly diffuse} if every nonempty finite set has one. A nonempty finite set with no extremal point is a \emph{ravel}. Inversion carries the left-handed notion used here to the right-handed one, so nothing depends on the side.
+
+\begin{proposition}[Linnell and Witte Morris~{\cite[Proposition~6.2]{lwm}}]
+\label{prop:lwm}
+For a group $G$ the following are equivalent: $G$ is diffuse; $G$ is weakly diffuse; $G$ has a locally invariant total order; $G$ has a locally invariant partial order.
+\end{proposition}
+
+We use only the easy direction, that a locally invariant partial order makes $G$ weakly diffuse, which Linnell and Witte Morris attribute to Chiswell~\cite[Lemma~1.2(2)]{chiswell}. Since the question is stated with right multiplication and our ravels use left multiplication, we include the argument.
+
+\begin{proof}[Proof of the direction used]
+Let $<$ be a locally invariant strict partial order on $G$, and write $x \prec y$ when $x^{-1} < y^{-1}$; this is again a strict partial order. A nonempty finite set $A$ has a $\prec$-maximal element $a$. Let $g \ne 1$. Local invariance at $a^{-1}$ gives $a^{-1} < a^{-1}g$ or $a^{-1} < a^{-1}g^{-1}$, that is, $a \prec g^{-1}a$ or $a \prec ga$. By maximality the corresponding element is not in $A$, so $a$ is extremal.
+\end{proof}
+
+So a group containing a ravel is not locally invariant orderable.
+
+\section{The group \texorpdfstring{$\Gamma$}{Gamma}}
+\label{sec:group}
+
+Let $\omega = (1 + \sqrt{-7})/2$ and $\bar\omega = 1 - \omega$, so that $\omega\bar\omega = 2$ and $\Z[\omega]$ is the ring of integers of $K = \Q(\sqrt{-7})$. The prime $2$ splits as $(\omega)(\bar\omega)$, giving two surjections $\Z[\omega] \to \Z/4\Z$,
+\[
+  \varphi_4(u + v\omega) = u + 3v, \qquad \psi_4(u + v\omega) = u + 2v \pmod 4,
+\]
+with kernels $(\bar\omega^2)$ and $(\omega^2)$.
+
+\subsection*{The order}
+Let $R_0$ be the free $\Z[\omega]$-module on $1, A, C, AC$ with the multiplication determined by
+\[
+  A^2 = \bar\omega A - 1, \qquad C^2 = \bar\omega C - 1, \qquad CA = \bar\omega(1 + A + C) - AC.
+\]
+For $X = c_0 + c_1 A + c_2 C + c_3 AC$ the reduced trace and norm are
+\begin{align*}
+  \tr X &= 2c_0 + \bar\omega(c_1 + c_2) - 2\omega c_3, \\
+  \nr X &= c_0^2 + c_1^2 + c_2^2 + c_3^2 + \bar\omega(c_0c_1 + c_0c_2 - c_1c_2 + c_1c_3 + c_2c_3) - 2\omega c_0c_3 .
+\end{align*}
+Let $w_0$ be the square root of $\bar\omega^2 - 4$ with negative imaginary part, $\lambda = (\bar\omega + w_0)/2$, $\mu = \lambda^{-1}$, $a_0 = -(2\omega + \mu\bar\omega)/w_0$ and $a_3 = \bar\omega - a_0$. Then $a_0a_3 = -1$, and
+\[
+  \rho(A) = \begin{pmatrix} a_0 & i\sqrt2 \\ i\sqrt2 & a_3 \end{pmatrix}, \qquad
+  \rho(C) = \begin{pmatrix} \lambda & 0 \\ 0 & \mu \end{pmatrix}
+\]
+satisfy the relations of $R_0$, so they define a ring homomorphism $\rho \colon R_0 \to M_2(\C)$ taking $\tr$ to trace and $\nr$ to determinant. Here $|\lambda| \approx 1.8832$.
+
+The map $\chi_4(X) = \varphi_4(c_0 + c_1 + c_2 + c_3)$ is multiplicative, because $\varphi_4(\bar\omega) = \varphi_4(-2\omega) = 2$ kills every cross term, and it satisfies
+\begin{equation}
+\label{eq:trace-law}
+  \varphi_4(\tr X) = 2\chi_4(X).
+\end{equation}
+Define
+\[
+  \Gamma = \{\rho(X) : X \in R_0,\ \nr X = 1,\ \chi_4(X) = 1\}.
+\]
+Since $\chi_4(-1) = 3$, the norm-one group of $R_0$ is $\{\pm1\} \times \Gamma$.
+
+\subsection*{Basic properties}
+\emph{$R_0$ has no zero divisors.} Reducing $\nr X$ by $\psi_4$ gives a quadratic form on $(\Z/4\Z)^4$ that vanishes only when all four coordinates are even, that is, divisible by $\omega$. So $\nr X = 0$ forces $X = \omega Y$ with $\nr Y = 0$, and descent gives $X = 0$. Hence $R_0 \otimes K$ is a division algebra and $\rho$ is injective.
+
+\emph{Trace gap.} If $1 \ne g = \rho(X) \in \Gamma$, then $\varphi_4(\tr X) = 2$ by~\eqref{eq:trace-law}. Among the elements $z = u + v\omega$ with $|z| < 2\sqrt2$, only $\pm 2$ and $\pm\bar\omega$ have $u + 3v \equiv 2 \pmod 4$, and $\tr X = \pm 2$ would give $\nr(X \mp 1) = 0$, so $X = \pm 1$. Therefore
+\[
+  \tr g = \pm\bar\omega \quad\text{or}\quad |\tr g| \ge 2\sqrt2 \qquad (g \in \Gamma \setminus \{1\}).
+\]
+Finite-order elements of $\SL_2(\C)$ have real trace in $[-2,2]$, so $\Gamma$ is torsion-free; and $\|g - 1\|^2 \ge \tfrac12|\tr g - 2|^2 > \tfrac14$, so $\Gamma$ is discrete.
+
+\subsection*{A ravel}
+Let $B = -\omega - A + C$, also of norm one with $\chi_4(B) = 1$, and write $a, b, c$ for $\rho(A), \rho(B), \rho(C)$, with capitals for inverses. The twelve elements of Table~\ref{tab:ravel} are distinct, and for each $X_i$ the element $g_i = X_jX_i^{-1} \ne 1$ satisfies $g_iX_i = X_j$ and $g_i^{-1}X_i = X_k$. So no element is extremal, the set is a ravel, and by Proposition~\ref{prop:lwm} the group $\Gamma$ is not locally invariant orderable.
+
+\begin{table}[ht]
+\centering
+\caption{A ravel in $\Gamma$. For each $i$, $g_i = X_jX_i^{-1}$ moves $X_i$ to $X_j$, and $g_i^{-1}$ moves it to $X_k$.}
+\label{tab:ravel}
+\footnotesize
+\begin{tabular}{@{}rlcc@{\qquad\qquad}rlcc@{}}
+\toprule
+$i$ & $X_i$ & $j$ & $k$ & $i$ & $X_i$ & $j$ & $k$ \\
+\midrule
+$0$ & $C$ & $1$ & $9$ & $6$ & $CCbCCbCA$ & $5$ & $10$ \\
+$1$ & $Ca$ & $3$ & $11$ & $7$ & $A$ & $0$ & $10$ \\
+$2$ & $CCA$ & $3$ & $4$ & $8$ & $CBABcBABA$ & $1$ & $6$ \\
+$3$ & $CBA$ & $0$ & $5$ & $9$ & $CA$ & $2$ & $7$ \\
+$4$ & $CCbCA$ & $6$ & $9$ & $10$ & $AcA$ & $4$ & $11$ \\
+$5$ & $CBABA$ & $2$ & $8$ & $11$ & $Caaba$ & $7$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Unique products}
+Suppose finite nonempty sets $X, Y \subseteq \Gamma$ have no unique product. Let $\Omega(u,v) = u_1v_2 - u_2v_1$ be the symplectic form on $\C^2$, which $\SL_2(\C)$ preserves. For generic $p, q \in \C^2$ the quantity $|\Omega(xp, yq)|$ is maximized on $X \times Y$, and after translating we may take the maximum at $(1,1)$. Because $1 = 1 \cdot 1$ is not a unique product there is a second expression $1 = uv$, and with $g = u$ both sets contain $1$ and $g$ while the bound $|\Omega(xp, yq)| \le |\Omega(p,q)|$ persists. Every pair $(x,y)$ has a \emph{mate}: some $h \ne 1$ with $hx \in X$ and $hy \in Y$.
+
+This suggests a game. Start from the table $\{1, g\} \times \{1, g\}$; a refuter picks a cell and asks for a mate that respects the bound, and the table grows by the new row and column. If every play ends within $k$ rounds because no admissible mate exists, no pair $(X,Y)$ as above can exist, and $\Gamma$ has unique products. We say $\Gamma$ is peak-free at depth~$k$. Depth~$0$ is equivalent to $|\tr g| \ge 2$ for all $g \ne 1$, which already implies diffuseness, so a non-diffuse group needs depth at least~$1$.
+
+For $\Gamma$, depth~$1$ fails and depth~$2$ succeeds, as follows. The identity $\Omega(gp, q) + \Omega(p, gq) = \tr(g)\,\Omega(p,q)$ shows that a starting element must have $|\tr g| < 2$, so $\tr g = \pm\bar\omega$ by the trace gap. Normalizers of $R_0$ preserve $\Gamma$ and the game, and they move each of the $26$ elements of trace $\pm\bar\omega$ and small norm to $\pm\rho(C)$; so we may take $g = \operatorname{diag}(\lambda, \mu)$. Projective rescaling and four symmetries from the normalizer then confine $(p,q)$ to a box in $\R^4$. Cramer's rule bounds every admissible mate at depth one or two, which leaves a pool of $376$ elements of $\Gamma$, and an adaptive partition of the box into $7{,}848$ subboxes shows by exact interval arithmetic that on each subbox every play ends within two rounds. Hence $\Gamma$ has unique products.
+
+\begin{remark}
+By Hey's theorem $\Gamma$ is a cocompact arithmetic Kleinian group~\cite[Theorem~8.2.3]{mr}. Borel's formula~\cite[Theorem~11.1.3]{mr} gives covolume $\approx 10.6670$, twice the volume of the closed manifold $\mathrm{t12041}(-1,2)$. Combining this with the holonomy computed by SnapPy~\cite{snappy} identifies $\Gamma$ with the fundamental group of the characteristic double cover of $\mathrm{t12041}(-1,2)$~\cite{q7}; this argument is not formalized, and nothing above depends on it.
+\end{remark}
+
+\section{Machine verification}
+\label{sec:verify}
+
+The construction of $\Gamma$, the division property, the trace gap, torsion-freeness, discreteness, the ravel, and peak-freeness at depth~$2$ are proved in Lean~4 using only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The box certificate is checked by kernel reduction, without \texttt{native\_decide}. The exported proof was accepted independently by the Lean kernel and by the Rust type checker \texttt{nanoda}.
+
+A separate module copies Clay's definitions from their formalization in the \texttt{formal-conjectures} repository (pull request~\#11526) and proves the statement there,
+\[
+  \exists\,(G : \texttt{Type})\ (\_ : \texttt{Group}\ G),\ \texttt{UniqueProds}\ G \land \lnot\,\texttt{IsLocallyInvariantOrderable}\ G,
+\]
+from the theorem on $\Gamma$ and a short formal version of the argument in Section~\ref{sec:equiv}.
+
+\section{Context}
+\label{sec:context}
+
+For torsion-free groups,
+\[
+  \text{left-orderable} \Longrightarrow \text{locally invariant orderable} \Longleftrightarrow \text{diffuse} \Longrightarrow \text{unique products}.
+\]
+Dunfield's appendix to Kionke and Raimbault~\cite{kr} gives a diffuse group that is not left-orderable, so the first implication is strict. Kionke and Raimbault asked whether the last implication is strict~\cite[Question~1]{kr}, and Clay's Problem~21.34 is the same question in the language of orders; Theorem~\ref{thm:main} answers both. Beyond unique products lie the torsion-free groups without them, found by Rips and Segev~\cite{rs} and Promislow~\cite{promislow}; Gardam's counterexample to Kaplansky's unit conjecture lives in Promislow's group~\cite{gardam-annals}.
+
+One question raised by the proof remains: is there a non-diffuse subgroup of $\SL_2(\C)$ that is peak-free at depth~$1$?
+
+\begin{thebibliography}{99}
+\footnotesize
+
+
+\bibitem{bowditch}
+B.~H.~Bowditch, \emph{A variation on the unique product property}, J.~London Math.\ Soc.\ (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{chiswell}
+I.~M.~Chiswell, \emph{Locally invariant orders on groups}, Internat.\ J.~Algebra Comput.\ \textbf{16} (2006), no.~6, 1161--1179.
+
+\bibitem{snappy}
+M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks, \emph{SnapPy, a computer program for studying the geometry and topology of $3$-manifolds}, \url{https://snappy.computop.org}.
+
+
+\bibitem{gardam-annals}
+G.~Gardam, \emph{A counterexample to the unit conjecture for group rings}, Ann.\ of Math.\ (2) \textbf{194} (2021), no.~3, 967--979.
+
+
+\bibitem{kourovka}
+E.~I.~Khukhro and V.~D.~Mazurov (eds.), \emph{The Kourovka Notebook: Unsolved Problems in Group Theory}, 21st edition, 2026, \arx{1401.0300v52} (Problem~21.34, A.~Clay).
+
+\bibitem{kr}
+S.~Kionke and J.~Raimbault (with an appendix by N.~M.~Dunfield), \emph{On geometric aspects of diffuse groups}, Doc.\ Math.\ \textbf{21} (2016), 873--915, \arx{1411.6449}.
+
+\bibitem{lwm}
+P.~Linnell and D.~Witte Morris, \emph{Amenable groups with a locally invariant order are locally indicable}, Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478, \arx{1202.4716}.
+
+\bibitem{mr}
+C.~Maclachlan and A.~W.~Reid, \emph{The Arithmetic of Hyperbolic $3$-Manifolds}, Graduate Texts in Mathematics, vol.~219, Springer, New York, 2003.
+
+\bibitem{promislow}
+S.~D.~Promislow, \emph{A simple example of a torsion-free, non unique product group}, Bull.\ London Math.\ Soc.\ \textbf{20} (1988), no.~4, 302--304.
+
+\bibitem{rs}
+E.~Rips and Y.~Segev, \emph{Torsion-free group without unique product property}, J.~Algebra \textbf{108} (1987), no.~1, 116--126.
+
+\bibitem{m036}
+[Author], \emph{A non-diffuse group with unique products}, companion manuscript and Lean~4 formalization (\texttt{M036}), 2026.
+
+
+\bibitem{q7}
+[Author], \emph{A non-diffuse arithmetic Kleinian group with depth-$2$ unique products}, companion manuscript in \texttt{github.com/mkwatson/unique-products}, 2026.
+
+\end{thebibliography}
+
+\end{document}

@@ -638,6 +638,35 @@ sources:
       on H4.h4Ball 3 and symmetric H4.h4Ball 4 slices are outside Lean;
       credits Gardam (arXiv:2312.05240), O'Neill-Astra (Nov. 2026,
       self-published), and Bartholdi-Mikhailov (arXiv:2612.05945).
+  - title: "A unique product group that is not locally invariant orderable"
+    type: original-proof
+    relationship: other
+    location: "Kourovka2134.pdf, Theorem 1 and Section 2"
+    note: >-
+      Answers Kourovka Notebook Problem 21.34 (A. Clay, 21st ed.,
+      arXiv:1401.0300v52) affirmatively using Depth1.q7Group and the easy
+      direction of Linnell and Witte Morris (arXiv:1202.4716, Proposition 6.2,
+      credited to Chiswell, Lemma 1.2(2)). Formalizes 3 theorems in
+      Order.Hyperbolic3.Q7.Kourovka2134 (K2134.Proved.*) reusing q7Group and
+      matching FormalConjectures/Kourovka/21_34.lean (PR #11526) verbatim.
+  - title: "On embeddings of Z^2 * Z into SL_3(Z)"
+    type: original-proof
+    relationship: other
+    location: "Z2FreeZ.pdf, Sections 2-5"
+    note: >-
+      Formalizes 12 theorems in Order.Linear.Z2FreeZ.Proved (Z2Z.Proved.*)
+      and 7 additional barrier and collapse theorems in
+      Order.Linear.Z2FreeZ.Barriers.Proved (Z2Z2.Proved.*): an explicit
+      three-matrix embedding Z^2 * Z -> SL_3(Z[1/2]) by 2-adic ping-pong
+      (in the nonarchimedean setting of Douba, Kubrak and Tsouvalas,
+      arXiv:2505.13639), the algebraic dichotomy for Z^2 <= SL_3(Z), the
+      unconditional rational unipotent obstruction extending the discrete
+      Zariski-dense case of Douba and Tsouvalas (arXiv:2306.11262), proper
+      Q-algebraic ambient subgroup elimination and transvection collapse
+      laws, the p-adic integrality barrier, the real projective barrier of
+      Dey and Hurtado (arXiv:2405.10209), complete RP^2 and adelic open-set
+      ping-pong impossibility, flag-variety Bruhat-wall and Schubert-circle
+      barriers, and the SL_3(R)/SO(3) Busemann and Dirichlet barrier.
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -2638,4 +2667,92 @@ alignment:
     - source: "Units.pdf, Section 8.3 (Sparse integer unit witness checker soundness)"
       lean: Units0.Proved.checkSignedUnit_sound
       module: Order.Units.CharZero.Proved
+      status: proved
+    - source: "Kourovka2134.pdf, Section 2 (Locally invariant orderable implies diffuse)"
+      lean: K2134.Proved.diffuse_of_isLocallyInvariantOrderable
+      module: Order.Hyperbolic3.Q7.Kourovka2134
+      status: proved
+    - source: "Kourovka2134.pdf, Theorem 1 (q7Group has unique products and is not locally invariant orderable)"
+      lean: K2134.Proved.q7Group_uniqueProds_not_isLocallyInvariantOrderable
+      module: Order.Hyperbolic3.Q7.Kourovka2134
+      status: proved
+    - source: "Kourovka2134.pdf, Theorem 1 (Kourovka Problem 21.34 existential statement)"
+      lean: K2134.Proved.kourovka_21_34
+      module: Order.Hyperbolic3.Q7.Kourovka2134
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 3.1 (Explicit three-matrix embedding Z^2 * Z -> SL_3(Z[1/2]))"
+      lean: Z2Z.Proved.witness_z2FreeZ_sl3_zInvTwo
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Proposition 2.2 (GL_2(Z) contains no Z^2 subgroup)"
+      lean: Z2Z.Proved.no_z2_in_gl2_int
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 2.3 (Algebraic dichotomy for Z^2 <= SL_3(Z))"
+      lean: Z2Z.Proved.sl3_int_z2_dichotomy
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 4.1 (Universal unipotent obstruction over SL_3(Q))"
+      lean: Z2Z.Proved.no_unipotent_z2_free_z_sl3_rat
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 4.3 (No Z^2 <= SL_3(Z) preserves a nondegenerate rational symmetric form)"
+      lean: Z2Z.Proved.no_z2_in_so_form_int
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 4.4 (No Z^2 * Z <= SL_3(Z) preserves a rational line or plane)"
+      lean: Z2Z.Proved.no_z2_free_z_preserving_rat_line_or_plane
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 4.4 (Master structural reduction and transvection-zero obstruction)"
+      lean: Z2Z.Proved.sl3_int_z2_free_z_structure
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Example 4.5 (Cubic-unit transvection obstruction for Q(2 cos(2pi/7)))"
+      lean: Z2Z.Proved.cubic7_transvection_obstruction
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 5.1 (Nonarchimedean integrality and p-adic compactness barrier)"
+      lean: Z2Z.Proved.sl3_int_nonarchimedean_pingpong_barrier
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Theorem 5.2 (Archimedean root-ratio density and projective ping-pong barrier, Dey-Hurtado)"
+      lean: Z2Z.Proved.sl3_int_real_projective_pingpong_barrier
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Section 5.3 (Free product of diffuse groups is diffuse)"
+      lean: Z2Z.Proved.diffuse_coprod
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Z2FreeZ.pdf, Corollary 5.3 (Diffuseness, unique products, depth zero, and thinness in SL_3(Z))"
+      lean: Z2Z.Proved.sl3_int_z2FreeZ_thin_and_ravelFree
+      module: Order.Linear.Z2FreeZ.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Universal Nielsen-shifted quasi-transvection trace-product collapse)"
+      lean: Z2Z2.Proved.nielsen_shifted_transvection_trace_product_obstruction
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Concrete irreducible Nielsen-shift witness at D = 81)"
+      lean: Z2Z2.Proved.cubic81_irred_nielsen_shift_collapse
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Impossibility of open-set Klein ping-pong on RP^2)"
+      lean: Z2Z2.Proved.sl3_int_rp2_open_pingpong_impossible
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Adelic ping-pong collapse to real congruence pair)"
+      lean: Z2Z2.Proved.adelic_pingpong_collapse_to_real
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Impossibility of adelic RP^2 x X_fin open-set ping-pong)"
+      lean: Z2Z2.Proved.adelic_rp2_open_pingpong_impossible
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Full flag variety Bruhat-wall and Schubert-circle barrier)"
+      lean: Z2Z2.Proved.sl3_int_flag_bruhat_wall_and_schubert_barrier
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Order.Linear.Z2FreeZ.Barriers (Symmetric space SL_3(R)/SO(3) Busemann and Dirichlet half-space barrier)"
+      lean: Z2Z2.Proved.sl3_int_symmetric_space_dirichlet_barrier
+      module: Order.Linear.Z2FreeZ.Barriers.Proved
       status: proved
