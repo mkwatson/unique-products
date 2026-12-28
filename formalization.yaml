@@ -688,6 +688,21 @@ sources:
       formalized in the C'(1/8) range (m >= 28 for G_m, K_m; m >= 29 for
       H_m, L_m); the C'(1/6) torsion-freeness threshold and Section 5
       (cubulation and zero-divisor freedom) are on paper.
+  - title: "Diffuseness of torsion-free Kleinian groups over imaginary quadratic fields"
+    type: original-proof
+    relationship: other
+    location: "KRDiffuse.pdf, Theorems 1 and 6 and Propositions 4 and 5"
+    note: >-
+      Proves the diffuseness criterion announced without proof by Kionke and
+      Raimbault (Doc. Math. 21 (2016), Section 2.3.3(ii), arXiv:1411.6449),
+      removing -15, -20, and -24 from their list of exceptional discriminants
+      so that only {-3, -4, -7, -8, -11} remain. Formalizes all seven theorems
+      in Order.Hyperbolic3.KRDiffuse.Proved (KRDiffuse.Proved.*) on top of
+      Mathlib, Collision.Diffuse, Order.Hyperbolic3.PeakFree,
+      Order.Hyperbolic3.M036, and Order.Hyperbolic3.Q7. Corollary 2 (passage
+      from orders in quaternion algebras), Theorem 3(2) as a separate
+      statement, the comparison with Bowditch and Kionke-Raimbault in
+      Section 2, and the topological remarks in Section 4 are on paper.
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -2844,4 +2859,32 @@ alignment:
     - source: "Kourovka1140.pdf, Theorem 4.4 (Commutator C'(lambda)-T(4) family L_m with H_1 = Z^2, torsion-free for m >= 29, and no unique products)"
       lean: T4UP.Proved.commT4Group_h1Z2_cPrime_t4_not_uniqueProds
       module: Order.SmallCancellation.T4UP.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Proposition 4(1)-(2) (Non-real norm lower bound for D <= -15 and equivalence D <= -15 <-> D not in {-3, -4, -7, -8, -11} for fundamental negative discriminants)"
+      lean: KRDiffuse.Proved.quadInt_norm_ge_two_of_le_neg15
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Proposition 4(2) (Explicit non-real witnesses of squared norms 1, 1, 2, 2, 3 for D in {-3, -4, -7, -8, -11})"
+      lean: KRDiffuse.Proved.exceptional_nonreal_witnesses
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Proposition 4(2) (Characterization of fundamental negative discriminants whose non-real algebraic integers all have norm at least 2)"
+      lean: KRDiffuse.Proved.fundamentalNegDisc_nonreal_norm_ge_two_iff
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Theorem 1(1) (Trace bound, depth-0 peak-freeness, diffuseness, and unique products for torsion-free subgroups of SL_2(C) with traces in O_D, D <= -15)"
+      lean: KRDiffuse.Proved.sl2C_diffuse_of_torsionFree_quadInt_trace
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Theorem 1(2) (Diffuseness and unique products for torsion-free subgroups of PSL_2(C) with lift traces in O_D for fundamental D not in {-3, -4, -7, -8, -11})"
+      lean: KRDiffuse.Proved.psl2C_diffuse_of_torsionFree_fundamentalNegDisc
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Proposition 5 (Torsion-free Borel congruence subgroups of SL_2(O_D) realizing non-real traces of norm < 2 across all five exceptional discriminants)"
+      lean: KRDiffuse.Proved.exceptional_sl2C_trace_realizability
+      module: Order.Hyperbolic3.KRDiffuse.Proved
+      status: proved
+    - source: "KRDiffuse.pdf, Theorem 6 (Torsion-free non-diffuse subgroups of SL_2(C) with traces in O_{-3} and O_{-7})"
+      lean: KRDiffuse.Proved.exceptional_nonDiffuse_neg3_and_neg7
+      module: Order.Hyperbolic3.KRDiffuse.Proved
       status: proved

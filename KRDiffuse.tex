@@ -1,0 +1,263 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Diffuseness of torsion-free Kleinian groups over imaginary quadratic fields}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hy}{\mathbb{H}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\up}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+
+\title{Diffuseness of torsion-free Kleinian groups over imaginary quadratic fields}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+In 2016 Kionke and Raimbault announced, without proof, that a torsion-free Kleinian group derived from a quaternion algebra over an imaginary quadratic field $F$ is diffuse unless the discriminant $D_F$ is one of $-3,-4,-7,-8,-11,-15,-20,-24$. We prove this with the last three exceptions removed. More generally, let $\Gamma \le \PSL_2(\C)$ be a torsion-free subgroup, not necessarily discrete, whose lifts to $\SL_2(\C)$ have traces in the ring of integers of $F$. If $D_F \notin \{-3,-4,-7,-8,-11\}$, then $\Gamma$ is diffuse, and hence has unique products. For $D_F \le -19$ this already follows from a criterion in Kionke and Raimbault's paper. The case $D_F = -15$ needs a sharper one: a torsion-free subgroup of $\SL_2(\C)$ is diffuse if $|\tr g| \ge 2$ for all $g \ne 1$. For $D_F = -3$ and $D_F = -7$ there are non-diffuse examples; the cases $-4$, $-8$ and $-11$ are open. The main theorem and the existence of the two examples have been checked in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $A$ be a finite subset of a group $G$. An element $a \in A$ is \emph{extremal} in $A$ if for every $g \in G \setminus \{1\}$ at least one of $ga$ and $g^{-1}a$ lies outside $A$. The group $G$ is \emph{diffuse} if every nonempty finite subset of $G$ has an extremal element. Bowditch~\cite{bowditch}, who introduced the notion, called this property weak diffuseness and required two extremal elements in every finite set with at least two elements; Linnell and Witte Morris~\cite[Proposition~6.2]{lwm} proved that the two properties are equivalent. A group has \emph{unique products} if for all nonempty finite subsets $A$ and $B$ some element of $AB$ can be written in only one way as $ab$ with $a \in A$ and $b \in B$. Diffuse groups have unique products~\cite[Proposition~1.1]{bowditch}.
+
+Bowditch proved that the fundamental group of a complete hyperbolic manifold of injectivity radius greater than $\log(1+\sqrt2)$ is diffuse~\cite[Theorem~5.3]{bowditch}. Kionke and Raimbault~\cite{kr} sharpened this criterion, showed that the fundamental group of the Weeks manifold is not diffuse, and announced two results on arithmetic Kleinian groups for a sequel. The second~\cite[Section~2.3.3(ii)]{kr} reads:
+\begin{quote}
+If $\Gamma$ is a torsion-free Kleinian group derived from a quaternion algebra over an imaginary quadratic field $F$ such that $D_F \neq -3,-4,-7,-8,-11,-15,-20,-24$, then $\Gamma$ is diffuse.
+\end{quote}
+We know of no published proof. We give one here, and show that $-15$, $-20$ and $-24$ need not be excluded.
+
+For a negative integer $D \equiv 0$ or $1 \pmod 4$, let
+\[
+  \cO_D = \Bigl\{\frac{a + b\,i\sqrt{-D}}{2} : a, b \in \Z,\; a \equiv bD \pmod{2}\Bigr\} \subset \C.
+\]
+This is the quadratic order of discriminant $D$. We call $D$ \emph{fundamental} if it is the discriminant of an imaginary quadratic field, that is, if either $D \equiv 1 \pmod 4$ is squarefree, or $D = 4d$ with $d$ squarefree and $d \equiv 2$ or $3 \pmod 4$. In that case $\cO_D$ is the ring of integers of $\Q(\sqrt D)$.
+
+\begin{theorem}
+\label{thm:main}
+\leavevmode
+\begin{enumerate}
+\item Let $D \le -15$ be an integer with $D \equiv 0$ or $1 \pmod 4$, and let $\Gamma \le \SL_2(\C)$ be a torsion-free subgroup with $\tr(g) \in \cO_D$ for all $g \in \Gamma$. Then $|\tr(g)| \ge 2$ for all $g \in \Gamma \setminus \{I\}$, and $\Gamma$ is diffuse and has unique products.
+\item Let $D \notin \{-3,-4,-7,-8,-11\}$ be a fundamental negative discriminant, and let $\Gamma \le \PSL_2(\C)$ be a torsion-free subgroup such that $\tr(g) \in \cO_D$ for every $g \in \SL_2(\C)$ whose image lies in $\Gamma$. Then $\Gamma$ is diffuse and has unique products.
+\end{enumerate}
+\end{theorem}
+
+An arithmetic Kleinian group is \emph{derived from a quaternion algebra} over an imaginary quadratic field $F$ if it is contained in the image in $\PSL_2(\C)$ of $\rho(\cO^1)$, where $\cO^1$ is the group of elements of reduced norm~$1$ in an order $\cO$ of a quaternion algebra $A$ over $F$, and $\rho \colon A \to M_2(\C)$ is an embedding extending an embedding $F \to \C$~\cite[Section~8.3]{mr}. Every lift to $\SL_2(\C)$ of an element of such a group has the form $\pm\rho(x)$ with $x \in \cO^1$. Its trace is, up to sign, the image of the reduced trace of $x$, which is an integer of $F$. So Theorem~\ref{thm:main}(2) applies.
+
+\begin{corollary}
+\label{cor:kr}
+Let $\Gamma$ be a torsion-free Kleinian group derived from a quaternion algebra over an imaginary quadratic field $F$ with $D_F \notin \{-3,-4,-7,-8,-11\}$. Then $\Gamma$ is diffuse.
+\end{corollary}
+
+\section{The trace criterion}
+\label{sec:trace}
+
+The following criterion for subgroups of $\SL_2(\C)$ appeared in~\cite[Theorem~3.1]{criteria}. We give the proof in a form that also covers $\PSL_2(\C)$.
+
+\begin{theorem}
+\label{thm:trace}
+\leavevmode
+\begin{enumerate}
+\item Let $\Gamma \le \SL_2(\C)$ be a subgroup with $-I \notin \Gamma$. If $|\tr(g)| \ge 2$ for all $g \in \Gamma \setminus \{I\}$, then $\Gamma$ is diffuse and has unique products.
+\item Let $\Gamma \le \PSL_2(\C)$ be a subgroup such that $|\tr(g)| \ge 2$ for every $g \in \SL_2(\C)$ whose image lies in $\Gamma$. Then $\Gamma$ is diffuse and has unique products.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\|M\|$ for the Frobenius norm of a complex $2 \times 2$ matrix, so that $\|M\|^2 = \sum_{i,j} |M_{ij}|^2$. We claim that
+\begin{equation}
+\label{eq:escape}
+  2\|m\|^2 < \|gm\|^2 + \|g^{-1}m\|^2
+\end{equation}
+for all $m, g \in \SL_2(\C)$ with $g \ne \pm I$ and $|\tr(g)| \ge 2$. Since $\det g = 1$, we have $g + g^{-1} = \tr(g) I$, and hence $gm + g^{-1}m = \tr(g)\,m$. The parallelogram law gives
+\[
+  |\tr(g)|^2\,\|m\|^2 + \|gm - g^{-1}m\|^2 = 2\bigl(\|gm\|^2 + \|g^{-1}m\|^2\bigr).
+\]
+If $gm = g^{-1}m$, then $g = g^{-1}$, so $2g = \tr(g) I$ is scalar and $g = \pm I$, which we excluded. The second term on the left is therefore positive, the first is at least $4\|m\|^2$, and~\eqref{eq:escape} follows.
+
+Let $\Gamma$ be as in~(2). Since $\|{-m}\| = \|m\|$, the norm is well defined on $\PSL_2(\C)$. Given a nonempty finite set $A \subseteq \Gamma$, choose $a \in A$ of largest norm. By~\eqref{eq:escape}, for each $g \in \Gamma \setminus \{1\}$ one of $ga$ and $g^{-1}a$ has larger norm than $a$, and so lies outside $A$. Thus $a$ is extremal, and $\Gamma$ is diffuse. It has unique products by~\cite[Proposition~1.1]{bowditch}.
+
+If $\Gamma$ is as in~(1), then it maps isomorphically onto its image in $\PSL_2(\C)$. The lifts of elements of this image are the matrices $\pm h$ with $h \in \Gamma$, and $|\tr(\pm h)| = |\tr(h)| \ge 2$. So~(1) follows from~(2).
+\end{proof}
+
+The hypothesis $-I \notin \Gamma$ in~(1) is needed, as the group $\{\pm I\}$ shows. It holds whenever $\Gamma$ is torsion-free.
+
+\subsection*{Comparison with earlier criteria}
+Let $g \in \SL_2(\C)$ be loxodromic, with translation length $\ell > 0$ and rotation angle $\theta$ on $\Hy^3$. Its eigenvalues are $\pm e^{(\ell + i\theta)/2}$ and $\pm e^{-(\ell + i\theta)/2}$, so
+\begin{equation}
+\label{eq:length}
+  \tr(g) = \pm 2\bigl(\cosh\tfrac{\ell}{2}\cos\tfrac{\theta}{2} + i\sinh\tfrac{\ell}{2}\sin\tfrac{\theta}{2}\bigr),
+  \qquad
+  |\tr(g)|^2 = 2(\cosh\ell + \cos\theta).
+\end{equation}
+Hence $|\tr(g)| \ge 2$ is equivalent to
+\begin{equation}
+\label{eq:ours}
+  \cosh\ell \ge 2 - \cos\theta.
+\end{equation}
+Bowditch's theorem requires $\ell > 2\log(1+\sqrt2)$, which is the same as $\cosh\ell > 3$. Kionke and Raimbault~\cite[Section~4.3.2]{kr} proved that a group acting freely on $\Hy^3$ by loxodromic and unipotent isometries is diffuse if every loxodromic element satisfies
+\begin{equation}
+\label{eq:kr}
+  \cosh\ell \ge 1 + \sqrt{2 - 2\cos\theta}.
+\end{equation}
+(This is the corollary to their Proposition~4.5, with the condition rewritten for $\SL_2(\C)$ as in the remark that follows it.) With $u = 1 - \cos\theta \in [0,2]$, the right-hand sides of~\eqref{eq:ours} and~\eqref{eq:kr} are $1 + u$ and $1 + \sqrt{2u}$. So~\eqref{eq:ours} is the weaker condition, strictly so unless $\theta$ is $0$ or $\pi$.
+
+For fundamental $D \le -19$, Theorem~\ref{thm:main}(2) already follows from Kionke and Raimbault's criterion. Indeed, let $t$ be the trace of a lift $g \neq \pm I$ of an element of $\Gamma$. If $t$ is not real, then $g$ is loxodromic, and~\eqref{eq:length} gives
+\[
+  2\sinh\tfrac{\ell}{2} \ge |\operatorname{Im} t| \ge \tfrac12\sqrt{19} > 2,
+\]
+so $\cosh\ell = 1 + 2\sinh^2\frac{\ell}{2} > 3$. If $t$ is real, then it is an integer, and $|t| \ge 2$ because $\Gamma$ is torsion-free (see the proof of Theorem~\ref{thm:main} below). Either $|t| = 2$ and $g$ acts as a unipotent isometry, or $|t| \ge 3$, in which case $\theta = 0$ and~\eqref{eq:kr} holds.
+
+This argument breaks down at $D = -15$. A loxodromic element of trace $t = (1 + i\sqrt{15})/2$ has $|t|^2 = 4$ and $\operatorname{Re}(t^2) = -\frac72$. Since $t^2 = 2\cosh(\ell + i\theta) + 2$, we get $\cosh\ell + \cos\theta = 2$ and $\cosh\ell\cos\theta = -\frac{11}{4}$, and therefore
+\[
+  \cosh\ell = 1 + \tfrac12\sqrt{15} \approx 2.936, \qquad
+  1 + \sqrt{2 - 2\cos\theta} = 1 + \sqrt[4]{15} \approx 2.968.
+\]
+So~\eqref{eq:kr} fails, and Bowditch's condition with it, while~\eqref{eq:ours} holds with equality.
+
+\begin{remark}
+Proposition~4.5 of~\cite{kr} is stated as an equivalence: a loxodromic isometry $\gamma$ of $\Hy^n$ satisfies
+\begin{equation}
+\label{eq:bisector}
+  \max\bigl(d(x, \gamma y),\, d(x, \gamma^{-1}y)\bigr) > d(x,y) \qquad \text{for all } x, y \in \Hy^n
+\end{equation}
+if and only if a bound holds that for $n = 3$ is~\eqref{eq:kr}. Only the ``if'' part is used for the corollary, and only that part is correct. Let $o \in \Hy^3$ be the point fixed by $\mathrm{SU}(2)$. Then $\|m\|^2 = 2\cosh d(o, mo)$ for $m \in \SL_2(\C)$, and applying~\eqref{eq:escape} to the conjugates of $g$ shows that $g$ satisfies~\eqref{eq:bisector} whenever $|\tr(g)| \ge 2$ and $g \ne \pm I$. The proof of the converse in~\cite{kr} derives $k\|x - k^{-1}A^{-1}y\|^2 \le k^{-1}\|x - kAy\|^2$ from $\langle x, A^{-1}y\rangle \le \langle x, Ay\rangle$, which gives the opposite inequality. The exact threshold in every dimension is found in~\cite[Theorem~3.3]{criteria}.
+\end{remark}
+
+\section{Traces in imaginary quadratic orders}
+\label{sec:norm}
+
+The next statement is elementary and well known.
+
+\begin{proposition}
+\label{prop:norm}
+\leavevmode
+\begin{enumerate}
+\item Let $D \le -15$ be an integer with $D \equiv 0$ or $1 \pmod 4$. Then $|z| \ge 2$ for every non-real $z \in \cO_D$.
+\item For a fundamental negative discriminant $D$, the following are equivalent: $D \le -15$; $D \notin \{-3,-4,-7,-8,-11\}$; every non-real $z \in \cO_D$ satisfies $|z| \ge 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $z = (a + bi\sqrt{-D})/2 \in \cO_D$ with $b \neq 0$, so that $4|z|^2 = a^2 - Db^2$. For~(1) we must show that $a^2 - Db^2 \ge 16$. If $4 \mid D$, then $D \le -16$ and $a^2 - Db^2 \ge 16$. If $D \equiv 1 \pmod 4$ and $b$ is odd, then $a$ is odd, and $a^2 - Db^2 \ge 1 + 15$. If $D \equiv 1 \pmod 4$ and $b$ is even, then $a^2 - Db^2 \ge 4 \cdot 15$.
+
+For~(2), the integers $D \equiv 0$ or $1 \pmod 4$ with $-15 < D < 0$ are $-3$, $-4$, $-7$, $-8$, $-11$ and $-12$. All are fundamental except $-12 = 4 \cdot (-3)$. By~(1), it remains to find a non-real $z \in \cO_D$ with $|z| < 2$ in the five exceptional cases. The elements
+\begin{equation}
+\label{eq:small}
+  \frac{1 + i\sqrt3}{2}, \qquad i, \qquad \frac{1 + i\sqrt7}{2}, \qquad i\sqrt2, \qquad \frac{1 + i\sqrt{11}}{2}
+\end{equation}
+of $\cO_{-3}$, $\cO_{-4}$, $\cO_{-7}$, $\cO_{-8}$ and $\cO_{-11}$ have $|z|^2 = 1$, $1$, $2$, $2$ and $3$, respectively.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:norm}(2) we have $D \le -15$ in both parts. Let $g \in \SL_2(\C) \setminus \{\pm I\}$ have trace $t \in \cO_D$. If $t$ is not real, then $|t| \ge 2$ by Proposition~\ref{prop:norm}(1). If $t$ is real, then $t \in \cO_D \cap \R = \Z$. Suppose that $|t| < 2$. From $g^2 = tg - I$ we obtain $g^3 = I$ if $t = -1$, $g^2 = -I$ if $t = 0$, and $g^3 = -I$ if $t = 1$. In each case $g$ has finite order in $\SL_2(\C)$, and its image in $\PSL_2(\C)$ is a nontrivial element of finite order.
+
+In part~(1), $\Gamma$ is torsion-free, so it contains neither $-I$ nor such an element $g$. Hence $|\tr(g)| \ge 2$ for all $g \in \Gamma \setminus \{I\}$, and Theorem~\ref{thm:trace}(1) applies. In part~(2), no such $g$ has its image in $\Gamma$. Hence $|\tr(g)| \ge 2$ for every $g \in \SL_2(\C)$ with image in $\Gamma$, and Theorem~\ref{thm:trace}(2) applies.
+\end{proof}
+
+For the five excluded discriminants the hypothesis of the trace criterion can fail.
+
+\begin{proposition}
+\label{prop:small}
+For each $D \in \{-3,-4,-7,-8,-11\}$ there is a torsion-free subgroup $\Gamma \le \SL_2(\C)$, with all matrix entries in $\cO_D$, that contains an element $g \neq I$ with $\tr(g)$ non-real and $|\tr(g)| < 2$.
+\end{proposition}
+
+\begin{proof}
+Let $t \in \cO_D$ be the element listed in~\eqref{eq:small}, and let $\Gamma$ be the cyclic group generated by $g = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & t \end{smallmatrix}\bigr)$. An element of finite order in $\SL_2(\C)$ has eigenvalues $\zeta$ and $\bar\zeta$ with $|\zeta| = 1$, and so has real trace. Since $t$ is not real, $g$ has infinite order, and $\Gamma \cong \Z$ is torsion-free.
+\end{proof}
+
+These cyclic groups are of course diffuse. Whether Theorem~\ref{thm:main} itself extends to an excluded discriminant is a different question.
+
+\section{The excluded discriminants}
+\label{sec:examples}
+
+\begin{theorem}
+\label{thm:nondiffuse}
+For each $D \in \{-3,-7\}$ there is a torsion-free subgroup $\Gamma \le \SL_2(\C)$ that is not diffuse and satisfies $\tr(g) \in \cO_D$ for all $g \in \Gamma$.
+\end{theorem}
+
+Since $-I \notin \Gamma$, the image of $\Gamma$ in $\PSL_2(\C)$ is isomorphic to $\Gamma$, and the lifts of its elements also have traces in $\cO_D$. So neither $-3$ nor $-7$ can be removed from the list in Theorem~\ref{thm:main}(2).
+
+Both groups come from earlier work, where finite sets without extremal elements are written down. For $D = -3$ we take the image of the faithful representation in $\SL_2(\C)$, constructed in~\cite{m036}, of
+\[
+  \bigl\langle a, b \bigm| a^2 b a^2 b^{-2} a^{-1} b^{-2},\; a b^2 a b^3 a b^2 a b a^2 b \bigr\rangle.
+\]
+This is SnapPy's presentation~\cite{snappy} of the fundamental group of the closed hyperbolic $3$-manifold $\mathrm{m036}(-3,2)$, and it contains an eight-element set without extremal elements.
+
+For $D = -7$ we take the group $\Gamma$ of~\cite{q7}. It has index~$2$ in the group of elements of reduced norm~$1$ in an order of a division quaternion algebra over $\Q(\sqrt{-7})$, and it contains a twelve-element set without extremal elements. The example is closely related to one of Gardam, who announced in 2021 that the fundamental group of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1,2)$ is not diffuse~\cite{gardam}. According to~\cite{q7}, $\Gamma$ is the fundamental group of a double cover of this manifold; that identification relies on a numerical computation of the holonomy in SnapPy.
+
+We do not know whether Theorem~\ref{thm:main}(2) holds for $D = -4$, $-8$ or $-11$. For Corollary~\ref{cor:kr}, only certain closed manifolds are in question. Let $\Gamma$ be a torsion-free Kleinian group derived from a quaternion algebra over an imaginary quadratic field, and let $M = \Hy^3/\Gamma$, an orientable hyperbolic $3$-manifold of finite volume. If $M$ is not closed, then it is the interior of a compact manifold with nonempty boundary consisting of tori, and so $b_1(M) \ge 1$. By a theorem of Boyer, Rolfsen and Wiest~\cite[Theorem~1.1]{brw}, $\Gamma$ is left-orderable whenever $b_1(M) \ge 1$, and left-orderable groups are diffuse. A non-diffuse example must therefore come from a closed manifold with $b_1(M) = 0$.
+
+\subsection*{Formalization}
+Theorem~\ref{thm:main}, Propositions~\ref{prop:norm} and~\ref{prop:small}, and Theorem~\ref{thm:nondiffuse} have been formalized in Lean~4 with Mathlib. The proofs use only Lean's standard axioms and were checked by the Lean kernel and, independently, by the type checker \texttt{nanoda}. In the namespace \texttt{KRDiffuse\dt Proved}, the two parts of Theorem~\ref{thm:main} are
+\begin{center}
+\small
+\texttt{sl2C\us diffuse\us of\us torsionFree\us quadInt\us trace}\quad and\quad \texttt{psl2C\us diffuse\us of\us torsionFree\us fundamentalNegDisc}.
+\end{center}
+Proposition~\ref{prop:norm} is contained in \texttt{quadInt\us norm\us ge\us two\us of\us le\us neg15}, \texttt{exceptional\us nonreal\us witnesses} and \texttt{fundamentalNegDisc\us nonreal\us norm\us ge\us two\us iff}. Proposition~\ref{prop:small} is \texttt{exceptional\us sl2C\us trace\us realizability}, whose formal proof uses congruence subgroups instead of cyclic groups, and Theorem~\ref{thm:nondiffuse} is \texttt{exceptional\us nonDiffuse\us neg3\us and\us neg7}. The formal versions of Theorem~\ref{thm:main}(1) and Proposition~\ref{prop:small} contain a further clause that is not used here. Corollary~\ref{cor:kr}, Theorem~\ref{thm:trace}(2) as a separate statement, the comparison in Section~\ref{sec:trace}, and the topological statements in this section are proved or cited only on paper.
+
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{bowditch}
+B.~H.~Bowditch, \emph{A variation on the unique product property}, J.~London Math.\ Soc.\ (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{brw}
+S.~Boyer, D.~Rolfsen, and B.~Wiest, \emph{Orderable $3$-manifold groups}, Ann.\ Inst.\ Fourier (Grenoble) \textbf{55} (2005), no.~1, 243--288.
+
+\bibitem{snappy}
+M.~Culler, N.~M.~Dunfield, M.~Goerner, and J.~R.~Weeks, \emph{SnapPy, a computer program for studying the geometry and topology of $3$-manifolds}, \url{https://snappy.computop.org}.
+
+\bibitem{gardam}
+G.~Gardam, \emph{Diffuse groups}, talk slides, Ventotene, 6 September 2021, \url{https://people.math.ethz.ch/~iozzi/ventotene2021/Gardam.pdf}.
+
+\bibitem{kr}
+S.~Kionke and J.~Raimbault, \emph{On geometric aspects of diffuse groups}, with an appendix by N.~Dunfield, Doc.\ Math.\ \textbf{21} (2016), 873--915, \arx{1411.6449}.
+
+\bibitem{lwm}
+P.~Linnell and D.~Witte Morris, \emph{Amenable groups with a locally invariant order are locally indicable}, Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478, \arx{1202.4716}.
+
+\bibitem{mr}
+C.~Maclachlan and A.~W.~Reid, \emph{The Arithmetic of Hyperbolic $3$-Manifolds}, Graduate Texts in Mathematics, vol.~219, Springer, New York, 2003.
+
+\bibitem{criteria}
+M.~Watson, \emph{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups}, manuscript, 2026, \href{\up/Criteria.pdf}{available online}.
+
+\bibitem{m036}
+M.~Watson, \emph{A non-diffuse group with unique products}, manuscript, 2026, \href{\up/M036.pdf}{available online}.
+
+\bibitem{q7}
+M.~Watson, \emph{A non-diffuse arithmetic Kleinian group with depth-$2$ unique products}, manuscript, 2026, \href{\up/Q7.pdf}{available online}.
+
+\end{thebibliography}
+
+\end{document}
