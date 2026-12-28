@@ -667,6 +667,27 @@ sources:
       Dey and Hurtado (arXiv:2405.10209), complete RP^2 and adelic open-set
       ping-pong impossibility, flag-variety Bruhat-wall and Schubert-circle
       barriers, and the SL_3(R)/SO(3) Busemann and Dirichlet barrier.
+  - title: "Classical small cancellation groups without the unique product property"
+    type: original-proof
+    relationship: other
+    location: "Kourovka1140.pdf, Sections 1-6"
+    note: >-
+      Disproves Kourovka Notebook Problem 11.40 (S. V. Ivanov, 21st ed.,
+      arXiv:1401.0300v52) for every rational lambda > 0 via explicit
+      two-generator, two-relator torsion-free classical C'(lambda) groups
+      without unique products: G_m (finite H_1 of order m^2(m+1)) in
+      Order.SmallCancellation.Ivanov.Proved (7 theorems, including
+      Greendlinger's lemma for C'(1/6) and the C'(1/8) torsion theorem),
+      vertex-link rigidity and the commutator family K_m (H_1 = Z^2, free
+      generator submonoids) in Order.SmallCancellation.SignLaw.Proved (5
+      theorems), and the positive T(4) family H_m and commutator T(4)
+      family L_m in Order.SmallCancellation.T4UP.Proved (5 theorems).
+      Credits S. V. Ivanov (arXiv:2610.17662, Lemma 2.2) for the
+      two-component graph step and Steenbock (arXiv:2312.12120, Example 3.3)
+      for the non-left-orderability sign pattern. Torsion-freeness is
+      formalized in the C'(1/8) range (m >= 28 for G_m, K_m; m >= 29 for
+      H_m, L_m); the C'(1/6) torsion-freeness threshold and Section 5
+      (cubulation and zero-divisor freedom) are on paper.
 status:
   scope: >-
     Five compared theorems. Challenge has five intentional placeholders.
@@ -2755,4 +2776,72 @@ alignment:
     - source: "Order.Linear.Z2FreeZ.Barriers (Symmetric space SL_3(R)/SO(3) Busemann and Dirichlet half-space barrier)"
       lean: Z2Z2.Proved.sl3_int_symmetric_space_dirichlet_barrier
       module: Order.Linear.Z2FreeZ.Barriers.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Section 6 (Greendlinger's lemma for C'(lambda), lambda <= 1/6, Lyndon-Schupp Ch. V Thm. 4.5)"
+      lean: Ivanov.Proved.greendlinger_lemma
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Section 3 and Section 6 (Small cancellation torsion theorem for C'(1/8) without proper powers)"
+      lean: Ivanov.Proved.cPrime_oneEighth_torsionFree_and_gens_nontrivial
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Proposition 3.2 (Relator lengths, no proper powers, and piece bound 2m - 2 for G_m)"
+      lean: Ivanov.Proved.ivanovRels_cPrime_and_noProperPower
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 1.1(1)-(2) (Failure of unique products, diffuseness, and left-orderability for G_m)"
+      lean: Ivanov.Proved.ivanovGroup_cPrime_not_uniqueProds
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 1.1 (Negative answer to Kourovka Notebook Problem 11.40 for every lambda > 0)"
+      lean: Ivanov.Proved.kourovka_11_40_disproved
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Proposition 3.3 (Abelianization H_1(G_m) of order m^2(m + 1) and pairwise non-isomorphism)"
+      lean: Ivanov.Proved.ivanovGroup_abelianization_and_infinite_nonIsomorphic
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Section 3 (Computable two-monoid non-UP certificates for G_20 and G_28)"
+      lean: Ivanov.Proved.ivanov_classify_cert_verified
+      module: Order.SmallCancellation.Ivanov.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Lemma 2.1 (Two-component graph criterion for failure of unique products, diffuseness, and left-orderability)"
+      lean: SignLaw.Proved.bipartite_graph_not_uniqueProds
+      module: Order.SmallCancellation.SignLaw.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Section 2 (Relator vertex-link intersection criterion for failure of unique products)"
+      lean: SignLaw.Proved.bipartite_relator_links_not_uniqueProds
+      module: Order.SmallCancellation.SignLaw.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Proposition 4.1 (Classification of cyclically reduced word pairs with pairwise intersecting vertex links)"
+      lean: SignLaw.Proved.cycleLinks_pairwise_intersect_iff
+      module: Order.SmallCancellation.SignLaw.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.2(4) (Injectivity of evaluation on sign-monotone words under C'(1/6) and bounded monotone subwords)"
+      lean: SignLaw.Proved.cPrime_evalWord_injective_on_signMonotone
+      module: Order.SmallCancellation.SignLaw.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.2 (Commutator C'(lambda) family K_m with H_1 = Z^2, free generator submonoids, torsion-free for m >= 28, and no unique products)"
+      lean: SignLaw.Proved.commutatorBarrier_cPrime_freeMonoids_h1Z2_not_uniqueProds
+      module: Order.SmallCancellation.SignLaw.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Section 4 (Bipartite star graph and positive presentations imply T(4), Hill-Pride-Vella / Pride)"
+      lean: T4UP.Proved.satisfiesT4_of_starGraph_bipartite
+      module: Order.SmallCancellation.T4UP.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.3(1)-(2) (Small cancellation C'(lambda), C(p), T(4), no proper powers, and piece bound 4m - 4 for H_m)"
+      lean: T4UP.Proved.posT4Rels_smallCancellation_and_t4
+      module: Order.SmallCancellation.T4UP.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.3(1),(3) (Failure of unique products, abelianization of order m^2(m + 2), and pairwise non-isomorphism for H_m)"
+      lean: T4UP.Proved.posT4Group_not_uniqueProds_and_abelianization
+      module: Order.SmallCancellation.T4UP.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.3 (Torsion-free positive C'(lambda)-C(p)-T(4) groups H_m without unique products)"
+      lean: T4UP.Proved.cPrime_t4_torsionFree_not_uniqueProds
+      module: Order.SmallCancellation.T4UP.Proved
+      status: proved
+    - source: "Kourovka1140.pdf, Theorem 4.4 (Commutator C'(lambda)-T(4) family L_m with H_1 = Z^2, torsion-free for m >= 29, and no unique products)"
+      lean: T4UP.Proved.commT4Group_h1Z2_cPrime_t4_not_uniqueProds
+      module: Order.SmallCancellation.T4UP.Proved
       status: proved

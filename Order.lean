@@ -54,3 +54,6 @@ public import Order.Hyperbolic3.Census.Proved
 public import Order.Units.CharZero.Proved
 public import Order.Linear.Z2FreeZ.Proved
 public import Order.Linear.Z2FreeZ.Barriers.Proved
+public import Order.SmallCancellation.Ivanov.Proved
+public import Order.SmallCancellation.SignLaw.Proved
+public import Order.SmallCancellation.T4UP.Proved

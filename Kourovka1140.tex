@@ -1,0 +1,411 @@
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.}
+\makeatother
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Classical small cancellation groups without unique products]{Classical small cancellation groups\\without the unique product property}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Problem 11.40 of the Kourovka Notebook, posed by S.~V.~Ivanov, asks whether a torsion-free group satisfying the small cancellation condition $C'(\lambda)$ with $\lambda \ll 1$ must have the unique product property. We show that it need not. For every $\lambda > 0$ and all sufficiently large $m$, the group
+\[
+\langle u, s \mid u s u^2 s \cdots u^m s,\; u^{-1} s u^{-2} s \cdots u^{-m} s \rangle
+\]
+is torsion-free, its presentation is $C'(\lambda)$, and it does not have the unique product property. Two variants of the construction give examples with abelianization $\mathbb{Z}^2$ and examples whose presentations also satisfy $T(4)$. The main results have been formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A group $G$ has the \emph{unique product property} if for every pair of finite nonempty subsets $A, B \subseteq G$ some element of $AB$ can be written in exactly one way as $ab$ with $a \in A$ and $b \in B$. Such a group is torsion-free, and its group ring over any field has no zero divisors. Problem 11.40 of the Kourovka Notebook, posed by S.~V.~Ivanov in 1990 and listed without an answer in the current edition \cite{KM26}, reads as follows.
+
+\begin{quote}
+\textbf{11.40.} Prove or disprove that a torsion-free group $G$ with the small cancellation condition $C'(\lambda)$ where $\lambda \ll 1$ necessarily has the $\mathcal{UP}$-property (and therefore $KG$ has no zero divisors).
+\end{quote}
+
+We disprove it.
+
+\begin{theorem}\label{thm:main}
+For $m \ge 1$ let
+\[
+G_m = \langle u, s \mid u s u^2 s \cdots u^m s,\; u^{-1} s u^{-2} s \cdots u^{-m} s \rangle .
+\]
+\begin{enumerate}
+\item For every $m \ge 1$, the group $G_m$ does not have the unique product property.
+\item For every $m \ge 3$, both relators have length $m(m+3)/2$, neither is a proper power, and every piece has length at most $2m-2$. The presentation is therefore $C'(\lambda)$ whenever $4(m-1) < \lambda m(m+3)$, and in particular whenever $m > 4/\lambda$.
+\item For every $m \ge 20$, the presentation is $C'(1/6)$ and $G_m$ is torsion-free.
+\item For every $m \ge 1$, the abelianization of $G_m$ is finite of order $m^2(m+1)$. The groups $G_m$ are therefore pairwise non-isomorphic.
+\end{enumerate}
+Consequently, for every $\lambda > 0$ there are infinitely many pairwise non-isomorphic torsion-free groups with two-generator, two-relator $C'(\lambda)$ presentations that do not have the unique product property.
+\end{theorem}
+
+Here $C'(\lambda)$ is the classical metric condition of Lyndon and Schupp \cite[Chapter~V.2]{LS77}, recalled in Section~\ref{sec:Gm}: every piece is shorter than $\lambda$ times any relator containing it. Since the theorem covers every $\lambda > 0$, the answer does not depend on how small $\lambda$ is required to be, or on whether the inequality is strict.
+
+The proof has two parts. If nontrivial elements $u$ and $s$ of a group satisfy one relation that is a product of words $u^a s$ with $a \ge 1$ and another that is a product of words $u^{-b} s$ with $b \ge 1$, then the vertices of the two relator cycles give finite sets $A$ and $B$ with no unique product (Lemma~\ref{lem:two-cycle}). On the other hand, the exponents $1, 2, \dots, m$ are distinct, so a subword that occurs twice in the relators of $G_m$ contains at most one $s$. Pieces then have length linear in $m$, while the relators have quadratic length.
+
+Two relators are needed. A torsion-free group with a single defining relator is locally indicable, by Brodskii \cite{Bro84} and Howie \cite{How82}, hence left-orderable by Burns and Hale \cite{BH72}, and left-orderable groups have the unique product property.
+
+\subsection*{Earlier work}
+The first torsion-free groups without the unique product property were found by Rips and Segev \cite{RS87}, and Promislow \cite{Pro88} gave a short example that is virtually $\mathbb{Z}^3$. The groups of Rips and Segev, and those of Steenbock \cite{Ste15}, Arzhantseva and Steenbock \cite{AS23}, and Gruber, Martin and Steenbock \cite{GMS15}, are defined by labeled graphs and satisfy graphical small cancellation conditions over free products. Those conditions do not count a subword shared by two relators when it comes from a common path in the graph, and the Rips--Segev relators can have long common subwords \cite[Section~2]{Ste15}. Lee and Miasnikov \cite[Section~9.2]{LM26} obtain torsion-free hyperbolic groups without unique products from random labeled graphs. For classical small cancellation groups the question was still open: Steenbock records it as unknown in \cite[Remark~1.6]{Ste23}.
+
+Steenbock also observes \cite[Example~3.3]{Ste23} that a group is not left-orderable if it is generated by nontrivial elements $x_1, \dots, x_n$ and has one relation that is a positive word in $x_1, x_2$ and another in which $x_1$ occurs only with positive and $x_2$ only with negative exponents. The relators of $G_m$ have this form, with $x_1 = s$ and $x_2 = u$. For Lemma~\ref{lem:two-cycle} we also need every $s$ to be isolated, that is, never adjacent to another $s$.
+
+\section{Two relator cycles}\label{sec:two-cycle}
+
+\begin{lemma}\label{lem:bipartite}
+Let $G$ be a group, and let $\varphi_A \colon V_A \to G$ and $\varphi_B \colon V_B \to G$ be maps from finite nonempty sets. Suppose that for every $(x, y) \in V_A \times V_B$ there are $x' \in V_A$ and $y' \in V_B$ with
+\[
+\varphi_A(x)^{-1}\varphi_A(x') = \varphi_B(y)^{-1}\varphi_B(y') \neq 1.
+\]
+Then $G$ does not have the unique product property. In particular, $G$ is neither diffuse in the sense of Bowditch \cite{Bow00} nor left-orderable.
+\end{lemma}
+
+\begin{proof}
+Let $A = \varphi_A(V_A)$ and $B = \{\varphi_B(y)^{-1} : y \in V_B\}$. An element of $AB$ has the form $z = \varphi_A(x)\varphi_B(y)^{-1}$. Choose $x'$ and $y'$ as in the hypothesis, and let $t \ne 1$ be the common value. Then $\varphi_A(x') = \varphi_A(x)t \ne \varphi_A(x)$ and
+\[
+\varphi_A(x')\varphi_B(y')^{-1} = \varphi_A(x)\,t\,t^{-1}\varphi_B(y)^{-1} = z,
+\]
+so $z$ has a second representation. The last assertion holds because left-orderable groups are diffuse and diffuse groups have the unique product property \cite[Section~1 and Proposition~1.1]{Bow00}.
+\end{proof}
+
+This argument is known. Lee and Miasnikov \cite[Lemma~9.3]{LM26} use it when $A$ and $B$ are both read from one component of a labeled graph in which any two vertices have a common outgoing label. Ivanov \cite[Lemma~2.2]{Iva26} takes the same step on a pair of labeled graphs, in constructing zero divisors. We apply it to a pair of relator cycles. One cycle would not be enough: by Proposition~\ref{prop:rigidity} below, the cycle of a cyclically reduced word in at least two generators always has two vertices with no common outgoing label.
+
+\begin{lemma}\label{lem:two-cycle}
+Let $u$ and $s$ be nontrivial elements of a group $G$, and suppose that
+\[
+u^{a_1} s u^{a_2} s \cdots u^{a_k} s = 1
+\qquad\text{and}\qquad
+u^{-b_1} s u^{-b_2} s \cdots u^{-b_l} s = 1
+\]
+for some integers $k, l \ge 1$ and $a_i, b_j \ge 1$. Then $G$ does not have the unique product property.
+\end{lemma}
+
+\begin{proof}
+Let $C_+$ and $C_-$ be directed cycles whose edges are labeled by the successive letters of the first and second word. Fix a base vertex in each, and for a vertex $x$ of either cycle let $\varphi(x) \in G$ be the product of the labels along a path from the base vertex to $x$, where an edge labeled $\ell$ contributes $\ell^{-1}$ when traversed backwards. This is well defined because both words are trivial in $G$. Let $\tau(x) \subseteq \{u^{\pm 1}, s^{\pm 1}\}$ be the set of labels read on leaving $x$ along its two edges. If $t \in \tau(x)$ and the corresponding edge leads to $x'$, then $\varphi(x)^{-1}\varphi(x') = t$.
+
+No two letters $s$ are cyclically adjacent in either word, because $a_i, b_j \ge 1$. Hence
+\begin{align*}
+\tau(x) &\in \bigl\{\{u, u^{-1}\},\ \{u, s^{-1}\},\ \{u^{-1}, s\}\bigr\} \quad\text{for } x \in C_+,\\
+\tau(y) &\in \bigl\{\{u, u^{-1}\},\ \{u^{-1}, s^{-1}\},\ \{u, s\}\bigr\} \quad\text{for } y \in C_-.
+\end{align*}
+Each of the first three sets meets each of the last three. So for all $x \in C_+$ and $y \in C_-$ there is a common label $t \in \tau(x) \cap \tau(y)$, which is nontrivial in $G$ by assumption. Lemma~\ref{lem:bipartite} applies to the restrictions of $\varphi$ to the vertices of $C_+$ and of $C_-$.
+\end{proof}
+
+\section{The groups \texorpdfstring{$G_m$}{Gm}}\label{sec:Gm}
+
+Let $R$ be a finite set of nonempty cyclically reduced words in the free group $F(S)$, and let $R^*$ be the set of all cyclic permutations of the words in $R$ and their inverses. A \emph{piece} is a common prefix of two distinct words in $R^*$. The presentation $\langle S \mid R \rangle$ is $C'(\lambda)$ if $|p| < \lambda |r|$ whenever a piece $p$ is a prefix of $r \in R^*$. It is $C(q)$ if no word in $R^*$ is a product of fewer than $q$ pieces. We use the torsion theorem of small cancellation theory in the following form.
+
+\begin{theorem}[Greendlinger {\cite[Theorem~VIII]{Gre60}}; see {\cite[Lemma~6.5]{CV18}}]\label{thm:torsion}
+If a presentation is $C'(1/6)$ and none of its relators is a proper power in the free group, then the group it defines is torsion-free.
+\end{theorem}
+
+For $C'(1/8)$ presentations, which suffice for Problem~11.40, we also have a formal proof of this theorem (Section~\ref{sec:formal}); see \cite[Chapter~V, Theorem~10.1]{LS77} for a torsion theorem under $C'(1/8)$.
+
+Write $r_1 = u s u^2 s \cdots u^m s$ and $r_2 = u^{-1} s u^{-2} s \cdots u^{-m} s$ for the relators of $G_m$.
+
+\begin{proposition}\label{prop:pieces}
+Let $m \ge 3$. Then $r_1$ and $r_2$ are cyclically reduced of length $m(m+3)/2$, neither is a proper power, and the maximal length of a piece is $2m-2$. The presentation of $G_m$ is $C'(\lambda)$ if and only if $4(m-1) < \lambda m(m+3)$. In particular, it is $C'(1/6)$ exactly when $m \ge 20$, it is $C'(1/8)$ exactly when $m \ge 28$, and it is $C'(\lambda)$ whenever $m > 4/\lambda$.
+\end{proposition}
+
+\begin{proof}
+Neither word contains a letter together with its inverse, so both are cyclically reduced, and their length is $\sum_{i=1}^m (i+1) = m(m+3)/2$. A cyclically reduced word that is a proper power in the free group is a proper power as a word. In the cyclic word $r_1$ the subword $s u^m s$ occurs exactly once, so $r_1$ is not a proper power, and similarly for $r_2$.
+
+Let $p$ be a common prefix of distinct words $w, w' \in R^*$. Suppose first that $w$ and $w'$ are cyclic permutations of different words among $r_1, r_1^{-1}, r_2, r_2^{-1}$. These four words use the letters $\{u, s\}$, $\{u^{-1}, s^{-1}\}$, $\{u^{-1}, s\}$ and $\{u, s^{-1}\}$, so $p$ involves at most one letter. Since $s^{\pm1}$ is isolated and $u^{\pm 1}$ occurs in runs of length at most $m$, we get $|p| \le m \le 2m-2$.
+
+Otherwise we may assume, after inverting and replacing $u$ by $u^{-1}$ if necessary, that $w$ and $w'$ are distinct cyclic permutations of $r_1$. Every subword $s u^i s$ with $1 \le i \le m$ occurs once in the cyclic word $r_1$, so $p$ contains at most one $s$. If it contains none, then $|p| \le m-1$, because $u^m$ occurs once. Suppose that $p = u^a s u^b$. Number the letters $s$ of $r_1$ so that the $i$-th is preceded by $u^i$. It is followed by $u^{i+1}$ if $i < m$, and by $u$ if $i = m$. Let the letter $s$ of $p$ fall on the $j$-th and the $k$-th of these, with $j < k$. Then $a \le j$. If $k < m$, then $b \le j+1$ and $|p| \le 2j+2 \le 2m-2$. If $k = m$, then $b \le 1$ and $|p| \le m+1 \le 2m-2$. The word $u^{m-2} s u^{m-1}$ occurs at $j = m-2$ and at $k = m-1$, so the bound is attained.
+
+All words in $R^*$ have the same length, so $C'(\lambda)$ is equivalent to $2m-2 < \lambda m(m+3)/2$. For $\lambda = 1/6$ this says $(m-1)(m-20)+4 > 0$, and for $\lambda = 1/8$ it says $(m-1)(m-28)+4 > 0$. Finally, $4(m-1)/(m(m+3)) < 4/m$.
+\end{proof}
+
+\begin{proposition}\label{prop:abelianization}
+For every $m \ge 1$, the elements $u$ and $s$ are nontrivial in $G_m$, and
+\[
+H_1(G_m) \cong
+\begin{cases}
+\mathbb{Z}/m \oplus \mathbb{Z}/m(m+1) & \text{if } m \text{ is odd,}\\
+\mathbb{Z}/\tfrac{m}{2} \oplus \mathbb{Z}/2m(m+1) & \text{if } m \text{ is even.}
+\end{cases}
+\]
+In particular, $|H_1(G_m)| = m^2(m+1)$, and the groups $G_m$ are pairwise non-isomorphic.
+\end{proposition}
+
+\begin{proof}
+Let $T = m(m+1)/2$. The relation matrix of $H_1(G_m)$ is $\bigl(\begin{smallmatrix} T & m \\ -T & m \end{smallmatrix}\bigr)$. Its determinant is $2mT = m^2(m+1)$, and the greatest common divisor of its entries is $m$ if $m$ is odd and $m/2$ if $m$ is even. This gives the stated decomposition. The order $m^2(m+1)$ increases with $m$, so the groups are pairwise non-isomorphic. The assignment $u \mapsto 2$, $s \mapsto -(m+1)$ defines a homomorphism $G_m \to \mathbb{Z}/2m(m+1)$, and neither image is zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(1) follows from Lemma~\ref{lem:two-cycle}, since $u$ and $s$ are nontrivial by Proposition~\ref{prop:abelianization}. Part~(2) is Proposition~\ref{prop:pieces}, part~(3) follows from Proposition~\ref{prop:pieces} and Theorem~\ref{thm:torsion} (for $m \ge 28$ the formally proved $C'(1/8)$ case is enough), and part~(4) is Proposition~\ref{prop:abelianization}. The last statement follows by taking $m \ge 20$ with $m > 4/\lambda$.
+\end{proof}
+
+\section{Two variants}\label{sec:further}
+
+The groups $G_m$ have finite abelianization, and for $m \ge 2$ their presentations do not satisfy $T(4)$. Neither feature is essential. We first determine when the argument of Lemma~\ref{lem:two-cycle} applies to a pair of words, and then substitute longer words for the letters $u$ and $s$.
+
+\subsection*{Words whose vertex links intersect}
+Let $w = \ell_1 \cdots \ell_n$ be a cyclically reduced word over $S^{\pm1}$. Its \emph{vertex links} are the two-element sets $\{\ell_{i-1}^{-1}, \ell_i\}$, with indices modulo $n$. These are the sets $\tau(x)$ of the previous section. The link $\{g, g^{-1}\}$ occurs exactly when $g^2$ or $g^{-2}$ is a cyclic subword of $w$, and we then say that $w$ \emph{repeats} the generator $g$.
+
+\begin{proposition}\label{prop:rigidity}
+Let $r_1$ and $r_2$ be cyclically reduced words, each involving at least two generators. Every vertex link of $r_1$ meets every vertex link of $r_2$ if and only if there are distinct generators $g, h$ such that, after replacing each of $g$, $h$, $r_1$ and $r_2$ by its inverse if necessary,
+\begin{enumerate}
+\item $r_1$ is a word in $g$ and $h$, and $r_2$ is a word in $g^{-1}$ and $h$, with positive exponents only; and
+\item it does not happen that one of $r_1, r_2$ repeats $g$ and the other repeats $h$.
+\end{enumerate}
+If, in addition, neither word is a proper power and both have length at least $3$, then one of $g, h$ is repeated by neither word.
+\end{proposition}
+
+\begin{proof}
+If (1) holds, the links of $r_1$ are among $\{g, h^{-1}\}$, $\{g^{-1}, h\}$, $\{g, g^{-1}\}$ and $\{h, h^{-1}\}$, and those of $r_2$ are among $\{g^{-1}, h^{-1}\}$, $\{g, h\}$, $\{g, g^{-1}\}$ and $\{h, h^{-1}\}$. The only disjoint pairs are $\{g, g^{-1}\}$ and $\{h, h^{-1}\}$, which (2) excludes.
+
+Conversely, suppose that all these links meet. Call a link mixed if it involves two generators. We claim that each word $w$ involving at least two generators has two disjoint mixed links of the form $\{a, x\}$ and $\{x^{-1}, b\}$. Consider a maximal cyclic run of a letter $x$ in $w$, preceded by the letter $a^{-1}$ and followed by $b$. The links at its two ends are $\{a, x\}$ and $\{x^{-1}, b\}$, and they are disjoint unless $a = b$. If $a = b$ for every run, then the runs of $w$ are, in cyclic order, runs of $a^{-1}, x, a, x^{-1}$, repeated, and the links $\{a, x\}$ and $\{a^{-1}, x^{-1}\}$ both occur. These are disjoint and of the required form.
+
+Take such a pair $\{a, x\}$, $\{x^{-1}, b\}$ in $r_1$. Every link of $r_2$ meets both, so it is one of $\{a, x^{-1}\}$, $\{a, b\}$, $\{x, x^{-1}\}$, $\{x, b\}$. If a letter lies in a link of $r_2$, then so does its inverse. Since $r_2$ involves a generator other than that of $x$, this forces $b = a^{-1}$. The links of $r_2$ are therefore among
+\[
+\{a, x^{-1}\},\quad \{a^{-1}, x\},\quad \{a, a^{-1}\},\quad \{x, x^{-1}\},
+\]
+which means that $r_2$ or its inverse is a word in $a$ and $x$ with positive exponents only. As it involves both, the first two of these links occur in $r_2$. Every link of $r_1$ meets both of them, so it is one of $\{a, x\}$, $\{a^{-1}, x^{-1}\}$, $\{a, a^{-1}\}$, $\{x, x^{-1}\}$, and $r_1$ or its inverse is a word in $a^{-1}$ and $x$ with positive exponents only. This is (1), with $a = g^{-1}$ and $x = h$, and (2) holds because $\{g, g^{-1}\}$ and $\{h, h^{-1}\}$ are disjoint.
+
+For the last statement, a word as in (1) that repeats neither generator alternates between them, so it has length $2$ or is a proper power. Hence each of $r_1$ and $r_2$ repeats a generator, and by (2) they repeat the same one and no other.
+\end{proof}
+
+In particular, no word meets the condition when paired with itself, which justifies the remark after Lemma~\ref{lem:bipartite}. The proposition also shows that a pair of relators to which the argument applies letter by letter always has the sign pattern of Steenbock's example.
+
+\subsection*{Abelianization \texorpdfstring{$\mathbb{Z}^2$}{Z2}}
+In the free group on $a$ and $b$, let $u = [a, b] = a b a^{-1} b^{-1}$ and $s = [b^{-1}, a^{-2}] = b^{-1} a^{-2} b a^2$, and for $m \ge 1$ let
+\[
+K_m = \langle a, b \mid u s u^2 s \cdots u^m s,\; u^{-1} s u^{-2} s \cdots u^{-m} s \rangle .
+\]
+
+\begin{theorem}\label{thm:comm}
+The groups $K_m$ have the following properties.
+\begin{enumerate}
+\item For every $m \ge 1$, $H_1(K_m) \cong \mathbb{Z}^2$.
+\item For every $m \ge 3$, both relators of $K_m$ have length $2m(m+4)$, neither is a proper power, and every piece has length at most $8m-6$. The presentation is therefore $C'(\lambda)$ whenever $8m-6 < 2\lambda m(m+4)$, and in particular it is $C'(1/6)$ for $m \ge 20$ and $C'(1/8)$ for $m \ge 28$.
+\item For every $m \ge 6$, $K_m$ does not have the unique product property.
+\item For every $m \ge 20$, $K_m$ is torsion-free, and for each choice of signs $\varepsilon, \delta \in \{\pm1\}$ the submonoid of $K_m$ generated by $a^{\varepsilon}$ and $b^{\delta}$ is free on these two elements.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Both relators lie in the commutator subgroup of the free group.
+
+(2) No cancellation occurs where $u^{\pm1}$ and $s$ meet, so the relators are cyclically reduced of length $\sum_{i=1}^m (4i+6) = 2m(m+4)$. The square $a^{-2}$ occurs in them only inside $s$, so the copies of $s$ can be recognized, and one argues as for Proposition~\ref{prop:pieces}. The bound is the length of $u^{m-2} s u^{m-1}$, namely $4(2m-3)+6 = 8m-6$. We omit the case analysis, which is carried out in the formal proof described in Section~\ref{sec:formal}.
+
+(3) Let $N = m$ if $m$ is odd and $N = m/2$ if $m$ is even. Then $N \ge 3$, and $N$ divides both $m$ and $m(m+1)/2$. Map $a$ and $b$ to the standard generators of the Heisenberg group over $\mathbb{Z}/N$, whose commutator $z$ is central of order $N$. Then $u \mapsto z$ and $s \mapsto z^{-2}$, both nontrivial because $N \ge 3$, and the relators map to $z^{\pm m(m+1)/2 - 2m} = 1$. Hence $u$ and $s$ are nontrivial in $K_m$, and Lemma~\ref{lem:two-cycle} applies.
+
+(4) Torsion-freeness follows from (2) and Theorem~\ref{thm:torsion}. Call a word \emph{monotone} if it involves $a$ with exponents of one sign only and $b$ with exponents of one sign only. Inspection of $u^{\pm1}$, $s$ and their junctions shows that monotone subwords of words in $R^*$ have length at most $5$. Suppose that two distinct words in $a^{\varepsilon}$ and $b^{\delta}$ are equal in $K_m$. After cancelling common prefixes and suffixes we obtain a nonempty cyclically reduced word $w = pq^{-1}$ that is trivial in $K_m$, where $p$ and $q$ are words in $a^{\varepsilon}$ and $b^{\delta}$. By Greendlinger's lemma \cite[Chapter~V.4]{LS77}, some cyclic permutation of $w$ has a prefix that is also a prefix of some $r \in R^*$ and is longer than $|r|/2 = m(m+4) \ge 480$. But that prefix is a product of at most three monotone words, so its length is at most $15$, a contradiction.
+\end{proof}
+
+By part~(4), the sign pattern of Steenbock's example is not visible in the generators $a$ and $b$: no nonempty word in $a^{\varepsilon}$ and $b^{\delta}$ is trivial in $K_m$ when $m \ge 20$.
+
+\subsection*{The condition \texorpdfstring{$T(4)$}{T(4)}}
+A presentation satisfies $T(4)$ if there are no $w_1, w_2, w_3 \in R^*$ with $w_i \ne w_{i+1}^{-1}$ (indices modulo $3$) such that all three products $w_1 w_2$, $w_2 w_3$ and $w_3 w_1$ have cancellation \cite[Chapter~V.2]{LS77}. The \emph{star graph} has vertex set $S^{\pm1}$ and, for each word in $R^*$ with first letter $x$ and last letter $y^{-1}$, an edge joining $x$ and $y$; its edges are thus the vertex links of the relators. By Hill, Pride and Vella \cite{HPV85}, in the form given by Pride \cite[Section~5]{Pri88}, $T(4)$ holds if and only if the star graph has no triangle. In particular $T(4)$ holds if the star graph is bipartite, and so for every presentation whose relators are positive words. For $G_m$ with $m \ge 2$, the subwords $u^2$ and $su$ of $r_1$ and $su^{-1}$ of $r_2$ give a triangle on $u, u^{-1}, s^{-1}$, and $T(4)$ fails.
+
+The change of basis $u = ab$, $s = b^{-1}$, for which $a = us$, turns a relation of the first kind in Lemma~\ref{lem:two-cycle}, and the inverse of a relation of the second kind, into positive words in $a$ and $b$. For $m \ge 1$ let
+\[
+H_m = \langle a, b \mid (ab) a (ab)^2 a \cdots (ab)^m a,\; b (ab) b (ab)^2 \cdots b (ab)^m \rangle .
+\]
+
+\begin{theorem}\label{thm:t4}
+The groups $H_m$ have the following properties.
+\begin{enumerate}
+\item For every $m \ge 1$, the presentation of $H_m$ is positive and satisfies $T(4)$, and $H_m$ does not have the unique product property.
+\item For every $m \ge 3$, both relators have length $m(m+2)$, neither is a proper power, and every piece has length at most $4m-4$. The presentation is therefore $C'(\lambda)$ whenever $4(m-1) < \lambda m(m+2)$, and $C(q)$ whenever $4(m-1)(q-1) < m(m+2)$. In particular, it is $C'(1/4)$ for $m \ge 13$, $C'(1/6)$ for $m \ge 21$, and $C'(1/8)$ for $m \ge 29$.
+\item For every $m \ge 1$, $H_1(H_m)$ is isomorphic to $\mathbb{Z}/m \oplus \mathbb{Z}/m(m+2)$ if $m$ is odd and to $\mathbb{Z}/\frac{m}{2} \oplus \mathbb{Z}/2m(m+2)$ if $m$ is even. Its order is $m^2(m+2)$, so the groups $H_m$ are pairwise non-isomorphic.
+\item For every $m \ge 21$, $H_m$ is torsion-free.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The relators are positive, so $T(4)$ holds. With $u = ab$ and $s = b^{-1}$, the first relation reads $u^2 s u^3 s \cdots u^{m+1} s = 1$, and the inverse of the second reads $u^{-m} s \cdots u^{-2} s u^{-1} s = 1$. Sending $a$ and $b$ to $1$ defines a homomorphism $H_m \to \mathbb{Z}/m(m+2)$ under which $u \mapsto 2$ and $s \mapsto -1$. Neither image is zero, since $m(m+2) \ge 3$, and Lemma~\ref{lem:two-cycle} applies.
+
+(2) Each relator has length $\sum_{i=1}^m (2i+1) = m(m+2)$. The first contains $a^2$ but not $b^2$, and the second contains $b^2$ but not $a^2$, as cyclic words. The occurrences of $a^2$ cut the first relator into alternating words of the distinct lengths $3, 5, \dots, 2m+1$, and the occurrences of $b^2$ do the same for the second. So neither is a proper power. A piece common to a relator and an inverse relator is empty, because the relators are positive. A piece common to the two relators contains neither square, so it alternates and has length at most $2m+1 \le 4m-4$. A piece $p$ arising from two positions in the same relator contains at most one square, since the alternating word between two consecutive squares determines its position. If $p$ contains no square, then $|p| \le 2m$. If it contains one, then, as in Proposition~\ref{prop:pieces}, its two alternating parts have lengths at most $2j+1$ and $2j+3$ with $j \le m-2$, or at most $2m-1$ and $3$, so $|p| \le 4m-4$. The conditions $C'(\lambda)$ and $C(q)$ follow by comparing lengths.
+
+(3) With $T = m(m+1)/2$, the relation matrix is $\bigl(\begin{smallmatrix} T+m & T \\ T & T+m \end{smallmatrix}\bigr)$. Its determinant is $m(2T+m) = m^2(m+2)$, and the greatest common divisor of its entries is that of $m$ and $T$.
+
+(4) This follows from (2) and Theorem~\ref{thm:torsion}.
+\end{proof}
+
+The two variants can be combined. In the free group on $x$ and $y$, let $A = [x, y] = x y x^{-1} y^{-1}$ and $B = [x, y^{-1}] = x y^{-1} x^{-1} y$, and let $L_m$ be the group obtained by substituting $A$ and $B$ for $a$ and $b$ in the relators of $H_m$:
+\[
+L_m = \langle x, y \mid (AB) A (AB)^2 A \cdots (AB)^m A,\; B (AB) B (AB)^2 \cdots B (AB)^m \rangle .
+\]
+
+\begin{theorem}\label{thm:commt4}
+The groups $L_m$ have the following properties.
+\begin{enumerate}
+\item For every $m \ge 1$, the presentation of $L_m$ satisfies $T(4)$, $H_1(L_m) \cong \mathbb{Z}^2$, and $L_m$ does not have the unique product property.
+\item For every $m \ge 3$, both relators have length $4m(m+2)$, neither is a proper power, and every piece has length at most $16m-15$. The presentation is therefore $C'(\lambda)$ whenever $16m-15 < 4\lambda m(m+2)$, and in particular it is $C'(1/4)$ for $m \ge 13$, $C'(1/6)$ for $m \ge 21$, and $C'(1/8)$ for $m \ge 29$.
+\item For every $m \ge 21$, $L_m$ is torsion-free.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The letters $x^{\pm1}$ and $y^{\pm1}$ alternate in $A$, in $B$, and in every product of them. Every edge of the star graph therefore joins $\{x, x^{-1}\}$ to $\{y, y^{-1}\}$, and $T(4)$ holds. The relators lie in the commutator subgroup, so $H_1(L_m) \cong \mathbb{Z}^2$. As for $H_m$, the elements $u = AB$ and $s = B^{-1}$ satisfy relations of the form required in Lemma~\ref{lem:two-cycle}, and it remains to see that they are nontrivial. Let $D$ be the dihedral group of order $2N$ with $N = 2m(m+2) \ge 6$, generated by a rotation $\rho$ of order $N$ and a reflection $\sigma$. Send $x$ to $\sigma$ and $y$ to $\sigma\rho$. Both images are involutions, so $A$ and $B$ both map to $(\sigma \cdot \sigma\rho)^2 = \rho^2$. Each relator is a product of $m(m+2)$ factors $A$ or $B$ and maps to $\rho^{2m(m+2)} = 1$, while $u \mapsto \rho^4 \ne 1$ and $s \mapsto \rho^{-2} \ne 1$.
+
+(2) The words are cyclically reduced because $x^{\pm1}$ and $y^{\pm1}$ alternate, and the length is $4m(m+2)$. The remaining claims reduce to Theorem~\ref{thm:t4}. Consider first two positions in the relators themselves at which a common subword $p$ of length at least $2$ occurs. The letters $x$ and $x^{-1}$ alternate along each relator, one in each half of every block $A$ or $B$, so the two positions agree modulo $4$. The blocks $A$ and $B$ have different last letters, and their longest common prefix is $x$. Hence, if $p$ is extended as far as possible in both directions, it consists of whole blocks that agree, followed by the letter $x$. By Theorem~\ref{thm:t4}(2) there are at most $4m-4$ such blocks, and $|p| \le 4(4m-4)+1 = 16m-15$. A subword common to a relator and an inverse relator is shorter: in the relators the two letters $y^{\pm1}$ on either side of $x^{-1}$ have opposite signs, and in their inverses the same holds for $x$. In such a subword the signs of the letters $y^{\pm1}$ therefore alternate throughout, which in the relators happens for at most four consecutive letters $y^{\pm1}$. So its length is at most $9 < 16m-15$. A relator that was a proper power would have a nontrivial cyclic rotation equal to itself, by a multiple of $4$ letters as above, and the corresponding relator of $H_m$ would then be a proper power as well.
+
+(3) This follows from (2) and Theorem~\ref{thm:torsion}.
+\end{proof}
+
+\section{Finite-index subgroups and zero divisors}\label{sec:remarks}
+
+The examples do not bear on the conclusion about zero divisors in Ivanov's problem. A group with a finite $C'(1/6)$ presentation is hyperbolic and acts properly and cocompactly on a $\mathrm{CAT}(0)$ cube complex by Wise \cite[Theorem~1.2]{Wis04}, so it is virtually the fundamental group of a compact special cube complex by Agol \cite[Theorem~1.1]{Ago13}. If it is also torsion-free, then its group algebra over any field embeds in a division ring, by Fisher and S\'anchez-Peralta \cite[Theorem~1.3]{FSP23}. Hence $KG$ has no zero divisors for every field $K$ when $G$ is $G_m$ or $K_m$ with $m \ge 20$, or $H_m$ or $L_m$ with $m \ge 21$.
+
+These groups also have finite-index subgroups that embed in right-angled Artin groups \cite{HW08}. Such subgroups are bi-orderable by Duchamp and Thibon \cite{DT92}, so they have the unique product property although the groups themselves do not. Promislow's group, which is virtually $\mathbb{Z}^3$, shows the same behavior.
+
+\section{Formalization}\label{sec:formal}
+
+\begin{sloppypar}
+The results above have been formalized in Lean~4 with Mathlib, with the exceptions listed below. The proofs use only the standard axioms of Lean and have been checked by the Lean kernel and by the independent checker \lean{nanoda}. The answer to Problem~11.40 is \lean{Ivanov.Proved.kourovka_11_40_disproved}: for $m \ge 28$ the group $G_m$ is torsion-free and does not have the unique product property, and for every rational $\lambda > 0$ some $G_m$ with these two properties has a $C'(\lambda)$ presentation without proper powers. It relies on formal proofs of Greendlinger's lemma for $\lambda \le 1/6$ (\lean{Ivanov.Proved.greendlinger_lemma}) and of the torsion theorem for $\lambda \le 1/8$ (\lean{Ivanov.Proved.cPrime_oneEighth_torsionFree_and_gens_nontrivial}), with the definitions of \cite[Chapter~V.2]{LS77}. Proposition~\ref{prop:rigidity} is \lean{SignLaw.Proved.cycleLinks_pairwise_intersect_iff}. The families $K_m$, $H_m$ and $L_m$ are treated in the namespaces \lean{SignLaw.Proved} and \lean{T4UP.Proved}, with main theorems \lean{SignLaw.Proved.commutatorBarrier_cPrime_freeMonoids_h1Z2_not_uniqueProds}, \lean{T4UP.Proved.cPrime_t4_torsionFree_not_uniqueProds} and \lean{T4UP.Proved.commT4Group_h1Z2_cPrime_t4_not_uniqueProds}.
+\end{sloppypar}
+
+The following rest on the arguments and references given in the text alone. Torsion-freeness is formalized only in the range where the presentation is $C'(1/8)$, that is, for $m \ge 28$ in the case of $G_m$ and $K_m$ and for $m \ge 29$ in the case of $H_m$ and $L_m$. The failure of unique products is formalized for $G_m$ with $m \ge 2$ and for $K_m$ with $m \ge 20$. The general form of Lemma~\ref{lem:two-cycle}, the sharpness of the piece bound and of the thresholds in Proposition~\ref{prop:pieces}, the failure of $T(4)$ for $G_m$, and Section~\ref{sec:remarks} are not formalized.
+
+\begin{thebibliography}{99}
+
+\bibitem{Ago13}
+I.~Agol,
+\emph{The virtual Haken conjecture},
+with an appendix by I.~Agol, D.~Groves, and J.~Manning,
+Doc. Math. \textbf{18} (2013), 1045--1087.
+
+\bibitem{AS23}
+G.~Arzhantseva and M.~Steenbock,
+\emph{Rips construction without unique product},
+Pacific J. Math. \textbf{322} (2023), no.~1, 1--9,
+\texttt{arXiv:1407.2441}.
+
+\bibitem{Bow00}
+B.~H.~Bowditch,
+\emph{A variation on the unique product property},
+J. London Math. Soc. (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{Bro84}
+S.~D.~Brodskii,
+\emph{Equations over groups, and groups with one defining relation},
+Sibirsk. Mat. Zh. \textbf{25} (1984), no.~2, 84--103;
+English transl., Siberian Math. J. \textbf{25} (1984), no.~2, 235--251.
+
+\bibitem{BH72}
+R.~G.~Burns and V.~W.~D.~Hale,
+\emph{A note on group rings of certain torsion-free groups},
+Canad. Math. Bull. \textbf{15} (1972), no.~3, 441--445.
+
+\bibitem{CV18}
+M.~Chiodo and R.~Vyas,
+\emph{Torsion, torsion length and finitely presented groups},
+J. Group Theory \textbf{21} (2018), no.~5, 949--971,
+\texttt{arXiv:1604.03788}.
+
+\bibitem{DT92}
+G.~Duchamp and J.-Y.~Thibon,
+\emph{Simple orderings for free partially commutative groups},
+Internat. J. Algebra Comput. \textbf{2} (1992), no.~3, 351--355.
+
+\bibitem{FSP23}
+S.~P.~Fisher and P.~S\'anchez-Peralta,
+\emph{Division rings for group algebras of virtually compact special groups and $3$-manifold groups},
+J. Comb. Algebra \textbf{10} (2026), no.~1, 153--193,
+\texttt{arXiv:2303.08165}.
+
+\bibitem{Gre60}
+M.~Greendlinger,
+\emph{On Dehn's algorithms for the conjugacy and word problems, with applications},
+Comm. Pure Appl. Math. \textbf{13} (1960), no.~4, 641--677.
+
+\bibitem{GMS15}
+D.~Gruber, A.~Martin, and M.~Steenbock,
+\emph{Finite index subgroups without unique product in graphical small cancellation groups},
+Bull. Lond. Math. Soc. \textbf{47} (2015), no.~4, 631--638,
+\texttt{arXiv:1407.6850}.
+
+\bibitem{HW08}
+F.~Haglund and D.~T.~Wise,
+\emph{Special cube complexes},
+Geom. Funct. Anal. \textbf{17} (2008), no.~5, 1551--1620.
+
+\bibitem{HPV85}
+P.~Hill, S.~J.~Pride, and A.~D.~Vella,
+\emph{On the $T(q)$-conditions of small cancellation theory},
+Israel J. Math. \textbf{52} (1985), no.~4, 293--304.
+
+\bibitem{How82}
+J.~Howie,
+\emph{On locally indicable groups},
+Math. Z. \textbf{180} (1982), no.~4, 445--461.
+
+\bibitem{Iva26}
+S.~V.~Ivanov,
+\emph{Zero divisors in group algebras of torsion-free groups in odd characteristic},
+preprint, \texttt{arXiv:2610.17662} (2026).
+
+\bibitem{KM26}
+E.~I.~Khukhro and V.~D.~Mazurov (eds.),
+\emph{Unsolved Problems in Group Theory. The Kourovka Notebook},
+no.~21, Novosibirsk, 2026, \texttt{arXiv:1401.0300v52}.
+
+\bibitem{LM26}
+W.~Lee and A.~Miasnikov,
+\emph{Exotic torsion-free hyperbolic groups from a new model of random groups~I: Kaplansky's conjectures, non-soficity and non-residual finiteness},
+preprint, \texttt{arXiv:2612.02155} (2026).
+
+\bibitem{LS77}
+R.~C.~Lyndon and P.~E.~Schupp,
+\emph{Combinatorial Group Theory},
+Ergebnisse der Mathematik und ihrer Grenzgebiete, vol.~89, Springer-Verlag, Berlin, 1977
+(reprinted in Classics in Mathematics, Springer, 2001).
+
+\bibitem{Pri88}
+S.~J.~Pride,
+\emph{Star-complexes, and the dependence problems for hyperbolic complexes},
+Glasgow Math. J. \textbf{30} (1988), no.~2, 155--170.
+
+\bibitem{Pro88}
+S.~D.~Promislow,
+\emph{A simple example of a torsion-free, non unique product group},
+Bull. Lond. Math. Soc. \textbf{20} (1988), no.~4, 302--304.
+
+\bibitem{RS87}
+E.~Rips and Y.~Segev,
+\emph{Torsion-free group without unique product property},
+J. Algebra \textbf{108} (1987), no.~1, 116--126.
+
+\bibitem{Ste15}
+M.~Steenbock,
+\emph{Rips--Segev torsion-free groups without the unique product property},
+J. Algebra \textbf{438} (2015), 337--378,
+\texttt{arXiv:1307.0981}.
+
+\bibitem{Ste23}
+M.~Steenbock,
+\emph{Subgroups and diversity of left-orderable small cancellation groups},
+preprint, \texttt{arXiv:2312.12120} (2023).
+
+\bibitem{Wis04}
+D.~T.~Wise,
+\emph{Cubulating small cancellation groups},
+Geom. Funct. Anal. \textbf{14} (2004), no.~1, 150--214.
+
+\end{thebibliography}
+
+\end{document}
