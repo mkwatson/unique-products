@@ -1,0 +1,637 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.76in,headheight=14pt,footskip=20pt]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\definecolor{ink}{RGB}{21,66,98}
+\definecolor{slate}{RGB}{72,88,104}
+\definecolor{tint}{RGB}{241,246,250}
+\definecolor{warm}{RGB}{158,62,38}
+\definecolor{sand}{RGB}{251,246,238}
+
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Barriers to characteristic-zero Kaplansky units in torsion-free hyperbolic groups},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}[thm]{Proposition}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{corollary}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[thm]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\up}{\textup{u.p.}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lean}[1]{\texttt{\footnotesize #1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+
+\title[Barriers to char-0 Kaplansky units in hyperbolic groups]{Barriers to characteristic-zero Kaplansky units\\in torsion-free hyperbolic groups}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+The classical Kaplansky conjectures for group rings of torsion-free groups have split sharply along the boundary between positive characteristic and characteristic zero. Over finite fields, the unit conjecture failed first in Gardam's $\F_2$-counterexample on Promislow's virtually abelian group $P$, and late in 2026 the zero-divisor, idempotent, and direct-finiteness conjectures fell across all prime characteristics, including for torsion-free word-hyperbolic groups (OpenAI over $\F_2$; Ivanov in odd characteristic; Mghirbi--Douglas, Jaikin-Zapirain, and Lee--Miasnikov for hyperbolic groups). In characteristic zero, however, Bunina, Miasnikov, and Muliarchyk (\arx{2612.29630}) proved the Strong Atiyah Conjecture for every torsion-free subgroup of a word-hyperbolic group, settling zero divisors, idempotents, and direct finiteness over every field of characteristic zero. Meanwhile, every known characteristic-zero nontrivial unit lives in Promislow's group $P$ (Gardam over $\C$; O'Neill--Astra and Bartholdi--Mikhailov over $\Z$), which contains $\Z^3$ and cannot embed in a hyperbolic group. Kaplansky's unit conjecture in characteristic zero for torsion-free hyperbolic groups therefore remains open.
+
+This note presents a Lean~4 formalization of structural and finite-support barriers to characteristic-zero units in torsion-free hyperbolic groups, organized into two modules, \lean{HypUnit.Proved} and \lean{SatLift.Proved}. First, we obstruct direct lifts of positive-characteristic cancellation templates: trivial idempotents force direct finiteness (classical), reducedness collapses infinite-order unipotent units, strictly positive real edge weights collapse self-paired root-exception graphs to a single vertex without spectral decay or bipartiteness, and a free edge-pairing involution governs arbitrary bilinear signed-handshake cancellation in characteristic zero. Second, we introduce a multiplicative syzygy hierarchy on size-$2$ product fibres: any odd-weight integer combination of double fibres whose vertex incidence degrees are divisible by $m$ forces a root of $\zeta^m = -1$ in the base field, stratifying exact-support obstructions across real fields ($m = 2$), cyclotomic fields ($m = 2^k$), and every field of characteristic $\neq 2$ ($m = 0$). Third, we prove a Cauchy--Davenport unit-support law on prime-index unique-product covers together with Higman's trivial-units theorem for $\Z[\Z/4\Z]$ and the resulting integral coset-balance law. Fourth, we certify concrete exclusions on verified closed orientable hyperbolic $3$-manifold groups ($\mathrm{m159}(2,3)$, $\mathrm{m100}(2,3)$, $\mathrm{s297}(-1,3)$, $\mathrm{m016}(-2,3)$, $\mathrm{m010}(-2,3)$, $\mathrm{m003}(-4,3)$, and $\mathrm{m017}(-4,3)$): exact-support translate and double-fibre exclusions in \lean{HypUnit.Proved}, and ten finite-support unit exclusions on Cayley balls $B(4)$, symmetric witness closures, and two-sided difference-set lifts in \lean{SatLift.Proved}, where known SAT encodings and LRAT refutations are lifted directly into kernel-checked group-ring theorems.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and key ideas}
+
+For a torsion-free group $G$ and a field $K$, Kaplansky's group-ring conjectures~\cite{Kaplansky1970,Passman1977} ask whether $K[G]$ has only trivial units ($c g$ with $c \in K^\times$, $g \in G$), no nonzero zero divisors, only trivial idempotents ($0$ and $1$), and direct finiteness ($ab = 1 \implies ba = 1$). The algebraic implications run in a single direction: trivial units imply no zero divisors, which implies trivial idempotents, which implies direct finiteness.
+
+By December~2026, counterexamples have settled every branch of this diagram except one corner. In positive characteristic, all four conjectures fail. Gardam~\cite{Gardam2021} disproved the unit conjecture over $\F_2$ using Promislow's torsion-free crystallographic group $P$~\cite{Promislow1988}, and Murray~\cite{Murray2021} extended the counterexample to $\F_p[P]$ for every prime $p$. In September~2026, OpenAI~\cite{OpenAI2026} disproved both the zero-divisor and direct-finiteness conjectures over $\F_2$ for finitely presented torsion-free groups; Ivanov~\cite{Ivanov2026} extended the zero-divisor disproof to every odd prime characteristic $p$; Mghirbi and Douglas~\cite{MghirbiDouglas2026} proved in Lean~4 that all four conjectures fail for torsion-free word-hyperbolic groups in positive characteristic; Jaikin-Zapirain~\cite{JaikinZapirain2026} gave a direct hyperbolic construction for direct-finiteness failure at every prime $p$; and Lee and Miasnikov~\cite{LeeMiasnikov2026} produced hyperbolic counterexamples from a new random-group model.
+
+In characteristic zero, the situation splits cleanly by geometry. For virtually abelian groups, the unit conjecture fails: Gardam~\cite{Gardam2023} lifted a nontrivial unit to $\C[P]$, and late in 2026 both O'Neill with OpenAI's Astra~\cite{ONeillAstra2026} and Bartholdi and Mikhailov~\cite{BartholdiMikhailov2026} constructed nontrivial units in the integral group ring $\Z[P]$. Every known characteristic-zero unit relies on the large abelian normal subgroup $\Z^3 \trianglelefteq P$ and therefore cannot transfer directly to a word-hyperbolic group, where every abelian subgroup is virtually cyclic. On the hyperbolic side, Bunina, Miasnikov, and Muliarchyk~\cite{BuninaMiasnikovMuliarchyk2026} proved the Strong Atiyah Conjecture over $\C$ for every torsion-free subgroup $H$ of a word-hyperbolic group. Consequently $K[H]$ embeds in a skew field for every field $K$ of characteristic~$0$, settling zero divisors, idempotents, and direct finiteness completely in characteristic zero for torsion-free hyperbolic groups. Kaplansky's \emph{unit conjecture} in characteristic zero for torsion-free hyperbolic groups therefore stands alone as the remaining open Kaplansky problem in this class.
+
+The purpose of this note is to give a self-contained mathematical exposition of the Lean~4 theorems in \lean{HypUnit.Proved} and \lean{SatLift.Proved}, all proved on standard axioms alone without \lean{native\_decide}. We do not settle the unit conjecture in characteristic zero for any hyperbolic group. Instead, we explain why the natural routes to building a characteristic-zero unit on a torsion-free hyperbolic group fail, and we isolate the exact algebraic, combinatorial, and finite-support constraints that any future counterexample must satisfy.
+
+Five ideas govern the development.
+
+First, positive-characteristic constructions fail to lift to characteristic zero for elementary structural reasons that do not require spectral decay. Because $K[G]$ has only trivial idempotents in characteristic zero, direct finiteness holds (Theorem~\ref{thm:df}, classical~\cite{Kaplansky1969,Lam2001}), blocking the one-sided inverse route $ab = 1 \neq ba$ of~\cite{MghirbiDouglas2026,LeeMiasnikov2026}. Because $K[G]$ is reduced, infinite-order unipotent perturbations $cg + \nu$ with $\nu$ nilpotent collapse to trivial units (Theorem~\ref{thm:unip}), closing the loophole left by finite-order Maschke obstructions. On the combinatorial side, the root-exception graphs used in~\cite{MghirbiDouglas2026,LeeMiasnikov2026} achieve $w_c(x, y) \equiv \lambda \pmod{p}$ outside a root vertex $r$ and $w_c(r, r) \not\equiv \lambda \pmod{p}$; over $\R$, replacing congruence by exact equality with strictly positive edge weights $c(t) > 0$ collapses every finite loopless labelled graph to a single vertex $|V| = 1$ with no bipartiteness, sign, symmetry, or spectral-radius assumption (Theorem~\ref{thm:pos-rigid}). For arbitrary signed vertex weights $u, v : V \to K$ and edge weights $c : T \to K$ in a characteristic-zero domain, a single free involution $\sigma(x, y, t) = (x \cdot t, y \cdot t, \bar{t})$ forces three simultaneous bilinear signed-handshake identities (Theorem~\ref{thm:bilinear}).
+
+Second, any finite support pair $(A, B)$ with exact-support cancellation $uv = 1 = vu$ (or $uv = 0$, or $uv = g_0$) carries an exact multiplicative linear-algebra system on its size-$2$ product fibres. Whenever a group element $g \in AB$ (or $BA$) has exactly two factorizations $a_1 b_1 = a_2 b_2 = g$ and $(uv)(g) = 0$, the nonzero coefficients satisfy
+\[
+  \frac{u(a_1)}{u(a_2)} \cdot \frac{v(b_1)}{v(b_2)} = -1.
+\]
+Taking an integer-weighted product over a collection of double fibres with total odd weight $\sum z_e$ whose signed incidence degrees at every $a \in A$ and $b \in B$ are divisible by $m \in \N$ extracts an explicit element $\zeta \in K$ satisfying $\zeta^m = -1$ (Theorems~\ref{thm:df-master}, \ref{thm:df-char}, and~\ref{thm:df-left}). This single mechanism stratifies exact supports by field arithmetic: $m = 2$ excludes $\Q$, $\R$, and every field without $\sqrt{-1}$; $m = 2^k$ forces a primitive $2^{k+1}$-th root of unity in characteristic zero; and $m = 0$ excludes every field of characteristic $\neq 2$, including $\C$.
+
+Third, passing to finite cyclic quotients imposes unconditional support laws even without restricting to a prescribed witness. Over a prime-index homomorphism $\pi : G \to \Z/p\Z$ whose kernel has the unique product property ($\up$), lifting unique products through the kernel (via Strojnowski's two-unique-products theorem~\cite{Strojnowski1980,Passman1977}) combines with the Cauchy--Davenport theorem~\cite{Cauchy1813,Davenport1935} to force $s = |\pi(A)| \ge 2$, $t = |\pi(B)| \ge 2$, the quadratic bound $2\min(p, s + t - 1) - 1 \le st$, $2$-coset saturation ($s = 2 \implies t = p$), and singleton identity fibres whenever equality holds (Theorem~\ref{thm:prime-cd}). Over $\Z$, Higman's classical theorem that $\Z[\Z/4\Z]$ has only trivial units~\cite{Higman1940} (proved here via the four-character Parseval identity, Theorem~\ref{thm:higman-z4}) pushes every integral unit in $\Z[G]$ onto a single dominant coset of augmentation $\pm 1$, forcing every other coset to sum to $0$ and prohibiting singleton fibres outside the dominant coset (Theorem~\ref{thm:coset-bal}), which applies unconditionally to the closed hyperbolic $3$-manifold group $\pi_1(\mathrm{s297}(-1, 3))$ (Theorem~\ref{thm:s297}).
+
+Fourth, non-$\up$ witnesses in closed orientable hyperbolic $3$-manifold groups are structurally one-sided and resist direct upgrading to units. Pulling back a non-identity unique product in the reversed shifted product $\varphi(B)\varphi(g_0)^{-1}\varphi(A)$ through a modular representation $\varphi : G \to \SL_2(\Z/m\Z)$ rules out exact two-sided units across all translates $(g_0^{-1} A, B)$ over every zero-divisor-free semiring (Theorem~\ref{thm:hom-trans}). Rewriting the uniqueness equation in meet-in-the-middle form $\varphi(b') q_0^{-1} = \mathrm{target} \cdot \varphi(a')^{-1}$ and indexing by the top-left matrix entry in a binary search tree lets the Lean kernel certify all $861$ translates on $\mathrm{m159}(2,3)$ and all $156$ translates on $\mathrm{m016}(-2,3)$ without \lean{native\_decide} (Theorem~\ref{thm:m159-m46}). On $\mathrm{m016}(-2,3)$, four empty-intersection mod-$2$ syzygies block all one-sided units $uv = g_0$ and zero divisors over real fields, while a sharp $34$-edge mod-$8$ syzygy forces $\zeta^8 = -1$ for exact zero divisors (Theorem~\ref{thm:m46-syz}); on $\mathrm{m010}(-2,3)$, a $65$-edge $m = 0$ syzygy blocks exact zero divisors over every field of characteristic $\neq 2$ (Theorem~\ref{thm:m22-syz}).
+
+Fifth, beyond exact witness supports, we lift ten SAT/LRAT refutations on larger boxes directly into kernel-checked group-ring theorems in \lean{SatLift.Proved} (Theorems~\ref{thm:satlift-b4}--\ref{thm:satlift-diff}). The underlying SAT encodings for two-sided support cancellation~\cite{Passman1977,Strojnowski1980,DietrichEtAl2026} and $\F_2$ parity convolution~\cite{Gardam2021,DietrichEtAl2026,Tabei2026a}, together with mod-$2$ reduction of $\{0, \pm 1\}$-coefficient characteristic-zero units~\cite{Higman1940,Gardam2023,Tabei2026b}, are known and serve strictly as formalized bridge lemmas (Propositions~\ref{prop:satlift-bridge}). Combining those bridges with kernel-verified support coverage on Mathlib's \lean{PresentedGroup}, modular $\SL_2(\Z/P\Z)$ injectivity on the support, and the verbatim \lean{BVS} kernel LRAT checker from \texttt{tejasvi/native-trust} (\texttt{addons/bvs}, Apache-2.0) upgrades all eight archived refutations of $\mathrm{m159}(2,3)$, $\mathrm{m100}(2,3)$, $\mathrm{s297}(-1,3)$, $\mathrm{m016}(-2,3)$, and $\mathrm{m003}(-4,3)$ together with two new refutations for $\mathrm{m017}(-4,3)$ to unconditional group-ring theorems inside Lean's kernel.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink!75, rounded corners=3pt, fill=tint, align=center,
+              font=\footnotesize, inner sep=5pt, text width=3.15cm},
+  satbox/.style={draw=ink!75, rounded corners=3pt, fill=tint, align=center,
+                 font=\footnotesize, inner sep=5pt, text width=6.95cm},
+  openbox/.style={draw=slate, dashed, rounded corners=3pt, fill=white, align=center,
+                  font=\footnotesize, inner sep=5.5pt, text width=11.6cm},
+  arr/.style={-{Stealth[length=5pt]}, thick, ink!80}
+]
+\node[box] (b1) {\textbf{Pos.-char.\ lift barriers}\\
+  Thms.\ 1--4 (\lean{Obstructions})\\
+  DF, unipotent, $c>0$ rigid,\\
+  bilinear signed handshake};
+
+\node[box, right=0.55cm of b1] (b2) {\textbf{Double-fibre syzygies}\\
+  Thms.\ 5--7, 13--14\\
+  $\zeta^m = -1$ hierarchy\\
+  ($m=2, 8, 0$ on $\mathrm{m016}, \mathrm{m010}$)};
+
+\node[box, right=0.55cm of b2] (b3) {\textbf{Quotient support laws}\\
+  Thms.\ 8--10, 15\\
+  $\Z/p\Z$ Cauchy--Davenport,\\
+  Higman $\Z/4\Z$ coset balance};
+
+\node[box, below=0.38cm of b1] (b4) {\textbf{All-translate pullback}\\
+  Thms.\ 11--12 (\lean{WitnessM159/46})\\
+  $861$ translates on $\mathrm{m159}$,\\
+  $156$ translates on $\mathrm{m016}$};
+
+\node[satbox, below=0.38cm of b2, xshift=1.85cm] (b5)
+  {\textbf{Kernel-lifted SAT/LRAT unit exclusions (\lean{SatLift.Proved})}\\
+   10 group-ring theorems on \lean{PresentedGroup} via \lean{BVS} LRAT replay:\\
+   all-domain \lean{univ2} on $B(4)$ and $U$; $\F_2$/ternary char-0 on $\mathrm{Diff}(A^{-1}A, BB^{-1})$};
+
+\node[openbox, below=0.45cm of b4.south west, anchor=north west] (b6)
+  {\textbf{Open frontier:} Does any torsion-free word-hyperbolic group $G$ admit a nontrivial unit in $\Q[G]$ or $\C[G]$?\\
+   Any counterexample must bypass handshake templates, double-fibre syzygies, Higman coset imbalance, and $B(4)$/ternary $\mathrm{Diff}$ boxes.};
+
+\draw[arr] (b1.south) -- ++(0,-0.25) -| (b6.north -| b1.south);
+\draw[arr] (b4.south) -- (b6.north -| b4.south);
+\draw[arr] (b2.south) -- (b5.north -| b2.south);
+\draw[arr] (b3.south) -- (b5.north -| b3.south);
+\draw[arr] (b5.south) -- (b6.north -| b5.south);
+\end{tikzpicture}
+\caption{Architecture of barriers in \lean{HypUnit.Proved} and \lean{SatLift.Proved}. All twenty-eight Lean~4 declarations (fifteen in \lean{HypUnit.Proved} and thirteen in \lean{SatLift.Proved}) are proved inside Lean's kernel on standard axioms alone.}
+\label{fig:architecture}
+\end{figure}
+
+Table~\ref{tab:roadmap} indexes the fifteen theorems in \lean{HypUnit.Proved} together with their attribution (classical, folklore, or new). The lifted SAT theorems of \lean{SatLift.Proved} are summarized separately in Section~\ref{sec:sat} (Table~\ref{tab:satlift}), keeping the three known encoding and reduction bridge lemmas distinct from the ten concrete group-ring exclusions. All classical results are credited explicitly, and the remaining unarchived computational probes are marked plainly as outside Lean.
+
+\begin{table}[t]
+\centering
+\caption{Roadmap of the fifteen Lean~4 theorems in \lean{HypUnit.Proved}. All fifteen use standard axioms only with zero \lean{sorry} and zero \lean{native\_decide}.}
+\label{tab:roadmap}
+\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{5.55cm}llc@{}}
+\toprule
+\# & Lean identifier in \lean{HypUnit.Proved} & Summary & Attribution & Sec. \\
+\midrule
+1 & \lean{directlyFinite\us of\us trivialIdempotents} & Trivial idempotents $\implies$ directly finite & Known~\cite{Kaplansky1969,Lam2001} & \S\ref{sec:obstructions} \\
+2 & \lean{unipotent\us unit\us trivial\us of\us isReduced} & Reduced $K[G]$ kills nilpotent $cg + \nu$ & Folklore~\cite{Passman1977} & \S\ref{sec:obstructions} \\
+3 & \lean{positiveWeight\us selfPaired\us rootException\us rigidity} & $c>0$ root-exception graph $\implies |V|=1$ & New & \S\ref{sec:obstructions} \\
+4 & \lean{bilinear\us selfPaired\us signedHandshake\us identity} & General bilinear signed handshake (char $0$) & New & \S\ref{sec:obstructions} \\
+5 & \lean{doubleFibre\us divisible\us oddCycle\us forces\us root\us neg\us one} & Master $m$-divisible syzygy $\implies \zeta^m = -1$ & New & \S\ref{sec:doublefibre} \\
+6 & \lean{doubleFibre\us oddCycle\us no\us unit\us charNeTwo} & $m=0$ syzygy blocks $\operatorname{char} K \neq 2$ & New & \S\ref{sec:doublefibre} \\
+7 & \lean{doubleFibre\us leftOnly\us forces\us root\us neg\us one} & Left-right syzygy for ZD and $uv = g_0$ & New & \S\ref{sec:doublefibre} \\
+8 & \lean{primeCover\us unitSupport\us cauchyDavenport} & Prime-index $\up$ cover Cauchy--Davenport law & New & \S\ref{sec:quotients} \\
+9 & \lean{higman\us zmod4\us hasTrivialUnits} & $\Z[\Z/4\Z]$ has only trivial units & Known~\cite{Higman1940} & \S\ref{sec:quotients} \\
+10 & \lean{integral\us unit\us higman\us coset\us balance} & Integral coset balance over Higman quotient & Folklore~\cite{Higman1940} & \S\ref{sec:quotients} \\
+11 & \lean{no\us twoSided\us unit\us translate\us of\us hom\us rightLeft\us unique} & Homomorphic pullback for all translates & Folklore~\cite{Passman1977} & \S\ref{sec:targets} \\
+12 & \lean{m159\us and\us m46\us witness\us no\us exact\us twoSided\us unit\us all\us translates} & All $861$ ($\mathrm{m159}$) and $156$ ($\mathrm{m016}$) translates & New & \S\ref{sec:targets} \\
+13 & \lean{m46\us witness\us no\us onesided\us unit\us or\us zd\us over\us real\us fields} & $\mathrm{m016}$: real fields ($m=2$) and $\zeta^8=-1$ & New & \S\ref{sec:targets} \\
+14 & \lean{m22\us witness\us no\us exact\us zd\us charNeTwo} & $\mathrm{m010}$: $65$-edge $m=0$ syzygy ($\operatorname{char}\neq 2$) & New & \S\ref{sec:targets} \\
+15 & \lean{s297\us integral\us unit\us coset\us balance} & Unconditional $\Z/4\Z$ balance on $\mathrm{s297}(-1,3)$ & Folklore (inst.) & \S\ref{sec:quotients} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Obstructions to lifting positive-characteristic mechanisms}\label{sec:obstructions}
+
+The positive-characteristic hyperbolic counterexamples of Mghirbi--Douglas~\cite{MghirbiDouglas2026}, Jaikin-Zapirain~\cite{JaikinZapirain2026}, and Lee--Miasnikov~\cite{LeeMiasnikov2026} build elements $\alpha, \beta \in \F_p[G]$ supported on a finite $T$-labelled graph $\Gamma$ immersed in the Cayley graph of $G$, arranged so that off-diagonal pairs $(x, y)$ have constant weighted overlap $\lambda \pmod{p}$ while a distinguished root pair $(r, r)$ differs modulo $p$. In characteristic $p$, this can produce zero divisors, nontrivial idempotents, one-sided inverses $ab = 1 \neq ba$, and nontrivial units. Theorems~1--4 block the algebraic and combinatorial avenues by which such a mechanism might lift to characteristic zero.
+
+\begin{thm}[Classical~\cite{Kaplansky1969,Lam2001}; \lean{HypUnit.Proved.directlyFinite\us of\us trivialIdempotents}]\label{thm:df}
+Let $R$ be a ring whose only idempotents are $0$ and $1$. Then $R$ is directly finite: whenever $a, b \in R$ satisfy $ab = 1$, we have $ba = 1$.
+\end{thm}
+
+\begin{proof}
+Set $e = ba$. Then $e^2 = b(ab)a = ba = e$, so $e \in \{0, 1\}$. If $e = 0$, then $1 = (ab)^2 = a(ba)b = a \cdot 0 \cdot b = 0$, hence $ba = 0 = 1$. Otherwise $ba = e = 1$.
+\end{proof}
+
+Over characteristic zero, every torsion-free hyperbolic group ring $K[G]$ embeds in a skew field by~\cite{BuninaMiasnikovMuliarchyk2026} and hence has only trivial idempotents (in fact Kaplansky~\cite{Kaplansky1969} proved directly that $K[G]$ is directly finite in characteristic zero for every group $G$ via von Neumann traces). Theorem~\ref{thm:df} rules out one-sided inverse constructions $ab = 1 \neq ba$ in any ring with trivial idempotents.
+
+In Section~8 of our companion note \texttt{Units.pdf} (\lean{Order/Units/CharZero/}), Maschke averaging and the augmentation homomorphism show that trivial idempotents in characteristic zero force every finite-order unit of $K[G]$ to be a scalar multiple of $1$. That argument does not touch infinite-order unipotent units $1 + \nu$ with $\nu$ nilpotent. Theorem~\ref{thm:unip} closes this escape in every reduced group ring (and in particular every domain).
+
+\begin{thm}[Folklore~\cite{Passman1977}; \lean{HypUnit.Proved.unipotent\us unit\us trivial\us of\us isReduced}]\label{thm:unip}
+Let $K$ be a ring and $G$ a group such that $K[G]$ is reduced (contains no nonzero nilpotent elements). If $u \in K[G]^\times$, $g \in G$, and $c \in K$ are such that $u - cg$ is nilpotent, then $u = cg$ and $c \in K^\times$.
+\end{thm}
+
+\begin{proof}
+Because $K[G]$ is reduced, $u - cg = 0$, so $u = cg$. Reading off the coefficient of $1 \in G$ in $u u^{-1} = 1$ and $u^{-1} u = 1$ gives $c \cdot (u^{-1})(g^{-1}) = 1 = (u^{-1})(g^{-1}) \cdot c$, hence $c \in K^\times$.
+\end{proof}
+
+We now turn to the labelled-graph cancellation templates.
+
+\begin{definition}[\lean{HypUnit.LabelledGraph}]\label{def:lgraph}
+A finite immersed loopless $T$-labelled graph $\Gamma = (V, T, \operatorname{inv}, \operatorname{step})$ consists of finite sets $V$ and $T$, a fixed-point-free involution $t \mapsto \bar{t}$ on $T$, and a partial transition map $\operatorname{step} : V \times T \to \operatorname{Option}(V)$ such that $\operatorname{step}(v, t) = \operatorname{some}(v') \iff \operatorname{step}(v', \bar{t}) = \operatorname{some}(v)$ and $\operatorname{step}(v, t) \neq \operatorname{some}(v)$ for all $v \in V$ and $t \in T$. Write $S_v = \{t \in T : \operatorname{step}(v, t)\text{ is defined}\}$ for the outgoing label set at $v$, and for weights $c : T \to K$ write
+\[
+  w_c(x, y) \;=\; \sum_{t \in S_x \cap S_y} c(t).
+\]
+\end{definition}
+
+In~\cite{MghirbiDouglas2026} (Theorem~8.1), characteristic-zero obstructions to rank-$1$ cancellation required a squared-word spectral decay hypothesis $\rho(M) < 1$; in Section~8 of \texttt{Units.pdf}, signed-handshake obstructions required bipartiteness and a sign alternation on $V$. Theorem~\ref{thm:pos-rigid} removes all of these hypotheses when the edge weights are strictly positive real numbers.
+
+\begin{thm}[\lean{HypUnit.Proved.positiveWeight\us selfPaired\us rootException\us rigidity}]\label{thm:pos-rigid}
+Let $\Gamma$ be a finite loopless $T$-labelled graph on $V$, let $c : T \to \R$ satisfy $c(t) > 0$ for all $t \in T$, let $r \in V$, and let $\lambda \in \R$. Suppose that $w_c(x, y) = \lambda$ for every $(x, y) \neq (r, r)$ and $w_c(r, r) \neq \lambda$. Then $|V| = 1$.
+\end{thm}
+
+\begin{proof}
+Suppose for contradiction that $|V| \neq 1$; since $r \in V$, there exists a non-root vertex $x_0 \neq r$. For any $x \neq r$ and any $y \in V$, both $(x, x)$ and $(x, y)$ differ from $(r, r)$, so
+\[
+  \sum_{t \in S_x} c(t) \;=\; w_c(x, x) \;=\; \lambda \;=\; w_c(x, y) \;=\; \sum_{t \in S_x \cap S_y} c(t).
+\]
+Subtracting yields $\sum_{t \in S_x \setminus S_y} c(t) = 0$. Since $c(t) > 0$ for every $t \in T$, the difference $S_x \setminus S_y$ must be empty, giving $S_x \subseteq S_y$ for all $x \neq r$ and all $y \in V$.
+
+In particular, every non-root vertex $y \neq r$ shares the same outgoing label set $S_y = S_{x_0} =: S_0$, and $S_0 \subseteq S_r$. Because $w_c(r, r) \neq \lambda = w_c(x_0, x_0)$, we must have $S_r \neq S_0$, so there exists a label $t \in S_r \setminus S_0$. Let $y \in V$ be the unique vertex with $\operatorname{step}(r, t) = \operatorname{some}(y)$. Since $\Gamma$ is loopless, $y \neq r$. Reversing the edge gives $\operatorname{step}(y, \bar{t}) = \operatorname{some}(r)$, so $\bar{t} \in S_y = S_0$. Because $S_0 \subseteq S_z$ for every $z \in V$, the partial map $f(z) := z \cdot \bar{t}$ is defined on all of $V$.
+
+Now $f : V \to V$ is injective: if $f(z_1) = f(z_2) = w$, then reversing the $\bar{t}$-edges yields $\operatorname{step}(w, t) = \operatorname{some}(z_1)$ and $\operatorname{step}(w, t) = \operatorname{some}(z_2)$, so $z_1 = z_2$. Because $V$ is finite, $f$ is surjective. Pick $z \in V$ with $f(z) = x_0$, meaning $\operatorname{step}(z, \bar{t}) = \operatorname{some}(x_0)$. Reversing this edge once more gives $\operatorname{step}(x_0, t) = \operatorname{some}(z)$, so $t \in S_{x_0} = S_0$, contradicting $t \notin S_0$.
+\end{proof}
+
+Both hypotheses of Theorem~\ref{thm:pos-rigid} are sharp. Dropping strict positivity $c(t) > 0$ allows zero-weight edges at non-root vertices over $\R$ (and allows modular cancellation in $\F_p$, where~\cite{MghirbiDouglas2026,LeeMiasnikov2026} build nontrivial root-exception graphs). Dropping looplessness breaks the proof because a loop $\operatorname{step}(r, t) = \operatorname{some}(r)$ places $\bar{t} \in S_r$ rather than into the shared non-root alphabet $S_0$, blocking the total self-map $f$.
+
+When edge or vertex weights are allowed to take arbitrary signs in a characteristic-zero integral domain $K$, the signed-handshake template still obeys three rigid algebraic identities.
+
+\begin{thm}[\lean{HypUnit.Proved.bilinear\us selfPaired\us signedHandshake\us identity}]\label{thm:bilinear}
+Let $K$ be an integral domain of characteristic~$0$, let $G$ be a group, and let $\Gamma$ be a finite $T$-labelled graph on $V$. Let $u, v : V \to K$, $c : T \to K$, $\lambda \in K$, $g : V \to G$, and $\operatorname{lbl} : T \to G$ satisfy:
+\begin{enumerate}
+  \item bilinear cancellation: whenever $\operatorname{step}(x, t) = \operatorname{some}(x')$ and $\operatorname{step}(y, t) = \operatorname{some}(y')$,
+  \[
+    u(x') v(y') c(\bar{t}) \;=\; -u(x) v(y) c(t);
+  \]
+  \item constant off-diagonal intersection: $w_c(x, y) = \lambda$ for all $x \neq y$ in $V$;
+  \item Cayley immersion: $g(x') = g(x)\operatorname{lbl}(t)$ whenever $\operatorname{step}(x, t) = \operatorname{some}(x')$.
+\end{enumerate}
+Set $c_{\mathrm{diag}} := -\sum_{x \in V} u(x) v(x)\bigl(w_c(x, x) - \lambda\bigr)$, $\alpha := \sum_{x \in V} u(x) g(x)$, and $\beta := \sum_{y \in V} v(y) g(y)^{-1}$ in $K[G]$. Then
+\begin{align*}
+  c_{\mathrm{diag}} &\;=\; \lambda \sum_{x \in V} u(x) v(x), \\
+  \lambda \left(\Bigl(\sum_{x \in V} u(x)\Bigr)\Bigl(\sum_{y \in V} v(y)\Bigr) - \sum_{x \in V} u(x) v(x)\right) &\;=\; 0, \\
+  \lambda (\alpha \beta) &\;=\; c_{\mathrm{diag}} \cdot 1_{K[G]}.
+\end{align*}
+\end{thm}
+
+\begin{proof}
+Consider the finite set of edge-paired triples $P = \{(x, y, t) \in V \times V \times T : t \in S_x \cap S_y\}$. Define $\sigma : P \to P$ by $\sigma(x, y, t) = (x', y', \bar{t})$ where $\operatorname{step}(x, t) = \operatorname{some}(x')$ and $\operatorname{step}(y, t) = \operatorname{some}(y')$. Because $\operatorname{step}$ reverses under $t \mapsto \bar{t}$, $\sigma$ is an involution on $P$ that preserves the diagonal subset $P_{\mathrm{diag}} = \{p \in P : x = y\}$ and its complement $P_{\mathrm{off}} = \{p \in P : x \neq y\}$. By the Cayley immersion law,
+\[
+  g(x') g(y')^{-1} \;=\; g(x)\operatorname{lbl}(t)\bigl(g(y)\operatorname{lbl}(t)\bigr)^{-1} \;=\; g(x) g(y)^{-1},
+\]
+so $\sigma$ preserves the group element $g(x) g(y)^{-1}$ while negating the scalar weight $u(x) v(y) c(t)$.
+
+In any additive group without $2$-torsion (such as $K$ and $K[G]$ when $\operatorname{char} K = 0$), summing a $\sigma$-anti-invariant function over a $\sigma$-stable finite set yields $0$: writing $S = \sum f(p) = \sum f(\sigma(p)) = -S$ gives $2S = 0$ and hence $S = 0$. Applying this observation three times proves the theorem:
+\begin{enumerate}
+  \item Summing $u(x) v(y) c(t)$ over $P_{\mathrm{diag}}$ yields $\sum_{x \in V} u(x) v(x) w_c(x, x) = 0$, so
+  \[
+    c_{\mathrm{diag}} \;=\; -\sum_{x \in V} u(x) v(x) w_c(x, x) + \lambda \sum_{x \in V} u(x) v(x) \;=\; \lambda \sum_{x \in V} u(x) v(x).
+  \]
+  \item Summing $u(x) v(y) c(t)$ over $P_{\mathrm{off}}$ and substituting $w_c(x, y) = \lambda$ for $x \neq y$ gives
+  \[
+    0 \;=\; \sum_{x \neq y} u(x) v(y) \lambda \;=\; \lambda \left(\Bigl(\sum_{x \in V} u(x)\Bigr)\Bigl(\sum_{y \in V} v(y)\Bigr) - \sum_{x \in V} u(x) v(x)\right).
+  \]
+  \item Summing $u(x) v(y) c(t)\, g(x) g(y)^{-1}$ over all of $P$ in $K[G]$ yields
+  \[
+    0 \;=\; \sum_{x, y \in V} u(x) v(y) w_c(x, y)\, g(x) g(y)^{-1}
+      \;=\; \lambda (\alpha \beta) + \Bigl(\sum_{x \in V} u(x) v(x)\bigl(w_c(x, x) - \lambda\bigr)\Bigr) \cdot 1_{K[G]},
+  \]
+  which rearranges immediately to $\lambda(\alpha\beta) = c_{\mathrm{diag}} \cdot 1_{K[G]}$.\qedhere
+\end{enumerate}
+\end{proof}
+
+Theorem~\ref{thm:bilinear} extends the signed-handshake obstruction of \texttt{Units.pdf} (\lean{Order/Units/CharZero/}) from $v \equiv 1$ and symmetric edge weights to arbitrary bilinear weights $u, v, c$. Notice its immediate consequence for any nontrivial unit candidate: if $\lambda \neq 0$, the second identity forces $\varepsilon(\alpha)\varepsilon(\beta) = \sum_x u(x) v(x)$, while the first and third give $\alpha\beta = (\sum_x u(x) v(x)) \cdot 1_{K[G]}$, tying the augmentation product rigidly to the diagonal inner product.
+
+\section{The double-fibre multiplicative syzygy hierarchy}\label{sec:doublefibre}
+
+Suppose a torsion-free group $G$ fails the unique product property, with an explicit non-$\up$ witness $(A, B)$: every element of $AB$ has at least two factorizations in $A \times B$. A natural attack on Kaplansky's unit conjecture is to ask whether $(A, B)$ itself (or a translate $(g_0^{-1} A, B)$) supports an exact unit $u, v \in K[G]$ with $\supp(u) = A$ and $\supp(v) = B$. While every fibre of $A \times B \to AB$ has size at least $2$, in practice a large fraction of fibres in hyperbolic non-$\up$ witnesses have size \emph{exactly} $2$.
+
+\begin{definition}[\lean{HypUnit.DoubleFibreEdge}, \lean{ValidAt}]\label{def:df-edge}
+A \emph{double-fibre edge} on $(A, B)$ is a tuple $e = (a_1, a_2, b_1, b_2, \mathrm{side})$ with $a_1, a_2 \in A$, $b_1, b_2 \in B$, $(a_1, b_1) \neq (a_2, b_2)$, and $\mathrm{side} \in \{\mathrm{false}, \mathrm{true}\}$. Its product is $e.\mathrm{prod} := a_1 b_1$ if $\mathrm{side} = \mathrm{false}$ (an $AB$ fibre) and $b_1 a_1$ if $\mathrm{side} = \mathrm{true}$ (a $BA$ fibre). The edge $e$ is \emph{valid} on $(A, B)$ if $(a_1, b_1)$ and $(a_2, b_2)$ are the exact two pairs in $A \times B$ realizing $e.\mathrm{prod}$ (in the order dictated by $\mathrm{side}$).
+
+For a finite integer-weighted list of double-fibre edges $E = [(e_1, z_1), \dots, (e_r, z_r)]$, define the signed $A$-incidence degree at $a \in G$, the signed $B$-incidence degree at $b \in G$, and the total weight by
+\[
+  \deg_A(E, a) := \sum_{i : e_i.a_1 = a} z_i - \sum_{i : e_i.a_2 = a} z_i, \qquad
+  \deg_B(E, b) := \sum_{i : e_i.b_1 = b} z_i - \sum_{i : e_i.b_2 = b} z_i, \qquad
+  W(E) := \sum_{i=1}^r z_i.
+\]
+\end{definition}
+
+When $u, v \in K[G]$ have exact supports $\supp(u) = A$ and $\supp(v) = B$ over a field $K$, every valid double-fibre edge $e$ whose product coefficient vanishes in $uv$ (if $\mathrm{side} = \mathrm{false}$) or $vu$ (if $\mathrm{side} = \mathrm{true}$) enforces the exact binomial equation $u(a_1) v(b_1) + u(a_2) v(b_2) = 0$. Since all four coefficients lie in $K^\times$, this rearranges to the multiplicative ratio relation
+\begin{equation}\label{eq:df-ratio}
+  u(a_1) u(a_2)^{-1} \cdot v(b_1) v(b_2)^{-1} \;=\; -1.
+\end{equation}
+Raising~\eqref{eq:df-ratio} to the integer power $z_i$ and multiplying over all $(e_i, z_i) \in E$ produces the master identity
+\begin{equation}\label{eq:df-master}
+  \Bigl(\prod_{a \in A} u(a)^{\deg_A(E, a)}\Bigr)\Bigl(\prod_{b \in B} v(b)^{\deg_B(E, b)}\Bigr) \;=\; (-1)^{W(E)}.
+\end{equation}
+This multiplicative telescoping yields three theorems that stratify exact-support obstructions by field arithmetic.
+
+\begin{thm}[\lean{HypUnit.Proved.doubleFibre\us divisible\us oddCycle\us forces\us root\us neg\us one}]\label{thm:df-master}
+Let $K$ be a field, $G$ a group, and $m \in \N$. Suppose $u, v \in K[G]$ satisfy $uv = 1 = vu$ with supports $A = \supp(u)$ and $B = \supp(v)$. If $E$ is an integer-weighted list of valid double-fibre edges on $(A, B)$ with $e.\mathrm{prod} \neq 1$ for every $(e, z) \in E$, such that $m \mid \deg_A(E, a)$ for all $a \in A$, $m \mid \deg_B(E, b)$ for all $b \in B$, and $W(E)$ is odd, then there exists $\zeta \in K$ with $\zeta^m = -1$.
+\end{thm}
+
+\begin{proof}
+For every $(e, z) \in E$, the condition $e.\mathrm{prod} \neq 1$ implies $(uv)(e.\mathrm{prod}) = 0$ (for $\mathrm{side} = \mathrm{false}$) or $(vu)(e.\mathrm{prod}) = 0$ (for $\mathrm{side} = \mathrm{true}$), so~\eqref{eq:df-ratio} holds on every edge. Because $W(E)$ is odd, $(-1)^{W(E)} = -1$ in $K$. Write $\deg_A(E, a) = m q_A(a)$ and $\deg_B(E, b) = m q_B(b)$ with $q_A(a), q_B(b) \in \Z$, and set
+\[
+  \zeta \;:=\; \Bigl(\prod_{a \in A} u(a)^{q_A(a)}\Bigr)\Bigl(\prod_{b \in B} v(b)^{q_B(b)}\Bigr) \in K.
+\]
+Raising $\zeta$ to the $m$-th power and applying~\eqref{eq:df-master} yields $\zeta^m = (-1)^{W(E)} = -1$.
+\end{proof}
+
+Specializing Theorem~\ref{thm:df-master} to $m = 0$ requires exact integer balance $\deg_A(E, a) = 0$ and $\deg_B(E, b) = 0$ at every vertex, forcing $1 = \zeta^0 = -1$ and hence $2 = 0$ in $K$.
+
+\begin{thm}[\lean{HypUnit.Proved.doubleFibre\us oddCycle\us no\us unit\us charNeTwo}]\label{thm:df-char}
+Let $K$ be a field with $2 \neq 0$ in $K$, and let $u, v \in K[G]$. Suppose $E$ is an integer-weighted list of double-fibre edges with $\deg_A(E, a) = 0$ for all $a \in \supp(u)$, $\deg_B(E, b) = 0$ for all $b \in \supp(v)$, and $W(E)$ odd.
+\begin{enumerate}
+  \item If $uv = 1 = vu$ and every $(e, z) \in E$ is valid on $(\supp(u), \supp(v))$ with $e.\mathrm{prod} \neq 1$, we obtain a contradiction.
+  \item If $uv = 0$ and every $(e, z) \in E$ is valid on $(\supp(u), \supp(v))$ with $e.\mathrm{side} = \mathrm{false}$, we obtain a contradiction.
+\end{enumerate}
+\end{thm}
+
+When only left-right fibres ($\mathrm{side} = \mathrm{false}$) are used, the same proof applies to zero divisors $uv = 0$ and to arbitrary one-sided units $uv = g_0$ provided the syzygy avoids the target element $g_0$.
+
+\begin{thm}[\lean{HypUnit.Proved.doubleFibre\us leftOnly\us forces\us root\us neg\us one}]\label{thm:df-left}
+Let $K$ be a field, $G$ a group, $m \in \N$, and $u, v \in K[G]$. Suppose $E$ is an integer-weighted list of valid left-right double-fibre edges ($\mathrm{side} = \mathrm{false}$) on $(\supp(u), \supp(v))$ with $m \mid \deg_A(E, a)$ for all $a \in \supp(u)$, $m \mid \deg_B(E, b)$ for all $b \in \supp(v)$, and $W(E)$ odd. If either $uv = 0$, or there exists $g_0 \in G$ with $uv = 1 \cdot g_0$ and $e.\mathrm{prod} \neq g_0$ for all $(e, z) \in E$, then there exists $\zeta \in K$ with $\zeta^m = -1$.
+\end{thm}
+
+\begin{remark}[Arithmetic stratification and Bunina--Miasnikov--Muliarchyk scope]
+Theorems~\ref{thm:df-master}--\ref{thm:df-left} turn exact-support unit and zero-divisor existence into integer linear algebra over the vertex-edge incidence matrix $M$ of the double-fibre graph. Writing $z$ for the edge weight vector, an $m$-divisible odd-weight syzygy exists if and only if $Mz \equiv 0 \pmod{m}$ with $\mathbf{1}^T z \equiv 1 \pmod{2}$ (for $m = 0$, $Mz = 0$ over $\Z$ with odd weight sum). At $m = 2$, the obstruction $\zeta^2 = -1$ rules out $\Q$, $\R$, every totally real number field, and every finite field $\F_p$ with $p \equiv 3 \pmod{4}$. At $m = 2^k$, it forces a primitive $2^{k+1}$-th root of unity in characteristic zero (and $2^{k+1} \mid (p - 1)$ in $\F_p$). At $m = 0$, it eliminates every field of characteristic $\neq 2$, including $\C$. Dropping the oddness of $W(E)$ breaks all three theorems trivially, since $(-1)^{2k} = 1$ admits $\zeta = 1$ in every field.
+
+For zero divisors in characteristic~$0$ on torsion-free hyperbolic groups, Bunina, Miasnikov, and Muliarchyk~\cite{BuninaMiasnikovMuliarchyk2026} already settle the global conjecture via Strong Atiyah. The zero-divisor clauses of Theorems~\ref{thm:df-char} and~\ref{thm:df-left} remain active in odd positive characteristic $p > 2$ (where Ivanov~\cite{Ivanov2026} and Mghirbi--Douglas~\cite{MghirbiDouglas2026} construct counterexamples), while the two-sided and one-sided unit clauses remain directly relevant to the open characteristic-zero unit problem.
+\end{remark}
+
+\section{Prime-index covers and Higman coset balance}\label{sec:quotients}
+
+Double-fibre syzygies constrain a fixed candidate support pair $(A, B)$. To constrain \emph{all} nontrivial units in $R[G]$ simultaneously, without fixing supports in advance, we project onto finite cyclic quotients $\pi : G \to \Z/p\Z$ or $\pi : G \to \Z/4\Z$.
+
+\subsection{Prime-index unique-product covers}
+
+Let $p$ be a prime and let $\pi : G \to C_p = \mathrm{Multiplicative}(\Z/p\Z)$ be a homomorphism whose kernel $\ker\pi$ has the unique product property ($\up$). By Strojnowski's theorem~\cite{Strojnowski1980} (formalized in Mathlib as \lean{UniqueProds.toTwoUniqueProds\_of\_group}), any pair of finite subsets $K_1, K_2 \subseteq \ker\pi$ with $|K_1|\,|K_2| > 1$ admits at least two distinct unique products. Lifting this fact through cosets of $\ker\pi$ and combining it with the Cauchy--Davenport theorem~\cite{Cauchy1813,Davenport1935} produces a sharp coset-support law.
+
+\begin{thm}[\lean{HypUnit.Proved.primeCover\us unitSupport\us cauchyDavenport}]\label{thm:prime-cd}
+Let $R$ be a nontrivial semiring with no zero divisors, $G$ a group, $p$ a prime, and $\pi : G \to \mathrm{Multiplicative}(\Z/p\Z)$ a group homomorphism such that $\ker\pi$ has the unique product property. For any nontrivial unit $u \in R[G]^\times$ (meaning $|A| \ge 2$ where $A = \supp(u)$), let $B = \supp(u^{-1})$, $S = \pi(A)$, $T = \pi(B)$, $s = |S|$, and $t = |T|$. Then:
+\begin{enumerate}
+  \item $s \ge 2$ and $t \ge 2$;
+  \item $2\min(p, s + t - 1) - 1 \le st$;
+  \item $2$-coset saturation: $s = 2 \implies t = p$, and $t = 2 \implies s = p$;
+  \item sharp equality $2\min(p, s + t - 1) - 1 = st$ forces a unique identity coset pair $(q_1, q_2) \in S \times T$ with $q_1 q_2 = 1$ and singleton fibres $|A \cap \pi^{-1}(q_1)| = |B \cap \pi^{-1}(q_2)| = 1$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+We first prove a coset-lifting lemma: if $(q_1, q_2) \in S \times T$ is a unique product in $S \cdot T$, then $q_1 q_2 = 1$ and both fibres $A_{q_1} = A \cap \pi^{-1}(q_1)$ and $B_{q_2} = B \cap \pi^{-1}(q_2)$ are singletons. Pick $a_0 \in A_{q_1}$ and $b_0 \in B_{q_2}$, and shift the two fibres into $\ker\pi$ via $K_1 = a_0^{-1} A_{q_1}$ and $K_2 = B_{q_2} b_0^{-1}$. If $(k_1, k_2) \in K_1 \times K_2$ is a unique product in $K_1 K_2$, then $(a_0 k_1, k_2 b_0)$ is a unique product in $A B$: any other factorization $a' b' = a_0 k_1 k_2 b_0$ projects under $\pi$ to $\pi(a')\pi(b') = q_1 q_2$, forcing $\pi(a') = q_1$ and $\pi(b') = q_2$ by uniqueness in $S \cdot T$, and therefore forcing $(a_0^{-1} a', b' b_0^{-1}) = (k_1, k_2)$ by uniqueness in $K_1 K_2$. Since $u u^{-1} = 1$ and $R$ has no zero divisors, every unique product in $AB$ must equal $1 \in G$. Because $\ker\pi$ has $\up$, $K_1 K_2$ has at least one unique product, forcing $a_0 k_1 k_2 b_0 = 1$ and hence $q_1 q_2 = 1$. If $|K_1|\,|K_2| > 1$, then Strojnowski's theorem yields two distinct unique products in $K_1 K_2$, lifting to two distinct pairs in $A \times B$ whose products both equal $1$, contradicting the uniqueness of the first pair. Thus $|A_{q_1}| = |K_1| = 1$ and $|B_{q_2}| = |K_2| = 1$.
+
+Item~(1) follows immediately. If $s = 1$, writing $S = \{q_1\}$ and picking any $q_2 \in T$, $(q_1, q_2)$ is a unique product in $S \cdot T$, so $|A| = |A_{q_1}| = 1$, contradicting $|A| \ge 2$. If $t = 1$, writing $T = \{q_2\}$ and picking distinct $q_1, q_1' \in S$ (using $s \ge 2$), both $(q_1, q_2)$ and $(q_1', q_2)$ are unique products in $S \cdot T$, forcing $q_1 q_2 = 1 = q_1' q_2$ and $q_1 = q_1'$, a contradiction.
+
+For~(2), partition $S \times T$ by multiplication fibres $\mathrm{fib}(q) = \{(x, y) \in S \times T : xy = q\}$ over $q \in ST$. By the coset-lifting lemma, every $q \in ST \setminus \{1\}$ satisfies $|\mathrm{fib}(q)| \ge 2$, while $|\mathrm{fib}(1)| \ge 1$ whenever $1 \in ST$. Summing over $ST$ yields
+\[
+  st \;=\; \sum_{q \in ST} |\mathrm{fib}(q)| \;\ge\; 2|ST| - 1.
+\]
+By the Cauchy--Davenport theorem in $\Z/p\Z$ (imported from Mathlib's \lean{ZMod.cauchy\_davenport}), $|ST| \ge \min(p, s + t - 1)$, giving $2\min(p, s + t - 1) - 1 \le st$.
+
+For~(3), if $s = 2$ then $2\min(p, t + 1) - 1 \le 2t$. Since $t \le p$, if $t < p$ we would have $\min(p, t + 1) = t + 1$ and hence $2(t + 1) - 1 = 2t + 1 \le 2t$, impossible; thus $t = p$. Symmetrically, $t = 2$ forces $s = p$.
+
+For~(4), suppose $2\min(p, s + t - 1) - 1 = st$. Since $st \ge 2|ST| - 1 \ge 2\min(p, s + t - 1) - 1$, equality holds throughout. In particular $1 \in ST$ (otherwise $st \ge 2|ST|$) and $|\mathrm{fib}(1)| = 1$, so $1$ is uniquely realized by some pair $(q_1, q_2) \in S \times T$. Applying the coset-lifting lemma to $(q_1, q_2)$ gives $|A_{q_1}| = |B_{q_2}| = 1$.
+\end{proof}
+
+Both main hypotheses of Theorem~\ref{thm:prime-cd} are necessary: dropping primality of $p$ fails whenever $S, T$ are unions of cosets of a proper subgroup of $\Z/n\Z$, and dropping $\up$ on $\ker\pi$ breaks $s \ge 2$ whenever $\ker\pi$ itself carries a nontrivial unit. While the closed hyperbolic $3$-manifold groups $\mathrm{m159}(2,3)$ and $\mathrm{m100}(2,3)$ admit explicit surjective homomorphisms onto $\Z/5\Z$ (\lean{m159Mod5Hom} and \lean{m220Mod5Hom} in Section~\ref{sec:targets}), certifying $\up$ on those index-$5$ kernels remains open, so Theorem~\ref{thm:prime-cd} serves here as a conditional structural law rather than an unconditional exclusion on $\mathrm{m159}(2,3)$ or $\mathrm{m100}(2,3)$.
+
+\subsection{Higman's theorem for \texorpdfstring{$\Z[\Z/4\Z]$}{Z[Z/4Z]} and unconditional integral coset balance}
+
+Over the integers $\Z$, a classical theorem of Graham Higman~\cite{Higman1940} gives an unconditional constraint on any group admitting a quotient onto $\Z/4\Z$, requiring no $\up$ hypothesis on the kernel.
+
+\begin{thm}[Higman 1940~\cite{Higman1940}; \lean{HypUnit.Proved.higman\us zmod4\us hasTrivialUnits}]\label{thm:higman-z4}
+Every unit in the integral group ring $\Z[\mathrm{Multiplicative}(\Z/4\Z)]$ is trivial ($\pm g$ for some $g \in \Z/4\Z$).
+\end{thm}
+
+\begin{proof}
+Let $f = \sum_{k=0}^3 a_k x^k$ and $g = \sum_{k=0}^3 b_k x^k$ be inverse units in $\Z[\Z/4\Z]$ ($fg = 1$). Evaluating $fg = 1$ at the four characters $\chi(x) \in \{1, -1, i, -i\}$ yields three integer norm equations:
+\begin{align*}
+  (a_0 + a_1 + a_2 + a_3)(b_0 + b_1 + b_2 + b_3) &= 1, \\
+  (a_0 - a_1 + a_2 - a_3)(b_0 - b_1 + b_2 - b_3) &= 1, \\
+  \bigl((a_0 - a_2)^2 + (a_1 - a_3)^2\bigr)\bigl((b_0 - b_2)^2 + (b_1 - b_3)^2\bigr) &= 1.
+\end{align*}
+Because every factor is an integer (and the third is nonnegative), we obtain $(a_0 + a_1 + a_2 + a_3)^2 = 1$, $(a_0 - a_1 + a_2 - a_3)^2 = 1$, and $(a_0 - a_2)^2 + (a_1 - a_3)^2 = 1$. Substituting these into the four-character Parseval identity
+\[
+  4(a_0^2 + a_1^2 + a_2^2 + a_3^2) \;=\; (a_0 + a_1 + a_2 + a_3)^2 + (a_0 - a_1 + a_2 - a_3)^2 + 2\bigl((a_0 - a_2)^2 + (a_1 - a_3)^2\bigr)
+\]
+gives $a_0^2 + a_1^2 + a_2^2 + a_3^2 = 1$. Since $a_k \in \Z$, exactly one $a_k$ equals $\pm 1$ and the remaining three vanish.
+\end{proof}
+
+Cyclic order $4$ is sharp for Theorem~\ref{thm:higman-z4}: in $\Z[\Z/5\Z]$, the element $-1 + x + x^4$ has inverse $-1 + x^2 + x^3$ and is nontrivial. Pushing any integral unit forward to a Higman-trivial quotient yields the following folklore coset-balance law, formalized directly on \lean{Collision.HasTrivialUnits}.
+
+\begin{thm}[Folklore~\cite{Higman1940,Passman1977}; \lean{HypUnit.Proved.integral\us unit\us higman\us coset\us balance}]\label{thm:coset-bal}
+Let $\pi : G \to Q$ be a group homomorphism such that $\Z[Q]$ has only trivial units, and let $u \in \Z[G]^\times$ with $A = \supp(u)$. Then there exists a unique dominant coset $q_0 \in Q$ such that:
+\begin{enumerate}
+  \item $\sum_{a \in A,\, \pi(a) = q_0} u(a) \in \{1, -1\}$;
+  \item for every $q \neq q_0$, $\sum_{a \in A,\, \pi(a) = q} u(a) = 0$ and $|A \cap \pi^{-1}(q)| \neq 1$;
+  \item if $u$ has ternary coefficients in $\{-1, 0, 1\}$, then $|A \cap \pi^{-1}(q_0)|$ is odd and $|A \cap \pi^{-1}(q)|$ is even for all $q \neq q_0$;
+  \item if $\Z[\ker\pi]$ has only trivial units and $|A| \ge 2$, then some $q \neq q_0$ satisfies $|A \cap \pi^{-1}(q)| \ge 2$.
+\end{enumerate}
+\end{thm}
+
+\begin{proof}
+The induced ring homomorphism $\varphi : \Z[G] \to \Z[Q]$ maps $u$ to a unit $\varphi(u) \in \Z[Q]^\times$, whose coefficient at $q \in Q$ is $\sum_{a \in A,\, \pi(a) = q} u(a)$. Since $\Z[Q]$ has only trivial units, $\varphi(u) = \varepsilon q_0$ for a unique $q_0 \in Q$ and $\varepsilon \in \{1, -1\}$, giving~(1) and the vanishing sums in~(2). If $|A \cap \pi^{-1}(q)| = 1$ for $q \neq q_0$, then the sole coefficient on that coset would have to equal $0$, contradicting $A = \supp(u)$. For~(3), each nonzero ternary coefficient is $\equiv 1 \pmod{2}$, so the cardinality of every coset slice has the same parity as its coefficient sum. For~(4), if every non-dominant coset slice were empty, then multiplying $u$ on the left by $g_0^{-1}$ for any $g_0 \in A$ would give a unit $g_0^{-1} u$ supported inside $\ker\pi$ of cardinality $|A| \ge 2$; restricting $g_0^{-1} u$ and its inverse to $\ker\pi$ produces a nontrivial unit in $\Z[\ker\pi]$, a contradiction.
+\end{proof}
+
+Applying Theorems~\ref{thm:higman-z4} and~\ref{thm:coset-bal} to the explicit surjective homomorphism \lean{s297Mod4Hom} on the closed hyperbolic $3$-manifold group $\mathrm{S297Pres} \cong \pi_1(\mathrm{s297}(-1, 3))$ yields Theorem~15 unconditionally.
+
+\begin{thm}[Folklore instantiation; \lean{HypUnit.Proved.s297\us integral\us unit\us coset\us balance}]\label{thm:s297}
+For every integral unit $u \in \Z[\mathrm{S297Pres}]^\times$ with $A = \supp(u)$, there is a unique coset $q_0 \in \mathrm{Multiplicative}(\Z/4\Z)$ under \lean{s297Mod4Hom} whose coefficient sum is $\pm 1$, while every other coset $q \neq q_0$ has coefficient sum $0$ and intersection cardinality $\neq 1$ (and even cardinality if $u$ has coefficients in $\{-1, 0, 1\}$).
+\end{thm}
+
+\section{Verified hyperbolic 3-manifold targets and witness exclusions}\label{sec:targets}
+
+To test our obstructions on concrete torsion-free hyperbolic groups known to fail $\up$, \lean{Order/Hyperbolic3/HypUnit/Statement.lean} defines five $2$-generator, $2$-relator presentations of closed orientable hyperbolic $3$-manifold groups matching SnapPy~3.3.2 and Regina~7.4, built directly on Mathlib's \lean{PresentedGroup}, while \lean{Order/Hyperbolic3/SatLift/} also reuses \lean{Classify.CensusGroup3} ($\mathrm{m003}(-4,3)$) and \lean{Classify.CensusGroup96} ($\mathrm{m017}(-4,3)$) from \texttt{Census.pdf}. Table~\ref{tab:targets} lists the exact relators, census indices, and abelianization invariants. The declaration \lean{HypUnit.rels\_abelianization\_verified} verifies all five determinant/gcd pairs $(|\det|, \gcd)$ inside the Lean kernel by \lean{decide}, matching SnapPy and Regina, and defines the explicit surjective quotient homomorphisms \lean{m159Mod5Hom} ($a \mapsto 1, b \mapsto 4 \bmod 5$), \lean{m220Mod5Hom} ($a \mapsto 1, b \mapsto 1 \bmod 5$), and \lean{s297Mod4Hom} ($a \mapsto 1, b \mapsto 1 \bmod 4$). The topological identification of these presentations with the fundamental groups of the named hyperbolic manifolds comes from SnapPy~3.3.2 and Regina~7.4 outside Lean.
+
+\begin{table}[ht]
+\centering
+\caption{Five closed orientable hyperbolic $3$-manifold presentations in \lean{HypUnit} (together with \lean{Classify.CensusGroup3} and \lean{Classify.CensusGroup96} reused in \lean{SatLift}). Uppercase \texttt{A}, \texttt{B} denote $a^{-1}, b^{-1}$. Abelianization pairs $(\det, \gcd)$ are checked in the Lean kernel by \lean{rels\us abelianization\us verified}.}
+\label{tab:targets}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Manifold (Census ID) & Lean group & Relators & $H_1$ & Witness $|A|\times|B|$ & Quotient \\
+\midrule
+$\mathrm{m159}(2,3)$ (\texttt{OCC[275]}) & \lean{M159Pres} & \texttt{aaabbbabbbaaab}, \texttt{aabaaabaabaaabaaBB} & $\Z/70$ & $34 \times 57$ & $\Z/5\Z$ \\
+$\mathrm{m100}(2,3)$ (\texttt{OCC[220]}) & \lean{M220Pres} & \texttt{aabbbAbbbaab}, \texttt{aabaaabaabaaaBBaaab} & $\Z/85$ & ($B(4)$ lift) & $\Z/5\Z$ \\
+$\mathrm{s297}(-1,3)$ (\texttt{OCC[744]}) & \lean{S297Pres} & \texttt{abbAAbAAAbAAbb}, \texttt{ababbabaaaBaaababb} & $\Z/2 \oplus \Z/48$ & $126 \times 94$ & $\Z/4\Z$ \\
+$\mathrm{m016}(-2,3)$ (\texttt{OCC[46]}) & \lean{M46Pres} & \texttt{abbAAbAAbb}, \texttt{abbabaaababbab} & $\Z/56$ & $19 \times 19$ & \lean{SL2} \\
+$\mathrm{m010}(-2,3)$ (\texttt{OCC[22]}) & \lean{M22Pres} & \texttt{abaBaaaBab}, \texttt{abbAAbbaBabbaB} & $\Z/2 \oplus \Z/12$ & $72 \times 53$ & \lean{SL2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Homomorphic all-translate exclusion of exact two-sided units}
+
+A non-$\up$ witness $(A, B)$ guarantees only that $AB$ has no unique product; it says nothing about the reversed product $BA$. For a two-sided unit $uv = 1 = vu$ supported on $(g_0^{-1} A, B)$, both $(g_0^{-1} A)B$ and $B(g_0^{-1} A)$ must avoid non-identity unique products. Theorem~\ref{thm:hom-trans} pulls this observation back through any group homomorphism $\varphi : G \to Q$.
+
+\begin{thm}[Folklore~\cite{Passman1977}; \lean{HypUnit.Proved.no\us twoSided\us unit\us translate\us of\us hom\us rightLeft\us unique}]\label{thm:hom-trans}
+Let $R$ be a nontrivial semiring with no zero divisors, let $\varphi : G \to Q$ be a group homomorphism, and let $A, B \subseteq G$ be finite subsets. Suppose that for every $a_0 \in A$ and $b_0 \in B$, setting $q_0 = \varphi(a_0)\varphi(b_0)$, there exist $a \in A$ and $b \in B$ such that
+\[
+  \varphi(b) q_0^{-1} \varphi(a) \;\neq\; 1
+\]
+and $(b, a)$ is the unique pair in $B \times A$ realizing the element $\varphi(b) q_0^{-1} \varphi(a)$ in $Q$. Then no translate $(g_0^{-1} A, B)$ ($g_0 \in G$) is the exact support pair $(\supp(u), \supp(u^{-1}))$ of a unit $u \in R[G]^\times$.
+\end{thm}
+
+\begin{proof}
+Suppose $u \in R[G]^\times$ has $\supp(u) = g_0^{-1} A$ and $\supp(u^{-1}) = B$. Since $(u u^{-1})(1) = 1 \neq 0$, there exist $a_0 \in A$ and $b_0 \in B$ with $(g_0^{-1} a_0) b_0 = 1$, hence $g_0 = a_0 b_0$ and $\varphi(g_0) = \varphi(a_0)\varphi(b_0) = q_0$. Pick $(a, b) \in A \times B$ as in the hypothesis. Then $b(g_0^{-1} a) \neq 1$ (since its image under $\varphi$ is not $1$). The pair $(b, g_0^{-1} a)$ is also a unique product in $B \cdot (g_0^{-1} A)$: any pair $(b', g_0^{-1} a')$ with $b' g_0^{-1} a' = b g_0^{-1} a$ projects under $\varphi$ to $\varphi(b') q_0^{-1} \varphi(a') = \varphi(b) q_0^{-1} \varphi(a)$, forcing $a' = a$ and $b' = b$. Since $R$ has no zero divisors, $(u^{-1} u)(b g_0^{-1} a) = u^{-1}(b) u(g_0^{-1} a) \neq 0$, contradicting $u^{-1} u = 1$.
+\end{proof}
+
+Applying Theorem~\ref{thm:hom-trans} to the $34 \times 57$ non-$\up$ witness of $\mathrm{m159}(2,3)$ and the $19 \times 19$ two-monoid witness of $\mathrm{m016}(-2,3)$ requires verifying uniqueness across all $861$ distinct image translates $q_0 = \varphi(a_0)\varphi(b_0)$ for $\mathrm{m159}(2,3)$ and all $156$ translates for $\mathrm{m016}(-2,3)$ under verified homomorphisms into $\SL_2(\Z/500000041\Z)$. Doing this naively inside the Lean kernel would require $|Q_0|\,|A|\,|B| \approx 1.67 \times 10^6$ matrix multiplications, far too slow without \lean{native\_decide}.
+
+Our kernel verifier (\lean{HypUnit.WitnessChecker}) avoids this bottleneck by a meet-in-the-middle rewrite: for a candidate pair $(a, b)$ with target matrix $M = \varphi(b) q_0^{-1} \varphi(a) \neq I$, the collision equation $\varphi(b') q_0^{-1} \varphi(a') = M$ is equivalent to
+\[
+  \varphi(b') q_0^{-1} \;=\; M \cdot \varphi(a')^{-1}.
+\]
+Precomputing the set of top-left entries $(M \cdot \varphi(a')^{-1})_{0,0} \bmod p$ ($p = 500000041$) into a balanced binary search tree (\lean{NatBST}) and querying $(\varphi(b') q_0^{-1})_{0,0} \bmod p$ reduces each translate check from $O(|A|\,|B|)$ to $O(|A| + |B|)$ operations. The single scalar coordinate $(0, 0) \bmod 500000041$ separates every non-target pair across all $861$ translates of $\mathrm{m159}(2,3)$ and all $156$ translates of $\mathrm{m016}(-2,3)$ with zero false collisions. Indexing all translates in a sorted balanced \lean{MatMap} yields Theorem~\ref{thm:m159-m46} inside the Lean kernel.
+
+\begin{thm}[\lean{HypUnit\dt Proved\dt m159\us and\us m46\us witness\us no\us exact\us twoSided\us unit\us all\us translates}]\label{thm:m159-m46}
+Let $R$ be any nontrivial semiring without zero divisors (in particular any field of characteristic~$0$). Then no translate $(g_0^{-1} A, B)$ of the $34 \times 57$ witness of \lean{M159Pres} ($\mathrm{m159}(2,3)$) or of the $19 \times 19$ two-monoid witness of \lean{M46Pres} ($\mathrm{m016}(-2,3)$) is the exact support pair of a two-sided unit in $R[G]$.
+\end{thm}
+
+\subsection{Compact double-fibre syzygies on \texorpdfstring{$\mathrm{m016}(-2,3)$ and $\mathrm{m010}(-2,3)$}{m016(-2,3) and m010(-2,3)}}
+
+Theorem~\ref{thm:m159-m46} rules out two-sided units by exploiting the asymmetry between $AB$ and $BA$, so it cannot rule out one-sided units $uv = g_0$ or zero divisors $uv = 0$ on $(A, B)$ alone. The double-fibre syzygy engine of Section~\ref{sec:doublefibre} supplies this missing half.
+
+Inside \lean{HypUnit.WitnessChecker}, every group equality $a_1 b_1 = a_2 b_2$ needed for a double-fibre edge is proved by rewriting $a_1 b_1 b_2^{-1} a_2^{-1}$ to the empty word using a compact dictionary of conjugacy-reduced relator scripts (\lean{checkTrivial\_sound}), while uniqueness of the two pairs in the fibre is proved via the $\SL_2(\Z/p\Z)$ representation (falling back from the $(0, 0)$ entry to full $2 \times 2$ comparison only on the six \lean{.m00} collisions in $\mathrm{m016}(-2,3)$).
+
+On the $19 \times 19$ two-monoid witness of $\mathrm{m016}(-2,3)$ (\lean{M46Pres}), all required double-fibre group identities reduce to $4$ dictionary words ($24$ total relator rewrite steps). Four mod-$2$ odd-weight syzygies of lengths $31$, $33$, $27$, and $31$ edges have empty common intersection of their edge products under the $\SL_2(\Z/500000041\Z)$ representation (\lean{checkEmptyIntersection}). Thus for every $g_0 \in \mathrm{M46Pres}$, at least one of the four syzygies avoids $g_0$ on every edge and invokes Theorem~\ref{thm:df-left} at $m = 2$, forcing $\zeta^2 = -1$. A fifth syzygy of $34$ edges and total weight $9$ satisfies $8 \mid \deg_A$ and $8 \mid \deg_B$ at every vertex, forcing $\zeta^8 = -1$ for every exact-support zero divisor.
+
+\begin{thm}[\lean{HypUnit.Proved.m46\us witness\us no\us onesided\us unit\us or\us zd\us over\us real\us fields}]\label{thm:m46-syz}
+Let $K$ be a field, and let $(A, B)$ be the $19 \times 19$ two-monoid witness of \lean{M46Pres} ($\mathrm{m016}(-2,3)$).
+\begin{enumerate}
+  \item If $-1$ is not a square in $K$ (in particular if $K = \Q$, $\R$, any totally real number field, or $\F_p$ with $p \equiv 3 \pmod{4}$), then there exist no $u, v \in K[\mathrm{M46Pres}]$ with exact supports $(A, B)$ satisfying $uv = 0$ or $uv = 1 \cdot g_0$ for any $g_0 \in \mathrm{M46Pres}$.
+  \item For every field $K$, any $u, v \in K[\mathrm{M46Pres}]$ with exact supports $(A, B)$ and $uv = 0$ forces the existence of $\zeta \in K$ with $\zeta^8 = -1$ (ruling out $\Q$, $\R$, $\Q(i)$, and $\Q(\zeta_8)$).
+\end{enumerate}
+\end{thm}
+
+Exact $2$-adic elimination across all $131$ double fibres of this $19 \times 19$ witness (tested outside Lean) shows that the exponent $8$ in Theorem~\ref{thm:m46-syz}(2) is sharp: odd-weight syzygies exist modulo $2$, $4$, and $8$, whereas \emph{no} odd-weight syzygy exists modulo $16$ or over $\Q$.
+
+By contrast, on the $72 \times 53$ non-$\up$ witness of $\mathrm{m010}(-2,3)$ (\lean{M22Pres}), a single $65$-edge exact integer syzygy ($m = 0$, total weight $1$, backed by $13$ dictionary words and a verified $\SL_2(\Z/500000009\Z)$ representation) satisfies $\deg_A = \deg_B = 0$ identically, invoking Theorem~\ref{thm:df-char} to block all fields of characteristic $\neq 2$, including $\C$.
+
+\begin{thm}[\lean{HypUnit.Proved.m22\us witness\us no\us exact\us zd\us charNeTwo}]\label{thm:m22-syz}
+Over every field $K$ with $2 \neq 0$ in $K$ (including $\C$ and every finite field $\F_p$ with $p$ odd), there exist no $u, v \in K[\mathrm{M22Pres}]$ with exact supports equal to the $72 \times 53$ witness $(A, B)$ of $\mathrm{m010}(-2,3)$ satisfying $uv = 0$.
+\end{thm}
+
+\section{Kernel-lifted SAT exclusions and open frontier}\label{sec:sat}
+
+Exact-support theorems (Theorems~\ref{thm:m159-m46}--\ref{thm:m22-syz}) rule out units supported precisely on a given non-$\up$ witness $(A, B)$. A genuine unit in $K[G]$ might instead live on a larger two-sided support built from $(A, B)$, such as the Cayley ball $B(4)$ of radius~$4$, the symmetric closure $U = A \cup B \cup A^{-1} \cup B^{-1}$, or a two-sided difference-set lift $\mathrm{Diff}(A^{-1}A, BB^{-1})$ designed to break the one-sided asymmetry of $AB$ versus $BA$.
+
+In \lean{Order/Hyperbolic3/SatLift/}, we lift ten CaDiCaL LRAT refutations on these boxes directly into kernel-checked group-ring theorems on the presented groups of Section~\ref{sec:targets} and \texttt{Census.pdf}. The pipeline links three formalized ingredients inside Lean's kernel:
+\begin{enumerate}
+  \item \emph{Known SAT encoding and reduction bridges} (\lean{SatLift.Encode}, \lean{SatLift.Soundness}): purely functional Lean encoders \lean{encodeUniv2CNF} (peeled two-sided support cancellation) and \lean{encodeF2CNF} ($\F_2$ parity-chain convolution) together with mod-$2$ reduction of ternary characteristic-zero units.
+  \item \emph{Support coverage and modular injectivity} (\lean{SatLift.Coverage}): for each presented group $G$, Lean proves that the explicit finite word list $W$ covers the target Mathlib set ($B(4)$, $U$, or $A^{-1}A$ and $BB^{-1}$) via free reduction and relator rewriting, and proves that a verified modular homomorphism $\varphi : G \to \SL_2(\Z/P\Z)$ is injective on $W$ (without needing $\varphi$ to be faithful on $G$ or injective on $W \cdot W$).
+  \item \emph{Kernel LRAT replay} (\lean{SatLift.BvsCNF}, \lean{SatLift.CertCore}, \lean{SatLift.CertSound}): the verbatim kernel LRAT checker \lean{BVS} from \texttt{tejasvi/native-trust} (\texttt{addons/bvs}, Apache-2.0) checks each sharded LRAT proof inside Lean's kernel, with the bulk \texttt{.cnf}/\texttt{.lrat} files distributed separately in the repository's release archive.
+\end{enumerate}
+
+\subsection{Formalized encoding and reduction bridge lemmas (known)}
+
+None of the three bridge lemmas in Proposition~\ref{prop:satlift-bridge} is new mathematics: the support-cancellation condition is classical~\cite{Passman1977,Strojnowski1980} and its SAT encoding appears in Dietrich, Lee, Nies, and Vinyals~\cite{DietrichEtAl2026} (Section~6); the $\F_2$ XOR-to-CNF convolution encoding appears in Gardam~\cite{Gardam2021} (Section~1), Dietrich--Lee--Nies--Vinyals~\cite{DietrichEtAl2026} (Remark~2.3 and Section~3.4), and Tabei~\cite{Tabei2026a} (Sections~2--3); and the mod-$2$ reduction of $\{0, 1, -1\}$-coefficient units in characteristic zero follows directly from $\Z[G] \to \F_2[G]$~\cite{Higman1940,Gardam2023,Tabei2026b}. We formalize them here solely as the verified bridge connecting SAT unsatisfiability to \lean{MonoidAlgebra}.
+
+\begin{proposition}[Known encodings and mod-$2$ reduction~\cite{Passman1977,Gardam2021,DietrichEtAl2026,Tabei2026a,Tabei2026b}; \lean{SatLift.Proved}]\label{prop:satlift-bridge}
+Let $G$ and $Q$ be groups and $\varphi : G \to Q$ a group homomorphism.
+\begin{enumerate}
+  \item (\lean{encodeUniv2CNF\_sound}) Let $R$ be a nontrivial semiring without zero divisors and $W$ a finite list in $G$ on which $\varphi$ is injective. If $u \in R[G]^\times$ is a nontrivial unit with $\supp(u), \supp(u^{-1}) \subseteq W$, then \lean{encodeUniv2CNF} on $\varphi(W)$ is satisfiable.
+  \item (\lean{encodeF2CNF\_sound}) Let $W_1, W_2$ be finite lists in $G$ on which $\varphi$ is injective. If $u \in \F_2[G]^\times$ is a nontrivial unit with $\supp(u) \subseteq W_1$ and $\supp(u^{-1}) \subseteq W_2$, then \lean{encodeF2CNF} on $(\varphi(W_1), \varphi(W_2))$ is satisfiable.
+  \item (\lean{ternary\_charZero\_unit\_reduces\_zmod2}) If $R$ is a ring of characteristic~$0$ and $u \in R[G]^\times$ has all coefficients of $u$ and $u^{-1}$ in $\{0, 1, -1\}$, then $u$ induces a unit $u_2 \in \F_2[G]^\times$ with $\supp(u_2) = \supp(u)$ and $\supp(u_2^{-1}) = \supp(u^{-1})$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Ten kernel-checked finite-support unit exclusions}
+
+Combining Proposition~\ref{prop:satlift-bridge} with kernel-verified support coverage and sharded \lean{BVS} LRAT refutations yields ten unconditional group-ring theorems on six closed orientable hyperbolic $3$-manifold presentations (Table~\ref{tab:satlift}). Earlier ball-bounded SAT exclusions in the literature cover only Promislow's group $P$ and the Nil group $H_4$.
+
+\begin{thm}[Cayley ball $B(4)$ exclusions; \lean{SatLift.Proved}]\label{thm:satlift-b4}
+Let $R$ be any nontrivial semiring without zero divisors (in particular any field of characteristic~$0$ or $\Z$), and let $G$ be any of the four presented groups \lean{HypUnit.M159Pres} ($\mathrm{m159}(2,3)$), \lean{HypUnit.M220Pres} ($\mathrm{m100}(2,3)$), \lean{HypUnit.S297Pres} ($\mathrm{s297}(-1,3)$), or \lean{Classify.CensusGroup96} ($\mathrm{m017}(-4,3)$). Then every unit $u \in R[G]^\times$ whose support and inverse support lie in the Cayley ball $B(4)$ of radius~$4$ in the defining generators is trivial.
+\end{thm}
+
+\begin{thm}[Symmetric witness-closure exclusions; \lean{SatLift.Proved}]\label{thm:satlift-u}
+Let $R$ be any nontrivial semiring without zero divisors, and let $(G, A, B)$ be any of the four witness pairs on \lean{HypUnit.M46Pres} ($\mathrm{m016}(-2,3)$, $|U| = 63$), \lean{HypUnit.M159Pres} ($\mathrm{m159}(2,3)$, $|U| = 160$), \lean{HypUnit.S297Pres} ($\mathrm{s297}(-1,3)$, $|U| = 335$), or \lean{Classify.CensusGroup96} ($\mathrm{m017}(-4,3)$, $|U| = 79$). Then every unit $u \in R[G]^\times$ whose support and inverse support lie in $U = A \cup B \cup A^{-1} \cup B^{-1}$ is trivial.
+\end{thm}
+
+\begin{thm}[Two-sided difference-set exclusions over $\F_2$ and ternary char-$0$; \lean{SatLift.Proved}]\label{thm:satlift-diff}
+Let $(G, A, B)$ be either \lean{HypUnit.M46Pres} ($\mathrm{m016}(-2,3)$, $|A^{-1}A| = |BB^{-1}| = 173$) or \lean{Classify.CensusGroup3} ($\mathrm{m003}(-4,3)$, $|A^{-1}A| = 101$, $|BB^{-1}| = 277$).
+\begin{enumerate}
+  \item Every unit $u \in \F_2[G]^\times$ with $\supp(u) \subseteq A^{-1}A$ and $\supp(u^{-1}) \subseteq BB^{-1}$ is trivial.
+  \item Over every ring $R$ of characteristic~$0$, every unit $u \in R[G]^\times$ whose coefficients and inverse coefficients lie in $\{0, 1, -1\}$ and whose supports satisfy $\supp(u) \subseteq A^{-1}A$ and $\supp(u^{-1}) \subseteq BB^{-1}$ is trivial.
+\end{enumerate}
+\end{thm}
+
+\begin{table}[ht]
+\centering
+\caption{The ten kernel-checked finite-support unit exclusions in \lean{SatLift.Proved} (lifted via \lean{BVS} LRAT replay on standard axioms), separated from three computational probes outside Lean.}
+\label{tab:satlift}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Manifold (Lean group) & Support box & Ring / coefficient class & Lean identifier in \lean{SatLift.Proved} & Size \\
+\midrule
+$\mathrm{m159}(2,3)$ (\lean{M159Pres}) & Cayley ball $B(4)$ & Any domain / NZD semiring & \lean{m159\us ball4\us hasTrivialUnits} & $161$ \\
+$\mathrm{m100}(2,3)$ (\lean{M220Pres}) & Cayley ball $B(4)$ & Any domain / NZD semiring & \lean{m220\us ball4\us hasTrivialUnits} & $161$ \\
+$\mathrm{s297}(-1,3)$ (\lean{S297Pres}) & Cayley ball $B(4)$ & Any domain / NZD semiring & \lean{s297\us ball4\us hasTrivialUnits} & $161$ \\
+$\mathrm{m017}(-4,3)$ (\lean{CensusGroup96}) & Cayley ball $B(4)$ & Any domain / NZD semiring & \lean{m96\us ball4\us hasTrivialUnits} & $161$ \\
+$\mathrm{m016}(-2,3)$ (\lean{M46Pres}) & Sym.\ closure $U$ & Any domain / NZD semiring & \lean{m46\us witnessClosure\us hasTrivialUnits} & $63$ \\
+$\mathrm{m159}(2,3)$ (\lean{M159Pres}) & Sym.\ closure $U$ & Any domain / NZD semiring & \lean{m159\us witnessClosure\us hasTrivialUnits} & $160$ \\
+$\mathrm{s297}(-1,3)$ (\lean{S297Pres}) & Sym.\ closure $U$ & Any domain / NZD semiring & \lean{s297\us witnessClosure\us hasTrivialUnits} & $335$ \\
+$\mathrm{m017}(-4,3)$ (\lean{CensusGroup96}) & Sym.\ closure $U$ & Any domain / NZD semiring & \lean{m96\us witnessClosure\us hasTrivialUnits} & $79$ \\
+$\mathrm{m016}(-2,3)$ (\lean{M46Pres}) & $\mathrm{Diff}(A^{-1}A, BB^{-1})$ & $\F_2$ and ternary char-$0$ & \lean{m46\us diff173\us no\us f2\us or\us ternary\us unit} & $173 \times 173$ \\
+$\mathrm{m003}(-4,3)$ (\lean{CensusGroup3}) & $\mathrm{Diff}(A^{-1}A, BB^{-1})$ & $\F_2$ and ternary char-$0$ & \lean{m3\us diff101x277\us no\us f2\us or\us ternary\us unit} & $101 \times 277$ \\
+\midrule
+$\mathrm{m100}(2,3)$ & Sym.\ closure $U$ & \lean{univ2} (floating-point $\PSL_2(\C)$) & Unarchived SAT run (outside Lean) & $331$ \\
+$\mathrm{m016}(-2,3)$ & $\mathrm{Stroj}(S, S)$ & Exact-support $\Q, \R$ (mod-$2$ syzygy) & Computational probe (outside Lean) & $331 \times 331$ \\
+$\mathrm{m016}$, $\mathrm{m003}$ & $\mathrm{Diff}(A^{-1}A, BB^{-1})$ & $30$ random $\F_p$ linear trials & Full rank ($173$, $277$; outside Lean) & $173, 277$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What remains open}
+
+Kaplansky's unit conjecture in characteristic~$0$ for torsion-free word-hyperbolic groups remains open. The barriers in \lean{HypUnit.Proved} and \lean{SatLift.Proved} sharpen what any future attack must confront. To construct a counterexample in $\Q[G]$ or $\C[G]$ for a torsion-free hyperbolic group $G$, one cannot use direct-finiteness failure, nilpotent perturbations, positive-weight root-exception graphs, self-paired signed-handshake templates, exact translates of the current one-sided non-$\up$ witnesses, Cayley balls $B(4)$ or symmetric witness closures on the six tested manifolds, or ternary coefficients on the first-order difference-set lifts of $\mathrm{m016}(-2,3)$ and $\mathrm{m003}(-4,3)$. Any genuine characteristic-zero unit must live on a genuinely two-sided support with higher-multiplicity cancellation fibres (avoiding odd-weight double-fibre syzygies at $m = 0$, or at $m = 2$ over $\Q$ and $\R$), satisfy Higman's coset balance on every $\Z/4\Z$ quotient, and achieve non-ternary integer cancellation (or algebraic coefficients outside $\Q$ and $\R$) if it resides inside a medium-sized two-sided lift. Conversely, proving that every torsion-free hyperbolic group has only trivial units in characteristic~$0$ will require a global mechanism that goes beyond the Strong Atiyah embedding into a skew field, because the skew-field embedding already holds for Promislow's virtually abelian group $P$ where nontrivial units exist in $\Z[P]$.
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{BartholdiMikhailov2026}
+L.~Bartholdi and R.~Mikhailov, \emph{Twisted-unitary units in the integral group ring of the Promislow group}, \arx{2612.05945} (December 2026).
+
+\bibitem{BuninaMiasnikovMuliarchyk2026}
+E.~Bunina, A.~Miasnikov, and K.~Muliarchyk, \emph{The Strong Atiyah Conjecture for torsion-free subgroups of hyperbolic groups}, \arx{2612.29630} (December 2026).
+
+\bibitem{Cauchy1813}
+A.-L.~Cauchy, \emph{Recherches sur les nombres}, J.\ \'Ecole Polytech.\ \textbf{9} (1813), 99--116.
+
+\bibitem{Davenport1935}
+H.~Davenport, \emph{On the addition of residue classes}, J.\ London Math.\ Soc.\ \textbf{10} (1935), 30--32.
+
+\bibitem{DietrichEtAl2026}
+H.~Dietrich, M.~Lee, A.~Nies, and M.~Vinyals, \emph{On the trivial units property and the unique product property}, \arx{2603.22640} (March 2026).
+
+\bibitem{Gardam2021}
+G.~Gardam, \emph{A counterexample to the unit conjecture for group rings}, Ann.\ of Math.\ (2) \textbf{194} (2021), no.~3, 967--979; \arx{2102.11818}.
+
+\bibitem{Gardam2023}
+G.~Gardam, \emph{Non-trivial units of complex group rings}, \arx{2312.05240} (December 2023).
+
+\bibitem{Higman1940}
+G.~Higman, \emph{The units of group-rings}, Proc.\ London Math.\ Soc.\ (2) \textbf{46} (1940), 231--248.
+
+\bibitem{Ivanov2026}
+S.~V.~Ivanov, \emph{Zero divisors in group algebras of torsion-free groups in odd characteristic}, \arx{2610.17662} (October 2026).
+
+\bibitem{JaikinZapirain2026}
+A.~Jaikin-Zapirain, \emph{A note on the OpenAI construction of counterexamples to the Kaplansky direct-finiteness conjecture}, \arx{2611.08268} (November 2026).
+
+\bibitem{Kaplansky1969}
+I.~Kaplansky, \emph{Fields and Rings}, Chicago Lectures in Mathematics, University of Chicago Press, Chicago, 1969.
+
+\bibitem{Kaplansky1970}
+I.~Kaplansky, \emph{``Problems in the theory of rings'' revisited}, Amer.\ Math.\ Monthly \textbf{77} (1970), 445--454.
+
+\bibitem{Lam2001}
+T.~Y.~Lam, \emph{A First Course in Noncommutative Rings}, 2nd ed., Graduate Texts in Mathematics, vol.~131, Springer-Verlag, New York, 2001.
+
+\bibitem{LeeMiasnikov2026}
+W.~Lee and A.~Miasnikov, \emph{Exotic torsion-free hyperbolic groups from a new model of random groups~I: Kaplansky's conjectures, non-soficity and non-residual finiteness}, \arx{2612.02155} (December 2026).
+
+\bibitem{MghirbiDouglas2026}
+N.~Mghirbi and S.~Douglas, \emph{Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic}, \arx{2611.04599} (November 2026).
+
+\bibitem{Murray2021}
+A.~G.~Murray, \emph{More counterexamples to the unit conjecture for group rings}, \arx{2106.02147} (June 2021).
+
+\bibitem{ONeillAstra2026}
+C.~O'Neill and OpenAI Astra, \emph{A nontrivial unit in the integral group ring of Promislow's group}, November 2026 (formalized in Lean~4).
+
+\bibitem{OpenAI2026}
+OpenAI, \emph{A torsion-free group algebra with zero divisors} and \emph{A counterexample to Kaplansky's direct-finiteness conjecture in characteristic two}, \texttt{github.com/openai/math}, September 23, 2026.
+
+\bibitem{Passman1977}
+D.~S.~Passman, \emph{The Algebraic Structure of Group Rings}, Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
+
+\bibitem{Promislow1988}
+S.~D.~Promislow, \emph{A simple example of a torsion-free, non unique product group}, Bull.\ London Math.\ Soc.\ \textbf{20} (1988), no.~4, 302--304.
+
+\bibitem{Strojnowski1980}
+A.~Strojnowski, \emph{A note on u.p.\ groups}, Comm.\ Algebra \textbf{8} (1980), no.~3, 231--234.
+
+\bibitem{Tabei2026a}
+M.~Tabei, \emph{The one-sided unit count of $\F_2[P]$ at radius four, and an integral separation theorem}, \arx{2608.00103} (August 2026).
+
+\bibitem{Tabei2026b}
+M.~Tabei, \emph{Higman in balls: the mod-2 dichotomy for integral units of the Promislow group}, \arx{2608.02982} (August 2026).
+
+\end{thebibliography}
+}
+
+\end{document}

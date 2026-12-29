@@ -58,3 +58,9 @@ public import Order.SmallCancellation.Ivanov.Proved
 public import Order.SmallCancellation.SignLaw.Proved
 public import Order.SmallCancellation.T4UP.Proved
 public import Order.Hyperbolic3.KRDiffuse.Proved
+public import Order.Hyperbolic3.HypUnit.Proved
+public import Order.Hyperbolic3.SatLift.Soundness
+public import Order.Hyperbolic3.SatLift.Coverage
+public import Order.Hyperbolic3.SatLift.CertSound
+-- `Order.Hyperbolic3.SatLift.Proved` lifts the ten external SAT/LRAT certificates and builds
+-- after fetching the release archive via `./Order/Hyperbolic3/scripts/fetch_satlift_data.sh`.
