@@ -3000,3 +3000,119 @@ alignment:
       lean: SatLift.Proved.m3_diff101x277_no_f2_or_ternary_unit
       module: Order.Hyperbolic3.SatLift.Proved
       status: proved
+    - source: "UPLaw.pdf, Theorem 1 (Order-preserving action descent of depth-k obstacles and pairingDepth; parts (2)-(3) folklore from Bowditch 2000 and Linnell-Witte Morris 2014)"
+      lean: UPLaw.Proved.orderAction_depthObstacle_and_pairingDepth
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 2 (Exact two-sided UP/diffuse characterization and separation for weakly diffuse actions, concentrated subgroups, diffuse-link trees, and free products; diffuse/free-product cores known from Bowditch 2000, Strojnowski 1980, Lichtman 1981)"
+      lean: UPLaw.Proved.diffuseAction_and_tree_char_and_separation
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 3 (Zero-separation collapse for inversion-free tree actions with finite vertex stabilizers; known from Serre 1980 and Bowditch 2000)"
+      lean: UPLaw.Proved.virtuallyFree_tree_collapse
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 4 (Infinite dihedral width-matching and reflection-step ravel laws, plus sharp line-tree breakdown on Promislow's group; Promislow splitting known from Promislow 1988, Kionke-Raimbault 2016, Gardam 2021)"
+      lean: UPLaw.Proved.dihedralInf_width_matching_and_promislow_tree_breakdown
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 5 (Exact symmetric ten-offset combinatorial characterization of depth-1 obstacles)"
+      lean: UPLaw.Proved.depthObstacle_one_iff_tenOffset
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 6 (Multi-step ravel Frobenius trace exclusion in torsion-free SL(2,C) and PSL(2,C))"
+      lean: UPLaw.Proved.sl2C_no_stepRavel_of_pow_trace_ge_two
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 7 (Universal imaginary quadratic no-2-step-ravel law across all D < 0 with zero exceptions and sharp floor sqrt(7) at D = -3, instantiated on m036(-3,2) and q7Group)"
+      lean: UPLaw.Proved.quadInt_no_twoStepRavel_all_negDisc
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "UPLaw.pdf, Theorem 8 (Sharpness barriers: order-3 torsion at D = -3 (folklore), degree-4 arithmetic m159(2,3), and non-UP no-2-step-ravel on Promislow's group)"
+      lean: UPLaw.Proved.quadInt_sharpness_barriers_degree4_and_torsion
+      module: Order.Depth.UPLaw.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(2) (Norm-Euclidean sub-2 trace dichotomy for imaginary quadratic rings O_d; classical, Hardy-Wright and KRDiffuse)"
+      lean: KappaPred.Proved.bianchiRing_subTwo_iff_nonEuclidean
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(1) (Trace-Gram rigidity kappa = tau for PSL_2(K) over rigid trace fields; tau <= 12 classical, Klein / Fine 1989)"
+      lean: KappaPred.Proved.collisionCapacity_eq_finiteSubgroupCeiling_psl2
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(1) (Trace-Gram rigidity kappa = tau for SL_2(K) over rigid trace fields; tau <= 24 classical, Fine 1989)"
+      lean: KappaPred.Proved.collisionCapacity_eq_finiteSubgroupCeiling_sl2
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(3) (Exact capacity kappa = tau for all subgroups of non-Euclidean Bianchi lattices PSL_2(O_d); tau <= 12 classical, Schwermer-Vogtmann 1983, Kramer 1985, Fine 1989)"
+      lean: KappaPred.Proved.bianchi_subgroup_capacity_eq_tau
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(3) (Exact capacity kappa = tau for all subgroups of non-Euclidean Bianchi lattices SL_2(O_d); tau <= 24 classical, Kramer 1985, Fine 1989)"
+      lean: KappaPred.Proved.bianchi_subgroup_sl2_capacity_eq_tau
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem A(3) (Diffuseness iff torsion-free for subgroups of non-Euclidean PSL_2(O_d); known, Bowditch 2000, Kionke-Raimbault 2016, Boyer-Rolfsen-Wiest 2005, KRDiffuse)"
+      lean: KappaPred.Proved.bianchi_subgroup_diffuse_iff_torsionFree
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem B(1) (Infinite kappa = 3 / 6 Bianchi family for d = 23 mod 24; underlying torsion ceiling tau = 3 / 6 classical, Kramer 1985, Fine 1989)"
+      lean: KappaPred.Proved.bianchi_capacity_mod24_eq_three
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem B(1) (Diffuse index bound >= 6 for PSL_2(O_d), folklore from PSL_2(Z), separating kappa = 3 < 6 <= delta)"
+      lean: KappaPred.Proved.bianchi_mod24_diffuse_index_gap
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem B(2) (Infinite kappa = 6 / 12 Bianchi S_3 family d = 16m^2 + 16m + 7; underlying tau = 6 / 12 classical, Kramer 1985, Fine 1989)"
+      lean: KappaPred.Proved.bianchi_capacity_s3_family
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem B(3) (Infinite kappa = 12 / 24 Bianchi A_4 family d = 12r^2 + 28r + 19; underlying tau = 12 / 24 classical, Kramer 1985, Fine 1989)"
+      lean: KappaPred.Proved.bianchi_capacity_a4_family
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem C(1) (Exact torsion ceiling tau(E_3(2)) = 2 and 2 <= kappa(E_3(2)) via mod-4 idempotents)"
+      lean: KappaPred.Proved.e3_two_finiteSubgroupCeiling
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem C(1) (Torsion-freeness of E_3(N) for N >= 3; classical, Minkowski 1887)"
+      lean: KappaPred.Proved.e3_torsionFree_of_three_le
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem C(2) (Exact capacity kappa(Z^2 rtimes SL_2(Z)) = 6 for the unimodular maximal parabolic in SL_3(Z))"
+      lean: KappaPred.Proved.collisionCapacity_sl3UnimodularParabolic
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "KappaPred.pdf, Theorem C(3) (Exponential rank-growth kappa(H) >= 2^k for torsion-free finite-index H <= SL_{3k}(Z), extending SL3UP k = 1)"
+      lean: KappaPred.Proved.exists_torsionFree_finiteIndex_sln_capacity_ge_two_pow
+      module: Order.Kappa.Pred.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 2.2 (Weighted multi-face Greendlinger exact girth for C'_omega(1/6); omega = 1 classical from Greendlinger 1960 and Lyndon-Schupp 1977; general weight folklore)"
+      lean: C0Units2.Proved.weightedCPrime_exact_girth
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 2.5 (Positive diagrammatic unique products and trivial units on weighted balls 2r_A + 2r_B < W and W/3 triangle-diameter regimes; unweighted ball folklore, weighted and W/3 new)"
+      lean: C0Units2.Proved.weightedCPrime_ball_and_diameter_uniqueProds_and_trivialUnits
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 2.6 (Unique geodesics < L/2 and tree balls 2r + 2 < L under classical C'(1/6); classical, Greendlinger 1960, Lyndon-Schupp 1977, Strebel 1990)"
+      lean: C0Units2.Proved.cPrime_uniqueGeodesic_and_treeBall
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 3.1 (Abstract period-m >= 3 two-cycle block-polynomial rigidity ruling out zero divisors and nontrivial units on all translates over every integral domain)"
+      lean: C0Units2.Proved.twoCycleBlock_polynomialRigidity_no_unit_or_zd
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 4.1 (G_m satisfies weighted C'_{sWeight}(1/6) for m >= 7, classical C'(1/6) for m >= 20 (companion Kourovka 11.40), all-translate rigidity for m >= 3, and 5-term sharpness witnesses on (A_2, B_2) in F_2[G_2] and C[G_2])"
+      lean: C0Units2.Proved.gm_weightedC7_and_allTranslates_no_unit_sharp_at_two
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 4.2 (Half-girth Strojnowski difference-set two-sided unit support barrier in C'(lambda) for every lambda > 0; difference transfer from Strojnowski 1980)"
+      lean: C0Units2.Proved.gm_twoSidedUnitSupport_diameterBarrier
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved
+    - source: "SmallCancelUnits.pdf, Theorem 5.1 (Index-2 common-right-multiple barrier (folklore, Passman 1977) and locally indicable trivial-units barrier (known, Higman 1940))"
+      lean: C0Units2.Proved.optionB_indexTwo_commonRightMultiple_and_locallyIndicable_barrier
+      module: Order.SmallCancellation.C0Units.Proved
+      status: proved

@@ -62,5 +62,8 @@ public import Order.Hyperbolic3.HypUnit.Proved
 public import Order.Hyperbolic3.SatLift.Soundness
 public import Order.Hyperbolic3.SatLift.Coverage
 public import Order.Hyperbolic3.SatLift.CertSound
+public import Order.Depth.UPLaw.Proved
+public import Order.Kappa.Pred.Proved
+public import Order.SmallCancellation.C0Units.Proved
 -- `Order.Hyperbolic3.SatLift.Proved` lifts the ten external SAT/LRAT certificates and builds
 -- after fetching the release archive via `./Order/Hyperbolic3/scripts/fetch_satlift_data.sh`.

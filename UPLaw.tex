@@ -1,0 +1,530 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=0.95in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{21,66,98}
+\usepackage[colorlinks,allcolors=ink,
+  pdftitle={Structural Laws Separating Unique Products from Diffuseness},
+  pdfauthor={Mark Watson}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\width}{\operatorname{width}}
+\newcommand{\pdepth}{\operatorname{depth}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\up}{https://github.com/mkwatson/unique-products/blob/main}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+
+\emergencystretch=3em
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\begin{document}
+
+\title{Structural Laws Separating Unique Products from Diffuseness}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{abstract}
+Every diffuse group has the unique product property, and recent examples among closed hyperbolic $3$-manifold groups show that the converse fails. This note studies the gap between the two properties in four settings: order-preserving actions on linearly ordered sets, Bass--Serre actions on simplicial trees, quotients onto the infinite dihedral group, and arithmetic trace rings inside $\SL_2(\C)$ and $\PSL_2(\C)$. First, under any order-preserving action on a linearly ordered set, the entire hierarchy of finite depth-$k$ combinatorial obstacles projects into point stabilizers, so diffuseness, unique products, and on countable groups the intrinsic certification depth all descend verbatim to stabilizers. Second, weakly diffuse actions, concentrated subgroups, and inversion-free tree actions with diffuse vertex links preserve and reflect the gap between unique products and diffuseness, collapsing completely when vertex stabilizers are finite; by contrast, dropping the diffuse-link hypothesis fails sharply on Promislow's group acting on the infinite line, where every vertex stabilizer is left-orderable. For any homomorphism to the infinite dihedral group with unique-product kernel, the rotation and reflection slices of a non-unique-product pair must have matching integer widths. Third, we give a ten-offset combinatorial characterization of depth-$1$ obstacles. Finally, we prove a universal no-$2$-step-ravel law across all imaginary quadratic orders $\cO_D$ ($D < 0$) with zero exceptional discriminants and sharp squared-trace floor $\sqrt{7}$ attained at $D = -3$: although diffuseness fails at $D = -3$ and $D = -7$, no torsion-free subgroup of $\SL_2(\C)$ or $\PSL_2(\C)$ with traces in $\cO_D$ admits a $2$-step ravel. Three sharpness barriers show that torsion, degree-$4$ trace fields, and the converse to unique products each break this law. All eight main theorems have been formalized and checked in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A group $G$ has the \emph{unique product property} (u.p.) if for every pair of nonempty finite subsets $A, B \subseteq G$ there is at least one element of the product set $AB$ with a unique representation $ab$ ($a \in A$, $b \in B$). Introduced by Rudin and Schneider~\cite{rs64} and developed by Passman~\cite{passman}, Strojnowski~\cite{strojnowski}, and Lichtman~\cite{lichtman}, unique product groups satisfy Kaplansky's zero-divisor and unit conjectures over every integral domain. In 2000 Bowditch~\cite{bowditch} introduced a geometric strengthening: a group $G$ is \emph{diffuse} if every nonempty finite subset $A \subseteq G$ contains an extremal element $a \in A$, meaning that for every $g \in G \setminus \{1\}$ at least one of $ga$ or $g^{-1}a$ lies outside $A$. (Bowditch originally required two extremal elements in every set of size at least $2$; Linnell and Witte Morris~\cite{lwm} proved that one extremal element per nonempty finite set is equivalent.) Every left-orderable group is diffuse, every diffuse group has unique products, and both classes are closed under passing to subgroups and taking free products~\cite{bowditch,strojnowski,lichtman,kr}.
+
+For twenty-five years after Bowditch's paper, it remained open whether every unique product group is diffuse~\cite[Question~1]{kr}. That question has now been answered in the negative by closed hyperbolic $3$-manifold groups: the fundamental group of $\mathrm{m036}(-3,2)$ has unique products without being diffuse~\cite{m036}, as does a torsion-free arithmetic Kleinian group $\Gamma_7$ over $\Q(\sqrt{-7})$ whose certification depth is $2$~\cite{q7}. Once the gap between unique products and diffuseness is known to be nonempty, a natural structural program opens up. Which group-theoretic operations preserve the gap, which collapse it, and what weaker shadow of diffuseness still holds in arithmetic Kleinian groups where diffuseness itself fails?
+
+This paper studies those questions in four settings, with eight theorems organized around one principle: \emph{extremal elements of a group action localize every obstruction to diffuseness or unique products into stabilizers, whereas algebraic trace identities in $\SL_2(\C)$ localize obstructions into bounded-step progressions}.
+
+\subsection*{Summary of main results}
+We group the eight theorems by mechanism and record the exact relationship to earlier literature as each appears.
+
+\begin{enumerate}
+\item \emph{Order-preserving actions and certification depth (Theorem~\ref{thm:order}).}
+When $G$ acts by order-preserving bijections on a nonempty linearly ordered set $X$, the action is weakly diffuse, so diffuseness and unique products hold on $G$ if and only if they hold on every point stabilizer (an immediate consequence of~\cite{bowditch,lwm}). We show that the same descent governs the entire finite-obstacle hierarchy from~\cite{depth}: every depth-$k$ obstacle in $G$ projects into some point stabilizer $\Stab_G(x)$, and on countable groups the intrinsic certification depth satisfies $\pdepth(G) = \sup_{x \in X} \pdepth(\Stab_G(x))$.
+
+\item \emph{Weakly diffuse actions, concentrated subgroups, and Bass--Serre trees (Theorems~\ref{thm:tree} and~\ref{thm:vfree}).}
+Bowditch~\cite{bowditch} introduced diffuse actions, concentrated subgroups, and inversion-free actions on simplicial trees with diffuse vertex links, proving that diffuseness passes from vertex stabilizers to the ambient group; Strojnowski~\cite{strojnowski} and Lichtman~\cite{lichtman} established free-product stability for unique products. Combining weakly diffuse actions with unique-product descent upgrades Bowditch's framework to an exact two-sided separation law: $G$ is unique-product and non-diffuse if and only if every stabilizer is unique-product and at least one stabilizer fails to be diffuse. Free products need a separate argument, because their link actions need not be diffuse; it shows that $\Gamma_7 * \Gamma_7$ is torsion-free, unique-product, and non-diffuse. By contrast, if $G$ acts without edge inversions on a nonempty simplicial tree with finite vertex stabilizers, Bass--Serre theory~\cite{serre} and Bowditch's tree theorem force a five-way collapse: unique products, diffuseness, torsion-freeness, vertex freeness, and certification depth $0$ are all equivalent (Theorem~\ref{thm:vfree}).
+
+\item \emph{Infinite dihedral obstructions and the sharp tree breakdown (Theorem~\ref{thm:dihedral}).}
+To test the diffuse-link hypothesis of Theorem~\ref{thm:tree}, we study homomorphisms $\pi \colon G \to D_\infty$ onto the infinite dihedral group. Whenever $\ker \pi$ has unique products, any non-u.p.\ pair $(A, B)$ in $G$ projects to sets $U = \pi(A)$ and $V = \pi(B)$ whose rotation and reflection slices are all nonempty and have equal integer widths. Whenever $\ker \pi$ is diffuse, every ravel $R \subseteq G$ meets both cosets and contains an element whose ravel step maps to a reflection. On the geometric side, Promislow's group $P$~\cite{promislow} (the $3$-dimensional orientable Hantzsche--Wendt group, classically splitting as an amalgam of two Klein bottle groups over $\Z^2$) acts without edge inversions on the infinite line tree $\Z$ with every vertex stabilizer left-orderable and diffuse, yet fails both unique products and diffuseness. Here each vertex link has size $2$ and carries a nontrivial involution, pinpointing the exact failure of Theorem~\ref{thm:tree} when link actions are not diffuse.
+
+\item \emph{Ten-offset characterization of depth-$1$ obstacles (Theorem~\ref{thm:tenoffset}).}
+In the certification-depth framework~\cite{depth}, a depth-$0$ obstacle is a ravel. Depth-$1$ obstacles are defined recursively through four mate-tree cells on $\{1, g\} \times \{1, g\}$. We prove that the two diagonal cells are redundant and that the remaining two off-diagonal cells rewrite symmetrically into a direct ten-offset closure condition involving three nontrivial elements $g, h_1, h_2$.
+
+\item \emph{Universal imaginary quadratic no-$2$-step-ravel law and sharpness barriers (Theorems~\ref{thm:stepravel}, \ref{thm:quadint}, and~\ref{thm:barriers}).}
+Kionke and Raimbault~\cite[\S2.3.3(ii)]{kr} announced without proof that torsion-free Kleinian groups derived from quaternion algebras over imaginary quadratic fields $F$ are diffuse outside eight exceptional discriminants; in~\cite{krdiffuse} we proved diffuseness for all torsion-free subgroups of $\SL_2(\C)$ or $\PSL_2(\C)$ with traces in $\cO_D$ outside the five discriminants $D \in \{-3, -4, -7, -8, -11\}$, using the criterion $|\tr g| \ge 2$ on nontrivial elements. At $D = -3$ and $D = -7$, diffuseness genuinely fails on $\pi_1(\mathrm{m036}(-3, 2))$ and $\Gamma_7$. Here we extend the trace criterion to $m$-step ravels for all $m \ge 1$ via the Frobenius parallelogram identity (Theorem~\ref{thm:stepravel}): if every nontrivial $g$ has $|\tr(g^j)| \ge 2$ for some $1 \le j \le m$, then $\Gamma$ contains no $m$-step ravel. Passing from $m = 1$ to $m = 2$ eliminates every exceptional discriminant at once (Theorem~\ref{thm:quadint}): for every negative quadratic discriminant $D < 0$ and every $z \in \cO_D \setminus \{0, 1, -1\}$, either $|z| \ge 2$ or $|z^2 - 2| \ge \sqrt{7}$, with equality at $D = -3$ and $z = (1 + i\sqrt{3})/2$. Consequently, no torsion-free subgroup of $\SL_2(\C)$ or $\PSL_2(\C)$ with traces in $\cO_D$ contains a $2$-step ravel, including both non-diffuse unique-product groups $\pi_1(\mathrm{m036}(-3,2))$ and $\Gamma_7$. Theorem~\ref{thm:barriers} seals the three boundaries of this law: order-$3$ torsion breaks it at $D = -3$; raising the trace-field degree to $4$ breaks it on the arithmetic non-u.p.\ group of $\mathrm{m159}(2,3)$ over $\Q(\zeta_{12})$, where an element satisfies $|\tr g| = 1 < 2$ and $|\tr(g^2)| = \sqrt{3} < 2$; and excluding $2$-step ravels does not imply unique products, since Promislow's group contains no $2$-step ravel.
+\end{enumerate}
+
+All eight theorems have been formalized in Lean~4 using only the standard axioms and verified independently by the Lean kernel and \texttt{nanoda}. Section~\ref{sec:formal} records the exact Lean declaration names in the namespace \texttt{UPLaw\dt Proved}.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+Throughout, $G$ denotes a multiplicative group with identity $1$. A finite subset $A \subseteq G$ is a \emph{ravel} if $A$ is nonempty and has no extremal element, meaning that for every $a \in A$ there exists $g \in G \setminus \{1\}$ with both $ga \in A$ and $g^{-1}a \in A$. Thus $G$ is \emph{diffuse} if and only if $G$ contains no ravel~\cite{bowditch,lwm}. More generally, for an integer $m \ge 1$, a nonempty finite subset $A \subseteq G$ is an \emph{$m$-step ravel} if every $a \in A$ admits some $g \in G \setminus \{1\}$ such that $g^j a \in A$ for all integers $j$ with $|j| \le m$. A $1$-step ravel is simply a ravel.
+
+A pair of nonempty finite subsets $(A, B)$ of $G$ is a \emph{non-u.p.\ pair} if every product $ab$ ($a \in A$, $b \in B$) admits a distinct representation $a'b' = ab$ with $(a', b') \ne (a, b)$ in $A \times B$. Thus $G$ has the unique product property if and only if it contains no non-u.p.\ pair. By Strojnowski's theorem~\cite{strojnowski}, a group $G$ has unique products if and only if every pair of finite subsets $A, B \subseteq G$ with $|A| + |B| \ge 3$ has at least two unique products, and equivalently $G$ has no nonempty finite subset $A$ such that $(A, A)$ is a non-u.p.\ pair.
+
+To measure how far a unique product group lies from being diffuse, we recall the pairing game and combinatorial depth obstacles from~\cite{depth}. A \emph{separating pairing} $(Z, \omega)$ for $G$ consists of a left $G$-action on a set $Z$ and a $G$-invariant map $\omega \colon Z \times Z \to \C$ such that every finite subset $S \subseteq G$ is separated by $g \mapsto \omega(p, g \cdot q)$ for some $p, q \in Z$. For a subgroup $\Gamma \le \SL_2(\C)$, the standard pairing acts linearly on $Z = \C^2$ with $\omega(u, v) = \det(u, v)$. A triple $(g, p, q)$ is \emph{bad} if $g \ne 1$, $\omega(p, q) \ne 0$, $\omega(g \cdot p, q) \ne \omega(p, g \cdot q)$, and both $|\omega(g \cdot p, q)|$ and $|\omega(p, g \cdot q)|$ are at most $|\omega(p, q)|$. A pairing is \emph{depth-$k$ peak-free} if every bad triple closes in at most $k$ branching moves of the simultaneous-mate refutation game starting from $\{1, g\} \times \{1, g\}$. The \emph{intrinsic certification depth} $\pdepth(G) \in \N \cup \{\infty\}$ is the infimum of all $k \in \N$ such that $G$ has no element of order $2$ and admits a depth-$k$ peak-free separating pairing; by~\cite{depth}, $\pdepth(G) = 0$ if and only if $G$ is diffuse.
+
+On the dual combinatorial side, fix a finite subset $A \subseteq G$ and an element $a \in A$. Define the predicate $\mathrm{MateTree}(A, a, k, S, T)$ for finite subsets $S, T \subseteq G$ by induction on $k \in \N$:
+\begin{itemize}
+\item $\mathrm{MateTree}(A, a, 0, S, T)$ holds if $s^{-1} t a \in A$ for all $s \in S$ and $t \in T$;
+\item $\mathrm{MateTree}(A, a, k+1, S, T)$ holds if $s^{-1} t a \in A$ for all $s \in S$ and $t \in T$, and for every pair $(x, y) \in S \times T$ there exists $h \in G \setminus \{1\}$ such that $\mathrm{MateTree}(A, a, k, S \cup \{hx\}, T \cup \{hy\})$.
+\end{itemize}
+A nonempty finite subset $A \subseteq G$ is a \emph{depth-$k$ obstacle} if every $a \in A$ admits some $g \in G \setminus \{1\}$ satisfying $\mathrm{MateTree}(A, a, k, \{1, g\}, \{1, g\})$. At $k = 0$, the four products $s^{-1} t a$ for $s, t \in \{1, g\}$ are $a, ga, g^{-1}a, a$, so a depth-$0$ obstacle is precisely a ravel. For every countable group $G$ and every $k \in \N$, the duality theorem of~\cite{depth} states that $\pdepth(G) \le k$ if and only if $G$ has no element of order $2$ and contains no depth-$k$ obstacle.
+
+Finally, following Bowditch~\cite{bowditch}, a left action of $G$ on a set $V$ is \emph{weakly diffuse} if every nonempty finite subset $A \subseteq V$ contains a point $a \in A$ such that for all $g \in G$ with $g \cdot a \ne a$, at least one of $g \cdot a$ or $g^{-1} \cdot a$ lies outside $A$. The action is \emph{diffuse} if every finite subset $A \subseteq V$ of size at least $2$ contains at least two distinct such extremal points. A subgroup $H \le G$ is \emph{concentrated} if the left translation action of $G$ on the coset space $G/H$ is weakly diffuse. (Bowditch originally required the coset action to be diffuse; weak diffuseness is formally weaker on actions and already suffices for every descent theorem below.)
+
+\section{Order-preserving actions and certification depth}
+\label{sec:order}
+
+Groups acting by order-preserving bijections on linearly ordered sets generalize left-orderable groups (where the action is free) and include actions on ordered boundaries, lines, and universal covers of foliations. The first theorem shows that every level of the depth-obstacle hierarchy collapses onto point stabilizers.
+
+\begin{theorem}[Order-preserving action law]
+\label{thm:order}
+Let a group $G$ act on a nonempty linearly ordered set $X$ by order-preserving bijections, meaning $x \le y \implies g \cdot x \le g \cdot y$ for all $g \in G$ and $x, y \in X$.
+\begin{enumerate}
+\item For every $k \in \N$ and every depth-$k$ obstacle $A \subseteq G$, there exist $x \in X$ and a depth-$k$ obstacle $B \subseteq \Stab_G(x)$.
+\item $G$ is diffuse if and only if $\Stab_G(x)$ is diffuse for every $x \in X$.
+\item $G$ has unique products if and only if $\Stab_G(x)$ has unique products for every $x \in X$.
+\item If $G$ is countable, then $\pdepth(G) = \sup_{x \in X} \pdepth(\Stab_G(x))$ in $\N \cup \{\infty\}$.
+\end{enumerate}
+\end{theorem}
+
+Parts~(2) and~(3) are immediate consequences of Bowditch~\cite{bowditch} and Linnell--Witte Morris~\cite{lwm}, since any order-preserving action on a linearly ordered set is weakly diffuse: for a nonempty finite subset $S \subseteq X$, the maximum $m = \max S$ cannot satisfy both $g \cdot m \in S$ and $g^{-1} \cdot m \in S$ unless $g \cdot m \le m$ and $g^{-1} \cdot m \le m$, which by monotonicity yields $m \le g \cdot m$ and hence $g \cdot m = m$. Parts~(1) and~(4) push this trapping argument inductively down an entire mate tree.
+
+\begin{proof}
+Fix a base point $x_0 \in X$. Given a depth-$k$ obstacle $A \subseteq G$, choose $a_0 \in A$ maximizing $s \cdot x_0$ over $s \in A$, and set $x^* = a_0 \cdot x_0$ and $H = \Stab_G(x^*)$. Define the right-translated top slice
+\[
+  B = \{ s a_0^{-1} \mid s \in A,\; s \cdot x_0 = x^* \} \subseteq H.
+\]
+Clearly $1 = a_0 a_0^{-1} \in B$, so $B$ is nonempty. We claim by induction on $n \in \N$ that whenever $a \in A$ satisfies $a \cdot x_0 = x^*$ and $S, T \subseteq H$ are finite subsets with $\mathrm{MateTree}(A, a, n, S, T)$, we also have $\mathrm{MateTree}(B, a a_0^{-1}, n, S, T)$ inside $H$.
+
+For $n = 0$, take $s \in S$ and $t \in T$. By hypothesis $z = s^{-1} t a \in A$. Since $s, t \in H$ fix $x^* = a \cdot x_0$, we have $z \cdot x_0 = s^{-1} t \cdot x^* = x^*$, so $s^{-1} t (a a_0^{-1}) = z a_0^{-1} \in B$.
+
+For the inductive step from $n$ to $n+1$, the base membership $s^{-1} t (a a_0^{-1}) \in B$ follows identically. Given $x \in S$ and $y \in T$, the hypothesis produces $h \in G \setminus \{1\}$ such that $\mathrm{MateTree}(A, a, n, S \cup \{hx\}, T \cup \{hy\})$. In particular, the root membership of that depth-$n$ tree gives
+\[
+  x^{-1}(hy) a \in A \qquad\text{and}\qquad (hx)^{-1} y a \in A.
+\]
+Evaluating the first element on $x_0$ and using maximality of $x^*$ gives $x^{-1} h y a \cdot x_0 \le x^*$. Since $a \cdot x_0 = x^*$ and $x, y \in H$, applying $x$ to both sides yields $h \cdot x^* \le x^*$. Evaluating the second element gives $x^{-1} h^{-1} y a \cdot x_0 \le x^*$, so applying $h x$ yields $x^* \le h \cdot x^*$. By antisymmetry $h \cdot x^* = x^*$, so $h \in H \setminus \{1\}$, and the induction hypothesis gives $\mathrm{MateTree}(B, a a_0^{-1}, n, S \cup \{hx\}, T \cup \{hy\})$. This completes the induction.
+
+Now take any $b = a a_0^{-1} \in B$ with $a \in A$ and $a \cdot x_0 = x^*$. Since $A$ is a depth-$k$ obstacle, there is $g \in G \setminus \{1\}$ with $\mathrm{MateTree}(A, a, k, \{1, g\}, \{1, g\})$. In particular $ga \in A$ and $g^{-1}a \in A$, so $g \cdot x^* \le x^*$ and $g^{-1} \cdot x^* \le x^*$, forcing $g \in H \setminus \{1\}$. Applying the claim with $n = k$ and $S = T = \{1, g\} \subseteq H$ gives $\mathrm{MateTree}(B, b, k, \{1, g\}, \{1, g\})$. Thus $B$ is a depth-$k$ obstacle in $H$, proving~(1).
+
+For~(2), subgroups of diffuse groups are diffuse; conversely, if $G$ is not diffuse then $G$ contains a ravel (a depth-$0$ obstacle), which by~(1) projects to a ravel in some $\Stab_G(x)$. Part~(3) follows from Theorem~\ref{thm:tree}(1) below since the action of $G$ on $X$ is weakly diffuse.
+
+For~(4), assume $G$ is countable. Since $\pdepth$ is monotone under injective homomorphisms~\cite{depth}, we have $\pdepth(\Stab_G(x)) \le \pdepth(G)$ for every $x \in X$, giving $\sup_x \pdepth(\Stab_G(x)) \le \pdepth(G)$. For the reverse inequality, we may assume the supremum is a finite integer $k \in \N$. Then every stabilizer $\Stab_G(x)$ has $\pdepth \le k$, hence by the obstacle duality of~\cite{depth} has no element of order $2$ and no depth-$k$ obstacle. Any $g \in G$ with $g^2 = 1$ must fix every $x_0 \in X$ (if $g \cdot x_0 \le x_0$ then monotonicity gives $x_0 = g^2 \cdot x_0 \le g \cdot x_0$, and symmetrically if $x_0 \le g \cdot x_0$), so $g \in \Stab_G(x_0)$ and thus $g = 1$. By~(1), $G$ also contains no depth-$k$ obstacle. Applying the obstacle duality to the countable group $G$ yields $\pdepth(G) \le k$.
+\end{proof}
+
+\section{Diffuse actions, concentrated subgroups, and Bass--Serre trees}
+\label{sec:tree}
+
+We next turn to weakly diffuse actions, concentrated subgroups, and Bass--Serre actions on simplicial trees. Here the diffuse half of Theorem~\ref{thm:tree} is due to Bowditch~\cite{bowditch} (together with Linnell--Witte Morris~\cite{lwm} and Kionke--Raimbault~\cite{kr}), and the free-product preservation of unique products is due to Strojnowski~\cite{strojnowski} and Lichtman~\cite{lichtman}. The new content is the unified two-sided separation law showing that the non-diffuse unique-product property passes across weakly diffuse actions, concentrated subgroups, diffuse-link tree actions, and free products.
+
+\begin{theorem}[Characterization and separation for diffuse actions and trees]
+\label{thm:tree}
+\leavevmode
+\begin{enumerate}
+\item If $G$ acts weakly diffusely on a nonempty set $V$, then $G$ is diffuse if and only if $\Stab_G(v)$ is diffuse for every $v \in V$, and $G$ has unique products if and only if $\Stab_G(v)$ has unique products for every $v \in V$.
+\item If $H \le G$ is a concentrated subgroup, then $G$ is diffuse if and only if $H$ is diffuse, $G$ has unique products if and only if $H$ has unique products, and consequently $G$ is unique-product and non-diffuse if and only if $H$ is unique-product and non-diffuse. Every normal subgroup $N \trianglelefteq G$ with $G/N$ diffuse, and every point stabilizer of an order-preserving action of $G$ on a linearly ordered set, is concentrated.
+\item Let $G$ act by graph automorphisms without edge inversions on a nonempty simplicial tree $T$ with vertex set $V$. Assume that for every $v \in V$, the induced action of $\Stab_G(v)$ on the link $\{w \in V \mid w \sim v\}$ is diffuse. Then $G$ is diffuse if and only if every $\Stab_G(v)$ is diffuse, $G$ has unique products if and only if every $\Stab_G(v)$ has unique products, and $G$ is unique-product and non-diffuse if and only if every $\Stab_G(v)$ has unique products and some $\Stab_G(v)$ fails to be diffuse.
+\item For any two groups $A$ and $B$, the free product $A * B$ is diffuse if and only if $A$ and $B$ are diffuse, and $A * B$ has unique products if and only if $A$ and $B$ have unique products. In particular, $\Gamma_7 * \Gamma_7$ is torsion-free, has unique products, and is not diffuse.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), necessity holds because both diffuseness and unique products are hereditary. Suppose conversely that $G \curvearrowright V$ is weakly diffuse and every $\Stab_G(v)$ is diffuse. Fix $v_0 \in V$ and a nonempty finite subset $A \subseteq G$. The orbit image $S = \{a \cdot v_0 \mid a \in A\} \subseteq V$ is finite and nonempty, so it contains an extremal point $w = a_0 \cdot v_0$ with $a_0 \in A$. Set $H = \Stab_G(w)$ and $B = \{a a_0^{-1} \mid a \in A,\; a \cdot v_0 = w\} \subseteq H$. Since $1 \in B$ and $H$ is diffuse, $B$ has an extremal element $b = a_1 a_0^{-1}$ with $a_1 \in A$ and $a_1 \cdot v_0 = w$. We check that $a_1$ is extremal in $A$. If $g \in G$ satisfies $g a_1 \in A$ and $g^{-1} a_1 \in A$, then $g \cdot w = (g a_1) \cdot v_0 \in S$ and $g^{-1} \cdot w = (g^{-1} a_1) \cdot v_0 \in S$. Extremality of $w$ in $S$ forces $g \cdot w = w$, so $g \in H$. Then $g b = (g a_1) a_0^{-1} \in B$ and $g^{-1} b = (g^{-1} a_1) a_0^{-1} \in B$, and extremality of $b$ in $B$ forces $g = 1$.
+
+For the unique-product half of~(1), let every $\Stab_G(v)$ have unique products and let $A, B \subseteq G$ be finite and nonempty. The finite set $S = \{ab \cdot v_0 \mid a \in A,\; b \in B\}$ has an extremal point $w = a_0 b_0 \cdot v_0$. Put $H = \Stab_G(w)$ and
+\[
+  A' = \{a a_0^{-1} \mid a \in A\} \cap H, \qquad B' = \{a_0 b (a_0 b_0)^{-1} \mid b \in B\} \cap H .
+\]
+Both sets contain $1$, so $(A', B')$ has a unique product $h_0 k_0$. Write $h_0 = a_1 a_0^{-1}$ and $k_0 = a_0 b_1 (a_0 b_0)^{-1}$. Then $a_1 b_1 = h_0 k_0 a_0 b_0$, so $a_1 b_1 \cdot v_0 = w$. Suppose $ab = a_1 b_1$ with $a \in A$ and $b \in B$, and put $g = a a_1^{-1}$. Then $g \cdot w = a b_1 \cdot v_0$ and $g^{-1} \cdot w = a_1 b \cdot v_0$ both lie in $S$, so extremality of $w$ gives $g \in H$. Hence $a a_0^{-1} = g h_0 \in A'$ and $a_0 b (a_0 b_0)^{-1} = h_0^{-1} g^{-1} h_0 k_0 \in B'$, and these multiply to $h_0 k_0$. Uniqueness in $(A', B')$ forces $g = 1$, so $(a, b) = (a_1, b_1)$.
+
+For~(2), if $H \le G$ is concentrated, then $G$ acts weakly diffusely on $G/H$. Every coset stabilizer $\Stab_G(xH) = x H x^{-1}$ is isomorphic to $H$ by conjugation, so~(1) immediately yields the equivalences for diffuseness, unique products, and their conjunction $(\mathrm{UP} \wedge \neg\mathrm{Diffuse})$. If $N \trianglelefteq G$ has diffuse quotient $G/N$, then any nonempty finite subset $S \subseteq G/N$ has an extremal element $q \in S$ in the group $G/N$, and $g \cdot q \ne q$ implies $gN \ne 1$, so $g \cdot q \notin S$ or $g^{-1} \cdot q \notin S$; hence $N$ is concentrated. If $G$ acts monotonically on a linearly ordered set $X$ and $x \in X$, the orbit map $g\Stab_G(x) \mapsto g \cdot x$ embeds $G/\Stab_G(x)$ into $X$, pulling back a $G$-invariant linear order on $G/\Stab_G(x)$, whose action is weakly diffuse; hence $\Stab_G(x)$ is concentrated.
+
+For~(3), Bowditch's tree theorem~\cite{bowditch} shows that an inversion-free action on a simplicial tree whose vertex link actions are diffuse produces a diffuse action of $G$ on $V$. Every diffuse action is weakly diffuse (for $|S| = 1$ the sole element is trivially extremal; for $|S| \ge 2$ either of the two extremal points works), so~(1) gives both biconditionals, and negating the diffuseness clause gives the exact separation equivalence.
+
+For~(4), necessity follows from the canonical embeddings $A, B \hookrightarrow A * B$. Sufficiency for diffuseness is Bowditch's free-product theorem~\cite{bowditch}. Part~(3) does not give sufficiency for unique products: the link of a vertex with stabilizer $A$ is a copy of $A$ under left translation, and this action is diffuse only when $A$ is. We argue instead with distances in the Bass--Serre tree $T$ of $\Gamma = A * B$, whose edge stabilizers are trivial and whose vertex stabilizers are conjugates of $A$ and $B$.
+
+Assume $A$ and $B$ have unique products, let $X, Y \subseteq \Gamma$ be finite and nonempty, and fix a vertex $o$. Choose $(x_0, y_0) \in X \times Y$ maximizing $d(x^{-1} o, y o)$, with maximum $D$. If $x_0 y_0$ is a unique product, we are done. Otherwise $x_0 y_0 = (x_0 k)(k^{-1} y_0)$ for some $k \ne 1$ with $x_0 k \in X$ and $k^{-1} y_0 \in Y$. By maximality neither $k$ nor $k^{-1}$ moves $y_0 o$ farther than $D$ from $x_0^{-1} o$, and since $k$ acts without inversions it fixes a vertex $p$ of the geodesic $[x_0^{-1} o, y_0 o]$. Let $H = \Stab_\Gamma(p)$, $X_p = x_0^{-1} X \cap H$, and $Y_p = Y y_0^{-1} \cap H$. Then $1, k \in X_p$ and $1, k^{-1} \in Y_p$, so Strojnowski's theorem gives $(X_p, Y_p)$ two unique products, with distinct values $c_1 \ne c_2$. For at least one of them, $c = hm$ with $h \in X_p$ and $m \in Y_p$, we have $d(x_0^{-1} o, c y_0 o) = D$: this is clear if $p$ is an endpoint of the geodesic, and otherwise a shorter distance for both would mean that $c_1$ and $c_2$ carry the first edge of $[p, y_0 o]$ to the same edge, so $c_1^{-1} c_2$ would fix an edge.
+
+Set $x_1 = x_0 h \in X$ and $y_1 = m y_0 \in Y$. Then $d(x_1^{-1} o, y_1 o) = D$ and $p \in [x_1^{-1} o, y_1 o]$. Suppose $x_1 y_1 = (x_1 r)(r^{-1} y_1)$ with $r \ne 1$, $x_1 r \in X$, and $r^{-1} y_1 \in Y$. As before, $r$ fixes a vertex $q$ of $[x_1^{-1} o, y_1 o]$. If $q \ne p$, combine $r$ with a second element of $Y_p$ (when $p$ is closer to $x_1^{-1} o$) or of $X_p$ (when $q$ is closer). This gives nontrivial elements fixing $p$ and $q$ and a pair in $X \times Y$ at distance $D + 2 d(p, q) > D$, because edge stabilizers are trivial, contradicting maximality. So $q = p$ and $r \in H$. Then $hr \in X_p$ and $r^{-1} m \in Y_p$ multiply to $hm$, and uniqueness gives $r = 1$. Thus $x_1 y_1$ is a unique product.
+
+Since $\Gamma_7$ is torsion-free, unique-product, and non-diffuse~\cite{q7}, the free product $\Gamma_7 * \Gamma_7$ is torsion-free and has unique products, while its copy of $\Gamma_7$ blocks diffuseness.
+\end{proof}
+
+When every vertex stabilizer of a tree action is finite, the gap between unique products and diffuseness vanishes completely. This is the classical virtually free regime~\cite{serre,bowditch}, restated here without any finite-generation hypothesis and including certification depth.
+
+\begin{theorem}[Virtually free collapse]
+\label{thm:vfree}
+Let $G$ act by graph automorphisms without edge inversions on a nonempty simplicial tree $T$ with vertex set $V$, and suppose $\Stab_G(v)$ is finite for every $v \in V$. Then the following five statements are mutually equivalent:
+\begin{enumerate}
+\item $G$ has unique products;
+\item $G$ is diffuse;
+\item $G$ is torsion-free;
+\item $\Stab_G(v) = \{1\}$ for every $v \in V$;
+\item $\pdepth(G) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We close the cycle $(2) \Rightarrow (1) \Rightarrow (3) \Rightarrow (4) \Rightarrow (2)$ and attach $(5)$. Every diffuse group has unique products, and every unique product group is torsion-free (if $g^n = 1$ with $g \ne 1$ and $n \ge 2$, then $A = B = \{1, g, \dots, g^{n-1}\}$ is a non-u.p.\ pair). If $G$ is torsion-free, then every finite subgroup $\Stab_G(v)$ must be trivial, giving~(4). If every $\Stab_G(v)$ is trivial, then every vertex stabilizer is trivially diffuse and acts trivially on its link, so every link action is vacuously diffuse; Theorem~\ref{thm:tree}(3) then implies that $G$ is diffuse, giving~(2). Finally, $\pdepth(G) = 0$ is equivalent to diffuseness by~\cite{depth}, giving $(1) \Leftrightarrow (5)$.
+\end{proof}
+
+\section{Infinite dihedral obstructions and the Promislow line action}
+\label{sec:dihedral}
+
+Theorem~\ref{thm:tree}(3) requires two hypotheses on a tree action: no edge inversions and diffuse link actions. How sharp is the diffuse-link condition? The simplest infinite tree is the line graph $L$ on $\Z$ with edges joining consecutive integers $m$ and $m+1$, whose full automorphism group is the infinite dihedral group $D_\infty = \langle r, s \mid s^2 = 1,\, s r s = r^{-1} \rangle$. Every element of $D_\infty$ is either a rotation $r_i = r^i$ or a reflection $sr_i = s r^i$ ($i \in \Z$), with multiplication rules
+\[
+  r_i r_j = r_{i+j}, \qquad r_i (sr_j) = sr_{j-i}, \qquad (sr_i) r_j = sr_{i+j}, \qquad (sr_i)(sr_j) = r_{j-i}.
+\]
+For any finite subset $U \subseteq D_\infty$, write
+\[
+  U_0 = \{i \in \Z \mid r_i \in U\}, \qquad U_1 = \{i \in \Z \mid sr_i \in U\}
+\]
+for its rotation and reflection slices, and for a nonempty finite set $S \subseteq \Z$ define its integer width by $\width(S) = \max S - \min S$.
+
+We establish two exact obstruction laws for homomorphisms to $D_\infty$ and pair them with Promislow's group
+\[
+  P = \bigl\langle a, b \bigm| a^{-1} b^2 a = b^{-2},\; b^{-1} a^2 b = a^{-2} \bigr\rangle
+\]
+introduced in~\cite{promislow} (the $3$-dimensional orientable Hantzsche--Wendt group, which classically splits as an amalgamated product of two Klein bottle groups over $\Z^2$; see~\cite{kr,gardam}).
+
+\begin{theorem}[Infinite dihedral obstruction law and sharp tree breakdown]
+\label{thm:dihedral}
+\leavevmode
+\begin{enumerate}
+\item \emph{Width-matching law.} Let $\pi \colon G \to D_\infty$ be a homomorphism whose kernel has unique products, and let $(A, B)$ be a non-u.p.\ pair in $G$. Set $U = \pi(A)$ and $V = \pi(B)$. Then all four slices $U_0, U_1, V_0, V_1$ are nonempty and satisfy
+\[
+  \width(U_0) = \width(U_1) \qquad\text{and}\qquad \width(V_0) = \width(V_1).
+\]
+\item \emph{Reflection-step ravel law.} Let $\pi \colon G \to D_\infty$ be a homomorphism whose kernel is diffuse, and let $R \subseteq G$ be a ravel. Then both slices of $\pi(R)$ are nonempty, and there exist $a \in R$ and $g \in G \setminus \{1\}$ such that $ga \in R$, $g^{-1}a \in R$, $\pi(g)$ is a reflection, and $g^2 \in \ker \pi$.
+\item \emph{Sharp tree breakdown.} The assignment $a \mapsto (n \mapsto -n)$ and $b \mapsto (n \mapsto 2 - n)$ defines an action of Promislow's group $P$ on the infinite line tree $L$ by graph automorphisms without edge inversions. Every vertex stabilizer $\Stab_P(n)$ ($n \in \Z$) is left-orderable and diffuse, yet $P$ fails both unique products and diffuseness.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), because $\ker \pi$ has unique products, the projected pair $(U, V)$ is itself a non-u.p.\ pair in $D_\infty$: if $q = u_0 v_0$ had a unique factorization in $U \times V$, then restricting $A$ and $B$ to the fibers $\pi^{-1}(u_0)$ and $\pi^{-1}(v_0)$ and translating into $\ker \pi$ would produce a unique product in $A \times B$.
+
+Now examine the extremal products of $(U, V)$ in $D_\infty$. Whenever $U_0$ and $V_0$ are nonempty, set $M_{U_0} = \max U_0$ and $M_{V_0} = \max V_0$. The product $r_{M_{U_0}} r_{M_{V_0}} = r_{M_{U_0} + M_{V_0}}$ cannot equal any other $r_i r_j = r_{i+j}$ with $(i, j) \in U_0 \times V_0$, since $i \le M_{U_0}$ and $j \le M_{V_0}$ force $i = M_{U_0}$ and $j = M_{V_0}$. Because $(U, V)$ has no unique product and mixed products yield reflections, there must exist $i \in U_1$ and $j \in V_1$ such that $(sr_i)(sr_j) = r_{j-i} = r_{M_{U_0} + M_{V_0}}$. In particular, $U_1$ and $V_1$ are nonempty and
+\[
+  M_{U_0} + M_{V_0} = j - i \le M_{V_1} - m_{U_1},
+\]
+where $m_S = \min S$ and $M_S = \max S$. Applying the same collision argument to the other three maximal and minimal combinations yields three companion inequalities. From $(sr_{m_{U_1}})(sr_{M_{V_1}}) = r_{M_{V_1} - m_{U_1}}$, we obtain $U_0, V_0 \ne \emptyset$ and $M_{V_1} - m_{U_1} \le M_{U_0} + M_{V_0}$. From $r_{m_{U_0}} (sr_{M_{V_1}}) = sr_{M_{V_1} - m_{U_0}}$, we obtain $U_1, V_0 \ne \emptyset$ and $M_{V_1} - m_{U_0} \le M_{U_1} + M_{V_0}$. Finally, from $(sr_{M_{U_1}}) r_{M_{V_0}} = sr_{M_{U_1} + M_{V_0}}$, we obtain $U_0, V_1 \ne \emptyset$ and $M_{U_1} + M_{V_0} \le M_{V_1} - m_{U_0}$.
+Since $U$ and $V$ are nonempty, at least one slice of $U$ and one slice of $V$ are nonempty, and the four implications above immediately force all four slices $U_0, U_1, V_0, V_1$ to be nonempty. Comparing the first two inequalities gives the exact identity
+\[
+  M_{U_0} + M_{V_0} = M_{V_1} - m_{U_1},
+\]
+and comparing the third and fourth gives
+\[
+  M_{U_1} + M_{V_0} = M_{V_1} - m_{U_0}.
+\]
+Subtracting the second equation from the first eliminates $M_{V_0}$ and $M_{V_1}$ and yields $M_{U_0} - M_{U_1} = m_{U_0} - m_{U_1}$, that is, $\width(U_0) = \width(U_1)$. Running the dual minimum comparisons on $r_{M_{U_0}}(sr_{m_{V_1}})$ and $(sr_{m_{U_1}}) r_{m_{V_0}}$ yields $m_{U_1} + m_{V_0} = m_{V_1} - M_{U_0}$, and subtracting this from $M_{U_0} + M_{V_0} = M_{V_1} - m_{U_1}$ yields $\width(V_0) = \width(V_1)$.
+
+For~(2), let $R \subseteq G$ be a ravel and suppose first that the rotation slice of $\pi(R)$ is nonempty, with maximum $M$. Choose an element $a \in R$ with $\pi(a) = r_M$ that is extremal in the fiber $R \cap \pi^{-1}(r_M)$ under left multiplication by $\ker \pi$ (such an $a$ exists because $\ker \pi$ is diffuse). Since $R$ is a ravel, there is $g \in G \setminus \{1\}$ with $ga, g^{-1}a \in R$. If $\pi(g) = r_k$, then $k = 0$ would put $g \in \ker \pi$, contradicting fiber-extremality of $a$, while $k \ne 0$ would place both $M + k$ and $M - k$ in the rotation slice of $\pi(R)$, contradicting maximality of $M$. Therefore $\pi(g) = sr_k$ is a reflection. Then $\pi(ga) = sr_{k+M}$ shows that the reflection slice of $\pi(R)$ is nonempty, and $\pi(g^2) = (sr_k)^2 = 1$ gives $g^2 \in \ker \pi$. The case where the reflection slice is nonempty is symmetric, using $r_k(sr_M) = sr_{M-k}$ and $r_{-k}(sr_M) = sr_{M+k}$.
+
+For~(3), let $\sigma_0(n) = -n$ and $\sigma_1(n) = 2 - n$ on $\Z$. Both are involutions, so $\sigma_0 \sigma_1^2 \sigma_0^{-1} \sigma_1^2 = 1$ and $\sigma_1 \sigma_0^2 \sigma_1^{-1} \sigma_0^2 = 1$; thus $a \mapsto \sigma_0$, $b \mapsto \sigma_1$ extends to a homomorphism $\rho \colon P \to \operatorname{Sym}(\Z)$. Recall from~\cite{promislow} that $P$ embeds faithfully into the affine group $\Z^3 \rtimes (\Z/2\Z)^2$ with elements $(s, x, y, z)$, where $s \in \mathrm{Fin}(4)$ acts diagonally by signs $(\varepsilon_x(s), \varepsilon_y(s), \varepsilon_z(s)) \in \{\pm 1\}^3$ with $\varepsilon_z(s) = 1$ for $s \in \{0, 3\}$ and $\varepsilon_z(s) = -1$ for $s \in \{1, 2\}$, while $a \mapsto (1, 1, 0, 0)$ and $b \mapsto (2, 0, 1, 1)$. Checking on generators $a$ and $b$ shows that
+\[
+  \rho(g)(n) = 2z(g) + \varepsilon_z(s(g))\, n
+\]
+and that $z(g) \equiv 1 \pmod 2$ if and only if $s(g) \in \{2, 3\}$. Because $\varepsilon_z(s(g)) = \pm 1$, each $\rho(g)$ preserves adjacency $|m - n| = 1$ in the line tree $L$. Since $\rho(g)(n) \equiv n \pmod 2$ for all $g \in P$ and $n \in \Z$, no element swaps two adjacent vertices (which have opposite parity), so the action is inversion-free.
+
+Now let $n \in \Z$ and $g \in \Stab_P(n)$. Suppose $n$ is even. The fixed-point equation $2z(g) + \varepsilon_z(s(g)) n = n$ forces $z(g) = 0$ if $s(g) \in \{0, 3\}$ and $z(g) = n$ if $s(g) \in \{1, 2\}$. Since $n$ is even, $z(g)$ is even in all cases, so the parity invariant rules out $s(g) \in \{2, 3\}$. Hence $s(g) \in \{0, 1\}$, which places $g$ inside the index-$2$ normal subgroup $P_2 = \{g \in P \mid s(g) \in \{0, 1\}\}$. It is well known~\cite{promislow,kr} (and verified in \texttt{UPMech}) that $P_2$ is left-orderable, so its subgroup $\Stab_P(n)$ is left-orderable and therefore diffuse. When $n$ is odd, the same parity check forces $s(g) \in \{0, 2\}$. The generator-swapping involution $\tau \colon P \to P$ ($a \leftrightarrow b$) sends $\{s \in \{0, 2\}\}$ into $\{s \in \{0, 1\}\} = P_2$, so $\tau$ embeds $\Stab_P(n)$ into $P_2$; again $\Stab_P(n)$ is left-orderable and diffuse. Yet $P$ fails unique products~\cite{promislow} and hence fails diffuseness.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:dihedral}(3) explains geometrically why the diffuse-link hypothesis in Theorem~\ref{thm:tree}(3) cannot be weakened. At the vertex $0 \in \Z$, the link is the two-element set $\{-1, 1\}$, and the element $a \in \Stab_P(0)$ acts on $\{-1, 1\}$ by swapping $-1$ and $1$. A two-element set with a nontrivial involution has no extremal point, so the link action is not diffuse.
+\end{remark}
+
+\section{Ten-offset characterization of \texorpdfstring{depth-$1$}{depth-1} obstacles}
+\label{sec:tenoffset}
+
+We now turn to the internal structure of finite obstacles to certification depth. A depth-$0$ obstacle (a ravel) is a simple local pattern: each $a \in A$ has a step $g \ne 1$ with $ga, g^{-1}a \in A$. A depth-$1$ obstacle is defined recursively by requiring that every cell $(x, y) \in \{1, g\} \times \{1, g\}$ admits a mate $h \ne 1$ keeping $(S \cup \{hx\})^{-1}(T \cup \{hy\})a \subseteq A$. The next theorem eliminates the recursion completely and reduces depth-$1$ obstacles to a symmetric ten-offset condition.
+
+\begin{theorem}[Ten-offset characterization of depth-$1$ obstacles]
+\label{thm:tenoffset}
+In any group $G$, a finite subset $A \subseteq G$ is a depth-$1$ obstacle if and only if $A$ is nonempty and every $a \in A$ admits elements $g, h_1, h_2 \in G \setminus \{1\}$ such that all ten left translates
+\begin{align*}
+  &ga,\quad g^{-1}a, \\
+  &h_1 g a,\quad g^{-1} h_1 g a,\quad h_1^{-1} a,\quad h_1^{-1} g a, \\
+  &h_2 g^{-1} a,\quad g h_2 g^{-1} a,\quad h_2^{-1} a,\quad h_2^{-1} g^{-1} a
+\end{align*}
+belong to $A$.
+\end{theorem}
+
+\begin{proof}
+Unfolding the definition of $\mathrm{MateTree}(A, a, 1, \{1, g\}, \{1, g\})$, the base condition says $s^{-1} t a \in A$ for all $s, t \in \{1, g\}$, which is equivalent to $a, ga, g^{-1}a \in A$. The step condition requires that for each of the four cells $(x, y) \in \{1, g\} \times \{1, g\}$, there exists $h \in G \setminus \{1\}$ such that $s^{-1} t a \in A$ for all $s \in \{1, g, hx\}$ and $t \in \{1, g, hy\}$.
+
+Suppose first that $A$ is a depth-$1$ obstacle, and fix $a \in A$ with witnessing $g \ne 1$. Thus $ga, g^{-1}a \in A$. For the cell $(x, y) = (1, g)$, let $h_1 \ne 1$ be its mate; the enlarged sets are $\{1, g, h_1\}$ and $\{1, g, h_1 g\}$. Evaluating $s^{-1} t a \in A$ at the four pairs $(1, h_1 g)$, $(g, h_1 g)$, $(h_1, 1)$, and $(h_1, g)$ yields precisely
+\[
+  h_1 g a,\quad g^{-1} h_1 g a,\quad h_1^{-1} a,\quad h_1^{-1} g a \in A.
+\]
+For the cell $(x, y) = (g, 1)$, let $k \ne 1$ be its mate, giving enlarged sets $\{1, g, kg\}$ and $\{1, g, k\}$. Set $h_2 = g^{-1} k g \ne 1$, so $k = g h_2 g^{-1}$. Evaluating $s^{-1} t a \in A$ at $(g, k)$, $(1, k)$, $(kg, g)$, and $(kg, 1)$ gives
+\[
+  g^{-1} k a = h_2 g^{-1} a,\quad k a = g h_2 g^{-1} a,\quad g^{-1} k^{-1} g a = h_2^{-1} a,\quad g^{-1} k^{-1} a = h_2^{-1} g^{-1} a \in A.
+\]
+
+Conversely, suppose $a \in A$ admits $g, h_1, h_2 \in G \setminus \{1\}$ satisfying the ten memberships. Then $a, ga, g^{-1}a \in A$ give the base condition on $\{1, g\} \times \{1, g\}$, and we exhibit a mate $h \ne 1$ for each of the four cells. For the diagonal cell $(1, 1)$, choosing $h = g \ne 1$ leaves $\{1, g, g \cdot 1\} = \{1, g\}$ unchanged, so all products $s^{-1} t a$ already lie in $\{a, ga, g^{-1}a\} \subseteq A$. Symmetrically, for the diagonal cell $(g, g)$, choosing $h = g^{-1} \ne 1$ leaves $\{1, g, g^{-1} g\} = \{1, g\}$ unchanged. For the off-diagonal cell $(1, g)$, choosing $h = h_1 \ne 1$ produces the nine products $s^{-1} t a$ on $\{1, g, h_1\} \times \{1, g, h_1 g\}$: the four original products lie in $\{a, ga, g^{-1}a\}$, the new diagonal product is $h_1^{-1} (h_1 g) a = ga \in A$, and the remaining four products are $h_1 ga$, $g^{-1} h_1 ga$, $h_1^{-1} a$, and $h_1^{-1} ga$, all in $A$. For the remaining off-diagonal cell $(g, 1)$, choosing $k = g h_2 g^{-1} \ne 1$ gives the new diagonal product $(kg)^{-1} k a = g^{-1} a \in A$, the four original products in $\{a, ga, g^{-1}a\}$, and four remaining products that rewrite as $h_2 g^{-1} a$, $g h_2 g^{-1} a$, $h_2^{-1} a$, and $h_2^{-1} g^{-1} a$, all in $A$. Hence $\mathrm{MateTree}(A, a, 1, \{1, g\}, \{1, g\})$ holds for every $a \in A$, so $A$ is a depth-$1$ obstacle.
+\end{proof}
+
+Note the involution symmetry of Theorem~\ref{thm:tenoffset}: replacing $(g, h_1, h_2)$ by $(g^{-1}, h_2, h_1)$ exchanges the two four-element blocks verbatim.
+
+\section{Multi-step ravels and the universal imaginary quadratic law}
+\label{sec:quadint}
+
+In~\cite{bowditch} Bowditch used metric geometry on $\mathbb{H}^3$ to show that a torsion-free discrete subgroup of $\PSL_2(\C)$ is diffuse when its translation lengths exceed an explicit threshold, and Kionke and Raimbault~\cite[Proposition~4.5]{kr} refined this to a hyperbolic-distance bound. In~\cite{criteria,krdiffuse} we observed that replacing hyperbolic distance by the Frobenius norm on $\SL_2(\C)$ yields a purely algebraic criterion with no discreteness hypothesis: if every nontrivial $g$ in a torsion-free subgroup $\Gamma \le \SL_2(\C)$ (or $\PSL_2(\C)$) has $|\tr g| \ge 2$, then $\Gamma$ is diffuse.
+
+The next theorem generalizes that criterion from $1$-step ravels (diffuseness) to $m$-step ravels for every $m \ge 1$.
+
+\begin{theorem}[Multi-step ravel trace exclusion]
+\label{thm:stepravel}
+Let $m \ge 1$ be an integer.
+\begin{enumerate}
+\item Let $\Gamma \le \SL_2(\C)$ be a torsion-free subgroup. If for every $g \in \Gamma \setminus \{1\}$ there exists an integer $j$ with $1 \le j \le m$ and $|\tr(g^j)| \ge 2$, then $\Gamma$ contains no $m$-step ravel.
+\item Let $\Gamma \le \PSL_2(\C) = \SL_2(\C)/\{\pm I\}$ be a torsion-free subgroup. If for every $g \in \SL_2(\C)$ whose image in $\PSL_2(\C)$ lies in $\Gamma \setminus \{1\}$ there exists $j$ with $1 \le j \le m$ and $|\tr(g^j)| \ge 2$, then $\Gamma$ contains no $m$-step ravel.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any $X \in M_2(\C)$, denote its squared Frobenius norm by $\|X\|_F^2 = \sum_{r,s} |X_{rs}|^2$. It satisfies the parallelogram identity
+\[
+  \|X + Y\|_F^2 + \|X - Y\|_F^2 = 2\|X\|_F^2 + 2\|Y\|_F^2
+\]
+and homogeneity $\|c X\|_F^2 = |c|^2 \|X\|_F^2$ for $c \in \C$. For any $M \in \SL_2(\C)$, the Cayley--Hamilton identity reads $M + M^{-1} = (\tr M) I$.
+
+Let $M, A \in \SL_2(\C)$ satisfy $M \ne M^{-1}$, $\|MA\|_F^2 \le \|A\|_F^2$, and $\|M^{-1}A\|_F^2 \le \|A\|_F^2$. Applying the parallelogram identity to $X = MA$ and $Y = M^{-1}A$ gives
+\[
+  |\tr M|^2 \|A\|_F^2 + \|MA - M^{-1}A\|_F^2 = 2\|MA\|_F^2 + 2\|M^{-1}A\|_F^2 \le 4\|A\|_F^2.
+\]
+Because $M \ne M^{-1}$ and $A$ is invertible, $MA - M^{-1}A \ne 0$, so $\|MA - M^{-1}A\|_F^2 > 0$. Since $A \ne 0$, $\|A\|_F^2 > 0$ as well, whence $|\tr M|^2 < 4$ and therefore $|\tr M| < 2$.
+
+Now prove~(1). Suppose for contradiction that $A \subseteq \Gamma$ is an $m$-step ravel. Choose $a \in A$ maximizing $\|a\|_F^2$ over $A$, and let $g \in \Gamma \setminus \{1\}$ be its $m$-step progression generator, so $g^k a \in A$ for all $|k| \le m$. By hypothesis there is $1 \le j \le m$ with $|\tr(g^j)| \ge 2$. Set $M = g^j$. Both $Ma = g^j a$ and $M^{-1}a = g^{-j}a$ belong to $A$, so $\|Ma\|_F^2 \le \|a\|_F^2$ and $\|M^{-1}a\|_F^2 \le \|a\|_F^2$. Since $\Gamma$ is torsion-free and $g \ne 1$, we have $g^{2j} \ne 1$, so $M \ne M^{-1}$. The inequality above gives $|\tr(g^j)| < 2$, a contradiction.
+
+For~(2), notice that $\|-X\|_F^2 = \|X\|_F^2$, so the squared Frobenius norm descends to a well-defined function on $\PSL_2(\C) = \SL_2(\C)/\{\pm I\}$. Given an $m$-step ravel $A \subseteq \Gamma$, pick $a \in A$ maximizing $\|a\|_F^2$, choose its step $g \in \Gamma \setminus \{1\}$, and lift $a$ and $g$ to matrices $A_0, G_0 \in \SL_2(\C)$. By hypothesis there is $1 \le j \le m$ with $|\tr(G_0^j)| \ge 2$. Since $\Gamma$ is torsion-free and $g \ne 1$, we have $g^{2j} \ne 1$ in $\PSL_2(\C)$, so $G_0^{2j} \ne I$ and hence $G_0^j \ne (G_0^j)^{-1}$. Because $g^{\pm j} a \in A$ maximize below $a$, we have $\|G_0^{\pm j} A_0\|_F^2 \le \|A_0\|_F^2$, forcing $|\tr(G_0^j)| < 2$, again a contradiction.
+\end{proof}
+
+We now apply Theorem~\ref{thm:stepravel} with $m = 2$ to imaginary quadratic orders. A \emph{negative quadratic discriminant} is an integer $D < 0$ with $D \equiv 0$ or $1 \pmod 4$; note that we do not restrict $D$ to fundamental discriminants. Its embedded quadratic order $\cO_D \subset \C$ consists of all numbers
+\[
+  z = \frac{a + b i \sqrt{-D}}{2}, \qquad a, b \in \Z,\quad a \equiv bD \pmod 2.
+\]
+In~\cite{krdiffuse} we showed that every non-real $z \in \cO_D$ satisfies $|z| \ge 2$ precisely when $D \notin \{-3, -4, -7, -8, -11, -12\}$ (and for fundamental discriminants, precisely outside $\{-3, -4, -7, -8, -11\}$), establishing diffuseness outside those five fields while leaving non-diffuse counterexamples at $D = -3$ and $D = -7$. When we pass to $2$-step ravels, the Cayley--Hamilton trace-square identity $\tr(M^2) = (\tr M)^2 - 2$ clears every single exceptional discriminant at once.
+
+\begin{theorem}[Universal imaginary quadratic no-$2$-step-ravel law]
+\label{thm:quadint}
+\leavevmode
+\begin{enumerate}
+\item For every negative quadratic discriminant $D < 0$ and every $z \in \cO_D \setminus \{0, 1, -1\}$,
+\[
+  |z| \ge 2 \qquad\text{or}\qquad |z^2 - 2| \ge \sqrt{7}.
+\]
+The floor $\sqrt{7}$ is sharp: at $D = -3$, the unit $z = (1 + i\sqrt{3})/2 \in \cO_{-3} \setminus \{0, 1, -1\}$ satisfies $|z| = 1$ and $|z^2 - 2| = \sqrt{7}$.
+\item For every negative quadratic discriminant $D < 0$ and every torsion-free subgroup $\Gamma \le \SL_2(\C)$ whose elements all have traces in $\cO_D$, every $g \in \Gamma \setminus \{1\}$ satisfies $|\tr g| \ge 2$ or $|\tr(g^2)| \ge \sqrt{7}$, and $\Gamma$ contains no $2$-step ravel.
+\item For every negative quadratic discriminant $D < 0$ and every torsion-free subgroup $\Gamma \le \PSL_2(\C)$ whose matrix lifts in $\SL_2(\C)$ all have traces in $\cO_D$, $\Gamma$ contains no $2$-step ravel.
+\item Both the $\SL_2(\C)$ holonomy group $\Gamma_{\mathrm{m036}}$ of $\mathrm{m036}(-3, 2)$ (with traces in $\cO_{-3}$) and the arithmetic group $\Gamma_7$ over $\Q(\sqrt{-7})$ (with traces in $\cO_{-7}$) are torsion-free, non-diffuse, and contain no $2$-step ravel; in addition, $\Gamma_7$ has unique products.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), write $z = (a + bi\sqrt{-D})/2 \in \cO_D$ with $a, b \in \Z$ and $2 \mid (a - bD)$. Then $4|z|^2 = a^2 - Db^2$. If $a^2 - Db^2 \ge 16$, then $|z| \ge 2$. Suppose now that $a^2 - Db^2 \le 15$.
+
+If $b = 0$, the parity condition gives $a = 2k$ for some $k \in \Z$, and $4k^2 < 16$ forces $k \in \{-1, 0, 1\}$, so $z \in \{-1, 0, 1\}$, excluded by hypothesis.
+
+Hence $b \ne 0$, so $b^2 \ge 1$. Since $D < 0$ and $D \equiv 0, 1 \pmod 4$, we have $D \le -3$. Together with $a^2 - Db^2 \le 15$, this forces $-15 \le D \le -3$, $|a| \le 3$, and $|b| \le 2$. A direct computation shows
+\[
+  z^2 - 2 = \frac{a^2 + Db^2 - 8}{4} + i\,\frac{2ab\sqrt{-D}}{4},
+\]
+so
+\[
+  16|z^2 - 2|^2 = (a^2 + Db^2 - 8)^2 - 4Da^2 b^2.
+\]
+(Notice that because $z^2 - 2 \in \cO_D$, its field norm $|z^2 - 2|^2$ is always a positive integer.) Replacing $z$ by $-z$ or $\bar{z}$ leaves $|z|$ and $|z^2 - 2|$ unchanged, so we may assume $a \ge 0$ and $b \ge 1$. Because $D = -15$ already satisfies $a^2 - Db^2 \ge 1 + 15 = 16$, only $D \in \{-3, -4, -7, -8, -11, -12\}$ arise, leaving exactly ten pairs $(D, a, b)$, listed in Table~\ref{tab:quadint}.
+
+\begin{table}[ht]
+\centering
+\caption{All orbits $(a \ge 0,\; b \ge 1)$ of $z = (a + bi\sqrt{-D})/2 \in \cO_D$ with $4|z|^2 = a^2 - Db^2 < 16$.}
+\label{tab:quadint}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$D$ & $a$ & $b$ & $4|z|^2$ & $16|z^2 - 2|^2$ & $|z^2 - 2|^2$ \\
+\midrule
+$-12$ & $0$ & $1$ & $12$ & $400$ & $25$ \\
+$-11$ & $1$ & $1$ & $12$ & $368$ & $23$ \\
+$-8$  & $0$ & $1$ & $8$  & $256$ & $16$ \\
+$-8$  & $2$ & $1$ & $12$ & $272$ & $17$ \\
+$-7$  & $1$ & $1$ & $8$  & $224$ & $14$ \\
+$-4$  & $0$ & $1$ & $4$  & $144$ & $9$  \\
+$-4$  & $2$ & $1$ & $8$  & $128$ & $8$  \\
+$-3$  & $1$ & $1$ & $4$  & $112$ & $7$  \\
+$-3$  & $3$ & $1$ & $12$ & $112$ & $7$  \\
+$-3$  & $0$ & $2$ & $12$ & $400$ & $25$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every row satisfies $|z^2 - 2|^2 \ge 7$, i.e., $|z^2 - 2| \ge \sqrt{7}$, with equality attained at $D = -3$, $(a, b) = (1, 1)$ where $|z| = 1$ and $|z^2 - 2| = \sqrt{7}$ (and also at $D = -3$, $(a, b) = (3, 1)$ where $|z| = \sqrt{3}$). This proves~(1).
+
+For~(2) and~(3), let $M \in \SL_2(\C)$ have trace $t \in \{0, 1, -1\}$. By Cayley--Hamilton, $M^2 = t M - I$. If $t = 0$, then $M^2 = -I$, so $M^4 = I$ and the image of $M$ in $\PSL_2(\C)$ has order dividing $2$. If $t = 1$, then $M^2 = M - I$ gives $M^3 = M^2 - M = -I$, whence $M^6 = I$ and the image of $M$ in $\PSL_2(\C)$ has order dividing $3$. If $t = -1$, then $M^2 = -M - I$ gives $M^3 = -M^2 - M = I$, so $M$ has order dividing $3$ in both $\SL_2(\C)$ and $\PSL_2(\C)$. Thus in any torsion-free subgroup $\Gamma$ of $\SL_2(\C)$ or $\PSL_2(\C)$, no nontrivial element (nor any matrix lift of one) can have trace in $\{0, 1, -1\}$. Since $\tr(M^2) = (\tr M)^2 - 2$ and $\sqrt{7} > 2$, part~(1) ensures that every nontrivial element satisfies $|\tr g| \ge 2$ or $|\tr(g^2)| \ge \sqrt{7} > 2$. Theorem~\ref{thm:stepravel} with $m = 2$ now rules out $2$-step ravels in both $\SL_2(\C)$ and $\PSL_2(\C)$.
+
+For~(4), the faithful $\SL_2(\C)$ representation $\Gamma_{\mathrm{m036}}$ of the SnapPy presentation of $\pi_1(\mathrm{m036}(-3, 2))$ from~\cite{m036} has all traces in $\Z[(1 + i\sqrt{3})/2] = \cO_{-3}$, and is proved non-diffuse in~\cite{m036} via an $8$-element ravel (and proved unique-product separately in~\cite{m036}). To verify torsion-freeness directly from its trace arithmetic: any nontrivial finite-order matrix $M \in \SL_2(\C)$ is diagonalizable over $\C$ with unit-modulus eigenvalues (trace $2$ gives $M = I + N$ with $N^2 = 0$, so $M^n = I + nN \ne I$ for $n \ge 1$), hence has real trace in $[-2, 2)$. In $\Gamma_{\mathrm{m036}}$, the boundary trace theorem of~\cite{m036} shows that the only traces with $|z| < 2$ are the non-real roots $(1 \pm i\sqrt{3})/2$, while the mod-$3$ trace invariant of~\cite{m036} rules out $\tr M = -2$; therefore $\Gamma_{\mathrm{m036}}$ is torsion-free. Likewise, $\Gamma_7$ from~\cite{q7} is an explicit index-$2$ subgroup of the unit-norm elements in an order of a division quaternion algebra over $\Q(\sqrt{-7})$, proved torsion-free, non-diffuse (via a $12$-element ravel), and unique-product in~\cite{q7}, with all traces in $\Z[(1 + i\sqrt{7})/2] = \cO_{-7}$. (According to~\cite{q7}, $\Gamma_7$ matches a double cover of the closed hyperbolic $3$-manifold $\mathrm{t12041}(-1, 2)$ by a numerical SnapPy holonomy check, though the formal theorem uses only the explicit quaternion subgroup.) Applying~(2) at $D = -3$ and $D = -7$ excludes $2$-step ravels from both groups.
+\end{proof}
+
+\section{Sharpness barriers and open problems}
+\label{sec:barriers}
+
+Theorem~\ref{thm:quadint} has three natural boundary questions. First, is torsion-freeness needed? Second, does the universal no-$2$-step-ravel law persist in higher-degree arithmetic trace fields? Third, does excluding $2$-step ravels already imply the unique product property? Theorem~\ref{thm:barriers} answers all three negatively with explicit witnesses.
+
+\begin{theorem}[Sharpness barriers around Theorem~\ref{thm:quadint}]
+\label{thm:barriers}
+\leavevmode
+\begin{enumerate}
+\item \emph{Torsion barrier at $D = -3$.} There exists a subgroup $\Gamma \le \SL_2(\C)$ whose traces all lie in $\cO_{-3}$ that contains a $3$-element $2$-step ravel.
+\item \emph{Degree-$4$ arithmetic barrier on $\mathrm{m159}(2, 3)$.} Let $\Gamma_{\mathrm{m159}} \le \SL_2(\C)$ be the arithmetic matrix image of the presentation of $\mathrm{m159}(2, 3)$ over $\Z[\zeta_{12}]$ (trace field $\Q(\zeta_{12})$ of degree $4$). Then $\Gamma_{\mathrm{m159}}$ contains a nontrivial element $g$ with
+\[
+  |\tr g| = 1 < 2 \qquad\text{and}\qquad |\tr(g^2)| = \sqrt{3} < 2,
+\]
+fails depth-$1$ peak-freeness for the standard $\SL_2(\C)$ pairing, and fails the unique product property.
+\item \emph{Converse barrier on Promislow's group.} Promislow's group $P$ is torsion-free and contains no $2$-step ravel, yet fails the unique product property.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), let $M = \begin{psmallmatrix} 0 & -1 \\ 1 & -1 \end{psmallmatrix} \in \SL_2(\C)$ and $\Gamma = \langle M \rangle$. Since $M^3 = I$, $\Gamma = \{I, M, M^2\}$ has size $3$ and traces in $\{2, -1\} \subset \cO_{-3}$. For every $a \in \Gamma$ and every integer $j$, $M^j a \in \Gamma$, so $\Gamma$ itself is a $3$-element $2$-step ravel.
+
+For~(2), in the exact $\Z[\zeta_{12}]$-quaternion representation of $\mathrm{m159}(2, 3)$ formalized in \texttt{IUPLaw}, the first generator $g \in \Gamma_{\mathrm{m159}} \setminus \{1\}$ has trace $\tr g = \zeta_{12} = (\sqrt{3} + i)/2$. Thus $|\tr g| = 1 < 2$, and by Cayley--Hamilton
+\[
+  \tr(g^2) = \zeta_{12}^2 - 2 = \frac{1 + i\sqrt{3}}{2} - 2 = \frac{-3 + i\sqrt{3}}{2},
+\]
+which has modulus $|\tr(g^2)| = \sqrt{9/4 + 3/4} = \sqrt{3} < 2$. By the depth-$1$ trace obstruction of~\cite{q7}, any subgroup of $\SL_2(\C)$ containing a nontrivial element with $|\tr g| < 2$ and $|\tr(g^2)| < 2$ fails depth-$1$ peak-freeness for the standard $\SL_2(\C)$ pairing. Failure of unique products for $\Gamma_{\mathrm{m159}}$ is established unconditionally by an explicit non-u.p.\ witness in \texttt{IUPLaw}.
+
+For~(3), embed Promislow's group $P$ faithfully into the affine group $\Z^3 \rtimes (\Z/2\Z)^2$ as in the proof of Theorem~\ref{thm:dihedral}(3). For any $h = (s, x, y, z) \in \Z^3 \rtimes (\Z/2\Z)^2$, set $N(h) = x^2 + y^2 + z^2 \in \Z$. Suppose for contradiction that $A \subseteq P$ is a $2$-step ravel, and pick $a \in A$ maximizing $N(a)$. Let $g \in P \setminus \{1\}$ satisfy $g^2 a, g^{-2} a \in A$. Because the point group $(\Z/2\Z)^2$ has exponent $2$, the square $p = g^2$ has trivial linear part $s(p) = 0$, so $p$ acts on the translation part of $q = a$ by pure addition:
+\[
+  N(pq) + N(p^{-1}q) = 2 N(q) + 2 N(p).
+\]
+Since $P$ is torsion-free and $g \ne 1$, we have $p = g^2 \ne 1$, hence $N(p) > 0$. Maximality of $N(q)$ gives $N(pq) \le N(q)$ and $N(p^{-1}q) \le N(q)$, so $2N(q) + 2N(p) \le 2N(q)$, contradicting $N(p) > 0$. Thus $P$ contains no $2$-step ravel, even though $P$ fails unique products~\cite{promislow}.
+\end{proof}
+
+\begin{remark}
+The contrast between Theorems~\ref{thm:quadint} and~\ref{thm:barriers}(2) has a clear number-theoretic origin. For a quadratic integer $z \in \cO_D$ with $|z| < 2$, the imaginary part is bounded away from $0$ by $\sqrt{3}/2$, which forces $z^2$ away from the positive real number $2$ and lifts $|z^2 - 2|$ to at least $\sqrt{7} > 2$. In degree $4$, the $12$th root of unity $\zeta_{12}$ has angle $\pi/6$, so its square $\zeta_{12}^2 = (1 + i\sqrt{3})/2$ still lies in the right half-plane close enough to $2$ that $|\zeta_{12}^2 - 2| = \sqrt{3} < 2$.
+\end{remark}
+
+\subsection*{Open problems}
+Four natural questions remain open beyond the results of this paper.
+
+\begin{enumerate}
+\item \emph{Unique products for all imaginary quadratic Kleinian groups.}
+By~\cite{krdiffuse}, every torsion-free subgroup of $\SL_2(\C)$ or $\PSL_2(\C)$ with traces in $\cO_D$ is diffuse outside $D \in \{-3, -4, -7, -8, -11\}$. By Theorem~\ref{thm:quadint}, no $2$-step ravel exists for any $D < 0$, and both known non-diffuse examples at $D = -3$ ($\Gamma_{\mathrm{m036}}$) and $D = -7$ ($\Gamma_7$) have unique products. Does every torsion-free subgroup of $\SL_2(\C)$ or $\PSL_2(\C)$ with traces in an imaginary quadratic order $\cO_D$ ($D < 0$) have the unique product property? The non-u.p.\ group $\Gamma_{\mathrm{m159}}$ shows that the answer is no for trace fields of degree $4$.
+
+\item \emph{Diffuseness at $D \in \{-4, -8, -11\}$.}
+It remains unknown whether any torsion-free Kleinian group with traces in $\cO_D$ for $D \in \{-4, -8, -11\}$ fails to be diffuse~\cite{krdiffuse}.
+
+\item \emph{Certification depth of free products and tree splittings.}
+Theorem~\ref{thm:order}(4) proves $\pdepth(G) = \sup_x \pdepth(\Stab_G(x))$ for countable groups acting monotonically on a linearly ordered set. Does the analogous identity $\pdepth(A * B) = \max(\pdepth(A), \pdepth(B))$ hold for all countable groups $A$ and $B$, and more generally for inversion-free tree actions with diffuse links?
+
+\item \emph{Higher-rank dihedral and crystallographic width obstructions.}
+Theorem~\ref{thm:dihedral}(1) forces equal rotation and reflection widths on any non-u.p.\ pair projecting to $D_\infty$ with u.p.\ kernel. Does a matching polytope-width obstruction hold for homomorphisms onto higher-rank crystallographic point-group extensions, and can it rule out non-u.p.\ pairs in families of torsion-free polycyclic or Bieberbach groups?
+\end{enumerate}
+
+\section{Formalization in Lean~4}
+\label{sec:formal}
+
+All eight main theorems of this paper have been formalized in Lean~4 against Mathlib, using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and checked independently by the Lean kernel and the external checker \texttt{nanoda}. Table~\ref{tab:lean} matches each theorem in this note to its exact declaration in the namespace \texttt{UPLaw\dt Proved}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between theorems in this paper and Lean~4 declarations in \texttt{UPLaw\dt Proved}.}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean~4 declaration in \texttt{UPLaw\dt Proved} \\
+\midrule
+Theorem~\ref{thm:order} & \texttt{orderAction\us depthObstacle\us and\us pairingDepth} \\
+Theorem~\ref{thm:tree} & \texttt{diffuseAction\us and\us tree\us char\us and\us separation} \\
+Theorem~\ref{thm:vfree} & \texttt{virtuallyFree\us tree\us collapse} \\
+Theorem~\ref{thm:dihedral} & \texttt{dihedralInf\us width\us matching\us and\us promislow\us tree\us breakdown} \\
+Theorem~\ref{thm:tenoffset} & \texttt{depthObstacle\us one\us iff\us tenOffset} \\
+Theorem~\ref{thm:stepravel} & \texttt{sl2C\us no\us stepRavel\us of\us pow\us trace\us ge\us two} \\
+Theorem~\ref{thm:quadint} & \texttt{quadInt\us no\us twoStepRavel\us all\us negDisc} \\
+Theorem~\ref{thm:barriers} & \texttt{quadInt\us sharpness\us barriers\us degree4\us and\us torsion} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+\footnotesize
+
+\bibitem{bowditch}
+B.~H.~Bowditch, \emph{A variation on the unique product property}, J.~London Math.\ Soc.\ (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{gardam}
+G.~Gardam, \emph{A counterexample to the unit conjecture for group rings}, Ann.\ of Math.\ (2) \textbf{194} (2021), no.~3, 967--979, \arx{2102.11818}.
+
+\bibitem{kr}
+S.~Kionke and J.~Raimbault, \emph{On geometric aspects of diffuse groups}, with an appendix by N.~Dunfield, Doc.\ Math.\ \textbf{21} (2016), 873--915, \arx{1411.6449}.
+
+\bibitem{lichtman}
+A.~I.~Lichtman, \emph{On unique product groups}, Comm.\ Algebra \textbf{9} (1981), no.~5, 533--551.
+
+\bibitem{lwm}
+P.~Linnell and D.~Witte Morris, \emph{Amenable groups with a locally invariant order are locally indicable}, Groups Geom.\ Dyn.\ \textbf{8} (2014), no.~2, 467--478, \arx{1202.4716}.
+
+\bibitem{passman}
+D.~S.~Passman, \emph{The Algebraic Structure of Group Rings}, Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
+
+\bibitem{promislow}
+S.~D.~Promislow, \emph{A simple example of a torsion-free, non unique product group}, Bull.\ London Math.\ Soc.\ \textbf{20} (1988), no.~4, 302--304.
+
+\bibitem{rs64}
+W.~Rudin and H.~Schneider, \emph{Idempotents in group rings}, Duke Math.\ J.\ \textbf{31} (1964), no.~4, 585--602.
+
+\bibitem{serre}
+J.-P.~Serre, \emph{Trees}, translated from the French by J.~Stillwell, Springer-Verlag, Berlin, 1980.
+
+\bibitem{strojnowski}
+A.~Strojnowski, \emph{A note on u.p.\ groups}, Comm.\ Algebra \textbf{8} (1980), no.~3, 231--234.
+
+\bibitem{criteria}
+M.~Watson, \emph{Structural criteria for unique products and diffuseness in hyperbolic three-manifold groups}, manuscript, 2026, \href{\up/Criteria.pdf}{available online}.
+
+\bibitem{depth}
+M.~Watson, \emph{Certification depth for unique products}, manuscript, 2026, \href{\up/Depth.pdf}{available online}.
+
+\bibitem{krdiffuse}
+M.~Watson, \emph{Diffuseness of torsion-free Kleinian groups over imaginary quadratic fields}, manuscript, 2026, \href{\up/KRDiffuse.pdf}{available online}.
+
+\bibitem{m036}
+M.~Watson, \emph{A non-diffuse group with unique products}, manuscript, 2026, \href{\up/M036.pdf}{available online}.
+
+\bibitem{q7}
+M.~Watson, \emph{A non-diffuse arithmetic Kleinian group with depth-$2$ unique products}, manuscript, 2026, \href{\up/Q7.pdf}{available online}.
+
+\end{thebibliography}
+
+\end{document}

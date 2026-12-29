@@ -1,0 +1,632 @@
+\documentclass[10pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.8in,headheight=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\raggedbottom
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.}
+\makeatother
+\newcommand{\lean}[1]{{\footnotesize\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\texttt{arXiv:#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Frac}{Frac}
+
+\title[Small cancellation thresholds and characteristic-zero unit barriers]{Small cancellation thresholds, two-cycle rigidity,\\and barriers to characteristic-zero units}
+\author{Mark Watson}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Kaplansky's unit conjecture over fields of characteristic~$0$ remains open for torsion-free hyperbolic groups, even after the disproofs of the unit conjecture in positive characteristic, the characteristic-$0$ disproofs on Promislow's virtually abelian group, and the resolution of the characteristic-$0$ zero-divisor conjecture for torsion-free hyperbolic groups via the Strong Atiyah Conjecture. We prove partial positive results and structural barriers for small cancellation presentations and finite-index constructions. First, a weighted multi-face Greendlinger exact girth theorem for presentations satisfying $C'_\omega(\lambda)$ with $\lambda \le 1/6$ yields unique products and trivial units over every ring without zero divisors for all supports in weighted balls $2r_A + 2r_B < W$ or weighted triangle-diameter regimes $3d_A < W$ and $3d_B < W$ (with asymmetric variants), even when zero-weight generators permit arbitrarily large Cayley diameter. Second, on $G_m = \langle u, s \mid u s u^2 s \cdots u^m s,\; u^{-1} s u^{-2} s \cdots u^{-m} s \rangle$, the $s$-weight gives $C'_{\omega_s}(1/6)$ for all $m \ge 7$, and an abstract two-cycle block-polynomial rigidity theorem rules out zero divisors and nontrivial units on every translate $(g A_m, B_m h)$ over every integral domain for all $m \ge 3$, sharp in $\mathbb{F}_2[G_2]$ and $\mathbb{C}[G_2]$. Third, we prove two barriers: the Strojnowski difference sets $(A_m^{-1} A_m, B_m B_m^{-1})$ yield two-sided non-unique-product unit supports inside the half-girth ball in $C'(\lambda)$ for every $\lambda > 0$; and in index-$2$ extensions with trivial-unit, domain kernel $H$, any nontrivial unit forces a nontrivial common right multiple $a d = -b c^t \ne 0$ in $R[H]$ (which is not an Ore ring when $H$ is non-amenable), where $a$ and $b$ have only trivial common left factors, while locally indicable extensions admit only trivial units. All seven main theorems are formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G$ be a torsion-free group and $R$ an integral domain. A unit $u \in R[G]^\times$ is \emph{trivial} if it is a monomial $u = r g$ with $r \in R^\times$ and $g \in G$. Kaplansky's unit conjecture, originating in Higman's 1940 work on units of group rings \cite{Higman1940} and formulated in Kaplansky's survey \cite{Kaplansky1970}, asked whether every unit of $K[G]$ is trivial when $G$ is torsion-free and $K$ is a field.
+
+The status of the conjecture changed sharply between 2021 and late 2026. Over fields of positive characteristic, Gardam \cite{Gardam2021} disproved the unit conjecture over $\mathbb{F}_2$ using Promislow's virtually abelian crystallographic group $P$ \cite{Promislow1988}, and Murray \cite{Murray2021} extended this to $\mathbb{F}_p[P]$ for every prime $p$. In late 2026, counterexamples to the zero-divisor, direct-finiteness, and unit conjectures in positive characteristic were pushed into torsion-free word-hyperbolic groups by OpenAI \cite{OpenAI2026}, Ivanov \cite{Ivanov2026}, Mghirbi and Douglas \cite{MghirbiDouglas2026}, Jaikin-Zapirain \cite{JaikinZapirain2026}, and Lee and Miasnikov \cite{LeeMiasnikov2026}. In characteristic~$0$, Gardam \cite{Gardam2023} constructed nontrivial units in $\mathbb{C}[P]$, and O'Neill and Astra \cite{ONeillAstra2026} and Bartholdi and Mikhailov \cite{BartholdiMikhailov2026} constructed nontrivial units in $\mathbb{Z}[P]$. On the other hand, Bunina, Miasnikov, and Muliarchyk \cite{BuninaMiasnikovMuliarchyk2026} proved the Strong Atiyah Conjecture over $\mathbb{C}$ for every torsion-free subgroup of a word-hyperbolic group, settling Kaplansky's zero-divisor, idempotent, and direct-finiteness conjectures in characteristic~$0$ for all torsion-free hyperbolic groups. Because Promislow's group contains $\mathbb{Z}^3$ and cannot embed in a hyperbolic group, Kaplansky's unit conjecture in characteristic~$0$ for torsion-free word-hyperbolic groups remains open.
+
+This note studies both sides of that open problem for classical small cancellation groups and finite-index hyperbolic constructions, establishing partial trivial-unit laws alongside quantitative barriers that show where naive approaches fail. None of the results here settles characteristic-$0$ units for hyperbolic groups; they show how far arguments using only supports can go, and one case where coefficients settle more.
+
+The argument has three parts.
+
+First, small cancellation presentations look locally like free groups up to a fraction of their girth. Allowing a nonnegative integer weight $\omega$ on the generators (including generators of weight~$0$) unifies classical metric $C'(1/6)$ presentations with combinatorial $C(7)$ presentations in which one generator acts as a separator. A single curvature-to-weight bound on reduced planar van Kampen diagrams shows that every nonempty cyclically reduced trivial word has weight at least the minimum relator weight $W$ (Theorem~\ref{thm:exact-girth}). From this, any pair of finite supports $(A, B)$ lying either in translated weighted balls of radii $2r_A + 2r_B < W$ or in weighted triangle-diameter regimes such as $3d_A < W$ and $3d_B < W$ lifts collision-isomorphically into the ambient free group (Theorem~\ref{thm:ball-diam}). Because free groups are diffuse, such pairs have at least two unique products and support no zero divisor and no nontrivial unit over any ring without zero divisors. When a generator has weight~$0$, this rules out nontrivial units on supports of arbitrarily large ordinary Cayley diameter.
+
+Second, pure support-only van Kampen arguments cannot go all the way to arbitrary supports. In the two-generator, two-relator family
+\[
+G_m = \langle u, s \mid u s u^2 s \cdots u^m s,\; u^{-1} s u^{-2} s \cdots u^{-m} s \rangle ,
+\]
+which we used to answer Kourovka Problem 11.40 in the negative \cite{Watson1140}, with a sign pattern from Steenbock \cite{Steenbock2023}, every piece contains at most one occurrence of $s$ and has length at most $2m - 2$. Under the $s$-count weight $\omega_s(u) = 0$, $\omega_s(s) = 1$, the presentation satisfies weighted $C'_{\omega_s}(1/6)$ of weighted girth $m$ for all $m \ge 7$, and classical $C'(1/6)$ of girth $L = m(m+3)/2$ for all $m \ge 20$. The canonical non-unique-product pair $(A_m, B_m)$ built from prefixes of the two relators yields Strojnowski difference sets $X_m = A_m^{-1} A_m$ and $Y_m = B_m B_m^{-1}$ containing $1$ that have zero unique products in both $X_m Y_m$ and $Y_m X_m$, yet lie inside the half-girth balls $B_{\omega_s}(\lfloor m/2 \rfloor)$ and $B(\lfloor L/2 \rfloor)$ (Theorem~\ref{thm:barrier}). Because $G_m$ satisfies classical $C'(\lambda)$ for every $\lambda > 0$ once $m$ is large, support-only small cancellation methods cannot rule out units at radius $\lfloor W/2 \rfloor$.
+
+To cross past the free-lifting threshold, one must use coefficient cancellation rather than supports alone. We prove an abstract two-cycle block-polynomial rigidity theorem (Theorem~\ref{thm:rigidity}): whenever a group carries a separated period-$m$ ($m \ge 3$) two-cycle block system with degree-$1$ anchors and at least two blocks of degree at least~$2$ on each side, no translate $(g A, B h)$ supports a zero divisor or a product of support size~$1$ from non-monomial factors over any integral domain $R$ of any characteristic. The proof reduces a putative counterexample to formal polynomials in $u$ whose constant and top terms are glued around the two cycles; vanishing of interior terms forces two geometric progressions of opposite ratios $\lambda = -\mu$, and the degree-$2$ convolution then evaluates to $c_{i,0} d_{j,0} (\lambda^2 + \lambda\mu + \mu^2) = c_{i,0} d_{j,0} \mu^2 \ne 0$ in every characteristic. Instantiated on $G_m$ via exact abelianization separation, this eliminates all translates $(g A_m, B_m h)$ for every $m \ge 3$ and every integral domain $R$ (Theorem~\ref{thm:gm}). The hypothesis $m \ge 3$ is sharp in both characteristic~$2$ and characteristic~$0$: at $m = 2$, where only one block of degree~$2$ exists on each side, the surviving monomial can sit on the middle term of that single $(2,2)$-block, yielding explicit $5$-term units on $(A_2, B_2)$ in both $\mathbb{F}_2[G_2]$ and $\mathbb{C}[G_2]$.
+
+Third, we record the algebraic obstructions to building a characteristic-$0$ unit via a non-amenable finite-index subgroup $H \trianglelefteq G$ (Theorem~\ref{thm:optionb}). Every locally indicable group has only trivial units over every ring without zero divisors, a classical theorem of Higman \cite{Higman1940}. Combined with the theorems of Stallings \cite{Stallings1968}, Swan \cite{Swan1969}, Eckmann and M\"uller \cite{EckmannMuller1980}, and Kerckhoff \cite{Kerckhoff1983}, this rules out literal finite-index extensions of free or surface groups, because every torsion-free virtually free or virtually surface group is locally indicable. For a general index-$2$ extension $G$ of a kernel $H$ whose group ring $R[H]$ is a domain with only trivial units, any nontrivial unit $u = a + bt$ with inverse $u^{-1} = c + dt$ must have all four slices nonzero, must solve the common-right-multiple equation $a d = -b c^t \ne 0$ in $R[H]$, and must have only trivial common left factors of $a$ and $b$. When $H$ is non-amenable, $R[H]$ fails the Ore condition by Tamari \cite{Tamari1957} and Bartholdi and Kielak \cite{Bartholdi2019}, so no determinant or adjugate mechanism is available to construct such solutions.
+
+\subsection*{Attribution and scope}
+
+Several components of our theorems are classical or folklore and are included to make the formalized pipeline self-contained. In Theorem~\ref{thm:exact-girth}, the unweighted case $\omega \equiv 1$ is classical from Greendlinger \cite{Greendlinger1960} and Lyndon and Schupp \cite[Chapter~V.4]{LS77}, while the general nonnegative generator-weight version is a direct weighted adaptation of Lyndon's curvature argument (cf.\ also McCammond and Wise \cite{McCammondWise2002}). In Theorem~\ref{thm:ball-diam}, the fact that free groups are diffuse and transfer trivial units across collision-isomorphic lifts is classical \cite{Higman1940,Passman1977,Strojnowski1980,Bowditch2000}, and the unweighted ball regime $2r_A + 2r_B < L$ is folklore; the new elements are the weighted zero-weight generalization and the $W/3$ triangle-diameter regimes (improving the naive $W/4$ diameter bound from balls). Theorem~\ref{thm:treeball} (unique geodesics up to $< L/2$ and tree balls for $2r + 2 < L$) is classical \cite{LS77,Strebel1990}. In Theorem~\ref{thm:gm}, classical $C'(1/6)$ for $G_m$ ($m \ge 20$) is from our companion note on Kourovka 11.40 \cite{Watson1140}, and global zero-divisor freeness of $\mathbb{C}[G_m]$ for torsion-free hyperbolic $G_m$ follows from Wise \cite{Wise2004}, Agol \cite{Agol2013}, Fisher and S\'anchez-Peralta \cite{FisherSanchezPeralta2026}, and Bunina, Miasnikov, and Muliarchyk \cite{BuninaMiasnikovMuliarchyk2026}; the new results are the weighted $C'_{\omega_s}(1/6)$ bound at $m \ge 7$, the abstract all-domain two-cycle rigidity law (Theorem~\ref{thm:rigidity}) and its instantiation on all translates $(g A_m, B_m h)$ for $m \ge 3$, and the explicit $5$-term sharpness witnesses on $(A_2, B_2)$ in $\mathbb{F}_2[G_2]$ and $\mathbb{C}[G_2]$. In Theorem~\ref{thm:barrier}, the difference-set construction $(A^{-1} A, B B^{-1})$ is Strojnowski's \cite{Strojnowski1980}, while its localization inside the half-girth balls of $C'(\lambda)$ groups for every $\lambda > 0$ is new. Finally, Theorem~\ref{thm:optionb}(2) is Higman's theorem \cite{Higman1940} and Theorem~\ref{thm:optionb}(1) is folklore crossed-product algebra \cite{Passman1977}.
+
+\section{Weighted small cancellation, exact girth, and free-group lifting}\label{sec:weighted}
+
+Fix a finite alphabet $\mathrm{Fin}\,n = \{0, \dots, n-1\}$. A \emph{word} $w \in \mathrm{Word}_n$ is a finite list of signed letters in $\mathrm{Fin}\,n \times \{\mathrm{true}, \mathrm{false}\}$, where $(x, \mathrm{true})$ represents $x$ and $(x, \mathrm{false})$ represents $x^{-1}$. Write $w^{-1}$ for the formal inverse word and $F_n = \mathrm{FreeGroup}(\mathrm{Fin}\,n)$ for the free group on $n$ generators. For a finite list of relators $R \subset \mathrm{Word}_n$, let $\mathrm{PresGroup}(R)$ be the quotient of $F_n$ by the normal closure of $R$, and write $\mathrm{eval}_R \colon \mathrm{Word}_n \to \mathrm{PresGroup}(R)$ for the canonical evaluation map.
+
+A word $w$ is \emph{cyclically reduced} if no two cyclically adjacent letters (including the last and the first) are formal inverses of each other. The \emph{symmetrized closure} $R^*$ consists of all cyclic rotations of all words $r \in R$ and their formal inverses $r^{-1}$. Following Lyndon and Schupp \cite[Chapter~V.2]{LS77}, a word $p$ is a \emph{piece} relative to $R$ if there exist two distinct words $r_1, r_2 \in R^*$ such that $p$ is a prefix of both $r_1$ and $r_2$.
+
+\begin{definition}\label{def:weighted-cprime}
+Let $\omega \colon \mathrm{Fin}\,n \to \mathbb{N}$ be a nonnegative generator weight. For a word $w = [(x_1, \varepsilon_1), \dots, (x_k, \varepsilon_k)]$, its \emph{$\omega$-weight} is $\omega(w) = \sum_{j=1}^k \omega(x_j)$. For $\lambda \in \mathbb{Q}$, a finite presentation $R$ satisfies \emph{weighted metric small cancellation} $C'_\omega(\lambda)$ if:
+\begin{enumerate}
+\item $\lambda > 0$;
+\item every $r \in R$ is nonempty, cyclically reduced, and satisfies $\omega(r) > 0$; and
+\item for every $r \in R^*$ and every piece $p$ that is a prefix of $r$, we have $\omega(p) < \lambda\,\omega(r)$ in $\mathbb{Q}$.
+\end{enumerate}
+\end{definition}
+
+Setting $\omega \equiv 1$ recovers the classical metric condition $C'(\lambda)$. Allowing $\omega(x) = 0$ on some generators lets $C'_\omega(1/6)$ capture combinatorial $C(7)$ presentations in which only designated separator letters carry positive weight.
+
+For $r \in \mathbb{N}$, define the \emph{weighted ball}
+\[
+B_\omega(r) = \{ g \in \mathrm{PresGroup}(R) \mid \exists w \in \mathrm{Word}_n,\; \mathrm{eval}_R(w) = g \text{ and } \omega(w) \le r \} .
+\]
+A finite subset $A \subseteq \mathrm{PresGroup}(R)$ has \emph{left-invariant weighted diameter at most $d$} if $x^{-1} y \in B_\omega(d)$ for all $x, y \in A$, and $B$ has \emph{right-invariant weighted diameter at most $d$} if $x y^{-1} \in B_\omega(d)$ for all $x, y \in B$. Given finite subsets $A, B$ of a group $G$, a pair $(a, b) \in A \times B$ is a \emph{unique product} of $(A, B)$ if $a' b' = a b$ with $a' \in A, b' \in B$ implies $a' = a$ and $b' = b$.
+
+\begin{theorem}[Weighted exact girth]\label{thm:exact-girth}
+Let $\omega \colon \mathrm{Fin}\,n \to \mathbb{N}$ be a generator weight, let $R$ satisfy $C'_\omega(\lambda)$ with $\lambda \le 1/6$, and let $W \in \mathbb{N}$ satisfy $W \le \omega(r)$ for every $r \in R$.
+\begin{enumerate}
+\item Every nonempty cyclically reduced word $w \in \mathrm{Word}_n$ with $\mathrm{eval}_R(w) = 1$ satisfies $W \le \omega(w)$.
+\item If $W > 0$, then every nonempty cyclically reduced word $w$ with $\omega(w) = 0$ defines an element of infinite order in $\mathrm{PresGroup}(R)$: $\mathrm{eval}_R(w)^k \ne 1$ for every $k \ge 1$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.weightedCPrime_exact_girth}.)}
+\end{theorem}
+
+\begin{proof}
+For (1), take a reduced planar van Kampen diagram $M$ over $R$ whose boundary word is $w$ \cite[Chapter~V.1]{LS77}. Because $w$ is nonempty and cyclically reduced and $\mathrm{eval}_R(w) = 1$, $M$ has at least one inner face and is nondegenerate. We prove $W \le \omega(\partial M)$ by strong induction on the number of darts (directed half-edges) of $M$.
+
+If the outer boundary of $M$ contains a bridge (an edge incident to the outer face on both sides), deleting the bridge disconnects $M$ into smaller diagrams; at least one component has a nonempty reduced boundary word that is a subword of $\partial M$, and since $\omega \ge 0$, the induction hypothesis applies to that component. Similarly, if the outer boundary is not simple, splitting $M$ at a cut vertex produces a strictly smaller subdiagram whose boundary word is a subword of $\partial M$, and again $\omega \ge 0$ preserves the inequality.
+
+We may therefore assume that $M$ is bridge-free and has a simple outer boundary. Contract all degree-$2$ vertices except possibly a single basepoint vertex $v_0$ on the outer boundary; contraction replaces each maximal path of degree-$2$ vertices by a single edge labeled by the concatenated word, preserving the boundary word and the fact that every interior edge label is a piece relative to $R$ (because $M$ is reduced). Let $q_0$ be the outer face. For each inner face $f \ne q_0$, let $E(f)$ be the number of boundary edges of $f$ shared with $q_0$, let $I(f)$ be the number of interior edges of $f$, and let $\omega_{\mathrm{ext}}(f)$ and $\omega_{\mathrm{int}}(f)$ be the sums of $\omega$-weights of the exterior and interior edge labels around $f$. Thus $\omega_{\mathrm{ext}}(f) + \omega_{\mathrm{int}}(f) = \omega(\partial f) \ge W$, and $\sum_{f \ne q_0} \omega_{\mathrm{ext}}(f) = \omega(\partial M)$ because $M$ has no outer bridges.
+
+By Euler's formula in Lyndon's curvature form \cite[Chapter~V.3]{LS77},
+\[
+\sum_{v} (6 - 2\deg(v)) + \sum_{f \ne q_0} \bigl(6 - 2E(f) - I(f)\bigr) = 6 .
+\]
+Every vertex $v \ne v_0$ has $\deg(v) \ge 3$, so $6 - 2\deg(v) \le 0$, while $\deg(v_0) \ge 2$ gives $6 - 2\deg(v_0) \le 2$. Hence
+\begin{equation}\label{eq:curv-sum}
+\sum_{f \ne q_0} \bigl(6 - 2E(f) - I(f)\bigr) \ge 4 .
+\end{equation}
+We claim that every inner face $f \ne q_0$ satisfies the per-face curvature-to-weight inequality
+\begin{equation}\label{eq:per-face}
+\bigl(6 - 2E(f) - I(f)\bigr) W \le 4\,\omega_{\mathrm{ext}}(f) .
+\end{equation}
+There are three cases.
+\begin{itemize}
+\item If $E(f) = 0$, then all $I(f) \ge 1$ edges of $f$ are interior pieces, so $C'_\omega(\lambda)$ gives
+\[
+\omega(\partial f) = \omega_{\mathrm{int}}(f) < I(f)\lambda\,\omega(\partial f) .
+\]
+Since $\omega(\partial f) > 0$ and $\lambda \le 1/6$, this forces $I(f) \ge 7$, so $6 - 2E(f) - I(f) \le -1 < 0$, and \eqref{eq:per-face} holds trivially because $W, \omega_{\mathrm{ext}}(f) \ge 0$.
+\item If $2E(f) + I(f) \ge 6$, then the left-hand side of \eqref{eq:per-face} is nonpositive while the right-hand side is nonnegative.
+\item Otherwise $E(f) \ge 1$ and $2E(f) + I(f) \le 5$, which implies $I(f) \le 3$. If $I(f) = 0$, then $\omega_{\mathrm{ext}}(f) = \omega(\partial f) \ge W$ and $6 - 2E(f) \le 4$, giving \eqref{eq:per-face}. If $1 \le I(f) \le 3$, then each interior edge is a piece of weight strictly less than $\lambda\,\omega(\partial f)$, so
+\[
+\omega_{\mathrm{ext}}(f) = \omega(\partial f) - \omega_{\mathrm{int}}(f) > \bigl(1 - I(f)\lambda\bigr)\omega(\partial f) \ge \frac{6 - I(f)}{6}\,W .
+\]
+Because $E(f) \ge 1$ and $I(f) \ge 0$, we have $6 - 2E(f) - I(f) \le 4 - \tfrac{2}{3}I(f) = 4 \cdot \tfrac{6 - I(f)}{6}$, and multiplying by $W \ge 0$ yields \eqref{eq:per-face}.
+\end{itemize}
+Summing \eqref{eq:per-face} over all inner faces $f \ne q_0$ and applying \eqref{eq:curv-sum} gives
+\[
+4W \le \sum_{f \ne q_0} \bigl(6 - 2E(f) - I(f)\bigr) W \le 4 \sum_{f \ne q_0} \omega_{\mathrm{ext}}(f) = 4\,\omega(\partial M) ,
+\]
+so $W \le \omega(\partial M) = \omega(w)$.
+
+For (2), if $w$ is nonempty, cyclically reduced, and $\omega(w) = 0$, then for every $k \ge 1$ the $k$-fold concatenation $w^k$ is also nonempty, cyclically reduced, and has $\omega(w^k) = k\,\omega(w) = 0 < W$. By (1), $\mathrm{eval}_R(w)^k = \mathrm{eval}_R(w^k) \ne 1$.
+\end{proof}
+
+\begin{lemma}\label{lem:free-lift-word}
+Under the hypotheses of Theorem~\ref{thm:exact-girth}, if $w \in \mathrm{Word}_n$ satisfies $\mathrm{eval}_R(w) = 1$ and $\omega(w) < W$, then $w$ represents $1$ in the free group $F_n$. Consequently, if $\mathrm{eval}_R(w_1) = \mathrm{eval}_R(w_2)$ and $\omega(w_1) + \omega(w_2) < W$, then $w_1$ and $w_2$ represent the same element of $F_n$.
+\end{lemma}
+
+\begin{proof}
+Freely reducing $w$ and then conjugating off any cancelling first-and-last letter pairs produces a cyclically reduced word $w'$ conjugate to $w$ in $F_n$ with $\omega(w') \le \omega(w) < W$ and $\mathrm{eval}_R(w') = 1$. By Theorem~\ref{thm:exact-girth}(1), $w'$ must be empty, so $w = 1$ in $F_n$. The second statement follows by applying the first to $w_1 w_2^{-1}$.
+\end{proof}
+
+A group $G$ is \emph{diffuse} (Bowditch \cite{Bowditch2000}) if every finite nonempty subset $S \subseteq G$ contains an extremal element $x \in S$ such that for every $y \in G \setminus \{1\}$, at least one of $yx$ or $y^{-1}x$ lies outside $S$. Every diffuse group has the two-unique-product property: if $|A| + |B| \ge 3$, then $AB$ has at least two distinct unique products \cite[Proposition~1.1]{Bowditch2000}.
+
+\begin{lemma}\label{lem:fn-diffuse}
+Every finitely generated free group $F_n$ is diffuse.
+\end{lemma}
+
+\begin{proof}
+Given a finite nonempty set $S \subseteq F_n$, choose $x \in S$ of maximal reduced word length $|x|$. Let $y \in F_n \setminus \{1\}$, and write the reduced words of $y$ and $x$ with maximal cancellation $y = p c$ and $x = c^{-1} s$ (no further cancellation in $ps$). If $|c| < |y|/2$, then $|yx| = |p| + |s| = |y| + |x| - 2|c| > |x|$, so $yx \notin S$. Otherwise $|c| \ge |y|/2$. Since $y$ is freely reduced, the letter of $y$ at index $\lfloor (|y|-1)/2 \rfloor$ is the inverse of the corresponding letter in $y^{-1}$ at the symmetric position, and comparing the cancellations of $y$ and $y^{-1}$ against $x$ shows that $y^{-1}$ cancels strictly fewer than $|y|/2$ letters with $x$; hence $|y^{-1}x| > |x|$ and $y^{-1}x \notin S$.
+\end{proof}
+
+We can now state the positive diagrammatic trivial-unit theorem. Notice that for a single support $A = B$ of weighted diameter $d$, the ball condition $2r_A + 2r_B < W$ requires $d < W/4$ (taking $r_A = r_B = d$ around basepoints $a_0, b_0$), whereas the triangle-diameter condition $3d < W$ raises the threshold to $d < W/3$.
+
+\begin{theorem}[Weighted ball and triangle-diameter trivial units]\label{thm:ball-diam}
+Let $\omega \colon \mathrm{Fin}\,n \to \mathbb{N}$, let $R$ satisfy $C'_\omega(\lambda)$ with $\lambda \le 1/6$, and let $W \le \omega(r)$ for all $r \in R$. Let $A, B \subseteq \mathrm{PresGroup}(R)$ be finite nonempty subsets satisfying either:
+\begin{enumerate}
+\item[(a)] there exist $g_0, h_0 \in \mathrm{PresGroup}(R)$ and $r_A, r_B \in \mathbb{N}$ with $2r_A + 2r_B < W$, $g_0^{-1} A \subseteq B_\omega(r_A)$, and $B h_0^{-1} \subseteq B_\omega(r_B)$; or
+\item[(b)] $A$ has left-invariant weighted diameter at most $d_A$, $B$ has right-invariant weighted diameter at most $d_B$, and one of the three pairs of inequalities holds:
+\begin{gather*}
+(3d_A < W \text{ and } 3d_B < W), \qquad (3d_A < W \text{ and } d_A + 2d_B < W), \\
+\text{or} \qquad (3d_B < W \text{ and } 2d_A + d_B < W) .
+\end{gather*}
+\end{enumerate}
+Then:
+\begin{enumerate}
+\item $(A, B)$ has a unique product, and if $|A| + |B| \ge 3$ then $(A, B)$ has at least two unique products with distinct values $a_1 b_1 \ne a_2 b_2$;
+\item over every nontrivial semiring $R_0$ without zero divisors, no nonzero elements $u, v \in R_0[\mathrm{PresGroup}(R)]$ with $\supp(u) \subseteq A$ and $\supp(v) \subseteq B$ satisfy $u v = 0$, and every unit $u \in R_0[\mathrm{PresGroup}(R)]^\times$ with $\supp(u) \subseteq A$ and $\supp(u^{-1}) \subseteq B$ is a trivial unit $r g$ with $r \in R_0^\times$ and $g \in \mathrm{PresGroup}(R)$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.weightedCPrime_ball_and_diameter_uniqueProds_and_trivialUnits}.)}
+\end{theorem}
+
+\begin{proof}
+We construct injective maps $f_A \colon A \to F_n$ and $f_B \colon B \to F_n$ that are \emph{collision-isomorphic}: for all $a_1, a_2 \in A$ and $b_1, b_2 \in B$,
+\begin{equation}\label{eq:coll-iso}
+a_1 b_1 = a_2 b_2 \iff f_A(a_1) f_B(b_1) = f_A(a_2) f_B(b_2) .
+\end{equation}
+
+In regime~(a), choose for each $a \in A$ a word $w_A(a)$ of weight $\le r_A$ evaluating to $g_0^{-1} a$, and for each $b \in B$ a word $w_B(b)$ of weight $\le r_B$ evaluating to $b h_0^{-1}$. Set $f_A(a) = [w_A(a)] \in F_n$ and $f_B(b) = [w_B(b)] \in F_n$. Injectivity is immediate because $\mathrm{eval}_R$ recovers $g_0^{-1} a$ and $b h_0^{-1}$. The backward direction of \eqref{eq:coll-iso} follows by applying $\mathrm{eval}_R$ and multiplying by $g_0$ on the left and $h_0$ on the right. For the forward direction, $a_1 b_1 = a_2 b_2$ implies $\mathrm{eval}_R(w_A(a_1) w_B(b_1)) = \mathrm{eval}_R(w_A(a_2) w_B(b_2))$, and the sum of the two word weights is at most $2r_A + 2r_B < W$; Lemma~\ref{lem:free-lift-word} gives $f_A(a_1) f_B(b_1) = f_A(a_2) f_B(b_2)$.
+
+In regime~(b), fix basepoints $a_0 \in A$ and $b_0 \in B$. For each $a \in A$, choose $w_A(a)$ of weight $\le d_A$ evaluating to $a_0^{-1} a$, and for each $b \in B$, choose $w_B(b)$ of weight $\le d_B$ evaluating to $b b_0^{-1}$; set $f_A(a) = [w_A(a)]$ and $f_B(b) = [w_B(b)]$. Again $f_A, f_B$ are injective and the backward direction of \eqref{eq:coll-iso} is immediate. For the forward direction, suppose $a_1 b_1 = a_2 b_2$, so $(a_2^{-1} a_1)(b_1 b_2^{-1}) = 1$. By the diameter bounds, choose words $u, v$ with $\omega(u) \le d_A$, $\omega(v) \le d_B$, $\mathrm{eval}_R(u) = a_2^{-1} a_1$, and $\mathrm{eval}_R(v) = b_1 b_2^{-1}$. Whenever $3d_A < W$, the triangular word $w_A(a_2)^{-1} w_A(a_1) u^{-1}$ evaluates to $1$ and has weight at most $3d_A < W$, so Lemma~\ref{lem:free-lift-word} gives $f_A(a_2)^{-1} f_A(a_1) = [u]$ in $F_n$. Symmetrically, whenever $3d_B < W$, we have $f_B(b_1) f_B(b_2)^{-1} = [v]$ in $F_n$. Now check the three subcases:
+\begin{itemize}
+\item If $3d_A < W$ and $3d_B < W$, then $uv$ evaluates to $1$ and has weight $\le d_A + d_B < \tfrac{2}{3}W < W$, so $[u][v] = 1$ in $F_n$.
+\item If $3d_A < W$ and $d_A + 2d_B < W$, then $u w_B(b_1) w_B(b_2)^{-1}$ evaluates to $1$ and has weight $\le d_A + 2d_B < W$, so $[u] f_B(b_1) f_B(b_2)^{-1} = 1$ in $F_n$.
+\item If $3d_B < W$ and $2d_A + d_B < W$, then $w_A(a_2)^{-1} w_A(a_1) v$ evaluates to $1$ and has weight $\le 2d_A + d_B < W$, so $f_A(a_2)^{-1} f_A(a_1) [v] = 1$ in $F_n$.
+\end{itemize}
+In all three cases, $f_A(a_2)^{-1} f_A(a_1) f_B(b_1) f_B(b_2)^{-1} = 1$, giving $f_A(a_1) f_B(b_1) = f_A(a_2) f_B(b_2)$.
+
+By Lemma~\ref{lem:fn-diffuse}, $F_n$ is diffuse, hence has unique products and two unique products whenever $|f_A(A)| + |f_B(B)| = |A| + |B| \ge 3$. By \eqref{eq:coll-iso}, the same unique-product pairs pull back to $(A, B)$, proving~(1). For~(2), if $u, v \ne 0$ have supports in $A$ and $B$, applying~(1) to $(\supp(u), \supp(v))$ gives a unique product $(a, b)$ at which the coefficient of $u v$ is $u_a v_b \ne 0$, so $u v \ne 0$. If $u$ is a unit with $\supp(u) \subseteq A$ and $\supp(u^{-1}) \subseteq B$, then $|\supp(u)| + |\supp(u^{-1})| \le 2$ (otherwise~(1) applied to $(\supp(u), \supp(u^{-1}))$ would produce two distinct nonzero coefficients in $u u^{-1} = 1$), so $|\supp(u)| = |\supp(u^{-1})| = 1$ and $u = r g$ with $r \in R_0^\times$.
+\end{proof}
+
+Specializing Theorem~\ref{thm:exact-girth} to $\omega \equiv 1$ also recovers the classical geodesic uniqueness and tree-ball injectivity radius for $C'(1/6)$ presentations \cite[Chapter~V.4]{LS77}, \cite{Strebel1990}.
+
+\begin{theorem}[Unique geodesics and tree balls]\label{thm:treeball}
+Let $R$ satisfy classical $C'(\lambda)$ ($\omega \equiv 1$) with $\lambda \le 1/6$, and let $L \in \mathbb{N}$ satisfy $L \le |r|$ for every $r \in R$.
+\begin{enumerate}
+\item Any two words $w_1, w_2 \in \mathrm{Word}_n$ with $|w_1| + |w_2| < L$ and $\mathrm{eval}_R(w_1) = \mathrm{eval}_R(w_2)$ represent the same element of $F_n$.
+\item No simple Cayley-graph cycle of length at least $3$ lies inside any translated ball $g_0 B(r)$ with $2r + 2 < L$: if $c \colon \mathrm{Fin}\,k \to \mathrm{PresGroup}(R)$ is injective with $g_0^{-1} c(i) \in B(r)$ and $c(i)^{-1} c(i+1) = \mathrm{eval}_R([\ell_i])$ for single signed letters $\ell_i$ (indices mod~$k$), then $k \le 2$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.cPrime_uniqueGeodesic_and_treeBall}.)}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is Lemma~\ref{lem:free-lift-word} for $\omega \equiv 1$. For~(2), let $d(i) \le r$ be the word distance of $g_0^{-1} c(i)$ from $1$, and choose $i \in \mathrm{Fin}\,k$ maximizing $d(i)$. Let $i_- = i - 1$ and $i_+ = i + 1$ in $\mathrm{Fin}\,k$; since $k \ge 3$ and $c$ is injective, $c(i_-) \ne c(i_+)$, $c(i_-) \ne c(i)$, and $c(i_+) \ne c(i)$. Pick shortest words $w_-, w_+$ representing $g_0^{-1} c(i_-)$ and $g_0^{-1} c(i_+)$, of lengths $d(i_-), d(i_+) \le r$. Then $w_- \ell_{i_-}$ and $w_+ \ell_i^{-1}$ both represent $g_0^{-1} c(i)$, and
+\[
+|w_- \ell_{i_-}| + |w_+ \ell_i^{-1}| \le (r + 1) + (r + 1) = 2r + 2 < L .
+\]
+By part~(1), $w_- \ell_{i_-} = w_+ \ell_i^{-1}$ in $F_n$. Could the final letter $\ell_{i_-}$ cancel with the last letter of $w_-$? If so, $|w_- \ell_{i_-}|_{\mathrm{red}} \le d(i_-) - 1 < d(i)$, contradicting the minimality of $d(i)$ because $d(i_-) \le d(i)$. Thus $w_- \ell_{i_-}$ is freely reduced, and by the same argument $w_+ \ell_i^{-1}$ is freely reduced. Two freely reduced words equal in $F_n$ are identical as lists; dropping their common last letter gives $w_- = w_+$ and hence $c(i_-) = c(i_+)$, contradicting injectivity of $c$.
+\end{proof}
+
+\section{Two-cycle block-polynomial rigidity past the girth threshold}\label{sec:rigidity}
+
+Theorem~\ref{thm:ball-diam} cannot touch supports that wrap around a defining relator. On a two-cycle non-unique-product pair $(A, B)$, however, every product element sits in a rigidly structured grid of polynomial convolutions in a single generator $u$, glued only at corners. We now formulate and prove an abstract rigidity law that rules out zero divisors and nontrivial units on all translates $(g A, B h)$ over every integral domain.
+
+\begin{definition}\label{def:twocycle}
+Let $G$ be a group, $m \ge 3$, $u \in G$, $x, y \colon \mathbb{Z}/m\mathbb{Z} \to G$, and $p, q \colon \mathbb{Z}/m\mathbb{Z} \to \mathbb{N}$. Define the left and right block supports
+\begin{align*}
+A = \mathrm{blockA}(x, u, p) &= \{ x_i u^r \mid i \in \mathbb{Z}/m\mathbb{Z},\; 0 \le r \le p_i \}, \\
+B = \mathrm{blockB}(y, u, q) &= \{ u^t y_j \mid j \in \mathbb{Z}/m\mathbb{Z},\; 0 \le t \le q_j \} .
+\end{align*}
+We call $(x, y, u, p, q)$ a \emph{separated two-cycle block system} of period $m$ if:
+\begin{enumerate}
+\item $p_i \ge 1$ and $q_j \ge 1$ for all $i, j \in \mathbb{Z}/m\mathbb{Z}$;
+\item \emph{(corner gluing)} $x_{i+1} y_{j+1} = x_i u^{p_i + q_j} y_j$ for all $i, j \in \mathbb{Z}/m\mathbb{Z}$;
+\item \emph{(separation)} if $0 \le k_1 < p_{i_1} + q_{j_1}$, $0 \le k_2 < p_{i_2} + q_{j_2}$, and $x_{i_1} u^{k_1} y_{j_1} = x_{i_2} u^{k_2} y_{j_2}$, then $i_1 = i_2$, $j_1 = j_2$, and $k_1 = k_2$;
+\item \emph{(degree-$1$ anchors)} there exist $i_0, j_0 \in \mathbb{Z}/m\mathbb{Z}$ with $p_{i_0} = 1$ and $q_{j_0} = 1$;
+\item \emph{(two blocks of degree $\ge 2$ on each side)} there exist $i_1 \ne i_2$ with $p_{i_1}, p_{i_2} \ge 2$ and $j_1 \ne j_2$ with $q_{j_1}, q_{j_2} \ge 2$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Two-cycle block-polynomial rigidity]\label{thm:rigidity}
+Let $R$ be a commutative integral domain of arbitrary characteristic, let $G$ be a group carrying a separated two-cycle block system $(x, y, u, p, q)$ of period $m \ge 3$, and let $g, h \in G$. For any nonzero elements $\alpha, \beta \in R[G]$ with $\supp(\alpha) \subseteq g A$ and $\supp(\beta) \subseteq B h$:
+\begin{enumerate}
+\item $\alpha \beta \ne 0$; and
+\item if $|\supp(\alpha)| \ge 2$ or $|\supp(\beta)| \ge 2$, then $|\supp(\alpha \beta)| \ge 2$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.twoCycleBlock_polynomialRigidity_no_unit_or_zd}.)}
+\end{theorem}
+
+\begin{proof}
+Replacing $\alpha, \beta$ by $g^{-1}\alpha, \beta h^{-1}$ preserves support cardinalities of $\alpha$, $\beta$, and $\alpha\beta$, so we may assume $g = h = 1$. Suppose for contradiction that $|\supp(\alpha\beta)| \le 1$, and either $\alpha\beta = 0$ or $|\supp(\alpha)| \ge 2$ or $|\supp(\beta)| \ge 2$.
+
+By separation (applied with $j = 0$ and $i = 0$ respectively, using $p_0, q_0 \ge 1$), the elements $x_i u^r$ ($0 \le r \le p_i$) are pairwise distinct, as are the elements $u^t y_j$ ($0 \le t \le q_j$). We may therefore write
+\[
+\alpha = \sum_{i \in \mathbb{Z}/m\mathbb{Z}} x_i P_i(u), \qquad \beta = \sum_{j \in \mathbb{Z}/m\mathbb{Z}} Q_j(u) y_j,
+\]
+where $P_i(t) = \sum_{r=0}^{p_i} c_{i,r} t^r$ and $Q_j(t) = \sum_{s=0}^{q_j} d_{j,s} t^s$ have coefficients in $R$ (set $c_{i,r} = 0$ for $r > p_i$ and $d_{j,s} = 0$ for $s > q_j$). Write $\mathrm{conv}_{i,j}(k) = \sum_{r=0}^k c_{i,r} d_{j,k-r}$ for the coefficient of $t^k$ in $P_i(t) Q_j(t)$. By corner gluing and separation, every product $x_i u^{r+s} y_j$ either has $1 \le r + s < p_i + q_j$, in which case it is an \emph{interior} element with unique block coordinates $(i, j, r+s)$, or has $r + s \in \{0, p_i + q_j\}$, in which case it is a \emph{corner} $x_i y_j$ or $x_{i+1} y_{j+1}$. Thus the coefficients of $\alpha\beta$ are given exactly by
+\begin{align}
+(\alpha\beta)_{x_i u^k y_j} &= \mathrm{conv}_{i,j}(k) && (1 \le k < p_i + q_j), \label{eq:int-coeff} \\
+(\alpha\beta)_{x_i y_j} &= c_{i,0} d_{j,0} + c_{i-1, p_{i-1}} d_{j-1, q_{j-1}} && (i, j \in \mathbb{Z}/m\mathbb{Z}). \label{eq:corner-coeff}
+\end{align}
+
+Let $I_A = \{ i \mid P_i \ne 0 \}$ and $I_B = \{ j \mid Q_j \ne 0 \}$ be the nonempty sets of active indices. For each $i \in I_A$, let $\mathrm{lo}_A(i)$ and $\mathrm{hi}_A(i)$ be the lowest and highest degrees with nonzero coefficient in $P_i$, and define $\mathrm{lo}_B(j), \mathrm{hi}_B(j)$ similarly for $j \in I_B$. Since $R$ is an integral domain, for every $(i, j) \in I_A \times I_B$ the extreme convolutions $\mathrm{conv}_{i,j}(\mathrm{lo}_A(i) + \mathrm{lo}_B(j))$ and $\mathrm{conv}_{i,j}(\mathrm{hi}_A(i) + \mathrm{hi}_B(j))$ are nonzero. Because $|\supp(\alpha\beta)| \le 1$, at most one block $(i, j)$ can possess a nonzero interior coefficient ($1 \le k < p_i + q_j$).
+
+Classify each active block $i \in I_A$ into four disjoint types:
+\begin{itemize}
+\item Type~C: $\mathrm{lo}_A(i) = \mathrm{hi}_A(i) = 0$ (constant only);
+\item Type~T: $\mathrm{lo}_A(i) = \mathrm{hi}_A(i) = p_i$ (top degree only);
+\item Type~F: $\mathrm{lo}_A(i) = 0$ and $\mathrm{hi}_A(i) = p_i$ (full span);
+\item Type~M: all other active blocks (either $0 < \mathrm{lo}_A(i) < p_i$ or $0 < \mathrm{hi}_A(i) < p_i$).
+\end{itemize}
+Classify $j \in I_B$ analogously. Observe that:
+\begin{enumerate}
+\item[(i)] Any Type~M block on either side creates a nonzero interior coefficient against \emph{every} active block on the opposite side (at $\mathrm{lo}_A(i) + \mathrm{lo}_B(j)$ or $\mathrm{hi}_A(i) + \mathrm{hi}_B(j)$, which lies strictly between $0$ and $p_i + q_j$).
+\item[(ii)] Each mixed pair of types $(\mathrm{C}, \mathrm{T})$, $(\mathrm{C}, \mathrm{F})$, $(\mathrm{T}, \mathrm{C})$, $(\mathrm{T}, \mathrm{F})$, $(\mathrm{F}, \mathrm{C})$, and $(\mathrm{F}, \mathrm{T})$ creates a nonzero interior coefficient in block $(i, j)$, because $p_i, q_j \ge 1$ puts either $\mathrm{lo}_A(i) + \mathrm{lo}_B(j)$ or $\mathrm{hi}_A(i) + \mathrm{hi}_B(j)$ strictly inside $(0, p_i + q_j)$.
+\end{enumerate}
+
+We split according to the sizes of $I_A$ and $I_B$.
+
+\emph{Case 1: $|I_A| = |I_B| = 1$.} Write $I_A = \{i\}$ and $I_B = \{j\}$. Because $m \ge 3$, neither $i - 1$ nor $i + 1$ lies in $I_A$. Hence neither the minimum-degree product $x_i u^{\mathrm{lo}_A(i) + \mathrm{lo}_B(j)} y_j$ nor the maximum-degree product $x_i u^{\mathrm{hi}_A(i) + \mathrm{hi}_B(j)} y_j$ can cancel against an adjacent corner in \eqref{eq:corner-coeff}. Both coefficients are nonzero in $\alpha\beta$, so $\alpha\beta \ne 0$. Since $|\supp(\alpha\beta)| \le 1$, separation (using $i + 1 \ne i$ if $\mathrm{hi}_A(i) + \mathrm{hi}_B(j) = p_i + q_j$) forces $\mathrm{lo}_A(i) + \mathrm{lo}_B(j) = \mathrm{hi}_A(i) + \mathrm{hi}_B(j)$, whence $\mathrm{lo}_A(i) = \mathrm{hi}_A(i)$ and $\mathrm{lo}_B(j) = \mathrm{hi}_B(j)$, giving $|\supp(\alpha)| = |\supp(\beta)| = 1$, a contradiction.
+
+\emph{Case 2: $|I_A| = 1$ and $|I_B| \ge 2$ (or symmetrically $|I_B| = 1$ and $|I_A| \ge 2$).} Write $I_A = \{i\}$ and pick distinct $j_1, j_2 \in I_B$. Again $i \pm 1 \notin I_A$, so no corner $x_i y_j$ or $x_{i+1} y_{j+1}$ can cancel. If $i$ is Type~M, then $(i, j_1)$ and $(i, j_2)$ both have nonzero interior terms, contradicting $|\supp(\alpha\beta)| \le 1$. If $i$ is Type~C, then each $j \in I_B$ produces a nonzero coefficient at $x_i u^k y_j$ for some $0 \le k < p_i + q_j$ (either the uncanceled corner $k = 0$ if $j$ is Type~C, or an interior term otherwise); by separation these are distinct for $j_1$ and $j_2$. If $i$ is Type~T, each $j \in I_B$ gives either the uncanceled corner $x_{i+1} y_{j+1}$ (if $j$ is Type~T) or an interior term $x_i u^k y_j$, again distinct for $j_1 \ne j_2$ since $i + 1 \ne i$. If $i$ is Type~F, then no $j \in I_B$ can be Type~F (otherwise both corners $x_i y_j$ and $x_{i+1} y_{j+1}$ survive uncanceled, and they are distinct because $i + 1 \ne i$), so both $j_1$ and $j_2$ yield nonzero interior terms in blocks $(i, j_1)$ and $(i, j_2)$, contradiction. The symmetric case $|I_B| = 1, |I_A| \ge 2$ is identical.
+
+\emph{Case 3: $|I_A| \ge 2$ and $|I_B| \ge 2$.} By~(i), no Type~M block can exist on either side (it would produce nonzero interior terms in at least two distinct blocks). Next, suppose some $i \in I_A$ is Type~C. If any $j \in I_B$ were Type~T or Type~F, then $(i, j)$ would already supply the unique allowed interior term; choosing another $i' \in I_A \setminus \{i\}$ and another $j' \in I_B \setminus \{j\}$, checking the types of $i'$ and $j'$ via~(ii) produces a second interior term in every case. Hence every $j \in I_B$ must be Type~C, so $d_{j, q_j} = 0$ for all $j \in \mathbb{Z}/m\mathbb{Z}$. Then by \eqref{eq:corner-coeff} every corner $x_i y_j$ ($j \in I_B$) has nonzero coefficient $c_{i,0} d_{j,0}$, giving at least $|I_B| \ge 2$ distinct surviving corners, contradiction. A symmetric argument eliminates Type~T in $I_A$. Thus every $i \in I_A$ is Type~F. By~(ii), if any $j \in I_B$ were Type~C or Type~T, it would produce nonzero interior terms against two distinct elements of $I_A$; therefore every $j \in I_B$ is also Type~F.
+
+Now consider the active grid $S = I_A \times I_B \subseteq (\mathbb{Z}/m\mathbb{Z})^2$ and the diagonal shift bijection $T(a, b) = (a + 1, b + 1)$. We claim $T(S) = S$. If instead there exists $(i, j) \in S$ with $(i+1, j+1) \notin S$, then $|S \setminus T(S)| = |T(S) \setminus S| \ge 1$, so there also exists $(i', j') \in S$ with $(i'-1, j'-1) \notin S$. Because every active block is Type~F, \eqref{eq:corner-coeff} shows that the entry corner $x_{i'} y_{j'}$ has coefficient $c_{i',0} d_{j',0} \ne 0$ and the exit corner $x_{i+1} y_{j+1}$ has coefficient $c_{i, p_i} d_{j, q_j} \ne 0$. Since $(i', j') \in S$ while $(i+1, j+1) \notin S$, these two corners are distinct by separation, contradicting $|\supp(\alpha\beta)| \le 1$. Thus $T(S) = S$. Since $S$ is nonempty, iterating $T$ forces $I_A = I_B = \mathbb{Z}/m\mathbb{Z}$, and every block on both sides is Type~F ($c_{i,0}, c_{i, p_i}, d_{j,0}, d_{j, q_j} \ne 0$ for all $i, j$).
+
+Finally, let $(i_0, j_0)$ be the degree-$1$ anchor with $p_{i_0} = q_{j_0} = 1$. Since $|\supp(\alpha\beta)| \le 1$, at most one row $i$ can contain a nonzero interior coefficient, and at most one column $j$ can contain a nonzero interior coefficient. Using property~(5) of Definition~\ref{def:twocycle}, pick $i \in \{i_1, i_2\}$ with $p_i \ge 2$ whose entire row has $\mathrm{conv}_{i, j'}(k) = 0$ for all $j'$ and $1 \le k < p_i + q_{j'}$, and pick $j \in \{j_1, j_2\}$ with $q_j \ge 2$ whose entire column has $\mathrm{conv}_{i', j}(k) = 0$ for all $i'$ and $1 \le k < p_{i'} + q_j$.
+
+Reading off degrees $1$ and $2$ in the three blocks $(i, j_0)$, $(i_0, j)$, and $(i, j)$ (noting $d_{j_0, 2} = 0$ and $c_{i_0, 2} = 0$ because $p_{i_0} = q_{j_0} = 1$, while $2 < p_i + 1, 1 + q_j, p_i + q_j$), we obtain:
+\begin{align}
+c_{i,1} d_{j_0,0} &= -c_{i,0} d_{j_0,1}, & c_{i,2} d_{j_0,0} &= -c_{i,1} d_{j_0,1}, \label{eq:row-i} \\
+c_{i_0,0} d_{j,1} &= -c_{i_0,1} d_{j,0}, & c_{i_0,0} d_{j,2} &= -c_{i_0,1} d_{j,1}, \label{eq:col-j} \\
+c_{i,0} d_{j,1} + c_{i,1} d_{j,0} &= 0, & c_{i,0} d_{j,2} + c_{i,1} d_{j,1} + c_{i,2} d_{j,0} &= 0. \label{eq:block-ij}
+\end{align}
+From \eqref{eq:row-i}, \eqref{eq:col-j}, and the first equation of \eqref{eq:block-ij},
+\[
+(c_{i_0,0} d_{j_0,1} + c_{i_0,1} d_{j_0,0})(c_{i,0} d_{j,0})
+= -(c_{i_0,0} d_{j_0,0})(c_{i,0} d_{j,1} + c_{i,1} d_{j,0}) = 0 .
+\]
+Since $c_{i,0} d_{j,0} \ne 0$ and $R$ is an integral domain, we get the opposite-ratio relation
+\begin{equation}\label{eq:cross}
+c_{i_0,1} d_{j_0,0} = -c_{i_0,0} d_{j_0,1} .
+\end{equation}
+Iterating \eqref{eq:row-i} and \eqref{eq:col-j} yields $c_{i,2} d_{j_0,0}^2 = c_{i,0} d_{j_0,1}^2$ and $c_{i_0,0}^2 d_{j,2} = c_{i_0,1}^2 d_{j,0}$. Multiplying the second equation of \eqref{eq:block-ij} by $(c_{i_0,0} d_{j_0,0})^2$ and substituting these relations together with \eqref{eq:cross} gives
+\begin{align*}
+0 &= (c_{i_0,0} d_{j_0,0})^2 (c_{i,0} d_{j,2} + c_{i,1} d_{j,1} + c_{i,2} d_{j,0}) \\
+  &= \bigl((c_{i_0,1} d_{j_0,0})^2 + (c_{i_0,0} d_{j_0,1})(c_{i_0,1} d_{j_0,0}) + (c_{i_0,0} d_{j_0,1})^2\bigr)(c_{i,0} d_{j,0}) \\
+  &= (c_{i_0,0} d_{j_0,1})^2 (c_{i,0} d_{j,0}) .
+\end{align*}
+(In $\Frac(R)$, setting $\lambda = -c_{i_0,1}/c_{i_0,0}$ and $\mu = -d_{j_0,1}/d_{j_0,0}$, this is simply $\lambda = -\mu$ and $\lambda^2 + \lambda\mu + \mu^2 = \mu^2$.) Because $c_{i_0,0}, d_{j_0,1}, c_{i,0}, d_{j,0}$ are all nonzero and $R$ is an integral domain, $(c_{i_0,0} d_{j_0,1})^2 (c_{i,0} d_{j,0}) \ne 0$ in every characteristic, a contradiction.
+\end{proof}
+
+\section{Instantiation on \texorpdfstring{$G_m$}{Gm}, sharpness at \texorpdfstring{$m = 2$}{m = 2}, and the half-girth barrier}\label{sec:gm}
+
+For each $m \ge 1$, consider the two-generator, two-relator presentation
+\[
+G_m = \langle u, s \mid r_m^+,\; r_m^- \rangle, \qquad
+r_m^+ = u^1 s u^2 s \cdots u^m s, \quad r_m^- = u^{-1} s u^{-2} s \cdots u^{-m} s ,
+\]
+and let $\omega_s \colon \mathrm{Fin}\,2 \to \mathbb{N}$ be the $s$-count weight $\omega_s(u) = 0$, $\omega_s(s) = 1$. For $0 \le k < m$, let $x_k = u^1 s \cdots u^k s \in G_m$ (with $x_0 = 1$) and $y_k = (u^{-1} s \cdots u^{-k} s)^{-1} \in G_m$ (with $y_0 = 1$). Setting $p_i = i + 1$ and $q_j = j + 1$ for $i, j \in \{0, \dots, m-1\}$ (identified with $\mathbb{Z}/m\mathbb{Z}$), the canonical non-unique-product supports are
+\[
+A_m = \{ x_i u^r \mid 0 \le i < m,\; 0 \le r \le i + 1 \}, \qquad
+B_m = \{ u^t y_j \mid 0 \le j < m,\; 0 \le t \le j + 1 \} .
+\]
+Note that $x_{i+1} = x_i u^{i+1} s$ (wrapping around at $i = m - 1$ via $r_m^+ = 1$) and $y_{j+1} = s^{-1} u^{j+1} y_j$ (wrapping around at $j = m - 1$ via $r_m^- = 1$). Multiplying gives the corner-gluing law
+\begin{equation}\label{eq:gm-glue}
+x_{i+1} y_{j+1} = (x_i u^{i+1} s)(s^{-1} u^{j+1} y_j) = x_i u^{(i+1) + (j+1)} y_j = x_i u^{p_i + q_j} y_j
+\end{equation}
+for all $i, j \in \mathbb{Z}/m\mathbb{Z}$.
+
+\begin{lemma}[Exact abelianization separation]\label{lem:gm-sep}
+For every $m \ge 1$, the $m^2(m+1)$ elements $x_i u^k y_j$ with $i, j \in \mathbb{Z}/m\mathbb{Z}$ and $0 \le k < p_i + q_j$ are pairwise distinct in $G_m$.
+\end{lemma}
+
+\begin{proof}
+Write $T_r = r(r+1)/2$ and $N = 2m(m+1)$. Because $r_m^+$ has $u$-exponent $T_m$ and $s$-exponent $m$ while $r_m^-$ has $u$-exponent $-T_m$ and $s$-exponent $m$, we have two well-defined homomorphisms into additive cyclic groups:
+\begin{align*}
+\varphi_1 &\colon G_m \to \mathbb{Z}/N\mathbb{Z}, & \varphi_1(u) &= 2, & \varphi_1(s) &= -(m+1), \\
+\varphi_2 &\colon G_m \to \mathbb{Z}/m\mathbb{Z}, & \varphi_2(u) &= 0, & \varphi_2(s) &= 1.
+\end{align*}
+Indeed, $\varphi_1(r_m^+) = 2T_m - m(m+1) = 0$ and $\varphi_1(r_m^-) = -2T_m - m(m+1) = -N \equiv 0 \pmod N$. Identifying $i, j \in \mathbb{Z}/m\mathbb{Z}$ with their representatives in $\{0, \dots, m-1\}$, we compute
+\[
+\varphi_2(x_i u^k y_j) \equiv i - j \pmod m , \qquad
+\varphi_1(x_i u^k y_j) \equiv 2(T_i + T_j + k) - (m+1)(i - j) \pmod N .
+\]
+Suppose $x_{i_1} u^{k_1} y_{j_1} = x_{i_2} u^{k_2} y_{j_2}$ with $0 \le k_\nu < i_\nu + j_\nu + 2$. Applying $\varphi_2$ gives $i_1 - j_1 \equiv i_2 - j_2 \pmod m$; let $c \in \{0, \dots, m-1\}$ be this common residue. Define
+\[
+\mathrm{coord}(i, j, k) = \begin{cases}
+T_i + T_j + k & \text{if } j \le i, \\
+T_m + T_i + T_j + k & \text{if } i < j .
+\end{cases}
+\]
+When $j \le i$, we have $i - j = c$; when $i < j$, we have $i - j = c - m$, so $-(m+1)(i - j) = -(m+1)c + 2T_m$. In both cases,
+\[
+\varphi_1(x_i u^k y_j) \equiv 2\,\mathrm{coord}(i, j, k) - (m+1)c \pmod{2m(m+1)} .
+\]
+As $(i, j)$ traverses the $m$ pairs on the diagonal $i - j \equiv c \pmod m$ (first $j = 0, \dots, m - 1 - c$ with $i = j + c$, then $i = 0, \dots, c - 1$ with $j = i + m - c$), the intervals
+\[
+\bigl[\mathrm{coord}(i, j, 0),\; \mathrm{coord}(i, j, 0) + (i + j + 2)\bigr)
+\]
+are pairwise disjoint and tile $[T_c, T_c + m(m+1))$ contiguously, because $T_{i+1} + T_{j+1} = T_i + T_j + (i + j + 2)$ and at the wrap-around $i = m - 1, j = m - 1 - c$ we reach $T_m + T_{m-c} = T_m + T_0 + T_{m-c}$. Thus $\mathrm{coord}(i, j, k) \in [T_c, T_c + m(m+1))$, so $2\,\mathrm{coord}(i, j, k) \pmod{2m(m+1)}$ uniquely determines $\mathrm{coord}(i, j, k)$, and the tiling uniquely determines $(i, j, k)$.
+\end{proof}
+
+\begin{theorem}[Instantiation on $G_m$ and sharpness at $m = 2$]\label{thm:gm}
+The family $G_m$ satisfies the following properties:
+\begin{enumerate}
+\item For every $m \ge 7$, the presentation of $G_m$ satisfies weighted $C'_{\omega_s}(1/6)$ with $\omega_s(r_m^\pm) = m$.
+\item For every $m \ge 20$, the presentation of $G_m$ satisfies classical $C'(1/6)$ with $|r_m^\pm| = m(m+3)/2$.
+\item For every $m \ge 3$, every commutative integral domain $R$, and every translate $(g A_m, B_m h)$, no nonzero $\alpha, \beta \in R[G_m]$ with $\supp(\alpha) \subseteq g A_m$ and $\supp(\beta) \subseteq B_m h$ satisfy $\alpha\beta = 0$, and if $|\supp(\alpha)| \ge 2$ or $|\supp(\beta)| \ge 2$ then $|\supp(\alpha\beta)| \ge 2$.
+\item Sharpness at $m = 2$ in characteristic~$2$: there exist $\alpha, \beta \in \mathbb{F}_2[G_2]$ with $\supp(\alpha) \subseteq A_2$, $\supp(\beta) \subseteq B_2$, $|\supp(\alpha)| = |\supp(\beta)| = 5$, and $|\supp(\alpha\beta)| = 1$.
+\item Sharpness at $m = 2$ in characteristic~$0$: there exist $\alpha, \beta \in \mathbb{C}[G_2]$ with $\supp(\alpha) \subseteq A_2$, $\supp(\beta) \subseteq B_2$, $|\supp(\alpha)| = |\supp(\beta)| = 5$, and $|\supp(\alpha\beta)| = 1$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.gm_weightedC7_and_allTranslates_no_unit_sharp_at_two}.)}
+\end{theorem}
+
+\begin{proof}
+We first verify the piece bounds for $m \ge 3$. Both relators $r_m^+$ and $r_m^-$ are cyclically reduced, have $s$-weight $m$, and have word length $\sum_{k=1}^m (k+1) = m(m+3)/2$. Every word in the symmetrized closure $R_m^*$ uses one of four disjoint pairs of signed letters: $\{u, s\}$ for rotations of $r_m^+$, $\{u^{-1}, s^{-1}\}$ for rotations of $(r_m^+)^{-1}$, $\{u^{-1}, s\}$ for rotations of $r_m^-$, and $\{u, s^{-1}\}$ for rotations of $(r_m^-)^{-1}$. Let $p$ be a piece, i.e., a common prefix of two distinct words $w_1, w_2 \in R_m^*$.
+\begin{itemize}
+\item If $w_1, w_2$ come from opposite orientations of the same relator, their signed alphabets are disjoint, so $p$ is empty.
+\item If $w_1, w_2$ come from different relators (one from $r_m^+$ or its inverse, one from $r_m^-$ or its inverse), their signed alphabets share exactly one letter: either $s^{\pm 1}$ or $u^{\pm 1}$. Since no two $s^{\pm 1}$ letters are adjacent in $r_m^\pm$, a constant word in $s^{\pm 1}$ has length at most~$1$ (and $\omega_s(p) \le 1$), while a constant word in $u^{\pm 1}$ has length at most~$m$ and $\omega_s(p) = 0$.
+\item If $w_1, w_2$ are distinct cyclic rotations of the same oriented word (say $r_m^+$), then $p$ cannot contain two occurrences of $s$: the run of $u$'s strictly between two consecutive $s$'s has a unique length $k \in \{1, \dots, m\}$, which fixes the rotation shift uniquely, contradicting $w_1 \ne w_2$. Hence $\omega_s(p) \le 1$, and $p$ consists of a suffix of one $u$-run, a single $s$, and a prefix of the next $u$-run. If the $u$-run before $s$ has length $a \le m$ and the $u$-run after $s$ has length $b \le m$, matching two distinct rotations bounds $a \le m - 1$ or $b \le m - 1$ (indeed, at most $u^{m-2} s u^{m-1}$, since the only run of length $m$ is followed by $s u^1$ and preceded by $u^{m-1} s$), giving $|p| \le 2m - 2$.
+\end{itemize}
+Thus every piece satisfies $\omega_s(p) \le 1$ and $|p| \le 2m - 2$. For $m \ge 7$, $1 < m/6$ gives $C'_{\omega_s}(1/6)$, proving~(1). For $m \ge 20$, $2m - 2 < m(m+3)/12$ gives classical $C'(1/6)$, proving~(2).
+
+For~(3), when $m \ge 3$ the tuple $(x, y, u, p, q)$ with $p_i = i + 1$, $q_j = j + 1$ satisfies all axioms of Definition~\ref{def:twocycle}: corner gluing is \eqref{eq:gm-glue}, separation is Lemma~\ref{lem:gm-sep}, $(0, 0)$ is a degree-$1$ anchor ($p_0 = q_0 = 1$), and indices $1 \ne 2$ in $\mathbb{Z}/m\mathbb{Z}$ satisfy $p_1 = q_1 = 2$ and $p_2 = q_2 = 3$. Theorem~\ref{thm:rigidity} therefore yields~(3).
+
+For~(4) and~(5) at $m = 2$, note that $A_2 = \{x_0, x_0 u, x_1, x_1 u, x_1 u^2\}$ and $B_2 = \{y_0, u y_0, y_1, u y_1, u^2 y_1\}$ each have five distinct elements by Lemma~\ref{lem:gm-sep}. The four corner-gluing relations \eqref{eq:gm-glue} read
+\[
+x_0 u^2 y_0 = x_1 y_1, \quad x_1 u^3 y_0 = x_0 y_1, \quad x_0 u^3 y_1 = x_1 y_0, \quad x_1 u^4 y_1 = x_0 y_0 .
+\]
+Over $\mathbb{F}_2$, take
+\[
+\alpha = x_0(1 + u) + x_1(1 + u + u^2), \qquad \beta = (1 + u) y_0 + (1 + u + u^2) y_1 .
+\]
+Expanding by block polynomials in $\mathbb{F}_2[u]$, we have $(1+u)^2 = 1 + u^2$, $(1+u)(1+u+u^2) = 1 + u^3$, and $(1+u+u^2)^2 = 1 + u^2 + u^4$. All four pairs of glued corners cancel modulo~$2$, leaving the single monomial $\alpha\beta = x_1 u^2 y_1$, which proves~(4).
+
+Over $\mathbb{C}$, let $\zeta = (1 + i)/\sqrt{2}$ (so $\zeta^2 = i$), and set $a = \zeta i$ and $b = \zeta$, so that $a b = -1$. Take
+\begin{align*}
+\alpha &= x_0(1 + i u) + x_1 a(1 + i u - u^2), \\
+\beta  &= (1 - i u) y_0 + b(1 - i u - u^2) y_1 .
+\end{align*}
+In $\mathbb{C}[u]$, the four block products are
+\begin{align*}
+(1 + i u)(1 - i u) &= 1 + u^2, &
+(1 + i u) b(1 - i u - u^2) &= b(1 - i u^3), \\
+a(1 + i u - u^2)(1 - i u) &= a(1 + i u^3), &
+a(1 + i u - u^2) b(1 - i u - u^2) &= a b (1 - u^2 + u^4) .
+\end{align*}
+Checking the four glued corners: at $x_0 y_0$, $1 + a b = 0$; at $x_1 y_1$, $1 + a b = 0$; at $x_0 y_1$, $b + a i = \zeta + \zeta i^2 = 0$; and at $x_1 y_0$, $a - b i = \zeta i - \zeta i = 0$. Every interior term cancels except $-a b \, x_1 u^2 y_1 = x_1 u^2 y_1$, so $\alpha\beta = x_1 u^2 y_1$, proving~(5).
+\end{proof}
+
+\begin{remark}\label{rem:sharpness-reason}
+The witnesses at $m = 2$ explain exactly why Definition~\ref{def:twocycle} requires two blocks of degree $\ge 2$ on each side. At $m = 2$, the degrees are $(p_0, p_1) = (1, 2)$ and $(q_0, q_1) = (1, 2)$, so there is only one $(2,2)$-block, namely $(1, 1)$. The degree-$2$ term $x_1 u^2 y_1$ still cannot vanish (since $c_{i,0} d_{j,0} \mu^2 \ne 0$), but when $(1, 1)$ is the unique $(2,2)$-block, the single allowed surviving monomial of $\alpha\beta$ can sit directly on $x_1 u^2 y_1$. Note also that $G_2$ is finite abelian of order~$12$ ($H_1(G_2) \cong \mathbb{Z}/12\mathbb{Z}$), so the mere existence of units in $\mathbb{F}_2[G_2]$ and $\mathbb{C}[G_2]$ is classical; the point of Theorem~\ref{thm:gm}(4)--(5) is that they are supported directly inside $(A_2, B_2)$ and therefore certify sharpness of Theorem~\ref{thm:rigidity} at $m \ge 3$.
+\end{remark}
+
+We now show that support-only small cancellation arguments hit a wall at half the girth, even for arbitrarily small $\lambda > 0$.
+
+\begin{theorem}[Half-girth support-only barrier]\label{thm:barrier}
+\leavevmode
+\begin{enumerate}
+\item For every $m \ge 2$, there exist finite subsets $X_m, Y_m \subseteq G_m$ containing $1$ such that neither $(X_m, Y_m)$ nor $(Y_m, X_m)$ has any unique product, yet every $z \in X_m \cup Y_m$ lies in both the half-girth weighted ball $B_{\omega_s}(\lfloor m/2 \rfloor)$ and the half-girth word ball $B(\lfloor m(m+3)/4 \rfloor)$.
+\item For every rational $\lambda > 0$, there exists $m \ge 20$ such that $G_m$ satisfies classical $C'(\lambda)$ and admits finite subsets $X_m, Y_m \subseteq G_m$ containing $1$, with no unique product in either $(X_m, Y_m)$ or $(Y_m, X_m)$, all lying inside the half-girth word ball $B(\lfloor m(m+3)/4 \rfloor)$.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.gm_twoSidedUnitSupport_diameterBarrier}.)}
+\end{theorem}
+
+\begin{proof}
+Fix $m \ge 2$. We first check that $(A_m, B_m)$ has no unique product in $G_m$. Take any $a = x_i u^r \in A_m$ ($0 \le r \le p_i$) and $b = u^t y_j \in B_m$ ($0 \le t \le q_j$).
+\begin{itemize}
+\item If $r \ge 1$ and $t < q_j$, then $(x_i u^{r-1})(u^{t+1} y_j) = a b$, and $x_i u^{r-1} \ne x_i u^r$ by Lemma~\ref{lem:gm-sep}.
+\item If $r < p_i$ and $t \ge 1$, then $(x_i u^{r+1})(u^{t-1} y_j) = a b$, with $x_i u^{r+1} \ne x_i u^r$.
+\item Otherwise either $(r, t) = (0, 0)$, in which case \eqref{eq:gm-glue} gives $x_i y_j = (x_{i-1} u^{p_{i-1}})(u^{q_{j-1}} y_{j-1})$ with $i - 1 \ne i$ (since $m \ge 2$), or $(r, t) = (p_i, q_j)$, in which case \eqref{eq:gm-glue} gives $(x_i u^{p_i})(u^{q_j} y_j) = x_{i+1} y_{j+1}$ with $i + 1 \ne i$.
+\end{itemize}
+Hence no pair in $A_m \times B_m$ is a unique product.
+
+Following Strojnowski \cite{Strojnowski1980}, set $X_m = A_m^{-1} A_m$ and $Y_m = B_m B_m^{-1}$. Because $1 \in A_m \cap B_m$, we have $1 \in X_m \cap Y_m$. To see that $(X_m, Y_m)$ has no unique product, take any $x = a_1^{-1} a_2 \in X_m$ and $y = b_1 b_2^{-1} \in Y_m$. Since $(a_2, b_1)$ is not a unique product of $(A_m, B_m)$, there exists $(a_2', b_1') \in A_m \times B_m$ distinct from $(a_2, b_1)$ with $a_2' b_1' = a_2 b_1$; then $x' = a_1^{-1} a_2' \in X_m$ and $y' = b_1' b_2^{-1} \in Y_m$ satisfy $x' y' = x y$ and $(x', y') \ne (x, y)$. Symmetrically, for $(Y_m, X_m)$, take $y = b_1 b_2^{-1} \in Y_m$ and $x = a_1^{-1} a_2 \in X_m$; choosing $(a_1', b_2') \ne (a_1, b_2)$ with $a_1' b_2' = a_1 b_2$ gives $(b_1 (b_2')^{-1})((a_1')^{-1} a_2) = b_1 (a_1' b_2')^{-1} a_2 = b_1 (a_1 b_2)^{-1} a_2 = y x$.
+
+It remains to bound the balls containing $X_m$ and $Y_m$. For any relator $r \in R$ and any two prefix lengths $0 \le k_1 \le k_2 \le |r|$, writing $r = p_1 w_{\mathrm{mid}} p_2$ where $|p_1| = k_1$ and $|p_1 w_{\mathrm{mid}}| = k_2$, the ratio $\mathrm{eval}_R(p_1)^{-1} \mathrm{eval}_R(p_1 w_{\mathrm{mid}})$ is represented both by the arc $w_{\mathrm{mid}}$ and by the complementary inverse arc $(p_2 p_1)^{-1}$ (since $\mathrm{eval}_R(r) = 1$). Because $\omega(w_{\mathrm{mid}}) + \omega((p_2 p_1)^{-1}) = \omega(r)$, the shorter arc has weight at most $\lfloor \omega(r)/2 \rfloor$, and taking inverses handles $k_1 > k_2$. Every element of $A_m$ is the evaluation of a prefix of $r_m^+$, so every $a_1^{-1} a_2 \in X_m$ lies in $B_\omega(\lfloor \omega(r_m^+)/2 \rfloor)$ for both $\omega = \omega_s$ and $\omega \equiv 1$. Every element of $B_m$ is the inverse of the evaluation of a prefix of $r_m^-$, so every $b_1 b_2^{-1} = \mathrm{eval}_R(p_1)^{-1} \mathrm{eval}_R(p_2) \in Y_m$ lies in $B_\omega(\lfloor \omega(r_m^-)/2 \rfloor)$. Since $\omega_s(r_m^\pm) = m$ and $|r_m^\pm| = m(m+3)/2$, this proves~(1).
+
+For~(2), given $\lambda > 0$, choose $m = \max(20, \lceil 4/\lambda \rceil + 1)$. Then $4(m-1) < 4m < \lambda m^2 < \lambda m(m+3)$, so the piece bound $|p| \le 2m - 2$ from the proof of Theorem~\ref{thm:gm} gives classical $C'(\lambda)$, and~(1) supplies $(X_m, Y_m)$.
+\end{proof}
+
+Comparing Theorem~\ref{thm:ball-diam} and Theorem~\ref{thm:barrier} leaves a quantitative gap: in any $C'_\omega(1/6)$ presentation of weighted girth $W$, supports of weighted diameter $< W/3$ (or ball radius $< W/4$) always have unique products and only trivial units, whereas at weighted radius $\lfloor W/2 \rfloor$ two-sided non-unique-product unit supports already appear in $C'(\lambda)$ for every $\lambda > 0$.
+
+\section{Algebraic barriers to non-amenable finite-index constructions}\label{sec:optionb}
+
+All known characteristic-$0$ nontrivial units live in Promislow's virtually abelian group $P$, where a finite-index subgroup $H \cong \mathbb{Z}^3$ has a commutative group ring $K[H]$ and matrices over $K[H]$ admit determinants and adjugates \cite{Gardam2023,ONeillAstra2026,BartholdiMikhailov2026}. To imitate that mechanism inside a hyperbolic group, one might try an extension $G$ containing a non-abelian free or surface subgroup $H$ of finite index, or more generally an index-$2$ extension with a non-amenable kernel $H$. The next theorem records the two algebraic barriers that obstruct this route.
+
+For a subgroup $H \le G$ and a ring $R$, write $\iota_H \colon R[H] \hookrightarrow R[G]$ for the canonical inclusion. When $\pi \colon G \to \mathbb{Z}/2\mathbb{Z}$ is a homomorphism with kernel $H = \ker\pi$ and $\pi(t) = 1$, conjugation $h \mapsto t h t^{-1}$ induces a ring automorphism $x \mapsto x^t$ of $R[H]$, and every element of $R[G]$ decomposes uniquely as $\iota_H(a) + \iota_H(b) t$ with $a, b \in R[H]$. Recall that a group $G$ is \emph{locally indicable} if every nontrivial finitely generated subgroup of $G$ admits a surjective homomorphism onto $\mathbb{Z}$.
+
+\begin{theorem}[Index-$2$ non-Ore and locally indicable barriers]\label{thm:optionb}
+\leavevmode
+\begin{enumerate}
+\item Let $R$ be a nontrivial ring, let $G$ be a group with a homomorphism $\pi \colon G \to \mathbb{Z}/2\mathbb{Z}$ and $t \in G$ satisfying $\pi(t) = 1$, and write $H = \ker\pi$. Assume that $R[H]$ has no zero divisors and that every unit of $R[H]$ is trivial. Let $u \in R[G]^\times$ be a nontrivial unit ($|\supp(u)| \ge 2$), and write $u = \iota_H(a) + \iota_H(b) t$ and $u^{-1} = \iota_H(c) + \iota_H(d) t$ with $a, b, c, d \in R[H]$. Then:
+\begin{enumerate}
+\item $a, b, c, d$ are all nonzero;
+\item $a d = -b c^t \ne 0$ in $R[H]$ (so $a$ and $b$ admit a nontrivial common right multiple in $R[H]$); and
+\item every common left factor $p \in R[H]$ of $a$ and $b$ ($a = p a_0$ and $b = p b_0$) is a trivial monomial $p = r h$ with $r \in R^\times$ and $h \in H$.
+\end{enumerate}
+\item (Higman \cite{Higman1940}) Every locally indicable group $G$ has only trivial units in $R[G]$ over every nontrivial semiring $R$ without zero divisors.
+\end{enumerate}
+\textup{(Lean: \lean{C0Units2.Proved.optionB_indexTwo_commonRightMultiple_and_locallyIndicable_barrier}.)}
+\end{theorem}
+
+\begin{proof}
+For~(1), let $t_2 = t^2 \in H$. Using $t \cdot \iota_H(x) = \iota_H(x^t) \cdot t$, expanding $u u^{-1} = 1$ in coset form yields the two equations in $R[H]$:
+\begin{equation}\label{eq:coset-eqs}
+a c + b d^t t_2 = 1, \qquad a d + b c^t = 0 .
+\end{equation}
+Notice first that in any nontrivial ring $A$ without zero divisors, $p w = 1$ implies $w p = 1$: indeed $w \ne 0$ and $(w p - 1) w = w(p w) - w = 0$, so $w p = 1$ and $p$ is a two-sided unit of $A$.
+
+If $b = 0$, the first equation of \eqref{eq:coset-eqs} gives $a c = 1$, so $a$ is a unit of $R[H]$, hence a trivial monomial $r h$ by hypothesis, forcing $|\supp(u)| = 1$, contradiction. If $a = 0$, then $b (d^t t_2) = 1$, so $b$ is a unit of $R[H]$, hence a trivial monomial $r h$, forcing $u = r(h t)$ and $|\supp(u)| = 1$, contradiction. Thus $a \ne 0$ and $b \ne 0$.
+
+From the second equation of \eqref{eq:coset-eqs}, $a d = -b c^t$. If $c = 0$, then $a d = 0$, so $d = 0$ because $a \ne 0$ and $R[H]$ has no zero divisors; this gives $u^{-1} = 0$, impossible. If $d = 0$, then $b c^t = 0$, so $c^t = 0$ because $b \ne 0$, whence $c = 0$ because conjugation is bijective, again impossible. Hence $a, b, c, d$ are all nonzero, and $a d = -b c^t \ne 0$ since $R[H]$ has no zero divisors.
+
+Finally, if $a = p a_0$ and $b = p b_0$ in $R[H]$, substituting into the first equation of \eqref{eq:coset-eqs} gives
+\[
+p(a_0 c + b_0 d^t t_2) = 1 .
+\]
+Because $R[H]$ has no zero divisors, $p$ is a two-sided unit of $R[H]$, hence a trivial monomial $r h$ by hypothesis.
+
+For~(2), every locally indicable group is left-orderable by Burns and Hale \cite{BurnsHale1972} (and directly in our formalized library), every left-orderable group is diffuse, every diffuse group has unique products \cite{Bowditch2000}, and every unique-product group has only trivial units over any nontrivial semiring without zero divisors \cite{Strojnowski1980}.
+\end{proof}
+
+\begin{remark}[Cited geometric consequences]\label{rem:virtually-free-surface}
+The following classical theorems from geometric group theory are cited as context and are not formalized in the Lean development. By Stallings \cite{Stallings1968} and Swan \cite{Swan1969}, every torsion-free virtually free group is free; by Eckmann and M\"uller \cite{EckmannMuller1980} and Kerckhoff \cite{Kerckhoff1983}, every torsion-free virtually surface group is a surface group. Every free group and every torsion-free surface group is locally indicable. Combined with Theorem~\ref{thm:optionb}(2), this eliminates any finite-index extension of a free or surface group as a candidate for nontrivial units in any characteristic. Moving beyond free and surface kernels to a general non-amenable torsion-free kernel $H$ (for example, a hyperbolic free-by-cyclic or surface-by-cyclic group with trivial units), Theorem~\ref{thm:optionb}(1) shows that any index-$2$ unit must manufacture a nontrivial common right multiple $a d = -b c^t \ne 0$ with left-coprime $(a, b)$ inside $R[H]$, even though $R[H]$ is non-Ore whenever $H$ is non-amenable \cite{Tamari1957,Bartholdi2019}.
+\end{remark}
+
+\section{Formalization and open problems}\label{sec:formal}
+
+All seven theorems above are formalized in Lean~4 (v4.35.0) over Mathlib (\lean{PresentedGroup}, \lean{FreeGroup}, \lean{MonoidAlgebra}, \lean{Finset}, \lean{ZMod}, \lean{IsUnit}, \lean{IsDomain}, and \lean{NoZeroDivisors}) and our shared library definitions (\lean{Collision.HasTrivialUnits}, \lean{Collision.Diffuse}, \lean{Classify.PresGroup}, and \lean{AmenUP.IsLocallyIndicable}). The complete development compiles without \lean{sorry}, \lean{native_decide}, custom axioms, or resource-limit overrides, and all seven declarations in \lean{C0Units2.Proved} were checked by both Lean's kernel and the independent \lean{nanoda} checker on the standard axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}). Table~\ref{tab:roadmap} maps each theorem in this note to its Lean declaration and summarizes its attribution.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper theorems, Lean declarations in \lean{C0Units2.Proved}, and prior-art status.}\label{tab:roadmap}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{7.8cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Result & Lean declaration (\lean{C0Units2.Proved.*}) & Attribution \\
+\midrule
+Thm.~\ref{thm:exact-girth} & \lean{weightedCPrime_exact_girth} & $\omega \equiv 1$ classical \cite{Greendlinger1960,LS77}; general $\omega$ folklore \\
+Thm.~\ref{thm:ball-diam} & \lean{weightedCPrime_ball_and_diameter_uniqueProds_and_trivialUnits} & Ball ($\omega \equiv 1$) folklore; weighted and $W/3$ new \\
+Thm.~\ref{thm:treeball} & \lean{cPrime_uniqueGeodesic_and_treeBall} & Classical \cite{LS77,Strebel1990} \\
+Thm.~\ref{thm:rigidity} & \lean{twoCycleBlock_polynomialRigidity_no_unit_or_zd} & New (all domains, all translates, $m \ge 3$) \\
+Thm.~\ref{thm:gm} & \lean{gm_weightedC7_and_allTranslates_no_unit_sharp_at_two} & (2) companion; (1), (3), (4)--(5) witnesses new \\
+Thm.~\ref{thm:barrier} & \lean{gm_twoSidedUnitSupport_diameterBarrier} & Construction \cite{Strojnowski1980}; half-girth $C'(\lambda)$ new \\
+Thm.~\ref{thm:optionb} & \lean{optionB_indexTwo_commonRightMultiple_and_locallyIndicable_barrier} & (1) folklore \cite{Passman1977}; (2) Higman \cite{Higman1940} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We close with three open problems that mark the boundary left by these theorems.
+
+\begin{question}\label{q:gm-units}
+For $m \ge 7$ (weighted $C(7)$) or $m \ge 20$ (classical $C'(1/6)$), does $\mathbb{Q}[G_m]$ or $\mathbb{C}[G_m]$ (or even $\mathbb{F}_2[G_m]$) contain a nontrivial unit?
+\end{question}
+
+\begin{question}\label{q:gap}
+In a presentation satisfying $C'_\omega(1/6)$ of weighted girth $W$, can the support-only trivial-unit threshold of Theorem~\ref{thm:ball-diam} (weighted diameter $< W/3$, ball radius $< W/4$) be improved toward the half-girth barrier $\lfloor W/2 \rfloor$ of Theorem~\ref{thm:barrier}, or do non-unique-product pairs appear strictly below radius $W/2$?
+\end{question}
+
+\begin{question}\label{q:diff-rigidity}
+Does an algebraic rigidity mechanism analogous to Theorem~\ref{thm:rigidity} extend from the canonical two-cycle translates $(g A_m, B_m h)$ to the Strojnowski difference supports $(X_m, Y_m) = (A_m^{-1} A_m, B_m B_m^{-1})$ in $\mathbb{Q}[G_m]$?
+\end{question}
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{Agol2013}
+I.~Agol, \emph{The virtual Haken conjecture}, with an appendix by I.~Agol, D.~Groves, and J.~Manning, Doc.\ Math.\ \textbf{18} (2013), 1045--1087.
+
+\bibitem{Bartholdi2019}
+L.~Bartholdi, \emph{Amenability of groups is characterized by Myhill's Theorem}, with an appendix by D.~Kielak, J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{21} (2019), no.~10, 3191--3197; \arx{1605.09133}.
+
+\bibitem{BartholdiMikhailov2026}
+L.~Bartholdi and R.~Mikhailov, \emph{Twisted-unitary units in the integral group ring of the Promislow group}, \arx{2612.05945} (December 2026).
+
+\bibitem{Bowditch2000}
+B.~H.~Bowditch, \emph{A variation on the unique product property}, J.\ London Math.\ Soc.\ (2) \textbf{62} (2000), no.~3, 813--826.
+
+\bibitem{BuninaMiasnikovMuliarchyk2026}
+E.~I.~Bunina, A.~Miasnikov, and K.~Muliarchyk, \emph{The Strong Atiyah Conjecture for torsion-free subgroups of hyperbolic groups}, \arx{2612.29630} (December 2026).
+
+\bibitem{BurnsHale1972}
+R.~G.~Burns and V.~W.~D.~Hale, \emph{A note on group rings of certain torsion-free groups}, Canad.\ Math.\ Bull.\ \textbf{15} (1972), 441--445.
+
+\bibitem{EckmannMuller1980}
+B.~Eckmann and H.~M\"uller, \emph{Poincar\'e duality groups of dimension two}, Comment.\ Math.\ Helv.\ \textbf{55} (1980), no.~4, 510--520.
+
+\bibitem{FisherSanchezPeralta2026}
+S.~P.~Fisher and P.~S\'anchez-Peralta, \emph{Division rings for group algebras of virtually compact special groups and $3$-manifold groups}, J.\ Comb.\ Algebra \textbf{10} (2026), no.~1, 153--193; \arx{2303.08165}.
+
+\bibitem{Gardam2021}
+G.~Gardam, \emph{A counterexample to the unit conjecture for group rings}, Ann.\ of Math.\ (2) \textbf{194} (2021), no.~3, 967--979; \arx{2102.11818}.
+
+\bibitem{Gardam2023}
+G.~Gardam, \emph{Non-trivial units of complex group rings}, \arx{2312.05240} (December 2023).
+
+\bibitem{Greendlinger1960}
+M.~Greendlinger, \emph{On Dehn's algorithms for the conjugacy and word problems, with applications}, Comm.\ Pure Appl.\ Math.\ \textbf{13} (1960), no.~4, 641--677.
+
+\bibitem{Higman1940}
+G.~Higman, \emph{The units of group-rings}, Proc.\ London Math.\ Soc.\ (2) \textbf{46} (1940), 231--248.
+
+\bibitem{Ivanov2026}
+S.~V.~Ivanov, \emph{Zero divisors in group algebras of torsion-free groups in odd characteristic}, \arx{2610.17662} (October 2026).
+
+\bibitem{JaikinZapirain2026}
+A.~Jaikin-Zapirain, \emph{A note on the OpenAI construction of counterexamples to the Kaplansky direct-finiteness conjecture}, \arx{2611.08268} (November 2026).
+
+\bibitem{Kaplansky1970}
+I.~Kaplansky, \emph{``Problems in the theory of rings'' revisited}, Amer.\ Math.\ Monthly \textbf{77} (1970), 445--454.
+
+\bibitem{Kerckhoff1983}
+S.~P.~Kerckhoff, \emph{The Nielsen realization problem}, Ann.\ of Math.\ (2) \textbf{117} (1983), no.~2, 235--265.
+
+\bibitem{LeeMiasnikov2026}
+W.~Lee and A.~Miasnikov, \emph{Exotic torsion-free hyperbolic groups from a new model of random groups~I: Kaplansky's conjectures, non-soficity and non-residual finiteness}, \arx{2612.02155} (December 2026).
+
+\bibitem{LS77}
+R.~C.~Lyndon and P.~E.~Schupp, \emph{Combinatorial Group Theory}, Ergebnisse der Mathematik und ihrer Grenzgebiete, vol.~89, Springer-Verlag, Berlin, 1977 (reprinted in Classics in Mathematics, Springer, 2001).
+
+\bibitem{McCammondWise2002}
+J.~P.~McCammond and D.~T.~Wise, \emph{Fans and ladders in small cancellation theory}, Proc.\ London Math.\ Soc.\ (3) \textbf{84} (2002), no.~3, 599--644.
+
+\bibitem{MghirbiDouglas2026}
+N.~Mghirbi and S.~Douglas, \emph{Kaplansky's conjectures fail for torsion-free hyperbolic groups in positive characteristic}, \arx{2611.04599} (November 2026).
+
+\bibitem{Murray2021}
+A.~G.~Murray, \emph{More counterexamples to the unit conjecture for group rings}, \arx{2106.02147} (June 2021).
+
+\bibitem{ONeillAstra2026}
+C.~O'Neill and OpenAI Astra, \emph{The unit conjecture fails for integral group rings}, November 2026 (formalized in Lean~4).
+
+\bibitem{OpenAI2026}
+OpenAI, \emph{A torsion-free group algebra with zero divisors} and \emph{A counterexample to Kaplansky's direct-finiteness conjecture in characteristic two}, \texttt{github.com/openai/math}, September 23, 2026.
+
+\bibitem{Passman1977}
+D.~S.~Passman, \emph{The Algebraic Structure of Group Rings}, Pure and Applied Mathematics, Wiley-Interscience, New York, 1977.
+
+\bibitem{Promislow1988}
+S.~D.~Promislow, \emph{A simple example of a torsion-free, non unique product group}, Bull.\ London Math.\ Soc.\ \textbf{20} (1988), no.~4, 302--304.
+
+\bibitem{Stallings1968}
+J.~R.~Stallings, \emph{On torsion-free groups with infinitely many ends}, Ann.\ of Math.\ (2) \textbf{88} (1968), no.~2, 312--334.
+
+\bibitem{Steenbock2023}
+M.~Steenbock, \emph{Subgroups and diversity of left-orderable small cancellation groups}, \arx{2312.12120} (December 2023).
+
+\bibitem{Strebel1990}
+R.~Strebel, \emph{Appendix. Small cancellation groups}, in \emph{Sur les groupes hyperboliques d'apr\`es Mikhael Gromov} (E.~Ghys and P.~de la Harpe, eds.), Progr.\ Math., vol.~83, Birkh\"auser, Boston, 1990, pp.~227--273.
+
+\bibitem{Strojnowski1980}
+A.~Strojnowski, \emph{A note on u.p.\ groups}, Comm.\ Algebra \textbf{8} (1980), no.~3, 231--234.
+
+\bibitem{Swan1969}
+R.~G.~Swan, \emph{Groups of cohomological dimension one}, J.\ Algebra \textbf{12} (1969), 585--610.
+
+\bibitem{Tamari1957}
+D.~Tamari, \emph{A refined classification of semi-groups leading to generalized polynomial rings with a generalized degree concept}, Proc.\ Internat.\ Congr.\ Math.\ Amsterdam 1954, vol.~3, Noordhoff, Groningen, and North-Holland, Amsterdam, 1957, pp.~439--440.
+
+\bibitem{Watson1140}
+M.~Watson, \emph{Classical small cancellation groups without the unique product property}, manuscript, 2026, \url{https://github.com/mkwatson/unique-products/blob/main/Kourovka1140.pdf}.
+
+\bibitem{Wise2004}
+D.~T.~Wise, \emph{Cubulating small cancellation groups}, Geom.\ Funct.\ Anal.\ \textbf{14} (2004), no.~1, 150--214.
+
+\end{thebibliography}
+}
+
+\end{document}
